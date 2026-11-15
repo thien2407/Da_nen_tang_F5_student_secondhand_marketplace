@@ -1,0 +1,18 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+
+# Dependencies and generated output
+node_modules/
+.dart_tool/
+build/
+.idea/
+.vscode/
+*.log
+Thumbs.db
+.DS_Store
