@@ -7,6 +7,7 @@ import 'models.dart';
 import 'store.dart';
 import 'support_pages.dart';
 import 'categories_page.dart';
+import 'offline_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -151,7 +152,23 @@ class _HomePageState extends State<HomePage> {
             ),
         ],
       ),
-      body: loading && index < 3 ? const Center(child: CircularProgressIndicator()) : pages[index],
+      body: Column(children: [
+        ValueListenableBuilder<SyncStatus>(valueListenable: market.offline.status, builder: (context, state, _) {
+          if (!state.offline && state.pending == 0 && state.message.isEmpty) return const SizedBox.shrink();
+          return Material(color: state.offline ? Colors.amber.shade100 : Colors.green.shade50, child: ListTile(
+            dense: true, leading: Icon(state.offline ? Icons.cloud_off : Icons.sync),
+            title: Text(state.offline ? 'Mất kết nối • Dữ liệu đã lưu' : '${state.pending} thay đổi chờ đồng bộ'),
+            subtitle: Text('${state.message}${state.cachedAt == null ? '' : '\nLưu lúc ${state.cachedAt!.toLocal()}'}'),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              TextButton(onPressed: state.syncing ? null : () async { await market.syncOffline(); await refresh(); }, child: const Text('Đồng bộ')),
+              if (state.pending > 0) PopupMenuButton<String>(enabled: !state.syncing,
+                itemBuilder: (_) => [const PopupMenuItem(value: 'discard', child: Text('Bỏ thay đổi chờ gửi'))],
+                onSelected: (_) async { await market.offline.discardPending(); await refresh(); }),
+            ]),
+          ));
+        }),
+        Expanded(child: loading && index < 3 ? const Center(child: CircularProgressIndicator()) : pages[index]),
+      ]),
       floatingActionButton: index == 2
           ? FloatingActionButton.extended(
               onPressed: () async {
@@ -375,7 +392,7 @@ class _ListingDetailState extends State<ListingDetail> {
                 OutlinedButton.icon(
                   onPressed: () async {
                     if (!await ensureLogin(context)) return;
-                    await market.toggleFavorite(p.id);
+                    await market.toggleFavorite(p.id, currentValue: p.favorite);
                     _load();
                   },
                   icon: Icon(p.favorite ? Icons.favorite : Icons.favorite_border),
@@ -607,6 +624,38 @@ class _ListingEditorState extends State<ListingEditor> {
   late String category = widget.editing?.category ?? market.activeCategoryNames.first;
   late String condition = widget.editing?.condition ?? 'Tốt';
   XFile? image;
+  bool aiLoading = false;
+  String aiMessage = '';
+  Future<void> suggestWithAI() async {
+    setState(() => aiLoading = true);
+    try {
+      final config = await market.api.get('/api/ai/status');
+      if (!mounted) return;
+      if (config['sendsExternally'] == true) {
+        final consent = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+          title: const Text('Gửi nội dung tới dịch vụ AI?'),
+          content: const Text('Tên và mô tả sản phẩm sẽ được gửi tới OpenAI để gợi ý danh mục. Không gửi thông tin riêng tư. Bạn có thể tự chọn danh mục.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Tự chọn')), FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Đồng ý gửi'))],
+        ));
+        if (consent != true) return;
+      }
+      final result = await market.api.post('/api/ai/suggest-category', {'title': title.text, 'description': description.text});
+      if (!mounted) return;
+      final suggestions = result['suggestions'] as List;
+      if (result['abstained'] == true || suggestions.isEmpty) {
+        setState(() => aiMessage = result['reason'] as String); return;
+      }
+      final selected = await showDialog<String>(context: context, builder: (context) => SimpleDialog(
+        title: const Text('AI gợi ý từ nội dung tin'),
+        children: [
+          const Padding(padding: EdgeInsets.all(16), child: Text('Bạn chọn danh mục phù hợp. Điểm AI không bảo đảm kết quả đúng.')),
+          for (final suggestion in suggestions) SimpleDialogOption(onPressed: () => Navigator.pop(context, suggestion['category'] as String), child: Text(suggestion['category'] as String)),
+        ],
+      ));
+      if (selected != null && mounted) setState(() { category = selected; aiMessage = 'Đã chọn theo gợi ý AI. Bạn có thể đổi lại.'; });
+    } catch (_) { if (mounted) setState(() => aiMessage = 'Chưa kết nối được AI. Bạn vẫn có thể tự chọn danh mục.'); }
+    finally { if (mounted) setState(() => aiLoading = false); }
+  }
   @override
   void dispose() {
     title.dispose();
@@ -630,6 +679,7 @@ class _ListingEditorState extends State<ListingEditor> {
         }),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          key: ValueKey('category-$category'),
           initialValue: category,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Danh mục'),
@@ -648,6 +698,8 @@ class _ListingEditorState extends State<ListingEditor> {
         TextFormField(controller: location, decoration: const InputDecoration(labelText: 'Khu vực giao dịch *'), validator: (v) => v == null || v.trim().isEmpty ? 'Nhập khu vực' : null),
         const SizedBox(height: 12),
         TextFormField(controller: description, maxLines: 5, decoration: const InputDecoration(labelText: 'Mô tả chi tiết *'), validator: (v) => v == null || v.trim().length < 10 ? 'Nhập ít nhất 10 ký tự' : null),
+        TextButton.icon(onPressed: aiLoading ? null : suggestWithAI, icon: const Icon(Icons.auto_awesome), label: Text(aiLoading ? 'AI đang phân loại...' : 'AI gợi ý danh mục từ nội dung')),
+        if (aiMessage.isNotEmpty) Text(aiMessage),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: () async {

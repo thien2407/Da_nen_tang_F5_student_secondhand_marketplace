@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { openPostgres } from './postgres.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,9 +13,9 @@ const DB_PATH = process.env.MARKET_DB_PATH || path.join(DATA_DIR, 'market.db');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
-export const db = new DatabaseSync(DB_PATH);
+export const db = ['supabase', 'pglite'].includes(process.env.MARKET_DB_DRIVER) ? openPostgres() : new DatabaseSync(DB_PATH);
 
-db.exec(`
+if (db.driver !== 'postgres') db.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
 
@@ -165,10 +166,10 @@ db.exec(`
 `);
 
 // Additive migration preserves accounts in databases created before password changes.
-if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'token_version')) {
+if (db.driver !== 'postgres' && !db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'token_version')) {
   db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
 }
-const listingColumns = new Set(db.prepare('PRAGMA table_info(listings)').all().map(column => column.name));
+const listingColumns = new Set(db.driver === 'postgres' ? ['moderation_status', 'moderation_reason'] : db.prepare('PRAGMA table_info(listings)').all().map(column => column.name));
 if (!listingColumns.has('moderation_status')) db.exec("ALTER TABLE listings ADD COLUMN moderation_status TEXT NOT NULL DEFAULT 'approved'");
 if (!listingColumns.has('moderation_reason')) db.exec("ALTER TABLE listings ADD COLUMN moderation_reason TEXT NOT NULL DEFAULT ''");
 

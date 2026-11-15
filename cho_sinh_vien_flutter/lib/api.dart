@@ -1,18 +1,23 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'config.dart';
 
 class ApiException implements Exception {
-  ApiException(this.message);
+  ApiException(this.message, {this.statusCode});
   final String message;
+  final int? statusCode;
   @override
   String toString() => message;
 }
 
 class Api {
+  Api({http.Client? client}) : _client = client ?? http.Client();
+  final http.Client _client;
+  static const requestTimeout = Duration(seconds: 8);
   MediaType _imageType(XFile image) {
     final name = image.name.toLowerCase();
     return MediaType.parse(image.mimeType ?? (name.endsWith('.png') ? 'image/png' : name.endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
@@ -36,28 +41,28 @@ class Api {
     if (token != null) 'Authorization': 'Bearer $token',
   };
 
-  Future<dynamic> get(String path) async {
-    final res = await http.get(Uri.parse('$apiBase$path'), headers: _headers);
+  Future<dynamic> get(String path, {String? tokenOverride}) async {
+    final res = await _client.get(Uri.parse('$apiBase$path'), headers: {..._headers, if (tokenOverride != null) 'Authorization': 'Bearer $tokenOverride'}).timeout(requestTimeout);
     return _decode(res);
   }
 
   Future<dynamic> post(String path, [Map<String, dynamic>? body]) async {
-    final res = await http.post(Uri.parse('$apiBase$path'), headers: _headers, body: jsonEncode(body ?? {}));
+    final res = await _client.post(Uri.parse('$apiBase$path'), headers: _headers, body: jsonEncode(body ?? {})).timeout(requestTimeout);
     return _decode(res);
   }
 
   Future<dynamic> patch(String path, [Map<String, dynamic>? body]) async {
-    final res = await http.patch(Uri.parse('$apiBase$path'), headers: _headers, body: jsonEncode(body ?? {}));
+    final res = await _client.patch(Uri.parse('$apiBase$path'), headers: _headers, body: jsonEncode(body ?? {})).timeout(requestTimeout);
     return _decode(res);
   }
 
   Future<dynamic> delete(String path) async {
-    final res = await http.delete(Uri.parse('$apiBase$path'), headers: _headers);
+    final res = await _client.delete(Uri.parse('$apiBase$path'), headers: _headers).timeout(requestTimeout);
     return _decode(res);
   }
 
-  Future<dynamic> put(String path, [Map<String, dynamic>? body]) async {
-    final res = await http.put(Uri.parse('$apiBase$path'), headers: _headers, body: jsonEncode(body ?? {}));
+  Future<dynamic> put(String path, [Map<String, dynamic>? body, String? tokenOverride]) async {
+    final res = await _client.put(Uri.parse('$apiBase$path'), headers: {..._headers, if (tokenOverride != null) 'Authorization': 'Bearer $tokenOverride'}, body: jsonEncode(body ?? {})).timeout(requestTimeout);
     return _decode(res);
   }
 
@@ -92,9 +97,11 @@ class Api {
   }
 
   dynamic _decode(http.Response res) {
-    final data = res.body.isEmpty ? {} : jsonDecode(res.body);
+    dynamic data;
+    try { data = res.body.isEmpty ? {} : jsonDecode(res.body); }
+    on FormatException { throw ApiException('Máy chủ trả dữ liệu không hợp lệ', statusCode: res.statusCode); }
     if (res.statusCode >= 400) {
-      throw ApiException(data is Map ? (data['error']?.toString() ?? 'Lỗi máy chủ') : 'Lỗi máy chủ');
+      throw ApiException(data is Map ? (data['error']?.toString() ?? 'Lỗi máy chủ') : 'Lỗi máy chủ', statusCode: res.statusCode);
     }
     return data;
   }

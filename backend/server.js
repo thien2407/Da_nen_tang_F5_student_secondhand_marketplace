@@ -11,6 +11,8 @@ import { notificationService } from './notifications.js';
 import { registerSupport } from './support.js';
 import { versionedImageUrl } from './image-version.js';
 import { registerCategories } from './categories.js';
+import { registerAI } from './ai.js';
+import { registerSync } from './sync.js';
 import {
   db, seedIfEmpty, hashPassword, verifyPassword, uid, now, code6, isStudentEmail, UPLOAD_DIR, DATA_DIR,
 } from './db.js';
@@ -18,9 +20,10 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const SECRET = process.env.JWT_SECRET || 'cho-sinh-vien-mvp-secret';
+if (process.env.MARKET_DB_DRIVER === 'supabase' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) throw new Error('Supabase mode requires a JWT_SECRET of at least 32 characters');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-seedIfEmpty();
+if (process.env.SEED_DEMO === 'true' || (process.env.MARKET_DB_DRIVER !== 'supabase' && process.env.SEED_DEMO !== 'false')) seedIfEmpty();
 
 const app = express();
 const server = http.createServer(app);
@@ -104,6 +107,8 @@ function requireVerified(req, res, next) {
 }
 
 registerCategories(app, { db, auth, adminOnly, io });
+registerAI(app, { auth, db });
+registerSync(app, { auth, db });
 
 function publicUser(u) {
   if (!u) return null;

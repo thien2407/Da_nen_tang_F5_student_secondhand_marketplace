@@ -48,13 +48,26 @@ function toast(msg) {
   toastTimer = setTimeout(() => { state.toast = ''; document.querySelector('.toast')?.remove(); }, 2400);
 }
 
-async function api(path, opts = {}) {
+async function sendRequest(path, opts = {}, token = state.token) {
   const headers = { ...(opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) };
-  if (state.token) headers.Authorization = 'Bearer ' + state.token;
-  const res = await fetch(path, { cache: 'no-store', ...opts, headers, body: opts.body instanceof FormData ? opts.body : (opts.body ? JSON.stringify(opts.body) : undefined) });
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const res = await fetch(path, { cache: 'no-store', ...opts, signal: AbortSignal.timeout(8000), headers, body: opts.body instanceof FormData ? opts.body : (opts.body ? JSON.stringify(opts.body) : undefined) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Lỗi máy chủ');
+  if (!res.ok) { const error = new Error(data.error || 'Lỗi máy chủ'); error.status = res.status; throw error; }
   return data;
+}
+const offline = new MarketOffline(localStorage, () => ({ owner: state.user?.id, token: state.token }), sendRequest, updateSyncBanner);
+async function api(path, opts = {}) { return offline.request(path, opts); }
+function updateSyncBanner() {
+  const target = document.getElementById('sync-status'); if (!target) return;
+  const pending = offline.queue(state.user?.id).length;
+  target.hidden = !offline.offline && !pending;
+  target.textContent = `${offline.offline ? 'Mất kết nối · Dữ liệu đã lưu có thể đã cũ. ' : ''}${pending ? `${pending} yêu thích chờ đồng bộ. ` : ''}${offline.message}`;
+  if (pending) {
+    const button = document.createElement('button'); button.className = 'chip'; button.textContent = 'Đồng bộ'; button.disabled = offline.running; button.onclick = () => offline.sync(true); target.append(button);
+    const discard = document.createElement('button'); discard.className = 'chip'; discard.textContent = 'Bỏ thay đổi chờ gửi'; discard.disabled = offline.running;
+    discard.onclick = () => offline.writeQueue(state.user?.id, []); target.append(discard);
+  }
 }
 
 function saveAuth(token, user) {
@@ -66,6 +79,7 @@ function saveAuth(token, user) {
 }
 
 function logout() {
+  const previousOwner = state.user?.id;
   if (state.supportImage) URL.revokeObjectURL(state.supportImage);
   Object.assign(state, { supportTickets: [], supportTicket: null, supportReplies: [], supportImage: null, supportAdmin: false });
   state.notifications = [];
@@ -77,6 +91,7 @@ function logout() {
   state.checkoutOffer = null;
   state.token = '';
   state.user = null;
+  offline.clear(previousOwner);
   localStorage.removeItem('csv_token');
   localStorage.removeItem('csv_user');
   state.socket?.disconnect();
@@ -222,6 +237,7 @@ function layout(title, body, back) {
       ${state.view === 'home' ? '<button class="chip" id="refresh-products" aria-label="Làm mới sản phẩm">↻</button>' : ''}
       ${state.user ? `<button class="chip" id="notification-bell" aria-label="Thông báo">🔔<span data-unread>${state.unreadCount ? ` (${state.unreadCount})` : ''}</span></button>` : ''}
     </header>
+    <div class="notice" id="sync-status" role="status" hidden></div>
     ${body}
     ${nav()}
     ${state.toast ? `<div class="toast">${escapeHtml(state.toast)}</div>` : ''}
@@ -472,6 +488,8 @@ function editorView() {
       <select class="field" id="condition">${conditions.map((c) => `<option ${p.condition===c?'selected':''}>${c}</option>`).join('')}</select>
       <input class="field" id="location" placeholder="Khu vực giao dịch *" value="${escapeHtml(p.location || '')}" />
       <textarea class="field" id="description" rows="5" placeholder="Mô tả chi tiết *">${escapeHtml(p.description || '')}</textarea>
+      <button class="chip" type="button" id="ai-category">AI gợi ý danh mục từ nội dung</button>
+      <div class="sub" id="ai-category-result" aria-live="polite"></div>
       <input class="field" id="image" type="file" accept="image/*" />
       <p class="sub">Tin mới hoặc nội dung chỉnh sửa sẽ được quản trị viên duyệt trước khi công khai.</p>
       <button class="btn" id="save-listing" style="width:100%">Gửi tin để duyệt</button>
@@ -694,6 +712,7 @@ function render() {
     checkout: checkoutView, editor: editorView, chat: chatView, orders: ordersView, admin: adminView,
   };
   root.innerHTML = (map[state.view] || homeView)();
+  updateSyncBanner();
   bind();
   const msgs = document.getElementById('msgs');
   if (msgs) msgs.scrollTop = msgs.scrollHeight;
@@ -924,9 +943,8 @@ function bind() {
   document.getElementById('chat')?.addEventListener('click', () => openChat(state.listing, state.listing.sellerId));
   document.getElementById('fav')?.addEventListener('click', async () => {
     if (!ensureAuth()) return;
-    const data = await api(`/api/listings/${state.listing.id}/favorite`, { method: 'POST' });
-    state.listing.favorite = data.favorite;
-    render();
+    try { state.listing.favorite = await offline.favorite(state.listing); render(); }
+    catch (error) { toast(error.message); }
   });
   document.getElementById('report')?.addEventListener('click', async () => {
     const reason = prompt('Lý do báo cáo (tối thiểu 8 ký tự)');
@@ -963,6 +981,24 @@ function bind() {
       toast('Đã gửi tin để quản trị viên duyệt');
       go('sell');
     } catch (e) { toast(e.message); }
+  });
+  document.getElementById('ai-category')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const result = document.getElementById('ai-category-result');
+    button.disabled = true;
+    try {
+      const config = await api('/api/ai/status');
+      if (config.sendsExternally && !confirm('Gửi tên và mô tả sản phẩm tới OpenAI để gợi ý danh mục? Không gửi thông tin riêng tư.')) return;
+      const response = await api('/api/ai/suggest-category', { method: 'POST', body: { title: document.getElementById('title').value, description: document.getElementById('description').value } });
+      result.replaceChildren();
+      const note = document.createElement('p'); note.textContent = response.reason; result.append(note);
+      if (!response.abstained) for (const suggestion of response.suggestions) {
+        const option = document.createElement('button'); option.className = 'chip'; option.type = 'button'; option.textContent = suggestion.category;
+        option.addEventListener('click', () => { document.getElementById('category').value = suggestion.category; toast('Đã chọn danh mục. Bạn có thể đổi lại.'); });
+        result.append(option);
+      }
+    } catch (error) { result.textContent = 'Chưa kết nối được AI. Bạn vẫn có thể tự chọn danh mục.'; }
+    finally { button.disabled = false; }
   });
   document.getElementById('send')?.addEventListener('click', sendChat);
   document.getElementById('msg')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
@@ -1034,4 +1070,7 @@ async function loadAdmin() {
 }
 
 connectSocket();
+setInterval(() => { offline.sync().catch(() => {}); }, 20000);
+window.addEventListener('online', () => { offline.sync(true).then(() => loadListings()).catch(() => {}); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 loadListings().catch((e) => { root.innerHTML = `<div class="empty">${e.message}</div>`; });

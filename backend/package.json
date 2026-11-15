@@ -4,16 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test reviews.test.js web-startup.test.js",
+    "test": "node --test reviews.test.js web-startup.test.js ai-sync.test.js browser-offline.test.js",
+    "migrate:supabase": "node --env-file-if-exists=.env migrate-supabase.js --confirm-empty-target",
     "preview:flutter": "node preview-flutter.js",
     "seed:demo": "node seed-demo.js",
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env --watch server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "multer": "^2.0.2",
+    "pg": "^8.23.1",
     "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16"
   }
 }

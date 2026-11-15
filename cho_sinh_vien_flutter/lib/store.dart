@@ -5,12 +5,20 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'api.dart';
 import 'config.dart';
 import 'models.dart';
+import 'dart:async';
+import 'offline_repository.dart';
 
 class MarketStore extends ChangeNotifier {
+  MarketStore({Api? client}) : api = client ?? Api() { offline = OfflineRepository(api); }
+  late final OfflineRepository offline;
+  Timer? _syncTimer;
+  Future<void> syncOffline() async { await offline.sync(force: true); notifyListeners(); }
+  @override
+  void dispose() { _syncTimer?.cancel(); socket?.dispose(); super.dispose(); }
   List<String> activeCategoryNames = categories.skip(1).toList();
   List<String> get categoryNames => ['Tất cả', ...activeCategoryNames];
   Future<void> refreshCategories({bool notify = true}) async {
-    final result = await api.get('/api/categories');
+    final result = await offline.read('/api/categories');
     activeCategoryNames = (result['categories'] as List).map((c) => c['name'] as String).toList();
     if (notify) notifyListeners();
   }
@@ -35,7 +43,7 @@ class MarketStore extends ChangeNotifier {
     await api.post('/api/me/password', {'currentPassword': currentPassword, 'newPassword': newPassword});
     await logout();
   }
-  final api = Api();
+  final Api api;
   AppUser? user;
   bool initialized = false;
   io.Socket? socket;
@@ -46,20 +54,28 @@ class MarketStore extends ChangeNotifier {
   String? get currentUserId => user?.id;
 
   Future<void> load() async {
-    try { await refreshCategories(notify: false); } catch (_) { /* Retain built-in categories until the API is reachable. */ }
     final p = await SharedPreferences.getInstance();
     api.token = p.getString('token');
+    await offline.setOwner(p.getString('userId'));
+    try { await refreshCategories(notify: false); } catch (_) { /* Keep the last category names. */ }
     if (api.token != null) {
       try {
-        final data = await api.get('/api/me');
+        final data = await offline.read('/api/me');
         user = AppUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));
         _connectSocket();
-      } catch (_) {
-        api.token = null;
+      } catch (e) {
+        if (e is ApiException && [401, 403].contains(e.statusCode)) {
+          api.token = null;
+          await offline.setOwner(null, clearPrevious: true);
+          await _persist();
+        }
         user = null;
       }
     }
     initialized = true;
+    _syncTimer?.cancel();
+    _syncTimer = Timer.periodic(const Duration(seconds: 20), (_) => offline.sync());
+    unawaited(offline.sync());
     notifyListeners();
   }
 
@@ -67,8 +83,10 @@ class MarketStore extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     if (api.token == null) {
       await p.remove('token');
+      await p.remove('userId');
     } else {
       await p.setString('token', api.token!);
+      if (user != null) await p.setString('userId', user!.id);
     }
   }
 
@@ -87,7 +105,7 @@ class MarketStore extends ChangeNotifier {
     }
     socket!.on('notification:new', notificationChanged);
     socket!.on('notification:read', notificationChanged);
-    socket!.on('connect', (_) => refreshNotificationCount());
+    socket!.on('connect', (_) { refreshNotificationCount(); unawaited(offline.sync()); });
     refreshNotificationCount();
   }
 
@@ -95,6 +113,8 @@ class MarketStore extends ChangeNotifier {
     final data = await api.post('/api/auth/login', {'email': email, 'password': password});
     api.token = data['token'] as String;
     user = AppUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));
+    await offline.setOwner(user!.id);
+    await offline.read('/api/me');
     await _persist();
     _connectSocket();
     notifyListeners();
@@ -135,18 +155,21 @@ class MarketStore extends ChangeNotifier {
     socket = null;
     api.token = null;
     user = null;
+    await offline.setOwner(null, clearPrevious: true);
     await _persist();
     notifyListeners();
   }
 
   Future<List<Listing>> listings({String q = '', String category = 'Tất cả', Map<String, String> filters = const {}}) async {
     final query = Uri(queryParameters: {'q': q, 'category': category, ...filters}).query;
-    final data = await api.get('/api/listings?$query');
+    final data = await offline.read('/api/listings?$query');
+    await _overlayFavorites(data['listings'] as List);
     return (data['listings'] as List).map((e) => Listing.fromJson(Map<String, dynamic>.from(e as Map))).toList();
   }
 
   Future<Listing> listing(String id) async {
-    final data = await api.get('/api/listings/$id');
+    final data = await offline.read('/api/listings/$id');
+    await _overlayFavorites([data['listing']]);
     return Listing.fromJson(Map<String, dynamic>.from(data['listing'] as Map));
   }
 
@@ -156,14 +179,30 @@ class MarketStore extends ChangeNotifier {
   }
 
   Future<List<Listing>> favorites() async {
-    final data = await api.get('/api/favorites');
+    final data = await offline.read('/api/favorites');
+    final rows = data['listings'] as List;
+    for (final pending in await offline.pendingFavorites()) {
+      rows.removeWhere((x) => x['id'] == pending['listingId']);
+      if (pending['favorite'] == true && pending['listing'] != null) rows.add(pending['listing']);
+    }
+    await _overlayFavorites(rows);
     return (data['listings'] as List).map((e) => Listing.fromJson(Map<String, dynamic>.from(e as Map))).toList();
   }
 
-  Future<bool> toggleFavorite(String id) async {
-    final data = await api.post('/api/listings/$id/favorite');
+  Future<void> _overlayFavorites(List rows) async {
+    for (final item in await offline.pendingFavorites()) {
+      for (final row in rows) { if (row['id'] == item['listingId']) row['favorite'] = item['favorite']; }
+    }
+  }
+
+  Future<bool> toggleFavorite(String id, {bool? currentValue}) async {
+    final snapshot = await offline.cachedListing(id);
+    final pending = (await offline.pendingFavorites()).where((x) => x['listingId'] == id);
+    final current = pending.isNotEmpty ? pending.last['favorite'] == true : (currentValue ?? snapshot?['favorite'] == true);
+    await offline.setFavorite(id, !current, listing: snapshot);
+    await offline.sync(force: true);
     notifyListeners();
-    return data['favorite'] == true;
+    return !current;
   }
 
   Future<void> saveListing({

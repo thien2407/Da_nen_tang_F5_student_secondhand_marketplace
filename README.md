@@ -1,5 +1,15 @@
 # Chợ Sinh Viên – đồ án đầy đủ
 
+## Cập nhật Figma Supabase AI và Offline Sync
+
+- [Prototype Figma tương tác](https://www.figma.com/proto/3B2rAfrRxgiydTzeYTVBwl?node-id=4-2401&starting-point-node-id=4%3A2401): 16 màn hình, 37 tương tác, 4 luồng.
+- [Project Supabase](https://supabase.com/dashboard/project/oddkiyrekmfnnjxcxdhe): PostgreSQL thật, 13 bảng bật RLS, 24 tin mẫu. Máy hiện tại đã có cấu hình backend riêng trong `.env`, không đưa khóa vào Git.
+- AI gợi ý danh mục theo tên và mô tả trên Flutter/web. Mô hình ML local dùng được ngay; có adapter LLM tùy chọn, cần khóa API và model riêng để bật.
+- Flutter và web lưu dữ liệu đã xem để đọc khi mất mạng, lưu hàng đợi yêu thích và đồng bộ khi kết nối lại. Đơn hàng, chat và đăng tin vẫn cần mạng; chưa tải ảnh offline.
+- Hướng dẫn, giới hạn, cấu hình và kịch bản kiểm thử: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
+Backend vẫn hỗ trợ SQLite cho máy mới chưa có cấu hình Supabase. Tài khoản và phân quyền hiện dùng JWT của Express, chưa chuyển sang Supabase Auth. Ảnh vẫn lưu trên máy chủ backend.
+
 Ứng dụng mua bán đồ cũ cho sinh viên: **backend Node.js + SQLite**, giao diện **web** (chạy ngay) và **Flutter**.
 
 ## Đã triển khai
