@@ -1,6 +1,6 @@
 # Chợ Sinh Viên VKU
 
-Bộ khởi tạo React Native Expo và Express TypeScript cho ba thành viên. Frontend hiển thị màn hình khởi động. Backend có GET /api/health và trả lỗi 404 theo hợp đồng. Chưa có đăng nhập, giao dịch, kết nối cơ sở dữ liệu hoặc 67 API nghiệp vụ.
+Ứng dụng React Native Expo và Express TypeScript cho chợ đồ cũ VKU. Nhánh TV1 gồm tài khoản, tin đăng, tìm kiếm, nháp SQLite và gợi ý từ ảnh bìa trên Android. Xem [hồi quy](docs/qa/regression.md), [triển khai](docs/deployment.md) và [điều kiện bàn giao](docs/qa/release.md).
 
 ## Chuẩn bị
 
@@ -11,11 +11,13 @@ Dùng Node.js 22.18 trở lên và npm. Bản kiểm tra trên Windows dùng Nod
 ```powershell
 Set-Location backend
 npm ci
+# Hoàn thành cấu hình trong backend/README.md trước khi chạy server
+npm run db:generate
 npm run build
 npm start
 ```
 
-Mở http://localhost:3000/api/health để kiểm tra data.status bằng ok và requestId. Có thể đặt PORT trong backend/.env. Không cần tài khoản Supabase để chạy bộ khung. Dùng npm run dev để phát triển.
+Mở http://localhost:3000/api/health để kiểm tra data.status bằng ok và requestId. Có thể đặt PORT trong backend/.env. Cần PostgreSQL riêng đã migration và biến môi trường cho xác thực, gửi email và ảnh. Dùng npm run dev để phát triển.
 
 ### Ứng dụng
 
