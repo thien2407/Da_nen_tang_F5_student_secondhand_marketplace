@@ -37,6 +37,10 @@ export async function upload(
   camera: boolean,
   purpose: "AVATAR" | "LISTING",
 ) {
+  const uri = await preparePhoto(camera);
+  if (uri) return uploadUri(api, uri, purpose);
+}
+export async function preparePhoto(camera: boolean) {
   const photo = await choose(camera);
   if (!photo) return;
   const ctx = ImageManipulator.manipulate(photo.uri);
@@ -47,6 +51,13 @@ export async function upload(
     format: SaveFormat.JPEG,
     compress: 0.8,
   });
+  return uri;
+}
+export async function uploadUri(
+  api: AxiosInstance,
+  uri: string,
+  purpose: "LISTING" | "AVATAR",
+) {
   const data = new FormData();
   data.append("purpose", purpose);
   if (Platform.OS === "web")
