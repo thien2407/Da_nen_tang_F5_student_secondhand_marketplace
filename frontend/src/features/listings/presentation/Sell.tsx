@@ -323,6 +323,7 @@ function Editor({ owner }: { owner: string }) {
         <View>
           {text("Bản nháp trên máy")}
           {action("Tạo nháp mới", async () => {
+            await draft.ensureSaved();
             draft.reset();
             begin(null);
           })}
@@ -359,112 +360,119 @@ function Editor({ owner }: { owner: string }) {
       {busy && text("Đang xử lý…")}
       {!!notice && text(notice)}
       {!editing && !!draft.status && text(draft.status)}
-      <Field
-        label="Tên sản phẩm"
-        value={form.title}
-        onChange={(title) => change({ title })}
-      />
-      <Field
-        label="Giá (VNĐ)"
-        value={form.price}
-        onChange={(price) => change({ price })}
-      />
-      <Field
-        label="Mô tả"
-        value={form.description}
-        onChange={(description) => change({ description })}
-      />
-      {text("Danh mục")}
-      {select("categoryId", categories.data ?? [])}
-      {categories.isError && (
-        <Action label="Tải lại danh mục" onPress={() => categories.refetch()} />
-      )}
-      {text("Tình trạng")}
-      {select(
-        "condition",
-        Object.entries({
-          NEW: "Mới",
-          LIKE_NEW: "Như mới",
-          GOOD: "Tốt",
-          FAIR: "Đã qua sử dụng",
-          POOR: "Cần sửa chữa",
-        }).map(([id, name]) => ({ id, name })),
-      )}
-      {text("Khu vực giao dịch")}
-      {select("area", areas.data ?? [])}
-      {areas.isError && (
-        <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
-      )}
-      {/* controls */}
-      {action("Chụp ảnh", () => addPhoto(true))}
-      {action("Chọn từ thư viện", () => addPhoto(false))}
-      {form.photoIds.map((id, i) => (
-        <View key={id} style={{ gap: 8 }}>
-          <Image
-            source={
-              id.startsWith("file:")
-                ? { uri: id }
-                : uris[id]
-                  ? { uri: uris[id] }
-                  : {
-                      uri: api.getUri({ url: "/media/images/" + id }),
-                      headers: {
-                        Authorization: "Bearer " + token(),
-                      },
-                    }
-            }
-            style={{ width: "100%", height: 160, borderRadius: 12 }}
-          />
+      <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
+        <Field
+          label="Tên sản phẩm"
+          editable={!busy}
+          value={form.title}
+          onChange={(title) => change({ title })}
+        />
+        <Field
+          label="Giá (VNĐ)"
+          editable={!busy}
+          value={form.price}
+          onChange={(price) => change({ price })}
+        />
+        <Field
+          label="Mô tả"
+          editable={!busy}
+          value={form.description}
+          onChange={(description) => change({ description })}
+        />
+        {text("Danh mục")}
+        {select("categoryId", categories.data ?? [])}
+        {categories.isError && (
           <Action
-            label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
-            onPress={() => change({ coverId: id })}
+            label="Tải lại danh mục"
+            onPress={() => categories.refetch()}
           />
-          {i > 0 && (
+        )}
+        {text("Tình trạng")}
+        {select(
+          "condition",
+          Object.entries({
+            NEW: "Mới",
+            LIKE_NEW: "Như mới",
+            GOOD: "Tốt",
+            FAIR: "Đã qua sử dụng",
+            POOR: "Cần sửa chữa",
+          }).map(([id, name]) => ({ id, name })),
+        )}
+        {text("Khu vực giao dịch")}
+        {select("area", areas.data ?? [])}
+        {areas.isError && (
+          <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
+        )}
+        {/* controls */}
+        {action("Chụp ảnh", () => addPhoto(true))}
+        {action("Chọn từ thư viện", () => addPhoto(false))}
+        {form.photoIds.map((id, i) => (
+          <View key={id} style={{ gap: 8 }}>
+            <Image
+              source={
+                id.startsWith("file:")
+                  ? { uri: id }
+                  : uris[id]
+                    ? { uri: uris[id] }
+                    : {
+                        uri: api.getUri({ url: "/media/images/" + id }),
+                        headers: {
+                          Authorization: "Bearer " + token(),
+                        },
+                      }
+              }
+              style={{ width: "100%", height: 160, borderRadius: 12 }}
+            />
             <Action
-              label="Di chuyển lên"
+              label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
+              onPress={() => change({ coverId: id })}
+            />
+            {i > 0 && (
+              <Action
+                label="Di chuyển lên"
+                onPress={() => {
+                  const ids = [...form.photoIds];
+                  ids.splice(i, 1);
+                  ids.splice(i - 1, 0, id);
+                  change({ photoIds: ids });
+                }}
+              />
+            )}
+            {action("Thay ảnh", () => addPhoto(false, id))}
+            <Action
+              label="Bỏ ảnh"
               onPress={() => {
-                const ids = [...form.photoIds];
-                ids.splice(i, 1);
-                ids.splice(i - 1, 0, id);
-                change({ photoIds: ids });
+                const photoIds = form.photoIds.filter((v) => v !== id);
+                change({
+                  photoIds,
+                  coverId:
+                    form.coverId === id ? (photoIds[0] ?? "") : form.coverId,
+                });
               }}
             />
-          )}
-          {action("Thay ảnh", () => addPhoto(false, id))}
-          <Action
-            label="Bỏ ảnh"
-            onPress={() => {
-              const photoIds = form.photoIds.filter((v) => v !== id);
-              change({
-                photoIds,
-                coverId:
-                  form.coverId === id ? (photoIds[0] ?? "") : form.coverId,
-              });
+          </View>
+        ))}
+        {/* photos */}
+        {action("Xem trước", async () => {
+          validated();
+          show(true);
+        })}
+        {preview && (
+          <View
+            style={{
+              padding: 16,
+              gap: 10,
+              backgroundColor: c.card,
+              borderRadius: 16,
             }}
-          />
-        </View>
-      ))}
-      {/* photos */}
-      {action("Xem trước", async () => {
-        validated();
-        show(true);
-      })}
-      {preview && (
-        <View
-          style={{
-            padding: 16,
-            gap: 10,
-            backgroundColor: c.card,
-            borderRadius: 16,
-          }}
-        >
-          {text(form.title)}
-          {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
-          {text(form.description)}
-          {action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
-        </View>
-      )}
-      {/* preview */}
+          >
+            {text(form.title)}
+            {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
+            {text(form.description)}
+            {action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
+          </View>
+        )}
+      </View>
       {text("Tin của tôi")}
       {mine.isError && (
         <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
@@ -480,9 +488,11 @@ function Editor({ owner }: { owner: string }) {
           }}
         >
           {text(row.title + " · " + (labels[row.status] ?? row.status))}
-          {["ACTIVE", "HIDDEN"].includes(row.status) && (
-            <Action label="Sửa tin" onPress={() => begin(row)} />
-          )}
+          {["ACTIVE", "HIDDEN"].includes(row.status) &&
+            action("Sửa tin", async () => {
+              await draft.ensureSaved();
+              begin(row);
+            })}
           {editing?.id === row.id && (
             <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
           )}

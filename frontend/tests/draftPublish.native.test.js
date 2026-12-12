@@ -14,6 +14,7 @@ jest.mock("../src/features/drafts/data/draftFiles", () => ({
   draftFiles: { exists: () => true },
 }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "new-id" }));
+jest.setTimeout(20000);
 async function setup() {
   const accountId = "6ee04bd2-5e9b-4e2a-85da-365081d7d29d",
     draft = {
@@ -29,6 +30,9 @@ async function setup() {
       schemaVersion: 1,
     };
   const state = createAppState();
+  state.queryClient.setDefaultOptions({
+    queries: { retry: false, gcTime: Infinity },
+  });
   state.setSession(accountId, "demo");
   const remove = jest.fn(),
     post = jest

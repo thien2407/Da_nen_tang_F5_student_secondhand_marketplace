@@ -13,10 +13,29 @@ export function useLocalDraft(accountId: string) {
   }, [accountId, drafts]);
   const [status, message] = useState("");
   useEffect(() => {
-    void reload().catch(() => message("Không đọc được nháp trên máy"));
-  }, [reload]);
+    let active = true;
+    if (drafts)
+      void drafts()
+        .then((repo) => repo.list(accountId))
+        .then(
+          (rows) => {
+            if (active) list(rows);
+          },
+          () => {
+            if (active) message("Không đọc được nháp trên máy");
+          },
+        );
+    return () => {
+      active = false;
+    };
+  }, [accountId, drafts]);
   const [id, select] = useState(() => randomUUID() as string);
   const queue = useRef(Promise.resolve());
+  const failure = useRef<unknown>(null);
+  async function ensureSaved() {
+    await queue.current;
+    if (failure.current) throw Error(storageMessage(failure.current));
+  }
   const latest = useRef<(() => Promise<void>) | null>(null);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -35,6 +54,7 @@ export function useLocalDraft(accountId: string) {
     message("Đang lưu nháp…");
     const flush = async () => {
       await (await drafts()).save({ ...data, id, accountId, schemaVersion: 1 });
+      failure.current = null;
       await reload();
     };
     latest.current = flush;
@@ -46,7 +66,10 @@ export function useLocalDraft(accountId: string) {
       () => {},
     );
     const tail = (queue.current = current.catch((err) => {
-      if (queue.current === tail) message(storageMessage(err));
+      if (queue.current === tail) {
+        failure.current = err;
+        message(storageMessage(err));
+      }
     }));
   }
   async function discard(key: string) {
@@ -58,7 +81,7 @@ export function useLocalDraft(accountId: string) {
     await reload();
   }
   async function open(key: string) {
-    await queue.current;
+    await ensureSaved();
     if (!drafts) return;
     const row = await (await drafts()).find(accountId, key);
     if (!row) throw Error("Nháp không còn trên máy");
@@ -71,11 +94,13 @@ export function useLocalDraft(accountId: string) {
     return row;
   }
   function reset() {
+    failure.current = null;
     latest.current = null;
     select(randomUUID());
     message("");
   }
   return {
+    ensureSaved,
     discard,
     open,
     reset,

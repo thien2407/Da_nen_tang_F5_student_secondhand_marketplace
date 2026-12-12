@@ -55,17 +55,20 @@ export function Field({
   value,
   onChange,
   secure = false,
+  editable = true,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   secure?: boolean;
+  editable?: boolean;
 }) {
   const c = usePalette();
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ color: c.muted }}>{label}</Text>
       <TextInput
+        editable={editable}
         accessibilityLabel={label}
         autoCapitalize="none"
         secureTextEntry={secure}
