@@ -8,3 +8,9 @@ test("registered controllers receive relative paths", async () => {
   const app = require("express")().use(moduleRouter({ catalog }));
   await request(app).get("/sample").expect(204);
 });
+
+test("business endpoints are versioned", async () => {
+  const app = createApp(undefined,{catalog});
+  await request(app).get("/api/v1/sample").expect(204);
+  await request(app).get("/sample").expect(404);
+});

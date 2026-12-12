@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { logger } from "./infrastructure/logger";
+import { moduleRouter, type Modules } from "./modules";
 import express from "express";
 
-export function createApp(log = logger) {
+export function createApp(log = logger, modules: Modules = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
@@ -20,6 +21,8 @@ export function createApp(log = logger) {
     });
     next();
   });
+
+  app.use("/api/v1", moduleRouter(modules));
 
   // Process health only. No database or external service is required.
   app.get("/api/health", (_req, res) => {

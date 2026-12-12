@@ -3331,12 +3331,12 @@
         "backend/src/app.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "API Versioning /api/v1 — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T013.02] API Versioning /api/v1",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Jest + lint, local doubles · mount business routes only under api v1",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
