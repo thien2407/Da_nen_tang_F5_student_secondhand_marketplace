@@ -105,6 +105,8 @@ export function listingRouter(db: PrismaClient, secret: string) {
     };
   }
   async function owned(tx: Tx, id: string, sellerId: string, version?: number) {
+    if (version !== undefined)
+      await tx.$queryRaw`SELECT id FROM "Listing" WHERE id=${uuid.parse(id)}::uuid AND "sellerId"=${sellerId}::uuid FOR UPDATE`;
     const row = await tx.listing.findUnique({
       where: { id: uuid.parse(id) },
       include,
