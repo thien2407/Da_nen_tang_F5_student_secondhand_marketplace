@@ -136,6 +136,7 @@ export function Home({
     minPrice: values.minPrice || undefined,
     maxPrice: values.maxPrice || undefined,
     condition: values.condition || undefined,
+    sort: values.sort,
     // params
   };
   const feed = useInfiniteQuery({
@@ -245,6 +246,16 @@ export function Home({
               />
             ))}
           </View>
+          <Options
+            title="Sắp xếp"
+            items={choices({
+              newest: "Mới nhất",
+              price_asc: "Giá tăng",
+              price_desc: "Giá giảm",
+            })}
+            value={values.sort}
+            onSelect={(sort) => filters.setState({ sort: sort || "newest" })}
+          />
           {/* filters */}
           <Chip
             label="Xóa bộ lọc"
