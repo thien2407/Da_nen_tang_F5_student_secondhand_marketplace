@@ -82,3 +82,16 @@ test("light palette follows design and dark mode swaps surfaces",async()=>{
   assert.notEqual(palette("dark").ink,palette("dark").card);
   assert.equal(require("../app.json").expo.userInterfaceStyle,"automatic");
 });
+
+test("guest can open a product without losing the search term",async()=>{
+  const {browse}=await import("../src/features/catalog/data/browse.ts");
+  const {createAppState}=await import("../src/app/providers/state.ts");
+  const state=createAppState();
+  state.filters.setState({search:"bàn"});
+  const repo=browse(null,"mock");
+  const [item]=await repo.search(state.filters.getState().search);
+  assert.equal((await repo.detail(item.id)).title,item.title);
+  assert.equal(state.filters.getState().search,"bàn");
+  assert.deepEqual(await repo.search("missing"),[]);
+  await assert.rejects(repo.detail("../invalid"));
+});

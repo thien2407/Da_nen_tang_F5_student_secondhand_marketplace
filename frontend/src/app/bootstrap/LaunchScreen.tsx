@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
 import { usePalette } from "../../shared/theme/usePalette";
 
-export function LaunchScreen() {
+export function LaunchScreen({onGuest}:{onGuest?:()=>void}) {
   const styles = makeStyles(usePalette());
   const [expanded, toggle] = useState(false);
   return (
@@ -13,6 +13,9 @@ export function LaunchScreen() {
         <Text style={styles.tag}>VKU   /   {appConfig.stage.toUpperCase()}{appConfig.source === "mock" ? " · DỮ LIỆU MẪU" : ""}</Text>
         <Text accessibilityRole="header" style={styles.heading}>Chợ Sinh Viên</Text>
         <Text style={styles.body}>Ứng dụng đã khởi động. Các chức năng mua bán đang được phát triển.</Text>
+        {onGuest && <Pressable accessibilityRole="button" style={styles.button} onPress={onGuest}>
+          <Text style={styles.label}>Tiếp tục với tư cách khách</Text>
+        </Pressable>}
         <Pressable accessibilityRole="button" accessibilityState={{ expanded }}
           onPress={() => toggle(!expanded)} style={styles.button}>
           <Text style={styles.label}>{expanded ? "Ẩn thông tin" : "Xem thông tin bản dựng"}</Text>

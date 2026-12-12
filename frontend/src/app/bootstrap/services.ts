@@ -2,6 +2,7 @@ import * as Network from "expo-network";
 import { onlineManager } from "@tanstack/react-query";
 import { appConfig } from "../../core/config/environment";
 import { createApiClient } from "../../core/api/client";
+import { browse } from "../../features/catalog/data/browse";
 import { categories } from "../../features/catalog/data/categories";
 import { draftSchema } from "../../features/drafts/data/draftSchema";
 import { nativeStorage } from "../../core/storage/nativeStorage";
@@ -14,7 +15,7 @@ export function createServices() {
   const api = createApiClient(appConfig.apiOrigin,state.token);
   let opening: ReturnType<typeof initialize> | undefined;
   return {
-    ...state, api, catalog:categories(api,appConfig.source),
+    ...state, api, browse:browse(api,appConfig.source), catalog:categories(api,appConfig.source),
     initialize() {
       return opening ??= initialize(nativeStorage,draftSchema).catch(error=>{
         opening=undefined;

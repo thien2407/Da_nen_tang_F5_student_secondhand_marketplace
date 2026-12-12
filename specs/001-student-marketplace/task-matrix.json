@@ -3726,12 +3726,12 @@
         "frontend/src/app/navigation/RootNavigator.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối Navigation với luồng nghiệp vụ — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T015.02] Kết nối Navigation với luồng nghiệp vụ",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · connect guest browsing detail links and retained filters",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

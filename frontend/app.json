@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Chợ Sinh Viên",
+    "scheme": "vkumarket",
     "slug": "cho-sinh-vien",
     "version": "1.0.0",
     "orientation": "portrait",

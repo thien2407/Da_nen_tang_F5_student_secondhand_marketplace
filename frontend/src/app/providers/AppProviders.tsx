@@ -1,5 +1,6 @@
 import { useEffect, createContext, useContext, useState, type PropsWithChildren } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { linking } from "../navigation/routes";
 import { usePalette } from "../../shared/theme/usePalette";
 import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ export function AppProviders({ children, factory=createServices }: PropsWithChil
     <SafeAreaProvider>
       <StateContext.Provider value={state}>
         <QueryClientProvider client={state.queryClient}>
-          <NavigationContainer theme={theme}>{children}</NavigationContainer>
+          <NavigationContainer theme={theme} linking={linking}>{children}</NavigationContainer>
         </QueryClientProvider>
       </StateContext.Provider>
     </SafeAreaProvider>
