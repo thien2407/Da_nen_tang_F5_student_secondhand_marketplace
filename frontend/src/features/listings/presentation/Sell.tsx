@@ -164,6 +164,22 @@ function Editor() {
   }
   const pending = useRef<{ key: string; body: string } | null>(null);
   async function publish() {
+    try {
+      return await saveListing();
+    } catch (e) {
+      const err = e as { status?: number; code?: string };
+      if (err.status === 409) {
+        await mine.refetch();
+        throw Error("Tin đã thay đổi. Mở lại tin từ danh sách để kiểm tra.");
+      }
+      if (err.code === "NETWORK")
+        throw Error(
+          "Chưa xác nhận được kết quả. Nhấn gửi lại để dùng cùng mã yêu cầu.",
+        );
+      throw e;
+    }
+  }
+  async function saveListing() {
     const payload = validated();
     const body = JSON.stringify(payload);
     if (pending.current?.body !== body)
