@@ -1,0 +1,928 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 359,
+     "children": [
+      {
+       "type": "box",
+       "style": 111,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "e4154838f98fcdc8.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 408,
+     "text": "Tin nhắn"
+    },
+    {
+     "type": "box",
+     "style": 409,
+     "action": {
+      "name": "Refresh inbox",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "548b6809490ff735.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 427,
+     "children": [
+      {
+       "type": "box",
+       "style": 150,
+       "action": {
+        "name": "Input/Search Bar",
+        "label": "Tìm kiếm cuộc trò chuyện"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Search",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a1106c635ad1ed04.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 87,
+         "text": "Tìm kiếm cuộc trò chuyện"
+        },
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Clear",
+          "label": "",
+          "link": 1860
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 413,
+       "children": [
+        {
+         "type": "box",
+         "style": 410,
+         "children": [
+          {
+           "type": "box",
+           "style": 147,
+           "children": [
+            {
+             "type": "box",
+             "style": 146,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a4d8c6d45a8a8ba5.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 265,
+           "text": "Tất cả",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 411,
+         "action": {
+          "name": "Conversation filter / Chưa đọc",
+          "label": "Chưa đọc"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 265,
+           "text": "Chưa đọc",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 412,
+         "action": {
+          "name": "Conversation filter / Đang mua",
+          "label": "Đang mua"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 265,
+           "text": "Đang mua",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 411,
+         "action": {
+          "name": "Conversation filter / Đang bán",
+          "label": "Đang bán"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 265,
+           "text": "Đang bán",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 422,
+       "action": {
+        "name": "Conversation / CV01",
+        "label": "Nguyễn Minh Anh Laptop Dell Inspiron 15 Bạn ơi, laptop vẫn còn nha. 10:30 2"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 417,
+         "children": [
+          {
+           "type": "text",
+           "style": 414,
+           "text": "Nguyễn Minh Anh"
+          },
+          {
+           "type": "text",
+           "style": 415,
+           "text": "Laptop Dell Inspiron 15",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 416,
+           "text": "Bạn ơi, laptop vẫn còn nha.",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 421,
+         "children": [
+          {
+           "type": "text",
+           "style": 418,
+           "text": "10:30"
+          },
+          {
+           "type": "box",
+           "style": 420,
+           "children": [
+            {
+             "type": "text",
+             "style": 419,
+             "text": "2"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 422,
+       "action": {
+        "name": "Conversation / CV02",
+        "label": "Trần Khánh Linh Máy tính Casio FX-570VN Plus Máy vẫn hoạt động bình thường chứ bạn? 0"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 417,
+         "children": [
+          {
+           "type": "text",
+           "style": 414,
+           "text": "Trần Khánh Linh"
+          },
+          {
+           "type": "text",
+           "style": 415,
+           "text": "Máy tính Casio FX-570VN Plus",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 416,
+           "text": "Máy vẫn hoạt động bình thường chứ bạn?",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 421,
+         "children": [
+          {
+           "type": "text",
+           "style": 418,
+           "text": "09:48"
+          },
+          {
+           "type": "box",
+           "style": 420,
+           "children": [
+            {
+             "type": "text",
+             "style": 419,
+             "text": "1"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 422,
+       "action": {
+        "name": "Conversation / CV03",
+        "label": "Nguyễn Minh Anh Tai nghe Bluetooth Bạn lấy 170.000đ được không? Hôm qua"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 417,
+         "children": [
+          {
+           "type": "text",
+           "style": 423,
+           "text": "Nguyễn Minh Anh"
+          },
+          {
+           "type": "text",
+           "style": 415,
+           "text": "Tai nghe Bluetooth",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 424,
+           "text": "Bạn lấy 170.000đ được không?",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 421,
+         "children": [
+          {
+           "type": "text",
+           "style": 418,
+           "text": "Hôm qua"
+          },
+          {
+           "type": "box",
+           "style": 426,
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 182,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 422,
+       "action": {
+        "name": "Conversation / CV04",
+        "label": "Lê Minh Khang Máy tính Casio FX-570VN Plus Đã gửi một hình ảnh Hôm qua"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 417,
+         "children": [
+          {
+           "type": "text",
+           "style": 423,
+           "text": "Lê Minh Khang"
+          },
+          {
+           "type": "text",
+           "style": 415,
+           "text": "Máy tính Casio FX-570VN Plus",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 424,
+           "text": "Đã gửi một hình ảnh",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 421,
+         "children": [
+          {
+           "type": "text",
+           "style": 418,
+           "text": "Hôm qua"
+          },
+          {
+           "type": "box",
+           "style": 426,
+           "children": [
+            {
+             "type": "image",
+             "style": 314,
+             "asset": "e7f8bb915f4c0ea5.png",
+             "fit": "contain"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 422,
+       "action": {
+        "name": "Conversation / CV05",
+        "label": "Phạm Hoài Thu Máy tính Casio FX-570VN Plus Chiều mai gặp ở cổng VKU nha. Thứ Ba"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 417,
+         "children": [
+          {
+           "type": "text",
+           "style": 423,
+           "text": "Phạm Hoài Thu"
+          },
+          {
+           "type": "text",
+           "style": 415,
+           "text": "Máy tính Casio FX-570VN Plus",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 424,
+           "text": "Chiều mai gặp ở cổng VKU nha.",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 421,
+         "children": [
+          {
+           "type": "text",
+           "style": 418,
+           "text": "Thứ Ba"
+          },
+          {
+           "type": "box",
+           "style": 426,
+           "children": [
+            {
+             "type": "image",
+             "style": 314,
+             "asset": "e7f8bb915f4c0ea5.png",
+             "fit": "contain"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 422,
+       "action": {
+        "name": "Conversation / CV06",
+        "label": "Nguyễn Minh Anh Bàn phím cơ Mình bán bàn phím rồi bạn ơi. Thứ Hai"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 417,
+         "children": [
+          {
+           "type": "text",
+           "style": 423,
+           "text": "Nguyễn Minh Anh"
+          },
+          {
+           "type": "text",
+           "style": 415,
+           "text": "Bàn phím cơ",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 424,
+           "text": "Mình bán bàn phím rồi bạn ơi.",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 421,
+         "children": [
+          {
+           "type": "text",
+           "style": 418,
+           "text": "Thứ Hai"
+          },
+          {
+           "type": "box",
+           "style": 426,
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 188,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 198,
+     "children": [
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Home",
+        "label": "Trang chủ",
+        "link": 1683
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e39efabdd8b32f59.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Trang chủ",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Favorites",
+        "label": "Yêu thích"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "135cbabf7b96c96a.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Yêu thích",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Create Listing",
+        "label": "Đăng bán"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 197,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e129c1e3aa1e3b75.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Đăng bán",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Messages",
+        "label": "Tin nhắn 2"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 193,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "103268d1f41085e3.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 194,
+         "text": "Tin nhắn",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 387,
+         "children": [
+          {
+           "type": "text",
+           "style": 386,
+           "text": "2",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Profile",
+        "label": "Cá nhân"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9ed25a66d2bfb814.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Cá nhân",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

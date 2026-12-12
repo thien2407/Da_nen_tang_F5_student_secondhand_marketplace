@@ -1,0 +1,102 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 871,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 869
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 870,
+       "text": "Chi tiết thao tác"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 264,
+     "text": "Laptop Dell Inspiron 15"
+    },
+    {
+     "type": "text",
+     "style": 286,
+     "text": "Thêm vào yêu thích"
+    },
+    {
+     "type": "text",
+     "style": 286,
+     "text": "Thao tác thuộc tài khoản hiện tại."
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Thử lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Thử lại",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 322,
+     "action": {
+      "name": "",
+      "label": "Hủy thay đổi"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Hủy thay đổi",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

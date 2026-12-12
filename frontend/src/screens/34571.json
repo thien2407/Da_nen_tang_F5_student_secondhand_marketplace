@@ -1,0 +1,65 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 874,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 873,
+     "children": [
+      {
+       "type": "box",
+       "style": 792
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 745,
+     "text": "Thông báo quản trị"
+    },
+    {
+     "type": "text",
+     "style": 84,
+     "text": "R001 có báo cáo cần xem xét."
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Xem báo cáo"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Xem báo cáo",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 285,
+     "action": {
+      "name": "",
+      "label": "Đóng"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 67,
+       "text": "Đóng",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

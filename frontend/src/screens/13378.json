@@ -1,0 +1,104 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 531,
+     "children": [
+      {
+       "type": "text",
+       "style": 857,
+       "text": "Quyền truy cập máy ảnh"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 293,
+     "text": "Cho phép camera để chụp và gửi ảnh sản phẩm."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Tiếp tục với ảnh mẫu"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Tiếp tục với ảnh mẫu",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "",
+      "label": "Từ chối"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Từ chối",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 308,
+     "action": {
+      "name": "",
+      "label": "Để sau"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Để sau",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

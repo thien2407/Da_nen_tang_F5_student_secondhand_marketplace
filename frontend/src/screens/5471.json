@@ -1,0 +1,55 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 344,
+     "text": "Khu vực giao dịch"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Chọn khu vực gặp mặt người mua."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Đà Nẵng",
+       "singleLine": true
+      }
+     ],
+     "action": {
+      "name": "Button",
+      "label": "Đà Nẵng"
+     }
+    },
+    {
+     "type": "box",
+     "style": 308,
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Hủy",
+       "singleLine": true
+      }
+     ],
+     "action": {
+      "name": "Button",
+      "label": "Hủy"
+     }
+    }
+   ]
+  }
+ ]
+}

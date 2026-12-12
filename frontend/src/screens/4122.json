@@ -1,0 +1,165 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 107,
+   "children": [
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Leading / Tap target",
+      "label": "",
+      "link": 1790
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "action": {
+        "name": "Icon / arrow_back",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "4f8c9e7d7d34a0d2.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Kết quả nhận diện"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "box",
+       "style": 328,
+       "children": [
+        {
+         "type": "image",
+         "style": 314,
+         "asset": "e7f8bb915f4c0ea5.png",
+         "fit": "contain"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 326,
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "12e7df55a18ae5f8.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 325,
+         "text": "Đã phân tích hình ảnh"
+        },
+        {
+         "type": "text",
+         "style": 191,
+         "text": "Đồ dùng học tập"
+        },
+        {
+         "type": "text",
+         "style": 241,
+         "text": "AI gợi ý · Hãy xác nhận trước khi đăng."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 81,
+       "action": {
+        "name": "",
+        "label": "Về biểu mẫu"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 15,
+         "text": "Về biểu mẫu",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 327,
+   "children": [
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Sử dụng danh mục này"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Sử dụng danh mục này",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 322,
+     "action": {
+      "name": "",
+      "label": "Chọn danh mục khác"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Chọn danh mục khác",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

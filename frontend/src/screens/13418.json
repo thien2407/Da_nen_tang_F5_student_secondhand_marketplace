@@ -1,0 +1,233 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 337,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 329
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 856,
+       "text": "Báo cáo người dùng"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 286,
+     "text": "Chọn một lý do để gửi báo cáo."
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Reason / Có dấu hiệu lừa đảo",
+      "label": "Có dấu hiệu lừa đảo"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 858,
+       "text": "Có dấu hiệu lừa đảo"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Reason / Tin nhắn spam",
+      "label": "Tin nhắn spam"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 858,
+       "text": "Tin nhắn spam"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Reason / Nội dung không phù hợp",
+      "label": "Nội dung không phù hợp"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 858,
+       "text": "Nội dung không phù hợp"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Reason / Quấy rối hoặc xúc phạm",
+      "label": "Quấy rối hoặc xúc phạm"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 858,
+       "text": "Quấy rối hoặc xúc phạm"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Reason / Yêu cầu chuyển tiền đáng ngờ",
+      "label": "Yêu cầu chuyển tiền đáng ngờ"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 858,
+       "text": "Yêu cầu chuyển tiền đáng ngờ"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Reason / Lý do khác",
+      "label": "Lý do khác"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 858,
+       "text": "Lý do khác"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 861,
+     "children": [
+      {
+       "type": "text",
+       "style": 860,
+       "text": "Mô tả bổ sung (tùy chọn)"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 288,
+     "children": [
+      {
+       "type": "text",
+       "style": 287,
+       "text": "Gửi báo cáo",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,391 @@
+{
+ "type": "box",
+ "style": 796,
+ "children": [
+  {
+   "type": "box",
+   "style": 791,
+   "children": [
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Chọn trường học"
+    },
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Button / Close",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "5a864b70593f183e.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 792
+  },
+  {
+   "type": "box",
+   "style": 150,
+   "action": {
+    "name": "Search / School",
+    "label": "Tìm trường học"
+   },
+   "children": [
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Action / Search",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "a1106c635ad1ed04.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 87,
+     "text": "Tìm trường học"
+    },
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Action / Clear",
+      "label": "",
+      "link": 1790
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "5a864b70593f183e.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 798,
+   "children": [
+    {
+     "type": "box",
+     "style": 282,
+     "action": {
+      "name": "School / All results",
+      "label": "Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn Trường Đại học Bách kho"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 229",
+        "label": "Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 231",
+        "label": "Trường Đại học Bách khoa – Đại học Đà Nẵng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học Bách khoa – Đại học Đà Nẵng"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 233",
+        "label": "Trường Đại học Kinh tế – Đại học Đà Nẵng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học Kinh tế – Đại học Đà Nẵng"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 235",
+        "label": "Trường Đại học Sư phạm – Đại học Đà Nẵng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học Sư phạm – Đại học Đà Nẵng"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 237",
+        "label": "Trường Đại học Ngoại ngữ – Đại học Đà Nẵng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học Ngoại ngữ – Đại học Đà Nẵng"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 239",
+        "label": "Trường Đại học Duy Tân"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học Duy Tân"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 241",
+        "label": "Trường Đại học FPT"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường Đại học FPT"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 797,
+       "action": {
+        "name": "School / Option 243",
+        "label": "Trường khác",
+        "link": 319
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "56ee61d578f50ee7.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 621,
+         "text": "Trường khác"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

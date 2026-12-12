@@ -1,0 +1,111 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 672,
+     "text": "Không có kết nối"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 671,
+     "children": [
+      {
+       "type": "box",
+       "style": 656,
+       "children": [
+        {
+         "type": "box",
+         "style": 662,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "614ec72dacaf9e1d.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 613,
+           "text": "Chưa có dữ liệu ngoại tuyến"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 300,
+         "text": "Kết nối Internet để tải dữ liệu cho tài khoản của bạn."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "",
+        "label": "Kiểm tra lại"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Kiểm tra lại",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,357 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 586,
+     "text": "Chỉnh sửa hồ sơ"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "box",
+       "style": 618,
+       "children": [
+        {
+         "type": "box",
+         "style": 617,
+         "action": {
+          "name": "Draft avatar",
+          "label": "",
+          "link": 27420
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 616,
+           "children": [
+            {
+             "type": "box",
+             "style": 7,
+             "children": [
+              {
+               "type": "box",
+               "style": 6,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "bf30c5ad4927885e.svg"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 308,
+         "action": {
+          "name": "",
+          "label": "Thay đổi ảnh đại diện"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Thay đổi ảnh đại diện",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 97,
+       "action": {
+        "name": "Field / Họ và tên *",
+        "label": "Họ và tên * Nguyễn Minh Anh Tối đa 60 ký tự"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 86,
+         "text": "Họ và tên *",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 108,
+         "children": [
+          {
+           "type": "text",
+           "style": 346,
+           "text": "Nguyễn Minh Anh"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 11,
+         "text": "Tối đa 60 ký tự",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 97,
+       "children": [
+        {
+         "type": "text",
+         "style": 86,
+         "text": "Email",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 108,
+         "children": [
+          {
+           "type": "text",
+           "style": 346,
+           "text": "minhanh@vku.udn.vn"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 11,
+         "text": "Chỉ đọc · Đã xác minh email",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 97,
+       "action": {
+        "name": "Field / Số điện thoại",
+        "label": "Số điện thoại  Không bắt buộc · Chỉ bạn thấy"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 86,
+         "text": "Số điện thoại",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 108,
+         "children": [
+          {
+           "type": "text",
+           "style": 346,
+           "text": ""
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 11,
+         "text": "Không bắt buộc · Chỉ bạn thấy",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 97,
+       "action": {
+        "name": "Field / Trường đại học",
+        "label": "Trường đại học Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn Chọn trư",
+        "link": 29321
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 86,
+         "text": "Trường đại học",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 108,
+         "children": [
+          {
+           "type": "text",
+           "style": 346,
+           "text": "Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 11,
+         "text": "Chọn trường học",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 97,
+       "action": {
+        "name": "Field / Khoa hoặc ngành học",
+        "label": "Khoa hoặc ngành học Khoa Khoa học máy tính Không bắt buộc"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 86,
+         "text": "Khoa hoặc ngành học",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 108,
+         "children": [
+          {
+           "type": "text",
+           "style": 346,
+           "text": "Khoa Khoa học máy tính"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 11,
+         "text": "Không bắt buộc",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 97,
+       "action": {
+        "name": "Field / Khu vực",
+        "label": "Khu vực Đà Nẵng Chọn khu vực",
+        "link": 29348
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 86,
+         "text": "Khu vực",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 108,
+         "children": [
+          {
+           "type": "text",
+           "style": 346,
+           "text": "Đà Nẵng"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 11,
+         "text": "Chọn khu vực",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 522,
+       "action": {
+        "name": "Biography field",
+        "label": "Giới thiệu bản thân Mình là sinh viên VKU, thường xuyên trao đổi giáo trình và đồ dùn"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 299,
+         "text": "Giới thiệu bản thân"
+        },
+        {
+         "type": "text",
+         "style": 610,
+         "text": "Mình là sinh viên VKU, thường xuyên trao đổi giáo trình và đồ dùng học tập."
+        },
+        {
+         "type": "text",
+         "style": 206,
+         "text": "75/300 · Có thể xuất hiện trên hồ sơ công khai"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 313,
+   "children": [
+    {
+     "type": "box",
+     "style": 620,
+     "children": [
+      {
+       "type": "box",
+       "style": 619,
+       "children": [
+        {
+         "type": "text",
+         "style": 287,
+         "text": "Lưu thay đổi",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

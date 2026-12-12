@@ -1,0 +1,792 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 746,
+   "children": [
+    {
+     "type": "text",
+     "style": 745,
+     "text": "Quản lý danh mục"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 738,
+   "children": [
+    {
+     "type": "box",
+     "style": 737,
+     "children": [
+      {
+       "type": "box",
+       "style": 749,
+       "children": [
+        {
+         "type": "text",
+         "style": 747,
+         "text": "Danh mục sản phẩm"
+        },
+        {
+         "type": "text",
+         "style": 748,
+         "text": "9 đang sử dụng"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "",
+        "label": "Thêm danh mục"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Thêm danh mục",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 150,
+       "action": {
+        "name": "Search Bar → K08search",
+        "label": "Tìm danh mục"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Search",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a1106c635ad1ed04.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 87,
+         "text": "Tìm danh mục"
+        },
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Clear",
+          "label": "",
+          "link": 1860
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "rail",
+       "style": 45,
+       "children": [
+        {
+         "type": "box",
+         "style": 787,
+         "children": [
+          {
+           "type": "box",
+           "style": 752,
+           "children": [
+            {
+             "type": "text",
+             "style": 751,
+             "text": "Tất cả",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 781,
+           "action": {
+            "name": "Filter Chip → K08active",
+            "label": "Đang sử dụng"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 753,
+             "text": "Đang sử dụng",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 782,
+           "action": {
+            "name": "Filter Chip → K08inactive",
+            "label": "Ngừng sử dụng"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 753,
+             "text": "Ngừng sử dụng",
+             "singleLine": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Sách và giáo trình CAT01 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Sách và giáo trình"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT01"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Đồ điện tử CAT02 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Đồ điện tử"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT02"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Đồ dùng học tập CAT03 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Đồ dùng học tập"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT03"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Thời trang CAT04 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Thời trang"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT04"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Nội thất phòng trọ CAT05 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Nội thất phòng trọ"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT05"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Đồ gia dụng CAT06 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Đồ gia dụng"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT06"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Phương tiện đi lại CAT07 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Phương tiện đi lại"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT07"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Thể thao và giải trí CAT08 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Thể thao và giải trí"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT08"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K-O25",
+        "label": "Khác CAT09 Đang sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Khác"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "CAT09"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đang sử dụng",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 788,
+       "children": [
+        {
+         "type": "text",
+         "style": 747,
+         "text": "Danh mục và AI"
+        },
+        {
+         "type": "text",
+         "style": 748,
+         "text": "Danh mục mới có thể chọn thủ công. AI chỉ đề xuất các danh mục đã có ánh xạ."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 743,
+     "children": [
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "63ed913640a40bcc.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Tổng quan",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "dbe07274acc42e9e.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Người dùng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "58c1a1cbaa1e9029.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Tin đăng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 742,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3317b17df44349ea.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 707,
+           "text": "5",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Báo cáo",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 739,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "524f09dcf121f3f9.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 707,
+         "text": "Danh mục",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

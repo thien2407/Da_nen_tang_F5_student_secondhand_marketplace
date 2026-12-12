@@ -1,0 +1,903 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 359,
+     "children": [
+      {
+       "type": "box",
+       "style": 111,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "fba03f36c938c31d.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 586,
+     "text": "Cá nhân"
+    },
+    {
+     "type": "box",
+     "style": 409,
+     "action": {
+      "name": "Settings",
+      "label": "",
+      "link": 27879
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "2d770aba1ecebdab.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "box",
+       "style": 593,
+       "action": {
+        "name": "Profile header",
+        "label": "Nguyễn Minh Anh VKU · Đà Nẵng Tham gia tháng 9/2026"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 588,
+         "action": {
+          "name": "Profile avatar",
+          "label": "",
+          "link": 26996
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 587,
+           "children": [
+            {
+             "type": "box",
+             "style": 7,
+             "children": [
+              {
+               "type": "box",
+               "style": 6,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "bf30c5ad4927885e.svg"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 592,
+         "action": {
+          "name": "Profile identity",
+          "label": "Nguyễn Minh Anh VKU · Đà Nẵng Tham gia tháng 9/2026",
+          "link": 26996
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 589,
+           "text": "Nguyễn Minh Anh"
+          },
+          {
+           "type": "text",
+           "style": 590,
+           "text": "VKU · Đà Nẵng"
+          },
+          {
+           "type": "text",
+           "style": 591,
+           "text": "Tham gia tháng 9/2026"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 331,
+         "action": {
+          "name": "Edit profile",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 315,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "5e7f29f662d7ccc0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 597,
+       "children": [
+        {
+         "type": "box",
+         "style": 596,
+         "children": [
+          {
+           "type": "text",
+           "style": 594,
+           "text": "4"
+          },
+          {
+           "type": "text",
+           "style": 595,
+           "text": "Đang bán"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 596,
+         "children": [
+          {
+           "type": "text",
+           "style": 594,
+           "text": "2"
+          },
+          {
+           "type": "text",
+           "style": 595,
+           "text": "Đã bán"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 596,
+         "children": [
+          {
+           "type": "text",
+           "style": 594,
+           "text": "6 sản phẩm"
+          },
+          {
+           "type": "text",
+           "style": 595,
+           "text": "Yêu thích"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "Tài khoản của tôi"
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Thông tin cá nhân",
+        "label": "Thông tin cá nhân Thông tin tài khoản và hồ sơ. ›",
+        "link": 26996
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "fba03f36c938c31d.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Thông tin cá nhân"
+          },
+          {
+           "type": "text",
+           "style": 599,
+           "text": "Thông tin tài khoản và hồ sơ."
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Quản lý tin đăng",
+        "label": "Quản lý tin đăng ›",
+        "link": 13720
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "ece3c0c1d1fdbfe2.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Quản lý tin đăng"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Sản phẩm yêu thích",
+        "label": "Sản phẩm yêu thích ›",
+        "link": 9734
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "33272561e5ccc973.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Sản phẩm yêu thích"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Sản phẩm đã xem",
+        "label": "Sản phẩm đã xem Xem lại lịch sử đã lưu. ›",
+        "link": 27746
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "084a06a4d01bd9a2.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Sản phẩm đã xem"
+          },
+          {
+           "type": "text",
+           "style": 599,
+           "text": "Xem lại lịch sử đã lưu."
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "a6ba771071969e17.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Hồ sơ công khai"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "Cài đặt và hỗ trợ"
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Cài đặt",
+        "label": "Cài đặt ›",
+        "link": 27879
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "2d770aba1ecebdab.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Cài đặt"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Cài đặt thông báo",
+        "label": "Cài đặt thông báo ›"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "3a10ea241ab717a2.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Cài đặt thông báo"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Bảo mật tài khoản",
+        "label": "Bảo mật tài khoản ›",
+        "link": 27525
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 603,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "799c82da9236ffd1.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Bảo mật tài khoản"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Trợ giúp và hỗ trợ",
+        "label": "Trợ giúp và hỗ trợ ›",
+        "link": 28229
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "972dca3c6f59d0a8.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Trợ giúp và hỗ trợ"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Đăng xuất",
+        "label": "Đăng xuất ›"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "25bcf8668b126eaa.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 604,
+           "text": "Đăng xuất"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 139,
+       "text": "Chợ Sinh Viên v1.0.0 · Bản minh họa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 198,
+     "children": [
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Home",
+        "label": "Trang chủ",
+        "link": 1683
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e39efabdd8b32f59.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Trang chủ",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Favorites",
+        "label": "Yêu thích"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "135cbabf7b96c96a.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Yêu thích",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Create Listing",
+        "label": "Đăng bán"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 197,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e129c1e3aa1e3b75.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Đăng bán",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Messages",
+        "label": "Tin nhắn 2"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3db9c3bdbc5d0968.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Tin nhắn",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 387,
+         "children": [
+          {
+           "type": "text",
+           "style": 386,
+           "text": "2",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Profile",
+        "label": "Cá nhân"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 193,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "f98ea5a257d80a37.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 194,
+         "text": "Cá nhân",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

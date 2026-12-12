@@ -1,0 +1,435 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 107,
+   "children": [
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Leading / Tap target",
+      "label": "",
+      "link": 75
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "action": {
+        "name": "Icon / arrow_back",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "4f8c9e7d7d34a0d2.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Đặt lại mật khẩu"
+    },
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Trailing / Tap target",
+      "label": "",
+      "link": 1790
+     }
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 85,
+       "children": [
+        {
+         "type": "text",
+         "style": 82,
+         "text": "CHỢ SINH VIÊN",
+         "singleLine": true
+        },
+        {
+         "type": "text",
+         "style": 83,
+         "text": "Đặt lại mật khẩu"
+        },
+        {
+         "type": "text",
+         "style": 84,
+         "text": "Tạo mật khẩu mới để bảo vệ tài khoản của bạn."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 105,
+       "children": [
+        {
+         "type": "box",
+         "style": 131,
+         "children": [
+          {
+           "type": "box",
+           "style": 122,
+           "children": [
+            {
+             "type": "box",
+             "style": 6,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3eec6154a6e6eec9.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 98,
+         "children": [
+          {
+           "type": "box",
+           "style": 97,
+           "children": [
+            {
+             "type": "text",
+             "style": 86,
+             "text": "Mật khẩu mới *",
+             "singleLine": true
+            },
+            {
+             "type": "box",
+             "style": 110,
+             "action": {
+              "name": "Password / Container",
+              "label": "Nhập mật khẩu"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 93,
+               "text": "Nhập mật khẩu"
+              },
+              {
+               "type": "box",
+               "style": 95,
+               "action": {
+                "name": "Action / Toggle visibility",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 94,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 90,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "c1f86557a792bcca.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 11,
+             "text": "Ít nhất 8 ký tự",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 91,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9ceda4171953cde0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 116,
+         "children": [
+          {
+           "type": "box",
+           "style": 115,
+           "children": [
+            {
+             "type": "box",
+             "style": 114,
+             "children": [
+              {
+               "type": "box",
+               "style": 112,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 111,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "6e8329e5acfebde9.svg"
+                  }
+                 ]
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "style": 113,
+               "text": "Ít nhất 8 ký tự"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 115,
+           "children": [
+            {
+             "type": "box",
+             "style": 112,
+             "children": [
+              {
+               "type": "box",
+               "style": 111,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "6e8329e5acfebde9.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 113,
+             "text": "Có chữ cái viết hoa"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 115,
+           "children": [
+            {
+             "type": "box",
+             "style": 112,
+             "children": [
+              {
+               "type": "box",
+               "style": 111,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "6e8329e5acfebde9.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 113,
+             "text": "Có chữ cái viết thường"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 115,
+           "children": [
+            {
+             "type": "box",
+             "style": 112,
+             "children": [
+              {
+               "type": "box",
+               "style": 111,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "6e8329e5acfebde9.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 113,
+             "text": "Có ít nhất một chữ số"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 98,
+         "children": [
+          {
+           "type": "box",
+           "style": 97,
+           "children": [
+            {
+             "type": "text",
+             "style": 86,
+             "text": "Xác nhận mật khẩu mới *",
+             "singleLine": true
+            },
+            {
+             "type": "box",
+             "style": 110,
+             "action": {
+              "name": "Password / Container",
+              "label": "Nhập mật khẩu"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 93,
+               "text": "Nhập mật khẩu"
+              },
+              {
+               "type": "box",
+               "style": 95,
+               "action": {
+                "name": "Action / Toggle visibility",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 94,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 90,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "c1f86557a792bcca.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 11,
+             "text": "Ít nhất 8 ký tự",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 91,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9ceda4171953cde0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 44,
+         "action": {
+          "name": "Button / Update password",
+          "label": "Cập nhật mật khẩu"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 43,
+           "text": "Cập nhật mật khẩu",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 132,
+         "action": {
+          "name": "Hotspot / Fill confirmation sample",
+          "label": ""
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

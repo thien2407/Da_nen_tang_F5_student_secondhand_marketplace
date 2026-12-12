@@ -1,0 +1,349 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 586,
+     "text": "Trợ giúp và hỗ trợ"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "box",
+       "style": 475,
+       "children": [
+        {
+         "type": "box",
+         "style": 614,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "972dca3c6f59d0a8.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 613,
+           "text": "Chợ Sinh Viên có thể giúp gì cho bạn?"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 300,
+         "text": "Tìm hướng dẫn mua bán và sử dụng ứng dụng."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 150,
+       "action": {
+        "name": "Input/Search Bar",
+        "label": "Bạn cần hỗ trợ vấn đề gì?"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Search",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a1106c635ad1ed04.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 87,
+         "text": "Bạn cần hỗ trợ vấn đề gì?"
+        },
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Clear",
+          "label": "",
+          "link": 1860
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Tài khoản và đăng nhập  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Tài khoản và đăng nhập  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Đăng bán sản phẩm  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Đăng bán sản phẩm  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Tìm kiếm và yêu thích  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Tìm kiếm và yêu thích  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Tin nhắn và trao đổi  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Tin nhắn và trao đổi  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Mua bán an toàn  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Mua bán an toàn  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "AI nhận diện sản phẩm  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "AI nhận diện sản phẩm  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Dữ liệu ngoại tuyến  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Dữ liệu ngoại tuyến  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 654,
+       "children": [
+        {
+         "type": "box",
+         "style": 653,
+         "action": {
+          "name": "",
+          "label": "Báo cáo vi phạm  ›"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 652,
+           "text": "Báo cáo vi phạm  ›"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 322,
+       "action": {
+        "name": "",
+        "label": "Xem hướng dẫn mua bán an toàn"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 15,
+         "text": "Xem hướng dẫn mua bán an toàn",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

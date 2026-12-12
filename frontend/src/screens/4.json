@@ -1,0 +1,92 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 4,
+       "children": [
+        {
+         "type": "box",
+         "style": 1,
+         "children": [
+          {
+           "type": "text",
+           "style": 0,
+           "text": "CHỢ"
+          },
+          {
+           "type": "text",
+           "style": 0,
+           "text": "SINH VIÊN"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 2,
+         "text": "Chợ Sinh Viên",
+         "singleLine": true
+        },
+        {
+         "type": "text",
+         "style": 3,
+         "text": "Mua thông minh – Sống tiết kiệm."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 10,
+       "children": [
+        {
+         "type": "box",
+         "style": 9,
+         "children": [
+          {
+           "type": "box",
+           "style": 7,
+           "children": [
+            {
+             "type": "box",
+             "style": 6,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "d53b2f0f3dce771e.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 8,
+           "text": "Đang tải...",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 11,
+       "text": "Version 1.0",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

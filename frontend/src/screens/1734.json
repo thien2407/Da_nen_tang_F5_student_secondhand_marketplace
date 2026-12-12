@@ -1,0 +1,576 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 107,
+   "children": [
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Leading / Tap target",
+      "label": "",
+      "link": 1683
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "action": {
+        "name": "Icon / arrow_back",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "4f8c9e7d7d34a0d2.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Danh mục sản phẩm"
+    },
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Trailing / Tap target",
+      "label": "",
+      "link": 1790
+     }
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 164,
+       "action": {
+        "name": "Categories / All",
+        "label": "Sách và giáo trình Đồ điện tử Đồ dùng học tập Thời trang Nội thất phòng trọ Đồ gia dụ"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_0",
+          "label": "Sách và giáo trình",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "d97c45e6b6f1ee30.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Sách và"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "giáo trình"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_1",
+          "label": "Đồ điện tử",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "0e14afa371b361cd.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Đồ điện tử"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_2",
+          "label": "Đồ dùng học tập",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "10c73db222ffaf9a.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Đồ dùng"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "học tập"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_3",
+          "label": "Thời trang",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "c8ed44b81a98f784.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Thời trang"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_4",
+          "label": "Nội thất phòng trọ",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "87c2644027fd2a92.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Nội thất"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "phòng trọ"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_5",
+          "label": "Đồ gia dụng",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "bfa94fd24603dc13.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Đồ gia dụng"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_6",
+          "label": "Phương tiện đi lại",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "4995501c9279a692.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Phương tiện"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "đi lại"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_7",
+          "label": "Thể thao và giải trí",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "8dad3532e4919c4b.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Thể thao và"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "giải trí"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 200,
+         "action": {
+          "name": "category_8",
+          "label": "Khác",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "8fd0d5e817208aed.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Khác"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,799 @@
+{
+ "type": "box",
+ "style": 826,
+ "children": [
+  {
+   "type": "box",
+   "style": 792
+  },
+  {
+   "type": "box",
+   "style": 120,
+   "children": [
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Bộ lọc"
+    },
+    {
+     "type": "box",
+     "style": 144,
+     "action": {
+      "name": "btn_Close",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "5a864b70593f183e.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 809,
+     "action": {
+      "name": "",
+      "label": "Đặt lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Đặt lại",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 822,
+   "children": [
+    {
+     "type": "box",
+     "style": 821,
+     "children": [
+      {
+       "type": "text",
+       "style": 283,
+       "text": "Danh mục",
+       "singleLine": true
+      },
+      {
+       "type": "box",
+       "style": 811,
+       "action": {
+        "name": "",
+        "label": "Tất cả Sách và giáo trình Đồ điện tử Đồ dùng học tập Thời trang Nội thất phòng trọ Đồ"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_0",
+          "label": "Tất cả"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 651,
+             "children": [
+              {
+               "type": "box",
+               "style": 650
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Tất cả"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_1",
+          "label": "Sách và giáo trình"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Sách và giáo trình"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_2",
+          "label": "Đồ điện tử"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Đồ điện tử"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_3",
+          "label": "Đồ dùng học tập"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Đồ dùng học tập"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_4",
+          "label": "Thời trang"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Thời trang"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_5",
+          "label": "Nội thất phòng trọ"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Nội thất phòng trọ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_6",
+          "label": "Đồ gia dụng"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Đồ gia dụng"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_7",
+          "label": "Phương tiện đi lại"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Phương tiện đi lại"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_8",
+          "label": "Thể thao và giải trí"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Thể thao và giải trí"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_9",
+          "label": "Khác"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Khác"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 283,
+       "text": "Khoảng giá · VNĐ",
+       "singleLine": true
+      },
+      {
+       "type": "box",
+       "style": 815,
+       "action": {
+        "name": "Price / Fields",
+        "label": "Giá thấp nhất Không giới hạn Giá cao nhất Không giới hạn"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 814,
+         "action": {
+          "name": "btn_Minimum",
+          "label": "Giá thấp nhất Không giới hạn"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 812,
+           "text": "Giá thấp nhất"
+          },
+          {
+           "type": "text",
+           "style": 813,
+           "text": "Không giới hạn"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 814,
+         "action": {
+          "name": "btn_Maximum",
+          "label": "Giá cao nhất Không giới hạn"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 812,
+           "text": "Giá cao nhất"
+          },
+          {
+           "type": "text",
+           "style": 813,
+           "text": "Không giới hạn"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 117,
+       "action": {
+        "name": "Range Slider / Demo",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 816
+        },
+        {
+         "type": "box",
+         "style": 820,
+         "children": [
+          {
+           "type": "box",
+           "style": 817
+          },
+          {
+           "type": "box",
+           "style": 818
+          },
+          {
+           "type": "box",
+           "style": 819
+          },
+          {
+           "type": "box",
+           "style": 818
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 811,
+       "action": {
+        "name": "",
+        "label": "Tất cả Dưới 100.000đ 100.000đ – 500.000đ 500.000đ – 1.000.000đ 1.000.000đ – 5.000.000"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_0",
+          "label": "Tất cả"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 651,
+             "children": [
+              {
+               "type": "box",
+               "style": 650
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Tất cả"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_1",
+          "label": "Dưới 100.000đ"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Dưới 100.000đ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_2",
+          "label": "100.000đ – 500.000đ"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "100.000đ – 500.000đ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_3",
+          "label": "500.000đ – 1.000.000đ"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "500.000đ – 1.000.000đ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_4",
+          "label": "1.000.000đ – 5.000.000đ"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "1.000.000đ – 5.000.000đ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_5",
+          "label": "Trên 5.000.000đ"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Trên 5.000.000đ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 791,
+         "action": {
+          "name": "option_6",
+          "label": "Tùy chỉnh"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 100,
+           "children": [
+            {
+             "type": "box",
+             "style": 276
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 810,
+           "text": "Tùy chỉnh"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 283,
+       "text": "Tình trạng sản phẩm",
+       "singleLine": true
+      },
+      {
+       "type": "box",
+       "style": 791,
+       "action": {
+        "name": "condition_Mới",
+        "label": "Mới"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 100,
+         "children": [
+          {
+           "type": "box",
+           "style": 99
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 101,
+         "text": "Mới",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 791,
+       "action": {
+        "name": "condition_Còn như mới",
+        "label": "Còn như mới"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 100,
+         "children": [
+          {
+           "type": "box",
+           "style": 99
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 101,
+         "text": "Còn như mới",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 791,
+       "action": {
+        "name": "condition_Đã qua sử dụng",
+        "label": "Đã qua sử dụng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 100,
+         "children": [
+          {
+           "type": "box",
+           "style": 99
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 101,
+         "text": "Đã qua sử dụng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 283,
+       "text": "Khu vực",
+       "singleLine": true
+      },
+      {
+       "type": "box",
+       "style": 285,
+       "action": {
+        "name": "Button / Tất cả khu vực",
+        "label": "Tất cả khu vực",
+        "link": 1941
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Tất cả khu vực",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 283,
+       "text": "Trường học",
+       "singleLine": true
+      },
+      {
+       "type": "box",
+       "style": 285,
+       "action": {
+        "name": "Button / Tất cả trường",
+        "label": "Tất cả trường",
+        "link": 1958
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Tất cả trường",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 70,
+   "children": [
+    {
+     "type": "box",
+     "style": 823,
+     "action": {
+      "name": "",
+      "label": "Đặt lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 67,
+       "text": "Đặt lại",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 824,
+     "action": {
+      "name": "Button / Áp dụng",
+      "label": "Áp dụng"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Áp dụng",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

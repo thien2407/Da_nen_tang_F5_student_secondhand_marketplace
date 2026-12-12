@@ -1,0 +1,325 @@
+{
+ "type": "box",
+ "style": 263,
+ "children": [
+  {
+   "type": "scroll",
+   "style": 262,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 120,
+       "children": [
+        {
+         "type": "box",
+         "style": 144,
+         "action": {
+          "name": "btn_Close",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "7adf7edcd7b662ee.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 256,
+         "text": "1/4"
+        },
+        {
+         "type": "box",
+         "style": 144,
+         "action": {
+          "name": "btn_Zoom",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e624f11918f7d78d.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 105,
+       "action": {
+        "name": "Gallery / Media",
+        "label": "1/4"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 257,
+         "children": [
+          {
+           "type": "box",
+           "style": 216,
+           "children": [
+            {
+             "type": "box",
+             "style": 215,
+             "children": [
+              {
+               "type": "box",
+               "style": 214,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 179,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 120,
+         "children": [
+          {
+           "type": "box",
+           "style": 144,
+           "action": {
+            "name": "btn_PreviousImage",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 94,
+             "action": {
+              "name": "Icon / arrow_back",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 90,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "31cc1daf195ec993.svg"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 258,
+           "text": "1/4"
+          },
+          {
+           "type": "box",
+           "style": 144,
+           "action": {
+            "name": "btn_NextImage",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 220,
+             "children": [
+              {
+               "type": "box",
+               "style": 219,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 94,
+                 "action": {
+                  "name": "Icon / arrow_back",
+                  "label": ""
+                 },
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 90,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "31cc1daf195ec993.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 226,
+         "children": [
+          {
+           "type": "box",
+           "style": 260,
+           "action": {
+            "name": "thumb_1",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 168,
+             "children": [
+              {
+               "type": "image",
+               "style": 179,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 259,
+             "children": [
+              {
+               "type": "box",
+               "style": 112,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 111,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "d05908990a87778d.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 260,
+           "action": {
+            "name": "thumb_2",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 168,
+             "children": [
+              {
+               "type": "image",
+               "style": 223,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 260,
+           "action": {
+            "name": "thumb_3",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 168,
+             "children": [
+              {
+               "type": "image",
+               "style": 224,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 260,
+           "action": {
+            "name": "thumb_4",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 168,
+             "children": [
+              {
+               "type": "image",
+               "style": 225,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 261,
+       "text": "Nhấn ảnh hoặc nút phóng to để xem chi tiết"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

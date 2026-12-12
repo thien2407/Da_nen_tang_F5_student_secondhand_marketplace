@@ -1,0 +1,55 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 344,
+     "text": "Xóa ảnh này?"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Nếu xóa ảnh bìa, ảnh đầu tiên còn lại sẽ được dùng làm ảnh bìa."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Xóa ảnh"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Xóa ảnh",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "Close overlay",
+      "label": "Giữ ảnh"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Giữ ảnh",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,206 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 586,
+     "text": "Chính sách bảo mật"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "text",
+       "style": 83,
+       "text": "Chính sách bảo mật Chợ Sinh Viên"
+      },
+      {
+       "type": "text",
+       "style": 655,
+       "text": "Nội dung minh họa · Chờ nhóm dự án xác nhận"
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "1. Thông tin được thu thập"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Tài khoản, hồ sơ và nội dung bạn cung cấp có thể được sử dụng để vận hành ứng dụng."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "2. Mục đích sử dụng"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Dữ liệu hỗ trợ quản lý hồ sơ, tin đăng, thông báo và trao đổi."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "3. Hồ sơ công khai"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Tên hiển thị, ảnh đại diện và giới thiệu có thể xuất hiện trên hồ sơ công khai."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "4. Thông tin riêng tư"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Email và số điện thoại không hiển thị công khai mặc định."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "5. Ảnh sản phẩm"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Ảnh bạn chọn để đăng được dùng để minh họa tin đăng."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "6. Tin nhắn"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Nội dung trao đổi hỗ trợ cuộc trò chuyện giữa các bên liên quan."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "7. Dữ liệu trên thiết bị"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Dữ liệu cục bộ có thể hỗ trợ xem lại thông tin khi mất kết nối."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "8. AI nhận diện ảnh"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Gợi ý danh mục được minh họa trong prototype. Cách xử lý ảnh cần được xác nhận."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "9. Dịch vụ liên quan"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Nhóm dự án cần xác định nhà cung cấp và phạm vi dữ liệu được xử lý."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "10. Thời gian lưu trữ"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Thời hạn lưu từng loại dữ liệu cần được xác định trước khi phát hành."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "11. Quyền chỉnh sửa và xóa"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Bạn có thể cập nhật hồ sơ hoặc khởi tạo yêu cầu xóa tài khoản."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "12. Bảo mật"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Phương án bảo vệ dữ liệu sẽ được xác nhận theo triển khai thực tế."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "13. Thay đổi chính sách"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Phiên bản và cách thông báo thay đổi sẽ được bổ sung khi công bố."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "14. Liên hệ"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Kênh tiếp nhận câu hỏi về dữ liệu sẽ được bổ sung trước khi phát hành."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 337,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 329
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 856,
+       "text": "Tin nhắn chưa gửi"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 286,
+     "text": "Tin nhắn vẫn được giữ trong cuộc trò chuyện."
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Thử lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Thử lại",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 322,
+     "action": {
+      "name": "",
+      "label": "Chỉnh sửa"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Chỉnh sửa",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 81,
+     "action": {
+      "name": "",
+      "label": "Hủy"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Hủy",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

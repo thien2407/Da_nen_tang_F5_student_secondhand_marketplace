@@ -1,0 +1,895 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 213,
+   "children": [
+    {
+     "type": "box",
+     "style": 212,
+     "children": [
+      {
+       "type": "box",
+       "style": 95,
+       "action": {
+        "name": "Leading / Tap target",
+        "label": "",
+        "link": 1790
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "action": {
+          "name": "Icon / arrow_back",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "4f8c9e7d7d34a0d2.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 106,
+       "text": "Chi tiết sản phẩm"
+      },
+      {
+       "type": "box",
+       "style": 95,
+       "action": {
+        "name": "Trailing / Tap target",
+        "label": "",
+        "link": 1790
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "123b9d82f8077dca.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 144,
+     "action": {
+      "name": "btn_More",
+      "label": "",
+      "link": 2336
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "f3a96abbdace805f.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 249,
+       "children": [
+        {
+         "type": "box",
+         "style": 105,
+         "action": {
+          "name": "Product / Media",
+          "label": "1/4"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 217,
+           "children": [
+            {
+             "type": "box",
+             "style": 216,
+             "children": [
+              {
+               "type": "box",
+               "style": 215,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 214,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 179,
+                   "asset": "20e5639ece4cc98f.png"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 120,
+           "children": [
+            {
+             "type": "box",
+             "style": 144,
+             "action": {
+              "name": "btn_PreviousImage",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "action": {
+                "name": "Icon / arrow_back",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "4f8c9e7d7d34a0d2.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 218,
+             "text": "1/4"
+            },
+            {
+             "type": "box",
+             "style": 144,
+             "action": {
+              "name": "btn_NextImage",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 220,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 219,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 94,
+                   "action": {
+                    "name": "Icon / arrow_back",
+                    "label": ""
+                   },
+                   "children": [
+                    {
+                     "type": "box",
+                     "style": 90,
+                     "children": [
+                      {
+                       "type": "image",
+                       "style": 5,
+                       "asset": "4f8c9e7d7d34a0d2.svg"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 226,
+           "children": [
+            {
+             "type": "box",
+             "style": 222,
+             "action": {
+              "name": "thumb_1",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 179,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 221,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 112,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 111,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "c2140385182db908.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 222,
+             "action": {
+              "name": "thumb_2",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 223,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 222,
+             "action": {
+              "name": "thumb_3",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 224,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 222,
+             "action": {
+              "name": "thumb_4",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 225,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 83,
+         "text": "Laptop Dell Inspiron 15"
+        },
+        {
+         "type": "text",
+         "style": 227,
+         "text": "4.500.000đ"
+        },
+        {
+         "type": "box",
+         "style": 290
+        },
+        {
+         "type": "text",
+         "style": 2,
+         "text": "Thông tin sản phẩm",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 233,
+         "children": [
+          {
+           "type": "text",
+           "style": 231,
+           "text": "Danh mục"
+          },
+          {
+           "type": "text",
+           "style": 232,
+           "text": "Đồ điện tử"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 233,
+         "children": [
+          {
+           "type": "text",
+           "style": 231,
+           "text": "Tình trạng"
+          },
+          {
+           "type": "text",
+           "style": 232,
+           "text": "Đã qua sử dụng"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 233,
+         "children": [
+          {
+           "type": "text",
+           "style": 231,
+           "text": "Khu vực"
+          },
+          {
+           "type": "text",
+           "style": 232,
+           "text": "Liên Chiểu · Đà Nẵng"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 233,
+         "children": [
+          {
+           "type": "text",
+           "style": 231,
+           "text": "Trường học"
+          },
+          {
+           "type": "text",
+           "style": 232,
+           "text": "Đại học Bách khoa"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 233,
+         "children": [
+          {
+           "type": "text",
+           "style": 231,
+           "text": "Ngày đăng"
+          },
+          {
+           "type": "text",
+           "style": 232,
+           "text": "2 giờ trước"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 2,
+         "text": "Mô tả sản phẩm",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 105,
+         "children": [
+          {
+           "type": "text",
+           "style": 234,
+           "text": "Laptop Dell Inspiron 15 còn sử dụng tốt, phù hợp cho sinh viên học tập, làm đồ án và làm việc văn phòng."
+          },
+          {
+           "type": "box",
+           "style": 235,
+           "action": {
+            "name": "btn_ExpandDescription",
+            "label": "Xem thêm"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 15,
+             "text": "Xem thêm",
+             "singleLine": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 2,
+         "text": "Người bán",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 243,
+         "action": {
+          "name": "Product / Seller",
+          "label": "Nguyễn Minh Anh Sinh viên VKU · Đà Nẵng Tham gia tháng 9/2026 Xem trang cá nhân"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 240,
+           "children": [
+            {
+             "type": "box",
+             "style": 236,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "530b981b054566b0.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 239,
+             "children": [
+              {
+               "type": "text",
+               "style": 237,
+               "text": "Nguyễn Minh Anh"
+              },
+              {
+               "type": "text",
+               "style": 238,
+               "text": "Sinh viên VKU · Đà Nẵng"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 241,
+           "text": "Tham gia tháng 9/2026"
+          },
+          {
+           "type": "box",
+           "style": 242,
+           "action": {
+            "name": "btn_OpenSellerProfile",
+            "label": "Xem trang cá nhân"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 67,
+             "text": "Xem trang cá nhân",
+             "singleLine": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 247,
+         "children": [
+          {
+           "type": "box",
+           "style": 245,
+           "children": [
+            {
+             "type": "box",
+             "style": 94,
+             "children": [
+              {
+               "type": "box",
+               "style": 90,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "9f3bf74b73bfedb6.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 244,
+             "text": "Giao dịch an toàn"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 246,
+           "children": [
+            {
+             "type": "text",
+             "style": 8,
+             "text": "• Kiểm tra kỹ sản phẩm trước khi thanh toán."
+            },
+            {
+             "type": "text",
+             "style": 8,
+             "text": "• Ưu tiên gặp tại địa điểm công cộng."
+            },
+            {
+             "type": "text",
+             "style": 8,
+             "text": "• Không chia sẻ mật khẩu hoặc mã OTP."
+            },
+            {
+             "type": "text",
+             "style": 8,
+             "text": "• Cẩn trọng khi được yêu cầu chuyển tiền trước."
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 2,
+         "text": "Sản phẩm tương tự",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 164,
+         "action": {
+          "name": "Related / Grid",
+          "label": "Tai nghe Bluetooth 180.000đ VKU · Đà Nẵng Mới 30 phút trước Bàn phím cơ 320.000đ ĐH B"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 177,
+           "action": {
+            "name": "Product / P06",
+            "label": "Tai nghe Bluetooth 180.000đ VKU · Đà Nẵng Mới 30 phút trước"
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 171,
+             "children": [
+              {
+               "type": "box",
+               "style": 170,
+               "action": {
+                "name": "Product / Image placeholder",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 168,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 182,
+                   "asset": "20e5639ece4cc98f.png"
+                  }
+                 ]
+                },
+                {
+                 "type": "box",
+                 "style": 169,
+                 "action": {
+                  "name": "Action / Save product",
+                  "label": ""
+                 },
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 147,
+                   "children": [
+                    {
+                     "type": "box",
+                     "style": 146,
+                     "children": [
+                      {
+                       "type": "image",
+                       "style": 5,
+                       "asset": "a9aeb0e9d94afd23.svg"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 176,
+             "children": [
+              {
+               "type": "box",
+               "style": 172,
+               "action": {
+                "name": "",
+                "label": "Tai nghe Bluetooth"
+               },
+               "children": [
+                {
+                 "type": "text",
+                 "style": 101,
+                 "text": "Tai nghe Bluetooth"
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "style": 173,
+               "text": "180.000đ"
+              },
+              {
+               "type": "text",
+               "style": 174,
+               "text": "VKU · Đà Nẵng"
+              },
+              {
+               "type": "text",
+               "style": 175,
+               "text": "Mới"
+              },
+              {
+               "type": "text",
+               "style": 175,
+               "text": "30 phút trước"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 177,
+           "action": {
+            "name": "Product / P12",
+            "label": "Bàn phím cơ 320.000đ ĐH Bách khoa · Đà Nẵng Mới 1 ngày trước"
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 171,
+             "children": [
+              {
+               "type": "box",
+               "style": 170,
+               "action": {
+                "name": "Product / Image placeholder",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 168,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 188,
+                   "asset": "20e5639ece4cc98f.png"
+                  }
+                 ]
+                },
+                {
+                 "type": "box",
+                 "style": 169,
+                 "action": {
+                  "name": "Action / Save product",
+                  "label": ""
+                 },
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 147,
+                   "children": [
+                    {
+                     "type": "box",
+                     "style": 146,
+                     "children": [
+                      {
+                       "type": "image",
+                       "style": 5,
+                       "asset": "a9aeb0e9d94afd23.svg"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 176,
+             "children": [
+              {
+               "type": "box",
+               "style": 172,
+               "action": {
+                "name": "",
+                "label": "Bàn phím cơ"
+               },
+               "children": [
+                {
+                 "type": "text",
+                 "style": 101,
+                 "text": "Bàn phím cơ"
+                }
+               ]
+              },
+              {
+               "type": "text",
+               "style": 173,
+               "text": "320.000đ"
+              },
+              {
+               "type": "text",
+               "style": 174,
+               "text": "ĐH Bách khoa · Đà Nẵng"
+              },
+              {
+               "type": "text",
+               "style": 175,
+               "text": "Mới"
+              },
+              {
+               "type": "text",
+               "style": 175,
+               "text": "1 ngày trước"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 255,
+   "children": [
+    {
+     "type": "box",
+     "style": 254,
+     "children": [
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "btn_Similar",
+        "label": "Xem sản phẩm tương tự"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Xem sản phẩm tương tự",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

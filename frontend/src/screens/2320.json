@@ -1,0 +1,136 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 213,
+   "children": [
+    {
+     "type": "box",
+     "style": 107,
+     "children": [
+      {
+       "type": "box",
+       "style": 95,
+       "action": {
+        "name": "Leading / Tap target",
+        "label": "",
+        "link": 1790
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "action": {
+          "name": "Icon / arrow_back",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 90,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "4f8c9e7d7d34a0d2.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 106,
+       "text": "Chi tiết sản phẩm"
+      },
+      {
+       "type": "box",
+       "style": 95,
+       "action": {
+        "name": "Trailing / Tap target",
+        "label": "",
+        "link": 1790
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 7,
+       "children": [
+        {
+         "type": "box",
+         "style": 6,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "dd86c2d7e5dd4fcc.svg"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 83,
+       "text": "Sản phẩm không còn khả dụng"
+      },
+      {
+       "type": "text",
+       "style": 84,
+       "text": "Sản phẩm này có thể đã được xóa hoặc không còn được hiển thị."
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "Button / Khám phá sản phẩm khác",
+        "label": "Khám phá sản phẩm khác",
+        "link": 1683
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Khám phá sản phẩm khác",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 285,
+       "action": {
+        "name": "Button / Quay lại",
+        "label": "Quay lại"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Quay lại",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

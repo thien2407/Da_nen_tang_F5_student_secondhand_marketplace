@@ -1,0 +1,55 @@
+{
+ "type": "scroll",
+ "style": 806,
+ "children": [
+  {
+   "type": "box",
+   "style": 94,
+   "children": [
+    {
+     "type": "box",
+     "style": 90,
+     "children": [
+      {
+       "type": "image",
+       "style": 5,
+       "asset": "69a29e07d292e12d.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "style": 801,
+   "text": "Hồ sơ đã sẵn sàng!"
+  },
+  {
+   "type": "text",
+   "style": 802,
+   "text": "Cảm ơn bạn đã hoàn thiện hồ sơ sinh viên."
+  },
+  {
+   "type": "box",
+   "style": 804,
+   "children": [
+    {
+     "type": "box",
+     "style": 803,
+     "action": {
+      "name": "Action/Button",
+      "label": "Tiếp tục"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Tiếp tục",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,542 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 672,
+     "text": "Đồng bộ dữ liệu"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 671,
+     "children": [
+      {
+       "type": "box",
+       "style": 694,
+       "children": [
+        {
+         "type": "box",
+         "style": 662,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "0813bbb31fee9b51.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 613,
+           "text": "Có thao tác chưa đồng bộ"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 300,
+         "text": "Thử lại các thao tác còn lỗi khi kết nối ổn định."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 683,
+       "children": [
+        {
+         "type": "box",
+         "style": 682,
+         "children": [
+          {
+           "type": "text",
+           "style": 681,
+           "text": "3"
+          },
+          {
+           "type": "text",
+           "style": 595,
+           "text": "Đang chờ"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 682,
+         "children": [
+          {
+           "type": "text",
+           "style": 681,
+           "text": "0"
+          },
+          {
+           "type": "text",
+           "style": 595,
+           "text": "Đang gửi"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 682,
+         "children": [
+          {
+           "type": "text",
+           "style": 681,
+           "text": "0"
+          },
+          {
+           "type": "text",
+           "style": 595,
+           "text": "Thất bại"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 120,
+       "children": [
+        {
+         "type": "box",
+         "style": 684,
+         "action": {
+          "name": "",
+          "label": "Tất cả"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Tất cả",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 684,
+         "action": {
+          "name": "",
+          "label": "Đang chờ"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Đang chờ",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 684,
+         "action": {
+          "name": "",
+          "label": "Thất bại"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Thất bại",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 692,
+       "children": [
+        {
+         "type": "box",
+         "style": 686,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "33272561e5ccc973.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 685,
+           "text": "Giáo trình tiếng Anh B1"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 689,
+         "children": [
+          {
+           "type": "text",
+           "style": 687,
+           "text": "Bỏ yêu thích · P01"
+          },
+          {
+           "type": "box",
+           "style": 688,
+           "children": [
+            {
+             "type": "text",
+             "style": 687,
+             "text": "Thêm vào yêu thích · P01"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 691,
+         "children": [
+          {
+           "type": "box",
+           "style": 690,
+           "children": [
+            {
+             "type": "box",
+             "style": 94,
+             "children": [
+              {
+               "type": "box",
+               "style": 90,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "81f67ed37e2105c3.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 659,
+             "text": "Chờ đồng bộ"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 663,
+         "action": {
+          "name": "",
+          "label": "Xem thao tác"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Xem thao tác",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 692,
+       "children": [
+        {
+         "type": "box",
+         "style": 686,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "33272561e5ccc973.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 685,
+           "text": "Laptop Dell Inspiron 15"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 689,
+         "children": [
+          {
+           "type": "text",
+           "style": 687,
+           "text": "Bỏ yêu thích · P03"
+          },
+          {
+           "type": "box",
+           "style": 688,
+           "children": [
+            {
+             "type": "text",
+             "style": 687,
+             "text": "Thêm vào yêu thích · P03"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 691,
+         "children": [
+          {
+           "type": "box",
+           "style": 690,
+           "children": [
+            {
+             "type": "box",
+             "style": 94,
+             "children": [
+              {
+               "type": "box",
+               "style": 90,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "81f67ed37e2105c3.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 659,
+             "text": "Chờ đồng bộ"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 663,
+         "action": {
+          "name": "",
+          "label": "Xem thao tác"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Xem thao tác",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 692,
+       "children": [
+        {
+         "type": "box",
+         "style": 686,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "33272561e5ccc973.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 685,
+           "text": "Balo sinh viên"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 689,
+         "children": [
+          {
+           "type": "text",
+           "style": 687,
+           "text": "Bỏ yêu thích · P04"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 691,
+         "children": [
+          {
+           "type": "box",
+           "style": 690,
+           "children": [
+            {
+             "type": "box",
+             "style": 94,
+             "children": [
+              {
+               "type": "box",
+               "style": 90,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "81f67ed37e2105c3.svg"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 659,
+             "text": "Chờ đồng bộ"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 663,
+         "action": {
+          "name": "",
+          "label": "Xem thao tác"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Xem thao tác",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "",
+        "label": "Thử lại tất cả"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Thử lại tất cả",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "",
+        "label": "Về hàng đợi"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Về hàng đợi",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 678,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 531,
+     "children": [
+      {
+       "type": "text",
+       "style": 872,
+       "text": "Hủy thay đổi đang chờ?"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 293,
+     "text": "Trạng thái trên thiết bị sẽ trở về giá trị đã xác nhận gần nhất."
+    },
+    {
+     "type": "box",
+     "style": 539,
+     "action": {
+      "name": "",
+      "label": "Hủy thay đổi"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Hủy thay đổi",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "",
+      "label": "Giữ thay đổi"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Giữ thay đổi",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

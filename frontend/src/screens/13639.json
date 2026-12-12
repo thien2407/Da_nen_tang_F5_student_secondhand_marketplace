@@ -1,0 +1,88 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 531,
+     "children": [
+      {
+       "type": "text",
+       "style": 857,
+       "text": "Xóa cuộc trò chuyện?"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 293,
+     "text": "Cuộc trò chuyện sẽ được xóa khỏi danh sách của bạn."
+    },
+    {
+     "type": "box",
+     "style": 539,
+     "action": {
+      "name": "",
+      "label": "Xóa cuộc trò chuyện"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Xóa cuộc trò chuyện",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "",
+      "label": "Hủy"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Hủy",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "type": "scroll",
+ "style": 848,
+ "children": [
+  {
+   "type": "box",
+   "style": 805,
+   "children": [
+    {
+     "type": "box",
+     "style": 94,
+     "children": [
+      {
+       "type": "box",
+       "style": 90,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "cccfa04349b5b26d.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 801,
+     "text": "Đăng nhập để tiếp tục"
+    },
+    {
+     "type": "text",
+     "style": 802,
+     "text": "Đăng nhập để lưu yêu thích, nhắn tin hoặc gửi báo cáo sản phẩm."
+    },
+    {
+     "type": "box",
+     "style": 804,
+     "action": {
+      "name": "Dialog / Actions",
+      "label": "Đăng ký Đăng nhập"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 103,
+       "action": {
+        "name": "Action/Button",
+        "label": "Đăng ký",
+        "link": 89
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 15,
+         "text": "Đăng ký",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 807,
+       "action": {
+        "name": "Action/Button",
+        "label": "Đăng nhập",
+        "link": 75
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Đăng nhập",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 81,
+   "action": {
+    "name": "Button / Để sau",
+    "label": "Để sau"
+   },
+   "children": [
+    {
+     "type": "text",
+     "style": 15,
+     "text": "Để sau",
+     "singleLine": true
+    }
+   ]
+  }
+ ]
+}

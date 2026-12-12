@@ -1,0 +1,71 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 344,
+     "text": "Bạn muốn lưu bản nháp?"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Thông tin chưa được đăng. Bạn có thể lưu lại để tiếp tục sau."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Lưu và thoát"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Lưu và thoát",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "Close overlay",
+      "label": "Tiếp tục chỉnh sửa"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Tiếp tục chỉnh sửa",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 308,
+     "action": {
+      "name": "",
+      "label": "Hủy bản nháp"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Hủy bản nháp",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

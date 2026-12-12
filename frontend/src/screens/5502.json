@@ -1,0 +1,55 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 344,
+     "text": "Đăng bán sản phẩm?"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Tin “Máy tính Casio FX-570VN Plus” sẽ hiển thị công khai sau khi hệ thống xác nhận."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Đăng bán"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Đăng bán",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "Close overlay",
+      "label": "Kiểm tra lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Kiểm tra lại",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

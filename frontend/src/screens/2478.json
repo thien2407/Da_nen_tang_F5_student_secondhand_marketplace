@@ -1,0 +1,46 @@
+{
+ "type": "scroll",
+ "style": 848,
+ "children": [
+  {
+   "type": "box",
+   "style": 902,
+   "children": [
+    {
+     "type": "box",
+     "style": 355,
+     "children": [
+      {
+       "type": "box",
+       "style": 7,
+       "children": [
+        {
+         "type": "box",
+         "style": 6,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "d53b2f0f3dce771e.svg"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 8,
+       "text": "Đang tải...",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 901,
+     "text": "Đang gửi báo cáo…"
+    }
+   ]
+  }
+ ]
+}

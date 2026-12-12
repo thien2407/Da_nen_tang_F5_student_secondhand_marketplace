@@ -1,0 +1,249 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 697,
+   "children": [
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Back → BACK",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "4f8c9e7d7d34a0d2.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 763,
+     "text": "Kiểm duyệt tin đăng"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 738,
+   "children": [
+    {
+     "type": "box",
+     "style": 737,
+     "children": [
+      {
+       "type": "box",
+       "style": 776,
+       "children": [
+        {
+         "type": "text",
+         "style": 747,
+         "text": "Đang bán"
+        },
+        {
+         "type": "text",
+         "style": 748,
+         "text": "Trạng thái hiển thị hiện tại của tin đăng."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "children": [
+        {
+         "type": "box",
+         "style": 778,
+         "children": [
+          {
+           "type": "image",
+           "style": 777,
+           "asset": "20e5639ece4cc98f.png",
+           "fit": "cover"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 779,
+         "text": "Giáo trình tiếng Anh B1"
+        },
+        {
+         "type": "text",
+         "style": 780,
+         "text": "P01 · 85.000đ",
+         "singleLine": true
+        },
+        {
+         "type": "text",
+         "style": 711,
+         "text": "Đăng 03/12/2026 · Cập nhật 11/12/2026",
+         "singleLine": true
+        },
+        {
+         "type": "text",
+         "style": 748,
+         "text": "Nội dung tin đăng do người bán cung cấp. Dữ liệu minh họa dùng trong prototype."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 730,
+       "action": {
+        "name": "Management Card → K03",
+        "label": "Người bán Nguyễn Minh Anh · U001 · VKU",
+        "link": 31334
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 758,
+         "children": [
+          {
+           "type": "box",
+           "style": 236,
+           "children": [
+            {
+             "type": "box",
+             "style": 94,
+             "children": [
+              {
+               "type": "box",
+               "style": 90,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 5,
+                 "asset": "530b981b054566b0.svg"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Người bán"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Nguyễn Minh Anh · U001 · VKU"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "",
+        "label": "Ẩn tin đăng"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Ẩn tin đăng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 285,
+       "action": {
+        "name": "",
+        "label": "Gỡ bỏ tin đăng"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Gỡ bỏ tin đăng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 285,
+       "action": {
+        "name": "",
+        "label": "Gửi cảnh báo cho người bán"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Gửi cảnh báo cho người bán",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 730,
+       "action": {
+        "name": "Management Card → K11",
+        "label": "Lịch sử kiểm duyệt Xem nhật ký quản trị",
+        "link": 34200
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "Lịch sử kiểm duyệt"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Xem nhật ký quản trị"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2343 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "box",
+       "style": 145,
+       "children": [
+        {
+         "type": "box",
+         "style": 7,
+         "children": [
+          {
+           "type": "box",
+           "style": 6,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "a86e5746a6f31123.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 141,
+         "children": [
+          {
+           "type": "text",
+           "style": 2,
+           "text": "Chợ Sinh Viên",
+           "singleLine": true
+          },
+          {
+           "type": "text",
+           "style": 140,
+           "text": "Mua thông minh – Sống tiết kiệm"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 144,
+         "action": {
+          "name": "btn_Notifications",
+          "label": "4"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9b919a2634d31758.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 143,
+           "children": [
+            {
+             "type": "text",
+             "style": 142,
+             "text": "4",
+             "singleLine": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 149,
+       "action": {
+        "name": "btn_Location",
+        "label": "Đà Nẵng · Khu vực của bạn",
+        "link": 1941
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 147,
+         "children": [
+          {
+           "type": "box",
+           "style": 146,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "05eba1a515e90b13.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Đà Nẵng · Khu vực của bạn",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 150,
+       "action": {
+        "name": "Search / Field",
+        "label": "Bạn đang tìm gì?",
+        "link": 1790
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Search",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a1106c635ad1ed04.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 87,
+         "text": "Bạn đang tìm gì?"
+        },
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Clear",
+          "label": "",
+          "link": 1860
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 156,
+       "children": [
+        {
+         "type": "box",
+         "style": 152,
+         "children": [
+          {
+           "type": "text",
+           "style": 151,
+           "text": "Đồ cũ chất lượng,"
+          },
+          {
+           "type": "text",
+           "style": 151,
+           "text": "giá sinh viên."
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 153,
+         "text": "Tiết kiệm hơn mỗi ngày."
+        },
+        {
+         "type": "box",
+         "style": 154,
+         "action": {
+          "name": "Button / Khám phá ngay",
+          "label": "Khám phá ngay",
+          "link": 1805
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 43,
+           "text": "Khám phá ngay",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 155,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "d97c45e6b6f1ee30.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "0e14afa371b361cd.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 149,
+       "children": [
+        {
+         "type": "text",
+         "style": 106,
+         "text": "Danh mục"
+        },
+        {
+         "type": "box",
+         "style": 157,
+         "action": {
+          "name": "",
+          "label": "Xem tất cả"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Xem tất cả",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 164,
+       "action": {
+        "name": "Categories / Featured",
+        "label": "Sách và giáo trình Đồ điện tử Đồ dùng học tập Thời trang Nội thất phòng trọ Đồ gia dụ"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_0",
+          "label": "Sách và giáo trình",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "d97c45e6b6f1ee30.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Sách và"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "giáo trình"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_1",
+          "label": "Đồ điện tử",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "0e14afa371b361cd.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Đồ điện tử"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_2",
+          "label": "Đồ dùng học tập",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "10c73db222ffaf9a.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Đồ dùng"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "học tập"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_3",
+          "label": "Thời trang",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "c8ed44b81a98f784.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Thời trang"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_4",
+          "label": "Nội thất phòng trọ",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "87c2644027fd2a92.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Nội thất"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "phòng trọ"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_5",
+          "label": "Đồ gia dụng",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "bfa94fd24603dc13.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Đồ gia dụng"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_6",
+          "label": "Phương tiện đi lại",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "4995501c9279a692.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 160,
+             "children": [
+              {
+               "type": "text",
+               "style": 159,
+               "text": "Phương tiện"
+              },
+              {
+               "type": "text",
+               "style": 159,
+               "text": "đi lại"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 162,
+         "action": {
+          "name": "category_8",
+          "label": "Khác",
+          "link": 1757
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 161,
+           "children": [
+            {
+             "type": "box",
+             "style": 158,
+             "action": {
+              "name": "Category / Icon",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "8fd0d5e817208aed.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 163,
+             "text": "Khác"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 149,
+       "children": [
+        {
+         "type": "text",
+         "style": 106,
+         "text": "Sản phẩm mới nhất"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 120,
+       "children": [
+        {
+         "type": "text",
+         "style": 165,
+         "text": "12 sản phẩm"
+        },
+        {
+         "type": "box",
+         "style": 144,
+         "action": {
+          "name": "btn_Filter",
+          "label": "",
+          "link": 1860
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 144,
+         "action": {
+          "name": "btn_Sort",
+          "label": "",
+          "link": 1914
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "f2ecb498b2fd1506.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 166
+      },
+      {
+       "type": "box",
+       "style": 189,
+       "action": {
+        "name": "Product Grid / Home",
+        "label": "Giáo trình tiếng Anh B1 85.000đ VKU · Đà Nẵng Còn như mới Vừa xong Máy tính Casio FX-"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P01",
+          "label": "Giáo trình tiếng Anh B1 85.000đ VKU · Đà Nẵng Còn như mới Vừa xong"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 167,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "f3aed1f9804c4ae6.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Giáo trình tiếng Anh B1"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Giáo trình tiếng Anh B1"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "85.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "VKU · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Còn như mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Vừa xong"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P02",
+          "label": "Máy tính Casio FX-580VN X 350.000đ VKU · Đà Nẵng Còn như mới 30 phút trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 178,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "60b08e5781df34f7.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Máy tính Casio FX-580VN X"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Máy tính Casio FX-580VN X"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "350.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "VKU · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Còn như mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "30 phút trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P03",
+          "label": "Laptop Dell Inspiron 15 4.500.000đ ĐH Bách khoa · Đà Nẵng Đã qua sử dụng 2 giờ trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 179,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "25ff260bc0eb2e86.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Laptop Dell Inspiron 15"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Laptop Dell Inspiron 15"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "4.500.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Bách khoa · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Đã qua sử dụng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "2 giờ trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P04",
+          "label": "Balo sinh viên 120.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 1 ngày trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 180,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "d4d004e0c42fa694.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Balo sinh viên"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Balo sinh viên"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "120.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Kinh tế · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Còn như mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "1 ngày trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P05",
+          "label": "Đèn học để bàn 90.000đ ĐH Duy Tân · Đà Nẵng Đã qua sử dụng Vừa xong"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 181,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "88d5de147bbc5bb0.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Đèn học để bàn"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Đèn học để bàn"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "90.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Duy Tân · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Đã qua sử dụng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Vừa xong"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P06",
+          "label": "Tai nghe Bluetooth 180.000đ VKU · Đà Nẵng Mới 30 phút trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 182,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "b1f1abf0f598c36a.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Tai nghe Bluetooth"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Tai nghe Bluetooth"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "180.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "VKU · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "30 phút trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P07",
+          "label": "Bàn học gấp gọn 150.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 2 giờ trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 183,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "0b400ce35194e8cf.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Bàn học gấp gọn"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Bàn học gấp gọn"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "150.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Kinh tế · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Còn như mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "2 giờ trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P08",
+          "label": "Xe đạp thể thao 850.000đ ĐH Bách khoa · Đà Nẵng Đã qua sử dụng 1 ngày trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 184,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "fa7cda0bda5009ca.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Xe đạp thể thao"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Xe đạp thể thao"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "850.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Bách khoa · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Đã qua sử dụng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "1 ngày trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P09",
+          "label": "Nồi cơm điện mini 200.000đ ĐH Duy Tân · Đà Nẵng Còn như mới Vừa xong"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 185,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "56dff0494e850df2.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Nồi cơm điện mini"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Nồi cơm điện mini"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "200.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Duy Tân · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Còn như mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Vừa xong"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P10",
+          "label": "Vợt cầu lông 250.000đ VKU · Đà Nẵng Đã qua sử dụng 30 phút trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 186,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "162f44d3f9a913e8.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Vợt cầu lông"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Vợt cầu lông"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "250.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "VKU · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Đã qua sử dụng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "30 phút trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P11",
+          "label": "Giáo trình lập trình Java 110.000đ VKU · Đà Nẵng Còn như mới 2 giờ trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 187,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "1f45d8836c1ef72f.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Giáo trình lập trình Java"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Giáo trình lập trình Java"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "110.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "VKU · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Còn như mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "2 giờ trước"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 177,
+         "action": {
+          "name": "Product / P12",
+          "label": "Bàn phím cơ 320.000đ ĐH Bách khoa · Đà Nẵng Mới 1 ngày trước"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 171,
+           "children": [
+            {
+             "type": "box",
+             "style": 170,
+             "action": {
+              "name": "Product / Image placeholder",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 168,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 188,
+                 "asset": "20e5639ece4cc98f.png"
+                }
+               ]
+              },
+              {
+               "type": "box",
+               "style": 169,
+               "action": {
+                "name": "Action / Save product",
+                "label": ""
+               },
+               "children": [
+                {
+                 "type": "box",
+                 "style": 147,
+                 "children": [
+                  {
+                   "type": "box",
+                   "style": 146,
+                   "children": [
+                    {
+                     "type": "image",
+                     "style": 5,
+                     "asset": "4a70b3d195791ccc.svg"
+                    }
+                   ]
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 176,
+           "children": [
+            {
+             "type": "box",
+             "style": 172,
+             "action": {
+              "name": "",
+              "label": "Bàn phím cơ"
+             },
+             "children": [
+              {
+               "type": "text",
+               "style": 101,
+               "text": "Bàn phím cơ"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 173,
+             "text": "320.000đ"
+            },
+            {
+             "type": "text",
+             "style": 174,
+             "text": "ĐH Bách khoa · Đà Nẵng"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "Mới"
+            },
+            {
+             "type": "text",
+             "style": 175,
+             "text": "1 ngày trước"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 130,
+       "children": [
+        {
+         "type": "box",
+         "style": 190
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 192,
+       "children": [
+        {
+         "type": "text",
+         "style": 191,
+         "text": "Bạn đã xem hết sản phẩm"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 198,
+     "action": {
+      "name": "Navigation / Destinations",
+      "label": "Trang chủ Yêu thích Đăng bán Tin nhắn Cá nhân"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Home",
+        "label": "Trang chủ"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 193,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a9e27573bca1761a.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 194,
+         "text": "Trang chủ",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Favorites",
+        "label": "Yêu thích"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "135cbabf7b96c96a.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Yêu thích",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Create Listing",
+        "label": "Đăng bán"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 197,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e129c1e3aa1e3b75.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Đăng bán",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Messages",
+        "label": "Tin nhắn"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3db9c3bdbc5d0968.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Tin nhắn",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Profile",
+        "label": "Cá nhân"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9ed25a66d2bfb814.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Cá nhân",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
