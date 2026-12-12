@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { logger } from "./infrastructure/logger";
 import { moduleRouter, type Modules } from "./modules";
 import { success, failure } from "./shared/http";
+import { handleError } from "./middleware/errors";
 import express from "express";
 
 export function createApp(log = logger, modules: Modules = {}) {
@@ -23,7 +24,7 @@ export function createApp(log = logger, modules: Modules = {}) {
     next();
   });
 
-  app.use("/api/v1", moduleRouter(modules));
+  app.use("/api/v1", express.json({limit:"1mb"}), moduleRouter(modules));
 
   // Process health only. No database or external service is required.
   app.get("/api/health", (_req, res) => {
@@ -32,5 +33,6 @@ export function createApp(log = logger, modules: Modules = {}) {
   app.use((_req, res) => {
     failure(res,404,"NOT_FOUND","Không tìm thấy đường dẫn.");
   });
+  app.use(handleError);
   return app;
 }

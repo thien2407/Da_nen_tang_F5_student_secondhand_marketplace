@@ -21,3 +21,12 @@ test("created response includes correlation ID", async () => {
   const {body,headers} = await request(createApp(undefined,{auth})).post("/api/v1/sample").expect(201);
   expect(body).toEqual({data:{ok:true},requestId:headers["x-request-id"]});
 });
+
+test("bad JSON and controller exceptions are normalized", async ()=>{
+  const auth=Router().post("/sample",()=>{throw Error("internal details");});
+  const app=createApp(undefined,{auth});
+  await request(app).post("/api/v1/sample").type("json").send("{").expect(400);
+  const res=await request(app).post("/api/v1/sample").expect(500);
+  expect(res.text).not.toContain("internal details");
+  expect(res.body.code).toBe("INTERNAL_ERROR");
+});
