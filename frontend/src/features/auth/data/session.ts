@@ -25,6 +25,23 @@ export function sessionManager(
     state.changeAccount(null);
     await storage?.clearRefresh();
   }
+  let inFlight: Promise<void> | undefined;
+  async function refresh() {
+    const start = generation;
+    const refreshToken = await storage?.readRefresh();
+    if (storage && !refreshToken) throw Error("Không có phiên.");
+    const { data } = await api.post(
+      "/auth/refresh",
+      storage ? { refreshToken } : {},
+    );
+    if (start !== generation) throw Error("Phiên đã thay đổi.");
+    await accept(data.data);
+  }
+  function renew() {
+    return (inFlight ??= refresh().finally(() => {
+      inFlight = undefined;
+    }));
+  }
   // session
-  return { accept, clear };
+  return { accept, clear, renew };
 }
