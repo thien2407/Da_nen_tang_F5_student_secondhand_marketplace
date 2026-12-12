@@ -87,3 +87,19 @@ Kiểm tra riêng quyền, độ bền, hiệu năng, riêng tư, nhật ký và
 | NFR-04 | T058 (HOLD), T061 (HOLD), T068 |
 | NFR-05 | T068, T070 |
 | NFR-06 | T073, T074, T075, T076 |
+
+## T071.04 · BR
+
+Đối chiếu BR-07 bằng bảng quyền máy đọc được trong OpenAPI và tests/policy.test.cjs. BR-09 vẫn cần kiểm tra mốc 30 ngày với đồng hồ thử.
+
+| Mã | Task đối chiếu |
+|---|---|
+| BR-01 | T019, T031 |
+| BR-02 | T025, T027, T029 |
+| BR-03 | T025, T042, T049 |
+| BR-04 | T049, T067 |
+| BR-05 | T036, T038, T057 |
+| BR-06 | T060, T061 (HOLD) |
+| BR-07 | T042, T047, T049 |
+| BR-08 | T064, T070 |
+| BR-09 | T021, T023 |
