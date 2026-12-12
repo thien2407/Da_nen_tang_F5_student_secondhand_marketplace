@@ -17,11 +17,11 @@ Ngày 12/12/2026 · [Figma, trang All Screens & Prototype](https://www.figma.com
 
 **Phạm vi review** gồm điều hướng, nút bấm, quay lại, đóng hộp thoại và trạng thái giao diện. Đăng tin, chat, yêu thích, thông báo, AI, đồng bộ và quản trị dùng dữ liệu hoặc trạng thái mô phỏng. Khi tích hợp BE, cần kiểm tra riêng xác thực, phân quyền và lưu dữ liệu. Cờ demo chỉ điều khiển giao diện.
 
-**Các điểm FE còn cần kiểm tra lại**
+**Các luồng đã bổ sung cho bản demo**
 
-- D11 và K07 chưa phản hồi khi bấm “Thử lại” và “Bắt đầu xem xét”.
-- K02 chưa chuyển màn khi bấm “Báo cáo” ở thanh dưới.
-- K07 mở chi tiết P01 từ báo cáo về P14.
+- Lưu sản phẩm từ trang chủ cập nhật danh sách, bộ đếm và màn quản lý yêu thích trong cùng phiên.
+- D11 mở lại bước đăng tin khi bấm “Thử lại”. “Chỉnh sửa thông tin” mở biểu mẫu đăng bán.
+- Tab “Báo cáo” ở K02 mở K06. K07 hiển thị đúng báo cáo đã chọn và chuyển báo cáo chờ xử lý sang “Đang xem xét” trong phiên demo. Chi tiết tin đăng dùng mã sản phẩm của báo cáo.
 
 ## Phạm vi
 
