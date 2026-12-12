@@ -3201,12 +3201,12 @@
         "backend/prisma/seed.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Seed tài khoản theo vai trò — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T012.01] Seed tài khoản theo vai trò",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "PostgreSQL 17.12 seed x2 · seed isolated development account roles",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

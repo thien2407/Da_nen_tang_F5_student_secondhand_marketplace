@@ -16,7 +16,8 @@
     "db:check": "node scripts/db-check.cjs",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "test:rls": "npm run build && node scripts/test-rls.cjs"
+    "test:rls": "npm run build && node scripts/test-rls.cjs",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.2",
