@@ -49,3 +49,21 @@ test("initialize SQLite twice and roll back failed setup",async()=>{
   assert.equal(await initialize(null,draftSchema),null);
   db.close();
 });
+
+test("late initial connectivity cannot override a newer event",async()=>{
+  const {monitor}=await import("../src/core/network/monitor.ts");
+  let emit,removed=false;
+  const states=[];
+  const stop=monitor({
+    addNetworkStateListener(fn){emit=fn;return {remove(){removed=true;}};},
+    async getNetworkStateAsync(){return {isConnected:true};},
+  },online=>states.push(online));
+  emit({isConnected:false});
+  await Promise.resolve();
+  emit({isConnected:true,isInternetReachable:false});
+  emit({isConnected:true});
+  stop();
+  emit({isConnected:false});
+  assert.deepEqual(states,[false,false,true]);
+  assert.ok(removed);
+});
