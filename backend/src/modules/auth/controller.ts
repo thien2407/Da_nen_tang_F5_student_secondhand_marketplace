@@ -68,7 +68,7 @@ export function route(
           );
         if (err.code === "P2002" || err.code === "P2034")
           return failure(res, 409, "CONFLICT", "Dữ liệu đã thay đổi.");
-        next(err);
+        return next(err);
       });
   };
 }
@@ -440,6 +440,35 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
     });
   });
   router.put("/me/avatar", avatar).delete("/me/avatar", avatar);
+  router.post(
+    "/me/deletion",
+    route(async (req, res) => {
+      const { account } = await actor(db, secret, req);
+      if (!(await matches(account, password.parse(req.body?.password))))
+        throw invalid();
+      const deleteAt = new Date(Date.now() + 30 * day);
+      await db.$transaction(async (tx) => {
+        await tx.account.update({
+          where: {
+            id: account.id,
+            status: "ACTIVE",
+            passwordHash: account.passwordHash,
+          },
+          data: { status: "PENDING_DELETE", deleteAt },
+        });
+        await tx.session.updateMany({
+          where: { accountId: account.id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        await tx.accountVerification.updateMany({
+          where: { accountId: account.id, usedAt: null, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      });
+      res.clearCookie("vku_refresh", { path: "/api/v1/auth" });
+      return { status: "PENDING_DELETE", deleteAt };
+    }),
+  );
   // routes
   return router;
 }
