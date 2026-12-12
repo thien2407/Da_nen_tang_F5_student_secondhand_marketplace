@@ -33,3 +33,5 @@ Người bán nhập nháp ngoại tuyến, đổi bìa và mở lại. Kết n�
 Người mua báo cáo. TV3 kiểm tra hàng đợi và duyệt. Quản trị viên gỡ tin, người bán không tự khôi phục, người mua không mở chat mới. Chưa có dịch vụ kiểm duyệt hoàn chỉnh.
 
 Yêu cầu xóa có xác thực lại. Kiểm tra xóa nháp cục bộ và chặn phiên cũ. Thử khôi phục trước hạn và từ chối sau hạn trên hai tài khoản tách biệt. Không chỉnh đồng hồ hệ thống thật.
+
+Website cần kiểm thử Preview trên HTTPS. Tại local đã kiểm tra hai viewport, lọc theo từ khóa và tải lại /market. Chưa có link Vercel xác nhận.
