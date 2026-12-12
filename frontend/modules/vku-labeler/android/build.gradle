@@ -1,0 +1,8 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'vku.labeler'
+version = '1.0.0'
+android { namespace "vku.labeler" }
+dependencies { implementation 'com.google.mlkit:image-labeling:17.0.9' }
