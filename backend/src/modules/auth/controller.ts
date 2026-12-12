@@ -175,6 +175,21 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return accepted;
     }),
   );
+  function resend(purpose: VerificationPurpose) {
+    return route(async (req) => {
+      const address = email.parse(req.body?.email);
+      const a = await db.account.findUnique({ where: { email: address } });
+      if (
+        a?.status === "ACTIVE" &&
+        Boolean(a.verifiedAt) === (purpose === "PASSWORD_RESET")
+      ) {
+        const token = await db.$transaction((tx) => issue(tx, a.id, purpose));
+        await mail(address, purpose, token);
+      }
+      return accepted;
+    });
+  }
+  router.post("/auth/resend-verification", resend("EMAIL_VERIFICATION"));
   // routes
   return router;
 }
