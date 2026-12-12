@@ -146,11 +146,18 @@ export function Home({
   };
   const feed = useInfiniteQuery({
     queryKey: ["public", "listings", params],
+    staleTime: 30000,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => browse.page({ ...params, cursor: pageParam }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
-  const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  const items = Array.from(
+    new Map(
+      feed.data?.pages
+        .flatMap((p) => p.items)
+        .map((item) => [item.id, item] as const),
+    ).values(),
+  );
   const cats = useQuery({
     queryKey: ["categories"],
     queryFn: () => catalog.categories(),
