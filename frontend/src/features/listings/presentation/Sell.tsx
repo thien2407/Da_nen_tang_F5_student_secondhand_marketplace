@@ -1,3 +1,4 @@
+import { useSuggestion } from "../../ai/presentation/useSuggestion";
 import { useLocalDraft } from "../../drafts/useLocalDraft";
 import { recoverPhotos } from "../../drafts/data/sqliteDrafts";
 import { draftFiles } from "../../drafts/data/draftFiles";
@@ -228,6 +229,10 @@ function Editor({ owner }: { owner: string }) {
     await refresh();
   }
   const [uris, remember] = useState<Record<string, string>>({});
+  const { categories: available, option } = useSuggestion(
+    uris[form.coverId] ?? form.coverId,
+    categories.data,
+  );
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
     async function local() {
@@ -380,7 +385,7 @@ function Editor({ owner }: { owner: string }) {
           onChange={(description) => change({ description })}
         />
         {text("Danh mục")}
-        {select("categoryId", categories.data ?? [])}
+        {select("categoryId", available)}
         {categories.isError && (
           <Action
             label="Tải lại danh mục"
