@@ -417,6 +417,29 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       });
     }),
   );
+  const avatar = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    const avatarAssetId =
+      req.method === "DELETE" ? null : z.uuid().parse(req.body?.assetId);
+    if (avatarAssetId)
+      check(
+        await db.mediaAsset.findFirst({
+          where: {
+            id: avatarAssetId,
+            ownerId: accountId,
+            purpose: "AVATAR",
+            deletedAt: null,
+            status: "READY",
+          },
+        }),
+      );
+    return db.account.update({
+      where: { id: accountId },
+      data: { avatarAssetId },
+      select: profile,
+    });
+  });
+  router.put("/me/avatar", avatar).delete("/me/avatar", avatar);
   // routes
   return router;
 }
