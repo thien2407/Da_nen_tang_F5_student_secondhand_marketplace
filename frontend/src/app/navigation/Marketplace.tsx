@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, memo, useCallback } from "react";
 import {
   FlatList,
   ScrollView,
@@ -119,6 +119,7 @@ const choices = (options: Record<string, string>) =>
   Object.entries(options).map(([id, name]) => ({ id, name }));
 const imageUrl = (id: string) =>
   appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id);
+const MemoTile = memo(Tile);
 // helpers
 export function Home({
   navigation,
@@ -177,6 +178,10 @@ export function Home({
     queryKey: ["history", account],
     queryFn: history.list,
   });
+  const open = useCallback(
+    (id: string) => navigation.navigate("Detail", { id }),
+    [navigation],
+  );
   // hooks
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
@@ -318,6 +323,13 @@ export function Home({
       <FlatList
         key={filterKey}
         data={items}
+        initialNumToRender={7}
+        windowSize={7}
+        getItemLayout={(_, index) => ({
+          length: 122,
+          offset: 122 * index,
+          index,
+        })}
         contentOffset={{
           x: 0,
           y: scroll.key === filterKey ? scroll.offset : 0,
@@ -355,12 +367,7 @@ export function Home({
             retry={() => feed.refetch()}
           />
         }
-        renderItem={({ item }) => (
-          <Tile
-            item={item}
-            open={(id) => navigation.navigate("Detail", { id })}
-          />
-        )}
+        renderItem={({ item }) => <MemoTile item={item} open={open} />}
       />
     </View>
   );
