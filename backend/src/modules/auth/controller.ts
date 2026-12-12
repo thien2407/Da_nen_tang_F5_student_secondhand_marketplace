@@ -290,6 +290,31 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return accepted;
     }),
   );
+  router.post(
+    "/auth/refresh",
+    route(async (req, res) => {
+      const token =
+        req.get("cookie")?.match(/(?:^|;\s*)vku_refresh=([^;]+)/)?.[1] ??
+        req.body?.refreshToken;
+      if (typeof token !== "string") throw invalid();
+      const refreshHash = digest(token),
+        refresh = random();
+      const s = await db.session.findUnique({ where: { refreshHash } });
+      if (!s) throw invalid();
+      const updated = await db.session.updateMany({
+        where: {
+          id: s.id,
+          refreshHash,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+          account: { status: "ACTIVE" },
+        },
+        data: { refreshHash: digest(refresh) },
+      });
+      if (!updated.count) throw invalid();
+      return sessionResponse(req, res, s.accountId, s.id, refresh);
+    }),
+  );
   // routes
   return router;
 }
