@@ -58,6 +58,14 @@ async function verify() {
     times.push(Math.round(performance.now() - start));
   }
   await get("/listings").query({ cursor: "bad" }).expect(400);
+  for (const n of [11, 12, 13, 14]) await get("/listings/" + id(n)).expect(404);
+  await get("/users/" + id(5)).expect(404);
+  await get("/users/" + id(5) + "/listings").expect(404);
+  const publicUser = (await get("/users/" + id(2)).expect(200)).body.data;
+  assert.deepEqual(Object.keys(publicUser).sort(), ["id", "publicName"]);
+  const detail = (await get("/listings/" + id(10)).expect(200)).body.data;
+  assert.equal(detail.seller.id, publicUser.id);
+  assert.equal(detail.photoIds[0], detail.coverId);
   // checks
 }
 verify()
