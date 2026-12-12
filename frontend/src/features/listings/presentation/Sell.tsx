@@ -45,7 +45,7 @@ export function Sell() {
   );
 }
 function Editor() {
-  const { api, catalog } = useAppState(),
+  const { api, catalog, token } = useAppState(),
     c = usePalette();
   const { busy, run, notice } = useAction();
   const [form, set] = useState(empty);
@@ -215,9 +215,7 @@ function Editor() {
                 : {
                     uri: api.getUri({ url: "/media/images/" + id }),
                     headers: {
-                      Authorization: String(
-                        api.defaults.headers.common.Authorization ?? "",
-                      ),
+                      Authorization: "Bearer " + token(),
                     },
                   }
             }
@@ -238,7 +236,18 @@ function Editor() {
               }}
             />
           )}
-          {/* replace */}
+          {action("Thay ảnh", () => addPhoto(false, id))}
+          <Action
+            label="Bỏ ảnh"
+            onPress={() => {
+              const photoIds = form.photoIds.filter((v) => v !== id);
+              change({
+                photoIds,
+                coverId:
+                  form.coverId === id ? (photoIds[0] ?? "") : form.coverId,
+              });
+            }}
+          />
         </View>
       ))}
       {/* photos */}
