@@ -115,3 +115,12 @@ test('T017.02 draft self profile and avatar permissions', () => {
   assert.equal(patch.additionalProperties,false)
   assert.equal(success(paths['/me/avatar'].delete).example.data.avatarAssetId,null)
 })
+
+
+test('T017.03 define deletion and restore boundaries under BR-09', () => {
+  assert.equal(success(paths['/me/deletion'].post).example.data.status,'PENDING_DELETE')
+  const restore=paths['/auth/restore-account'].post
+  assert.match(restore.description,/30 ngày/)
+  assert.equal(restore.responses[409].content[json].example.code,'ACCOUNT_STATE_CONFLICT')
+  assert.deepEqual(restore.security,[])
+})

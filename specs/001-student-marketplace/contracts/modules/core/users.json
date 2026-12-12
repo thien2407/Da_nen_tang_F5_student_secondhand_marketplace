@@ -805,7 +805,135 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING_DELETE"
+                        ]
+                      },
+                      "deleteAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "deleteAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "status": "PENDING_DELETE",
+                  "deleteAt": "2026-12-12T01:00:00Z"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "VERSION_CONFLICT",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "ACCOUNT_STATE_CONFLICT",
+                "message": "VERSION_CONFLICT",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "429": {
+          "description": "RATE_LIMITED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "RATE_LIMITED",
+                "message": "RATE_LIMITED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -827,15 +955,21 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "password"
-              ],
               "properties": {
                 "password": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "format": "password",
+                  "writeOnly": true
                 }
-              }
+              },
+              "required": [
+                "password"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "password": "<input>"
             }
           }
         }
@@ -847,6 +981,13 @@
       "operationId": "post_me_deletion",
       "x-task-ids": [
         "T021.01"
+      ],
+      "description": "Xác nhận đúng mật khẩu. Thu hồi các phiên và xóa nháp sau xác nhận thành công. Trả hạn khôi phục đúng 30 ngày theo UTC.",
+      "x-review-task": "T017.03",
+      "x-acceptance": [
+        "BR-09",
+        "FR-026",
+        "SC-024"
       ]
     }
   },
