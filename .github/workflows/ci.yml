@@ -58,7 +58,10 @@ jobs:
         run: npm run check:expo && npm run build:web
       - if: matrix.project == 'frontend'
         working-directory: .
-        run: node scripts/check-architecture.cjs
+        run: |
+          node scripts/check-architecture.cjs
+          node --test scripts/test-gates.cjs
+          node frontend/scripts/check-labeler.cjs
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -98,6 +101,7 @@ jobs:
           npm run db:seed
           npm run db:seed
           npm run test:rls
+          node scripts/check-routes.cjs
           node scripts/test-catalog.cjs
           node scripts/test-market.cjs
           npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql
