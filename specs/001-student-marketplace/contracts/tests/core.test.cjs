@@ -63,3 +63,13 @@ test('T030.05 scope seller profile and visible inventory', () => {
   assert.ok(op.responses[404])
   assert.deepEqual(op.parameters.map(p=>p.name),['id','cursor'])
 })
+
+
+test('T024.01 define owner listing input and optimistic edits', () => {
+  const post = paths['/listings'].post
+  assert.ok(post.parameters.some(p=>p.name==='Idempotency-Key' && p.required))
+  const photos=models.ListingWrite.properties.photoIds
+  assert.deepEqual([photos.minItems,photos.maxItems,photos.uniqueItems],[1,5,true])
+  assert.deepEqual(body(paths['/listings/{id}'].patch).required,['version'])
+  assert.ok(paths['/me/listings/{id}'].get.responses[403])
+})

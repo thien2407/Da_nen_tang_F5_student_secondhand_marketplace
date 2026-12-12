@@ -561,6 +561,157 @@
           "seller"
         ],
         "additionalProperties": false
+      },
+      "ListingWrite": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priceVnd": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ProductCondition"
+          },
+          "area": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "coverId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "priceVnd",
+          "categoryId",
+          "condition",
+          "area",
+          "photoIds",
+          "coverId"
+        ],
+        "additionalProperties": false
+      },
+      "OwnListing": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priceVnd": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ProductCondition"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "area": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "coverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ListingStatus"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "photoIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true
+          },
+          "seller": {
+            "$ref": "#/components/schemas/SellerSummary"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "priceVnd",
+          "condition",
+          "categoryId",
+          "area",
+          "coverId",
+          "createdAt",
+          "status",
+          "version",
+          "description",
+          "photoIds",
+          "seller"
+        ],
+        "additionalProperties": false
+      },
+      "ListingReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ListingStatus"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -1140,7 +1291,119 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ListingReceipt"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "status": "ACTIVE",
+                    "version": 1
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "IDEMPOTENCY_CONFLICT",
+                  "message": "VERSION_CONFLICT",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1161,56 +1424,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": [
-                  "title",
-                  "description",
-                  "priceVnd",
-                  "categoryId",
-                  "condition",
-                  "area",
-                  "photoIds",
-                  "coverId"
+                "$ref": "#/components/schemas/ListingWrite"
+              },
+              "example": {
+                "title": "Bàn học",
+                "description": "Bàn gỗ",
+                "priceVnd": 150000,
+                "categoryId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                "condition": "GOOD",
+                "area": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                "photoIds": [
+                  "41ac1606-e4ad-4a8c-9ba1-2184ded68baf"
                 ],
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "description": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "priceVnd": {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  "categoryId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "condition": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "area": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "photoIds": {
-                    "type": "array",
-                    "minItems": 1,
-                    "maxItems": 5,
-                    "uniqueItems": true,
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "coverId": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
+                "coverId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf"
               }
             }
           }
@@ -1222,6 +1448,14 @@
         "operationId": "post_listings",
         "x-task-ids": [
           "T025.01"
+        ],
+        "description": "Chủ tin được phép đăng. Kiểm tra danh mục, khu vực, ảnh thuộc chủ và coverId trong photoIds. Cùng Idempotency-Key và nội dung trả lại biên nhận cũ. Đổi nội dung cùng khóa trả 409.",
+        "x-review-task": "T024.01",
+        "x-acceptance": [
+          "BR-02",
+          "FR-002",
+          "SC-009",
+          "SC-018"
         ]
       }
     },
@@ -1380,7 +1614,119 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ListingReceipt"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "status": "ACTIVE",
+                    "version": 2
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VERSION_CONFLICT",
+                  "message": "VERSION_CONFLICT",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1400,11 +1746,80 @@
         "tags": [
           "Product & Listing"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "patch_listings_id",
         "x-task-ids": [
           "T025.02"
-        ]
+        ],
+        "description": "Chỉ chủ tin. So version trước khi ghi. Kiểm tra tập ảnh và bìa sau khi hợp nhất. Không cho đổi trạng thái qua tuyến này.",
+        "x-review-task": "T024.01",
+        "x-acceptance": [
+          "FR-003",
+          "SC-002",
+          "SC-008"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "priceVnd": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "condition": {
+                    "$ref": "#/components/schemas/ProductCondition"
+                  },
+                  "area": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "photoIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "uniqueItems": true
+                  },
+                  "coverId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false,
+                "minProperties": 2
+              },
+              "example": {
+                "version": 1,
+                "title": "Bàn học nhỏ"
+              }
+            }
+          }
+        }
       },
       "delete": {
         "parameters": [
@@ -1527,14 +1942,162 @@
     },
     "/me/listings": {
       "get": {
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ListingStatus"
+            },
+            "description": "Trạng thái tin của tôi"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Dùng nguyên meta.nextCursor của trang trước với cùng bộ lọc."
+          }
+        ],
         "responses": {
           "200": {
             "description": "Thành công",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OwnListing"
+                          }
+                        }
+                      },
+                      "required": [
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "nextCursor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "items": [
+                      {
+                        "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                        "title": "Bàn học",
+                        "priceVnd": 150000,
+                        "condition": "GOOD",
+                        "categoryId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                        "area": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                        "coverId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                        "createdAt": "2026-12-12T01:00:00Z",
+                        "status": "ACTIVE",
+                        "version": 1,
+                        "description": "Bàn gỗ",
+                        "photoIds": [
+                          "41ac1606-e4ad-4a8c-9ba1-2184ded68baf"
+                        ],
+                        "seller": {
+                          "id": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                          "publicName": "Sinh viên A"
+                        }
+                      }
+                    ]
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                  "meta": {
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1554,10 +2117,16 @@
         "tags": [
           "Product & Listing"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "get_me_listings",
         "x-task-ids": [
           "T025.03"
+        ],
+        "description": "Chỉ tin của chủ phiên, gồm trạng thái không công khai.",
+        "x-review-task": "T024.01",
+        "x-acceptance": [
+          "FR-003",
+          "SC-002"
         ]
       }
     },
@@ -1581,7 +2150,104 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OwnListing"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "title": "Bàn học",
+                    "priceVnd": 150000,
+                    "condition": "GOOD",
+                    "categoryId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                    "area": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                    "coverId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                    "createdAt": "2026-12-12T01:00:00Z",
+                    "status": "ACTIVE",
+                    "version": 1,
+                    "description": "Bàn gỗ",
+                    "photoIds": [
+                      "41ac1606-e4ad-4a8c-9ba1-2184ded68baf"
+                    ],
+                    "seller": {
+                      "id": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                      "publicName": "Sinh viên A"
+                    }
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1601,10 +2267,16 @@
         "tags": [
           "Product & Listing"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "get_me_listings_id",
         "x-task-ids": [
           "T025.03"
+        ],
+        "description": "Chỉ chủ phiên được xem chi tiết quản lý.",
+        "x-review-task": "T024.01",
+        "x-acceptance": [
+          "FR-003",
+          "SC-002"
         ]
       }
     },
