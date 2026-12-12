@@ -3750,12 +3750,12 @@
         "frontend/src/app/navigation/RootNavigator.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chuẩn hóa trạng thái Loading, Empty, Error — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T015.03] Chuẩn hóa trạng thái Loading, Empty, Error",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · unify loading empty error and retry states",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

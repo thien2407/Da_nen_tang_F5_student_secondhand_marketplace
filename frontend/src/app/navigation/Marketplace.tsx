@@ -1,3 +1,4 @@
+import { Feedback } from "../../shared/ui/Feedback";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { useStore } from "zustand";
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +20,9 @@ export function Home({navigation}:NativeStackScreenProps<RootStackParams,"Home">
     <TextInput value={search} accessibilityLabel="Tìm sản phẩm" placeholder="Tìm sản phẩm"
       placeholderTextColor={colors.muted} onChangeText={value=>filters.setState({search:value})}
       style={{color:colors.ink,backgroundColor:colors.card,padding:16,borderRadius:14}}/>
-    <FlatList data={query.data} keyExtractor={item=>item.id}
+    <FlatList contentContainerStyle={{flexGrow:1}} ListEmptyComponent={
+      <Feedback status={query.isPaused || query.isError ? "error" : query.isPending ? "loading" : "empty"} retry={()=>query.refetch()}/>
+    } data={query.data} keyExtractor={item=>item.id}
       renderItem={({item})=><Pressable accessibilityRole="button"
         onPress={()=>navigation.navigate("Detail",{id:item.id})}
         style={{backgroundColor:colors.card,borderRadius:16,marginBottom:12,padding:18,gap:8}}>
@@ -34,7 +37,7 @@ export function Detail({route}:NativeStackScreenProps<RootStackParams,"Detail">)
   const colors=usePalette();
   const {id}=route.params;
   const query=useQuery({queryKey:["public","listing",id],queryFn:()=>browse.detail(id)});
-  if(!query.data) return null;
+  if(!query.data) return <Feedback status={query.isError || query.isPaused ? "error" : "loading"} retry={()=>query.refetch()}/>;
   return <View style={{padding:24,gap:14}}>
     <Text accessibilityRole="header" style={{fontSize:26,fontWeight:"700",color:colors.ink}}>{query.data.title}</Text>
     <Text style={{color:colors.primary,fontSize:20}}>{money(query.data.priceVnd)}</Text>

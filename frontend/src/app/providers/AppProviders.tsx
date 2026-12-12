@@ -5,7 +5,7 @@ import { usePalette } from "../../shared/theme/usePalette";
 import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createServices } from "../bootstrap/services";
-import { Text, Button, View } from "react-native";
+import { Feedback } from "../../shared/ui/Feedback";
 
 const StateContext = createContext<ReturnType<typeof createServices> | null>(null);
 
@@ -30,8 +30,8 @@ export function AppProviders({ children, factory=createServices }: PropsWithChil
       .catch(()=>{ if(live) setStatus("error"); });
     return ()=>{live=false;stop();};
   },[state,attempt]);
-  if(status==="loading") return <Text>Đang khởi động…</Text>;
-  if(status==="error") return <View><Button title="Thử lại" onPress={()=>{setStatus("loading");retry(n=>n+1);}} /></View>;
+  if(status==="loading") return <Feedback status="loading"/>;
+  if(status==="error") return <Feedback status="error" retry={()=>{setStatus("loading");retry(n=>n+1);}} />;
   return (
     <SafeAreaProvider>
       <StateContext.Provider value={state}>
