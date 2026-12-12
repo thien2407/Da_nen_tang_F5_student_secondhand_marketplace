@@ -41,3 +41,14 @@ function verify(rows) {
     );
   }
 }
+
+function score(rows) {
+  const correct = rows.filter((r) => r.predicted === r.expected).length,
+    fast = rows.filter((r) => r.ms <= 3000).length;
+  return {
+    total: rows.length,
+    correct,
+    fast,
+    meanMs: rows.reduce((a, r) => a + r.ms, 0) / rows.length,
+  };
+}
