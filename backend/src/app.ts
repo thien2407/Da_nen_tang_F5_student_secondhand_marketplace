@@ -1,12 +1,23 @@
 import { randomUUID } from "node:crypto";
+import { logger } from "./infrastructure/logger";
 import express from "express";
 
-export function createApp() {
+export function createApp(log = logger) {
   const app = express();
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
     res.setHeader("X-Request-Id", res.locals.requestId);
+    const start = performance.now();
+    res.once("finish", () => {
+      log.info({
+        module: "http",
+        requestId: res.locals.requestId,
+        status: res.statusCode,
+        code: res.locals.errorCode,
+        durationMs: Math.round(performance.now() - start),
+      }, "response");
+    });
     next();
   });
 
@@ -15,6 +26,7 @@ export function createApp() {
     res.json({ data: { status: "ok" }, requestId: res.locals.requestId });
   });
   app.use((_req, res) => {
+    res.locals.errorCode = "NOT_FOUND";
     res.status(404).json({
       code: "NOT_FOUND",
       message: "Không tìm thấy đường dẫn.",
