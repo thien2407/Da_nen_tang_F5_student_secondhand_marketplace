@@ -7,6 +7,7 @@ export function catalogRouter(...args: Parameters<typeof catalog>) {
   router.get("/categories", service.categories);
   router.get("/areas", service.areas);
   router.get("/listings/:id", service.detail);
+  router.get("/users/:id", service.profile);
   // routes
   return router;
 }

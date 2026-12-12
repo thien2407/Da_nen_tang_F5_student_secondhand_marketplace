@@ -165,6 +165,14 @@ export function catalog(db: PrismaClient) {
       check(row, 404, "NOT_FOUND", "Tin không còn khả dụng.");
       return { ...present(row), photoIds: row.photos.map((p) => p.assetId) };
     }),
+    profile: route(async (req) => {
+      const row = await db.account.findFirst({
+        where: { id: z.uuid().parse(req.params.id), status: "ACTIVE" },
+        select: seller,
+      });
+      check(row, 404, "NOT_FOUND", "Hồ sơ không khả dụng.");
+      return row;
+    }),
     // handlers
   };
 }
