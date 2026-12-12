@@ -73,3 +73,12 @@ test("bootstrap composes services once and releases subscriptions",()=>{
   assert.match(src,/useState\(factory\)/);
   assert.match(src,/stop\(\)/);
 });
+
+test("light palette follows design and dark mode swaps surfaces",async()=>{
+  const {colors,palette}=await import("../src/shared/theme/colors.ts");
+  assert.deepEqual(colors,require("../../docs/design/tokens.json").palette);
+  assert.equal(palette(null).paper,colors.paper);
+  assert.notEqual(palette("light").paper,palette("dark").paper);
+  assert.notEqual(palette("dark").ink,palette("dark").card);
+  assert.equal(require("../app.json").expo.userInterfaceStyle,"automatic");
+});

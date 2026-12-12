@@ -2,9 +2,10 @@ import { appConfig } from "../../core/config/environment";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
-import { colors } from "../../shared/theme/colors";
+import { usePalette } from "../../shared/theme/usePalette";
 
 export function LaunchScreen() {
+  const styles = makeStyles(usePalette());
   const [expanded, toggle] = useState(false);
   return (
     <SafeAreaView style={styles.page}>
@@ -22,12 +23,12 @@ export function LaunchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors:ReturnType<typeof usePalette>) => StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.paper, justifyContent: "center", padding: 20 },
-  card: { width: "100%", alignSelf: "center", maxWidth: 480, backgroundColor: colors.white, borderRadius: 24, padding: 28, gap: 18 },
+  card: { width: "100%", alignSelf: "center", maxWidth: 480, backgroundColor: colors.card, borderRadius: 24, padding: 28, gap: 18 },
   tag: { fontSize: 12, letterSpacing: 1.3, fontWeight: "700", color: colors.primary },
   heading: { fontSize: 32, fontWeight: "700", color: colors.ink },
   body: { fontSize: 16, lineHeight: 25, color: colors.muted },
   button: { minHeight: 48, justifyContent: "center", alignItems: "center", backgroundColor: colors.primary, borderRadius: 14, padding: 12 },
-  label: { color: colors.white, fontSize: 16, fontWeight: "600" },
+  label: { color: colors.onPrimary, fontSize: 16, fontWeight: "600" },
 });

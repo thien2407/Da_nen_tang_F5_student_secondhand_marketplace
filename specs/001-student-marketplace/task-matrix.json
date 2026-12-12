@@ -3702,12 +3702,12 @@
         "frontend/src/app/navigation/RootNavigator.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tích hợp Design Tokens và theme hiện có, bỏ khóa sáng trong frontend/app.json, kiểm tra sáng và tối — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T015.01] Tích hợp Design Tokens và theme hiện có, bỏ khóa sáng trong frontend",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · apply design palette and follow system appearance",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
