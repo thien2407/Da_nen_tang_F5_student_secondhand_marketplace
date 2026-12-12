@@ -1,0 +1,459 @@
+import { type Request, type Response } from "express";
+import {
+  PrismaClient,
+  type Prisma,
+  type Account,
+  type VerificationPurpose,
+} from "@prisma/client";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import jwt from "jsonwebtoken";
+import { success, failure } from "../../shared/http";
+
+export type Mail = (
+  email: string,
+  purpose: VerificationPurpose,
+  token: string,
+) => Promise<string>;
+export type Tx = Prisma.TransactionClient;
+const digest = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+const random = () => randomBytes(32).toString("base64url");
+const day = 86400000;
+const email = z.string().trim().email().max(254).toLowerCase();
+const password = z.string().min(8).max(256);
+const name = z.string().trim().min(1).max(100);
+const accepted = { accepted: true };
+export class Problem extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+export function check(
+  condition: unknown,
+  status = 400,
+  code = "VALIDATION_ERROR",
+  message = "Dữ liệu không hợp lệ.",
+): asserts condition {
+  if (!condition) throw new Problem(status, code, message);
+}
+export function route(
+  fn: (req: Request, res: Response) => Promise<unknown>,
+  status = 200,
+): import("express").RequestHandler {
+  return (req, res, next) => {
+    fn(req, res)
+      .then((data) => {
+        if (!res.headersSent) success(res, data, status);
+      })
+      .catch((err) => {
+        if (err instanceof Problem)
+          return failure(res, err.status, err.code, err.message);
+        if (err instanceof z.ZodError)
+          return failure(
+            res,
+            400,
+            "VALIDATION_ERROR",
+            "Kiểm tra dữ liệu.",
+            Object.fromEntries(
+              err.issues.map((i) => [
+                i.path.join("."),
+                "Giá trị không hợp lệ.",
+              ]),
+            ),
+          );
+        if (err.code === "P2002" || err.code === "P2034")
+          return failure(res, 409, "CONFLICT", "Dữ liệu đã thay đổi.");
+        return next(err);
+      });
+  };
+}
+async function hash(value: string, salt = random()) {
+  const bytes = await new Promise<Buffer>((resolve, reject) =>
+    scrypt(
+      value,
+      salt,
+      64,
+      { N: 131072, maxmem: 160 * 1024 * 1024 },
+      (err, b) => (err ? reject(err) : resolve(b)),
+    ),
+  );
+  return salt + "." + bytes.toString("hex");
+}
+async function matches(a: Account | null, value: string) {
+  const candidate = await hash(value, a?.passwordHash.split(".")[0]);
+  return (
+    !!a &&
+    candidate.length === a.passwordHash.length &&
+    timingSafeEqual(Buffer.from(candidate), Buffer.from(a.passwordHash))
+  );
+}
+const invalid = () =>
+  new Problem(
+    401,
+    "UNAUTHENTICATED",
+    "Thông tin đăng nhập hoặc phiên không hợp lệ.",
+  );
+async function issue(tx: Tx, accountId: string, purpose: VerificationPurpose) {
+  const token = random(),
+    createdAt = new Date();
+  await tx.accountVerification.updateMany({
+    where: { accountId, purpose, usedAt: null, revokedAt: null },
+    data: { revokedAt: createdAt },
+  });
+  await tx.accountVerification.create({
+    data: {
+      accountId,
+      purpose,
+      tokenHash: digest(token),
+      createdAt,
+      expiresAt: new Date(
+        +createdAt + (purpose === "EMAIL_VERIFICATION" ? day : 900000),
+      ),
+    },
+  });
+  return token;
+}
+export async function actor(db: PrismaClient, secret: string, req: Request) {
+  let payload;
+  try {
+    payload = jwt.verify(
+      req.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1] ?? "",
+      secret,
+      { algorithms: ["HS256"] },
+    );
+  } catch {
+    throw invalid();
+  }
+  if (
+    typeof payload === "string" ||
+    typeof payload.sid !== "string" ||
+    !payload.sub
+  )
+    throw invalid();
+  const s = await db.session.findFirst({
+    where: {
+      id: payload.sid,
+      accountId: payload.sub,
+      revokedAt: null,
+      expiresAt: { gt: new Date() },
+      account: { status: "ACTIVE", verifiedAt: { not: null } },
+    },
+    include: { account: true },
+  });
+  if (!s) throw invalid();
+  return s;
+}
+export function authService(db: PrismaClient, mail: Mail, secret: string) {
+  async function consume(tx: Tx, token: string, purpose: VerificationPurpose) {
+    const tokenHash = digest(token),
+      now = new Date();
+    const { count } = await tx.accountVerification.updateMany({
+      where: {
+        tokenHash,
+        purpose,
+        expiresAt: { gt: now },
+        revokedAt: null,
+        usedAt: null,
+      },
+      data: { usedAt: now },
+    });
+    check(count === 1);
+    return (
+      await tx.accountVerification.findUniqueOrThrow({ where: { tokenHash } })
+    ).accountId;
+  }
+  function resend(purpose: VerificationPurpose) {
+    return route(async (req) => {
+      const address = email.parse(req.body?.email);
+      const a = await db.account.findUnique({ where: { email: address } });
+      if (
+        a?.status === "ACTIVE" &&
+        Boolean(a.verifiedAt) === (purpose === "PASSWORD_RESET")
+      ) {
+        const token = await db.$transaction((tx) => issue(tx, a.id, purpose));
+        await mail(address, purpose, token);
+      }
+      return accepted;
+    });
+  }
+  function sessionResponse(
+    req: Request,
+    res: Response,
+    accountId: string,
+    sessionId: string,
+    refreshToken: string,
+  ) {
+    const accessToken = jwt.sign({ sid: sessionId }, secret, {
+      algorithm: "HS256",
+      subject: accountId,
+      expiresIn: 900,
+    });
+    const result = {
+      accountId,
+      sessionId,
+      accessToken,
+      expiresAt: new Date(Date.now() + 900000),
+    };
+    if (
+      req.get("x-platform") === "web" ||
+      req.get("origin") ||
+      req.get("cookie")?.includes("vku_refresh=")
+    ) {
+      res.cookie("vku_refresh", refreshToken, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict",
+        path: "/api/v1/auth",
+        maxAge: 30 * day,
+      });
+      return result;
+    }
+    return { ...result, refreshToken };
+  }
+  async function replacePassword(tx: Tx, id: string, passwordHash: string) {
+    await tx.account.update({
+      where: { id, status: "ACTIVE" },
+      data: { passwordHash },
+    });
+    await tx.session.updateMany({
+      where: { accountId: id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    await tx.accountVerification.updateMany({
+      where: {
+        accountId: id,
+        purpose: "PASSWORD_RESET",
+        usedAt: null,
+        revokedAt: null,
+      },
+      data: { revokedAt: new Date() },
+    });
+  }
+  const profile = {
+    id: true,
+    email: true,
+    publicName: true,
+    schoolId: true,
+    avatarAssetId: true,
+    role: true,
+    status: true,
+  } as const;
+  const avatar = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    const avatarAssetId =
+      req.method === "DELETE" ? null : z.uuid().parse(req.body?.assetId);
+    if (avatarAssetId)
+      check(
+        await db.mediaAsset.findFirst({
+          where: {
+            id: avatarAssetId,
+            ownerId: accountId,
+            purpose: "AVATAR",
+            deletedAt: null,
+            status: "READY",
+          },
+        }),
+      );
+    return db.account.update({
+      where: { id: accountId },
+      data: { avatarAssetId },
+      select: profile,
+    });
+  });
+  return {
+    postAuthRegister: route(async (req) => {
+      const input = z
+        .strictObject({ email, password, publicName: name })
+        .parse(req.body);
+      const passwordHash = await hash(input.password);
+      const token = await db.$transaction(async (tx) => {
+        if (await tx.account.findUnique({ where: { email: input.email } }))
+          return null;
+        const a = await tx.account.create({
+          data: {
+            email: input.email,
+            publicName: input.publicName,
+            passwordHash,
+          },
+        });
+        return issue(tx, a.id, "EMAIL_VERIFICATION");
+      });
+      if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
+      return accepted;
+    }),
+    postAuthVerifyEmail: route(async (req) => {
+      const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
+      await db.$transaction(async (tx) => {
+        const id = await consume(tx, token, "EMAIL_VERIFICATION");
+        await tx.account.update({
+          where: { id, status: "ACTIVE" },
+          data: { verifiedAt: new Date() },
+        });
+      });
+      return accepted;
+    }),
+    postAuthResendVerification: resend("EMAIL_VERIFICATION"),
+    postAuthLogin: route(async (req, res) => {
+      const input = z.object({ email, password }).parse(req.body);
+      const a = await db.account.findUnique({ where: { email: input.email } });
+      if (!(await matches(a, input.password)) || !a) throw invalid();
+      check(
+        a.status === "ACTIVE" && a.verifiedAt,
+        403,
+        "FORBIDDEN",
+        "Hãy kiểm tra trạng thái và xác minh email.",
+      );
+      const refresh = random();
+      const s = await db.session.create({
+        data: {
+          accountId: a.id,
+          refreshHash: digest(refresh),
+          expiresAt: new Date(Date.now() + 30 * day),
+        },
+      });
+      return sessionResponse(req, res, a.id, s.id, refresh);
+    }),
+    postAuthLogout: route(async (req, res) => {
+      const s = await actor(db, secret, req);
+      await db.session.update({
+        where: { id: s.id },
+        data: { revokedAt: new Date() },
+      });
+      res.clearCookie("vku_refresh", {
+        path: "/api/v1/auth",
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict",
+      });
+      return accepted;
+    }),
+    postAuthRefresh: route(async (req, res) => {
+      const token =
+        req.get("cookie")?.match(/(?:^|;\s*)vku_refresh=([^;]+)/)?.[1] ??
+        req.body?.refreshToken;
+      if (typeof token !== "string") throw invalid();
+      const refreshHash = digest(token),
+        refresh = random();
+      const s = await db.session.findUnique({ where: { refreshHash } });
+      if (!s) throw invalid();
+      const updated = await db.session.updateMany({
+        where: {
+          id: s.id,
+          refreshHash,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+          account: { status: "ACTIVE" },
+        },
+        data: { refreshHash: digest(refresh) },
+      });
+      if (!updated.count) throw invalid();
+      return sessionResponse(req, res, s.accountId, s.id, refresh);
+    }),
+    postAuthForgotPassword: resend("PASSWORD_RESET"),
+    postAuthResetPassword: route(async (req) => {
+      const input = z
+        .object({ token: z.string(), newPassword: password })
+        .parse(req.body);
+      const hashed = await hash(input.newPassword);
+      await db.$transaction(async (tx) =>
+        replacePassword(
+          tx,
+          await consume(tx, input.token, "PASSWORD_RESET"),
+          hashed,
+        ),
+      );
+      return accepted;
+    }),
+    putMePassword: route(async (req) => {
+      const { account } = await actor(db, secret, req);
+      const input = z
+        .object({ currentPassword: password, newPassword: password })
+        .parse(req.body);
+      if (!(await matches(account, input.currentPassword))) throw invalid();
+      const hashed = await hash(input.newPassword);
+      await db.$transaction((tx) => replacePassword(tx, account.id, hashed));
+      return { changed: true };
+    }),
+    getMe: route(async (req) =>
+      db.account.findUniqueOrThrow({
+        where: { id: (await actor(db, secret, req)).accountId },
+        select: profile,
+      }),
+    ),
+    getSchools: route(async () => ({
+      items: await db.school.findMany({
+        where: { active: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      }),
+    })),
+    patchMe: route(async (req) => {
+      const { accountId } = await actor(db, secret, req);
+      const data = z
+        .strictObject({
+          publicName: name.optional(),
+          schoolId: z.uuid().nullable().optional(),
+        })
+        .parse(req.body);
+      check(Object.keys(data).length);
+      if (data.schoolId)
+        check(
+          await db.school.findFirst({
+            where: { id: data.schoolId, active: true },
+          }),
+        );
+      return db.account.update({
+        where: { id: accountId },
+        data,
+        select: profile,
+      });
+    }),
+    avatar,
+    postMeDeletion: route(async (req, res) => {
+      const { account } = await actor(db, secret, req);
+      if (!(await matches(account, password.parse(req.body?.password))))
+        throw invalid();
+      const deleteAt = new Date(Date.now() + 30 * day);
+      await db.$transaction(async (tx) => {
+        await tx.account.update({
+          where: {
+            id: account.id,
+            status: "ACTIVE",
+            passwordHash: account.passwordHash,
+          },
+          data: { status: "PENDING_DELETE", deleteAt },
+        });
+        await tx.session.updateMany({
+          where: { accountId: account.id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        await tx.accountVerification.updateMany({
+          where: { accountId: account.id, usedAt: null, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      });
+      res.clearCookie("vku_refresh", { path: "/api/v1/auth" });
+      return { status: "PENDING_DELETE", deleteAt };
+    }),
+    postAuthRestoreAccount: route(async (req) => {
+      const input = z.object({ email, password }).parse(req.body);
+      const a = await db.account.findUnique({ where: { email: input.email } });
+      if (!a || !(await matches(a, input.password))) throw invalid();
+      const changed = await db.account.updateMany({
+        where: {
+          id: a.id,
+          status: "PENDING_DELETE",
+          deleteAt: { gt: new Date() },
+        },
+        data: { status: "ACTIVE", deleteAt: null },
+      });
+      check(changed.count, 403, "FORBIDDEN", "Không thể khôi phục tài khoản.");
+      return { status: "ACTIVE" };
+    }),
+  };
+}

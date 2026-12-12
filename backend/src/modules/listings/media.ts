@@ -7,7 +7,7 @@ import {
   type MediaAsset,
 } from "@prisma/client";
 import { mediaService } from "../../infrastructure/media";
-import { actor, route, check } from "../auth/controller";
+import { actor, route, check } from "../auth/service";
 
 const parse = multer({
   limits: { files: 1, fileSize: 5 * 1024 * 1024, fields: 1 },

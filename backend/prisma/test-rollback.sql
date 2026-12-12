@@ -3,7 +3,7 @@ BEGIN;
 SET LOCAL lock_timeout = '3s';
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL) <> 4
+  IF (SELECT count(*) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL) <> 5
     OR NOT EXISTS (SELECT FROM "_prisma_migrations" WHERE migration_name='20261213000300_rls') THEN
     RAISE EXCEPTION 'Unexpected migration history';
   END IF;

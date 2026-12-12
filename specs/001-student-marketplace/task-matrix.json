@@ -3967,12 +3967,12 @@
       "api": [
         "post /auth/register"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Register API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.01] Register API",
-      "sha": null,
+      "sha": "c75d4df75b8a27c7c97c98e46c16d8e2bdf3498e",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Register API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -3995,12 +3995,12 @@
       "api": [
         "post /auth/verify-email"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Verify Email API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.02] Verify Email API",
-      "sha": null,
+      "sha": "a50c4764206463e99d8f42d32543db126c020bd7",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Verify Email API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4023,12 +4023,12 @@
       "api": [
         "post /auth/resend-verification"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Resend Verification Email API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.03] Resend Verification Email API",
-      "sha": null,
+      "sha": "90a73bcaa62a9897d03cdfbe1c322e45dea143e8",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Resend Verification Email API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4051,12 +4051,12 @@
       "api": [
         "post /auth/login"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Login API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.04] Login API",
-      "sha": null,
+      "sha": "d6370536f1903aa213730091732f94fad7a9847b",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Login API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4079,12 +4079,12 @@
       "api": [
         "post /auth/logout"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Logout API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.05] Logout API",
-      "sha": null,
+      "sha": "1fd853654303d79f5504632df3d83dd605bde918",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Logout API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4107,12 +4107,12 @@
       "api": [
         "post /auth/refresh"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Refresh Token API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.06] Refresh Token API",
-      "sha": null,
+      "sha": "b72c4c1cf4699aaa4aa31ab77556de0ddb89e954",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Refresh Token API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4135,12 +4135,12 @@
       "api": [
         "post /auth/forgot-password"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Forgot Password API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.07] Forgot Password API",
-      "sha": null,
+      "sha": "be19ef9651806d417ca299870dee7482b027c40a",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Forgot Password API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4163,12 +4163,12 @@
       "api": [
         "post /auth/reset-password"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Reset Password API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.08] Reset Password API",
-      "sha": null,
+      "sha": "a61f931ac74c8cd7cca8f53dc420bd4b90d9ae51",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Reset Password API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4191,12 +4191,12 @@
       "api": [
         "put /me/password"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Change Password API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.09] Change Password API",
-      "sha": null,
+      "sha": "e7ea15e2b3a106e0eae3d16046ef56fb054ad7fa",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Change Password API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4220,12 +4220,12 @@
         "get /me",
         "get /schools"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Get Profile API và GET /schools — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.10] Get Profile API và GET /schools",
-      "sha": null,
+      "sha": "5b535b1ef5bf789599f547b38f6ed08c55c9d7df",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Get Profile API và GET /schools",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4248,12 +4248,12 @@
       "api": [
         "patch /me"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Update Profile API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.11] Update Profile API",
-      "sha": null,
+      "sha": "3b4e3f0e6233613bdd9af4f065be2668285b517c",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Update Profile API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4277,12 +4277,12 @@
         "put /me/avatar",
         "delete /me/avatar"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Update Avatar API và DELETE /me/avatar — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T018.12] Update Avatar API và DELETE /me/avatar",
-      "sha": null,
+      "sha": "859769072a81fc2c3452cbaad14e6d20c7139473",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T018 · Update Avatar API và DELETE /me/avatar",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4303,12 +4303,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối luồng Guest — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.01] Kết nối luồng Guest",
-      "sha": null,
+      "sha": "c95d92dba8e1e2fcc53bf6dcb52cd142bc9d31e0",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối luồng Guest",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4329,12 +4329,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối đăng ký và xác minh email — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.02] Kết nối đăng ký và xác minh email",
-      "sha": null,
+      "sha": "9fd4ca833879f88f30cbfc54baa9acc12f52564e",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối đăng ký và xác minh email",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4355,12 +4355,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối đăng nhập và đăng xuất — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.03] Kết nối đăng nhập và đăng xuất",
-      "sha": null,
+      "sha": "40060c320600f2761a76a09397679c07fc313676",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối đăng nhập và đăng xuất",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4381,12 +4381,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối quên và đặt lại mật khẩu — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.04] Kết nối quên và đặt lại mật khẩu",
-      "sha": null,
+      "sha": "5ddf5e97454f2e1dbf7ea3446a12d7387c1f1472",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối quên và đặt lại mật khẩu",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4407,12 +4407,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối hồ sơ, avatar và trường học — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.05] Kết nối hồ sơ, avatar và trường học",
-      "sha": null,
+      "sha": "96666ab4b8c56e2f9d3503818a7a945e23e9d878",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối hồ sơ, avatar và trường học",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4433,12 +4433,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối đổi mật khẩu — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.06] Kết nối đổi mật khẩu",
-      "sha": null,
+      "sha": "525ee2c76865c37dc5367d654b2c7e90d75654ce",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối đổi mật khẩu",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4459,12 +4459,12 @@
         "frontend/src/features/auth/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối cài đặt, trợ giúp và giao diện — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T019.07] Kết nối cài đặt, trợ giúp và giao diện",
-      "sha": null,
+      "sha": "1daba2c52acc9ab073a98748f841821fff8e3a58",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T019 · Kết nối cài đặt, trợ giúp và giao diện",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4500,12 +4500,12 @@
         "frontend/src/features/auth/data/session.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Lưu phiên bằng SecureStore — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T020.01] Lưu phiên bằng SecureStore",
-      "sha": null,
+      "sha": "57f60230255b7b7af5a64aab97295a749fb1e96a",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T020 · Lưu phiên bằng SecureStore",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4541,12 +4541,12 @@
         "frontend/src/features/auth/data/session.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tự động làm mới phiên — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T020.02] Tự động làm mới phiên",
-      "sha": null,
+      "sha": "c99763d387ad3f0ebcc920f128035985bd3c1149",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T020 · Tự động làm mới phiên",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4582,12 +4582,12 @@
         "frontend/src/features/auth/data/session.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Xử lý phiên hết hạn — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T020.03] Xử lý phiên hết hạn",
-      "sha": null,
+      "sha": "69d797dc646e3f6e85dc0683561f62f92afa9520",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T020 · Xử lý phiên hết hạn",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4623,12 +4623,12 @@
         "frontend/src/features/auth/data/session.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Xóa dữ liệu phiên khi đổi tài khoản — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T020.04] Xóa dữ liệu phiên khi đổi tài khoản",
-      "sha": null,
+      "sha": "d6c654f0ee57ad09e090f1962f1456a2cb9ad93f",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T020 · Xóa dữ liệu phiên khi đổi tài khoản",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4650,12 +4650,12 @@
       "api": [
         "post /me/deletion"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Request Account Deletion API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T021.01] Request Account Deletion API",
-      "sha": null,
+      "sha": "91f0d01ee16ab099fa4ee43fd868609360a58bb6",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T021 · Request Account Deletion API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4677,12 +4677,12 @@
       "api": [
         "post /auth/restore-account"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Restore Account API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T021.02] Restore Account API",
-      "sha": null,
+      "sha": "7064967bb78582adda4ce8712dac907673e462d2",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T021 · Restore Account API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4702,12 +4702,12 @@
         "backend/src/modules/auth/purge.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Xử lý dữ liệu khi hết hạn 30 ngày — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T021.03] Xử lý dữ liệu khi hết hạn 30 ngày",
-      "sha": null,
+      "sha": "63939af276effd0a480b0dbc172d02bbd56c7ec4",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T021 · Xử lý dữ liệu khi hết hạn 30 ngày",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4727,12 +4727,12 @@
         "backend/src/modules/auth/purge.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối luồng yêu cầu xóa và khôi phục — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T021.04] Kết nối luồng yêu cầu xóa và khôi phục",
-      "sha": null,
+      "sha": "37754b4df943faefe16b521d405acf3d2e0760bb",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T021 · Kết nối luồng yêu cầu xóa và khôi phục",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4758,12 +4758,12 @@
         "frontend/src/features/auth/data/api.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tích hợp Authentication với API thật — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T022.01] Tích hợp Authentication với API thật",
-      "sha": null,
+      "sha": "bd3deefec7740f77f74e7d057b62a91b4d09fced",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T022 · Tích hợp Authentication với API thật",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4789,12 +4789,12 @@
         "frontend/src/features/auth/data/api.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra điều hướng theo trạng thái phiên — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T022.02] Kiểm tra điều hướng theo trạng thái phiên",
-      "sha": null,
+      "sha": "e637c739174249243a122e67be7751dc53cb61f5",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T022 · Kiểm tra điều hướng theo trạng thái phiên",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4813,12 +4813,12 @@
         "docs/qa/US1.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Unit Test Authentication — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T023.01] Unit Test Authentication",
-      "sha": null,
+      "sha": "8ea502e0e220a2ef1f6029bff3fe7f4f3c889cd0",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T023 · Unit Test Authentication",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4837,12 +4837,12 @@
         "docs/qa/US1.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "SC-015 thử trước và đúng hạn 24 giờ, 15 phút, dùng lại, sai mục đích và gửi lại — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T023.02] SC-015 thử trước và đúng hạn 24 giờ, 15 phút, dùng lại, sai mục đích",
-      "sha": null,
+      "sha": "84e5a198b705354b875b55d6fe7012d4a96b99df",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T023 · SC-015 thử trước và đúng hạn 24 giờ, 15 phút, dùng lại, sai mục đ",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4861,12 +4861,12 @@
         "docs/qa/US1.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử Guest và phân quyền — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T023.03] Kiểm thử Guest và phân quyền",
-      "sha": null,
+      "sha": "c9f54dc0def79aa8db1cb9b62d37627a440c7f58",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T023 · Kiểm thử Guest và phân quyền",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4885,12 +4885,12 @@
         "docs/qa/US1.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử vòng đời tài khoản 30 ngày — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T023.04] Kiểm thử vòng đời tài khoản 30 ngày",
-      "sha": null,
+      "sha": "343be36e957f12aae8049bfd86420f94a11e070a",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T023 · Kiểm thử vòng đời tài khoản 30 ngày",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T017 được duyệt, có schema tài khoản và mock hoặc dịch vụ xác thực tương ứng."
@@ -4995,12 +4995,12 @@
       "api": [
         "post /listings"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Create Listing API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.01] Create Listing API",
-      "sha": null,
+      "sha": "13c29793068be53d2583b370a4f816c9e6701137",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Create Listing API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5039,12 +5039,12 @@
       "api": [
         "patch /listings/{id}"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Update Listing API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.02] Update Listing API",
-      "sha": null,
+      "sha": "89211924013a403c229ca8893c595c0a374590c9",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Update Listing API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5084,12 +5084,12 @@
         "get /me/listings",
         "get /me/listings/{id}"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Get My Listings API và GET /me/listings/{id} — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.03] Get My Listings API và GET /me/listings/{id}",
-      "sha": null,
+      "sha": "5f74b47d3727d4e74b8648d7b247f6584a008e47",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Get My Listings API và GET /me/listings/{id}",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5128,12 +5128,12 @@
       "api": [
         "delete /listings/{id}"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Delete Listing API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.04] Delete Listing API",
-      "sha": null,
+      "sha": "f4bcd44af95760ec8da432f3d9fdd8637e02aa34",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Delete Listing API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5172,12 +5172,12 @@
       "api": [
         "patch /listings/{id}/status"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Mark as Sold API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.05] Mark as Sold API",
-      "sha": null,
+      "sha": "7dba11a0b2601b11f50db2eb2ba575b677e606b5",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Mark as Sold API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5216,12 +5216,12 @@
       "api": [
         "patch /listings/{id}/status"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Hide Listing API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.06] Hide Listing API",
-      "sha": null,
+      "sha": "4870317de510ac28af1f6fd38e9580d3c8e6cc31",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Hide Listing API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5260,12 +5260,12 @@
       "api": [
         "patch /listings/{id}/status"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Restore Hidden Listing API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.07] Restore Hidden Listing API",
-      "sha": null,
+      "sha": "07f62fa19214277f27f37c47613215ef43f27a53",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Restore Hidden Listing API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5304,12 +5304,12 @@
       "api": [
         "patch /listings/{id}/status"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Relist Sold Listing API — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.08] Relist Sold Listing API",
-      "sha": null,
+      "sha": "b961023934847daa90489a9e567f1ecfcde3f4d6",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Relist Sold Listing API",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5346,12 +5346,12 @@
         "backend/src/modules/listings/repository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra quyền sở hữu sản phẩm — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.09] Kiểm tra quyền sở hữu sản phẩm",
-      "sha": null,
+      "sha": "22786235a39f62335346f4e4caaf1d6e3d9a5ecd",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Kiểm tra quyền sở hữu sản phẩm",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5388,12 +5388,12 @@
         "backend/src/modules/listings/repository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chống đăng sản phẩm trùng khi retry — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.10] Chống đăng sản phẩm trùng khi retry",
-      "sha": null,
+      "sha": "9fd4742f0bac17b36cf1174856f0e7a3f0375b65",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Chống đăng sản phẩm trùng khi retry",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5432,12 +5432,12 @@
       "api": [
         "post /media/images"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Upload và quản lý ảnh Cloudinary — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.11] Upload và quản lý ảnh Cloudinary",
-      "sha": null,
+      "sha": "f05f46ba587e9320a382048d69b36c183f503755",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Upload và quản lý ảnh Cloudinary",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5474,12 +5474,12 @@
         "backend/src/modules/listings/repository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Dọn ảnh không còn sử dụng — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T025.12] Dọn ảnh không còn sử dụng",
-      "sha": null,
+      "sha": "7b853b92834621e1e429417846f5a2cf6fc8d079",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T025 · Dọn ảnh không còn sử dụng",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5500,12 +5500,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối biểu mẫu đăng tin — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.01] Kết nối biểu mẫu đăng tin",
-      "sha": null,
+      "sha": "665a33e3db95911f9ce805eb0eb15805d450269d",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối biểu mẫu đăng tin",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5526,12 +5526,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối danh mục và tình trạng — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.02] Kết nối danh mục và tình trạng",
-      "sha": null,
+      "sha": "d472bb7e941028e775959dd7027d5dc044758f9f",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối danh mục và tình trạng",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5552,12 +5552,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối khu vực giao dịch — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.03] Kết nối khu vực giao dịch",
-      "sha": null,
+      "sha": "86ddd973c331b624b98ea6a9e099c9bdc47c3064",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối khu vực giao dịch",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5578,12 +5578,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Validation biểu mẫu — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.04] Validation biểu mẫu",
-      "sha": null,
+      "sha": "f4faf24f5cff6b5a07479212323ed2a10a977c1c",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Validation biểu mẫu",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5604,12 +5604,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối xem trước tin đăng — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.05] Kết nối xem trước tin đăng",
-      "sha": null,
+      "sha": "b537f4d125cf5c3dc34c893e096d4de3384c4114",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối xem trước tin đăng",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5630,12 +5630,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối danh sách tin của tôi — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.06] Kết nối danh sách tin của tôi",
-      "sha": null,
+      "sha": "ea37ac27920bf877160b00ed8d15a0d338524ec2",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối danh sách tin của tôi",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5656,12 +5656,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối chỉnh sửa tin đăng — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.07] Kết nối chỉnh sửa tin đăng",
-      "sha": null,
+      "sha": "0f6ed1aa2d58eef4a43c49f05161360d18f5f6c0",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối chỉnh sửa tin đăng",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5682,12 +5682,12 @@
         "frontend/src/features/listings/presentation/Screen.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối các hành động chuyển trạng thái — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T026.08] Kết nối các hành động chuyển trạng thái",
-      "sha": null,
+      "sha": "3d4cdd23f23194405b486a4d748d44e7c681cf07",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T026 · Kết nối các hành động chuyển trạng thái",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5707,12 +5707,12 @@
         "frontend/src/features/listings/data/photos.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Camera Permission — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T027.01] Camera Permission",
-      "sha": null,
+      "sha": "0b9098abd30da4421795887ef0b4a62b1c9a0540",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T027 · Camera Permission",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5732,12 +5732,12 @@
         "frontend/src/features/listings/data/photos.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chọn ảnh từ thư viện — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T027.02] Chọn ảnh từ thư viện",
-      "sha": null,
+      "sha": "48246a5c12540740bcd9f3c0046dca0a4c045503",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T027 · Chọn ảnh từ thư viện",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5757,12 +5757,12 @@
         "frontend/src/features/listings/data/photos.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra kích thước và định dạng — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T027.03] Kiểm tra kích thước và định dạng",
-      "sha": null,
+      "sha": "71184caf36356561e6e6f05b4a281581cc3a966a",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T027 · Kiểm tra kích thước và định dạng",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5782,12 +5782,12 @@
         "frontend/src/features/listings/data/photos.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Nén và xử lý chiều ảnh — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T027.04] Nén và xử lý chiều ảnh",
-      "sha": null,
+      "sha": "c3069126efe290142cfcfee33c55caedce50ff79",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T027 · Nén và xử lý chiều ảnh",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5807,12 +5807,12 @@
         "frontend/src/features/listings/data/photos.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Sắp xếp và chọn ảnh bìa — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T027.05] Sắp xếp và chọn ảnh bìa",
-      "sha": null,
+      "sha": "6cbc449dab2f0007bac386db5daff7613d134f3e",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T027 · Sắp xếp và chọn ảnh bìa",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5832,12 +5832,12 @@
         "frontend/src/features/listings/data/photos.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Xóa và thay thế ảnh — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T027.06] Xóa và thay thế ảnh",
-      "sha": null,
+      "sha": "5ecc6e8e7fac010691a4cbd7a5b929d8e7705dea",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T027 · Xóa và thay thế ảnh",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5881,12 +5881,12 @@
         "frontend/src/features/listings/data/api.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tích hợp đăng tin với Backend — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T028.01] Tích hợp đăng tin với Backend",
-      "sha": null,
+      "sha": "7a0e31e79a7f4a966f8dc2373f00f3e56ff44c10",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T028 · Tích hợp đăng tin với Backend",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5930,12 +5930,12 @@
         "frontend/src/features/listings/data/api.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tích hợp quản lý sản phẩm — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T028.02] Tích hợp quản lý sản phẩm",
-      "sha": null,
+      "sha": "bb5f1c23cad1c800a3446b9a9afc7874ae3a2731",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T028 · Tích hợp quản lý sản phẩm",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -5979,12 +5979,12 @@
         "frontend/src/features/listings/data/api.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Xử lý lỗi và gửi lại khi mất kết nối — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T028.03] Xử lý lỗi và gửi lại khi mất kết nối",
-      "sha": null,
+      "sha": "4bf49dd60d3bba60c60810801433e59e40621c9c",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T028 · Xử lý lỗi và gửi lại khi mất kết nối",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -6004,12 +6004,12 @@
         "docs/qa/US2.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử giới hạn ảnh — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T029.01] Kiểm thử giới hạn ảnh",
-      "sha": null,
+      "sha": "58e42da58f02c0b02186d8996d48edf30d4803c1",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T029 · Kiểm thử giới hạn ảnh",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -6029,12 +6029,12 @@
         "docs/qa/US2.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử CRUD sản phẩm — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T029.02] Kiểm thử CRUD sản phẩm",
-      "sha": null,
+      "sha": "9724cfdc30f2f7aab5504f23446d1f12eeb848d5",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T029 · Kiểm thử CRUD sản phẩm",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -6054,12 +6054,12 @@
         "docs/qa/US2.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử quyền sở hữu — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T029.03] Kiểm thử quyền sở hữu",
-      "sha": null,
+      "sha": "0970165e5ea5b0992f5b8ca8ceb98e714364aa48",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T029 · Kiểm thử quyền sở hữu",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -6079,12 +6079,12 @@
         "docs/qa/US2.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử đăng trùng và mất mạng — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T029.04] Kiểm thử đăng trùng và mất mạng",
-      "sha": null,
+      "sha": "c734726cc5de9f6265180fee88f2e9a058b24798",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T029 · Kiểm thử đăng trùng và mất mạng",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."
@@ -6104,12 +6104,12 @@
         "docs/qa/US2.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm thử vòng đời sản phẩm — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T029.05] Kiểm thử vòng đời sản phẩm",
-      "sha": null,
+      "sha": "d30a4e8a039ca1e4e194fef0191a13f983c431bc",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/tv1-phase23.md · T029 · Kiểm thử vòng đời sản phẩm",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "T024, quyền sở hữu, dịch vụ ảnh và tài khoản thử."

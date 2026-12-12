@@ -1,6 +1,6 @@
 import { upload } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery } from "@tanstack/react-query";
@@ -162,7 +162,9 @@ function Editor() {
       coverId: !form.coverId || form.coverId === replace ? id : form.coverId,
     });
   }
-  const pending = useRef<{ key: string; body: string } | null>(null);
+  const [pending, setPending] = useState<{ key: string; body: string } | null>(
+    null,
+  );
   async function publish() {
     try {
       return await saveListing();
@@ -182,8 +184,9 @@ function Editor() {
   async function saveListing() {
     const payload = validated();
     const body = JSON.stringify(payload);
-    if (pending.current?.body !== body)
-      pending.current = { key: randomUUID(), body };
+    const attempt =
+      pending?.body === body ? pending : { key: randomUUID(), body };
+    setPending(attempt);
     if (editing)
       await api.patch("/listings/" + editing.id, {
         ...payload,
@@ -191,9 +194,9 @@ function Editor() {
       });
     else
       await api.post("/listings", payload, {
-        headers: { "Idempotency-Key": pending.current.key },
+        headers: { "Idempotency-Key": attempt.key },
       });
-    pending.current = null;
+    setPending(null);
     begin(null);
     await mine.refetch();
     return "Đã lưu tin.";

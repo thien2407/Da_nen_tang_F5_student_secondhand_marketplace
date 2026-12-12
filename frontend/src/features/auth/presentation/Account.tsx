@@ -222,8 +222,13 @@ export function Account({
           </Text>
           {field("password", "Xác nhận mật khẩu", true)}
           {submit("Xác nhận xóa", async () => {
+            const id = services.session.getState().accountId;
             await api.post("/me/deletion", { password: values.password });
-            await services.auth.clear();
+            try {
+              if (id) await services.clearDrafts(id);
+            } finally {
+              await services.auth.clear();
+            }
             go("login");
             return "Có thể khôi phục trước hạn 30 ngày.";
           })}

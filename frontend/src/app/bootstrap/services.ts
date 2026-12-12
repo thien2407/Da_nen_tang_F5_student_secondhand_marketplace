@@ -19,6 +19,11 @@ export function createServices() {
   return {
     ...state,
     auth,
+    async clearDrafts(id: string) {
+      if (!nativeStorage) return;
+      const db = await nativeStorage.openDatabase();
+      await db.runAsync("DELETE FROM drafts WHERE account_id=?", id);
+    },
     api,
     browse: browse(api, appConfig.source),
     catalog: categories(api, appConfig.source),

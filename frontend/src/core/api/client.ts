@@ -32,17 +32,19 @@ export function createApiClient(origin: string, token?: () => string | null) {
     if (!isAxiosError(err) || isCancel(err)) throw err;
     const data = err.response?.data;
     const fallback = err.response ? "HTTP_ERROR" : "NETWORK";
-    throw Object.assign(
+    const normalized = Object.assign(
       new Error(typeof data?.message === "string" ? data.message : fallback),
       {
         code: typeof data?.code === "string" ? data.code : fallback,
         requestId:
           typeof data?.requestId === "string" ? data.requestId : undefined,
         status: err.response?.status,
-        config: err.config,
+
         fields: data?.fields,
       },
     );
+    Object.defineProperty(normalized, "config", { value: err.config });
+    throw normalized;
   });
   return api;
 }
