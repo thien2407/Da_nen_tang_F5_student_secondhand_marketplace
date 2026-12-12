@@ -104,3 +104,8 @@ UPDATE "Account" SET role='ADMIN' WHERE id='00000000-0000-4000-8000-000000000004
 UPDATE "Report" SET status='IN_REVIEW',"reviewerId"='00000000-0000-4000-8000-000000000004';
 UPDATE "Report" SET status='REJECTED',"decisionReason"='fixture';
 INSERT INTO "Report"("reporterId","listingId",reason) VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000010','R02');
+-- case T010.02 record moderation
+INSERT INTO "Audit"("actorId",action,"targetId",reason,before,after)
+VALUES ('00000000-0000-4000-8000-000000000004','REVIEW','00000000-0000-4000-8000-000000000018','fixture','{"status":"IN_REVIEW"}','{"status":"REJECTED"}');
+-- case T010.02 reject 23514 missing audit reason
+INSERT INTO "Audit"("actorId",action,"targetId",reason) VALUES ('00000000-0000-4000-8000-000000000004','REVIEW','00000000-0000-4000-8000-000000000018',' ');

@@ -31,6 +31,7 @@ model School {
 }
 
 model Account {
+  audits           Audit[]
   reports          Report[]              @relation("Filed")
   reviews          Report[]              @relation("Reviewed")
   memberships      Membership[]
@@ -319,4 +320,19 @@ model Report {
   reviewerId     String?      @db.Uuid
   reviewer       Account?     @relation("Reviewed", fields: [reviewerId], references: [id])
   createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+}
+
+model Audit {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId   String   @db.Uuid
+  actor     Account  @relation(fields: [actorId], references: [id])
+  action    String
+  targetId  String   @db.Uuid
+  reason    String
+  /// Service must whitelist public fields before persisting snapshots.
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([targetId, createdAt])
 }

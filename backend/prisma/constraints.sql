@@ -102,3 +102,4 @@ BEGIN
 END $$;
 CREATE TRIGGER not_owner BEFORE INSERT OR UPDATE ON "Report"
 FOR EACH ROW EXECUTE FUNCTION check_report();
+ALTER TABLE "Audit" ADD CHECK (btrim(reason)<>'' AND btrim(action)<>'');
