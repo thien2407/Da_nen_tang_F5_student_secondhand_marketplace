@@ -1,0 +1,23 @@
+import { test, expect, jest } from "@jest/globals";
+import { render } from "@testing-library/react-native";
+import { MemoTile } from "../src/app/navigation/Marketplace";
+import { usePalette } from "../src/shared/theme/usePalette";
+jest.mock("../src/shared/theme/usePalette", () => ({
+  usePalette: jest.fn(() => ({})),
+}));
+test("unchanged tile skips a render and a changed price renders once", async () => {
+  const props = {
+    item: { id: "a", title: "Sách", priceVnd: 1 },
+    open: jest.fn(),
+  };
+  const view = await render(<MemoTile {...props} />);
+  const count = usePalette.mock.calls.length;
+  expect(count).toBeGreaterThan(0);
+  await view.rerender(<MemoTile {...props} />);
+  expect(usePalette.mock.calls.length).toBe(count);
+  await view.rerender(
+    <MemoTile {...props} item={{ ...props.item, priceVnd: 2 }} />,
+  );
+  expect(usePalette.mock.calls.length).toBe(count + 1);
+  await view.unmount();
+});

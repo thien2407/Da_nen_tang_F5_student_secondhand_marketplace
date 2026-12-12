@@ -127,7 +127,7 @@ const choices = (options: Record<string, string>) =>
   Object.entries(options).map(([id, name]) => ({ id, name }));
 const imageUrl = (id: string) =>
   appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id);
-const MemoTile = memo(Tile);
+export const MemoTile = memo(Tile);
 // helpers
 export function Home({
   navigation,
