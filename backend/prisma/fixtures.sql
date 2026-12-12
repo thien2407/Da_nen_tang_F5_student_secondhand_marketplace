@@ -89,3 +89,18 @@ INSERT INTO "Message"("chatId","senderId","clientMessageId",type,text) VALUES ('
 UPDATE "Message" SET type='IMAGE',text=NULL;
 -- case T009.03 reject 23503 outsider message
 UPDATE "Message" SET "senderId"='00000000-0000-4000-8000-000000000004';
+-- case T010.01 open report
+INSERT INTO "Report"(id,"reporterId","listingId",reason) VALUES ('00000000-0000-4000-8000-000000000018','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000010','R01');
+-- case T010.01 reject 23505 second open report
+INSERT INTO "Report"("reporterId","listingId",reason,status) VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000010','R02','IN_REVIEW');
+-- case T010.01 reject 23514 own listing
+UPDATE "Report" SET "reporterId"='00000000-0000-4000-8000-000000000002';
+-- case T010.01 reject 23514 decision without reason
+UPDATE "Report" SET status='RESOLVED';
+-- case T010.01 reject 22001 long description
+UPDATE "Report" SET description=repeat('a',501);
+-- case T010.01 new report after review
+UPDATE "Account" SET role='ADMIN' WHERE id='00000000-0000-4000-8000-000000000004';
+UPDATE "Report" SET status='IN_REVIEW',"reviewerId"='00000000-0000-4000-8000-000000000004';
+UPDATE "Report" SET status='REJECTED',"decisionReason"='fixture';
+INSERT INTO "Report"("reporterId","listingId",reason) VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000010','R02');

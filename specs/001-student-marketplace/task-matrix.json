@@ -2870,12 +2870,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Report và Evidence Schema — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T010.01] Report và Evidence Schema",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm --prefix backend run test:schema (PGlite): scope open reports and evidence to non-owners",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

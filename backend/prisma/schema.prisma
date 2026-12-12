@@ -31,6 +31,8 @@ model School {
 }
 
 model Account {
+  reports          Report[]              @relation("Filed")
+  reviews          Report[]              @relation("Reviewed")
   memberships      Membership[]
   purchases        Chat[]
   operations       Operation[]
@@ -140,6 +142,7 @@ model Area {
 }
 
 model Listing {
+  reports        Report[]
   chats          Chat[]
   operations     Operation[]
   favorites      Favorite[]
@@ -172,6 +175,7 @@ enum MediaPurpose {
 }
 
 model MediaAsset {
+  reports         Report[]
   messages        Message[]
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   ownerId         String       @db.Uuid
@@ -281,4 +285,38 @@ model Message {
   @@unique([senderId, clientMessageId])
   @@unique([chatId, id])
   @@index([chatId, createdAt, id])
+}
+
+enum ReportStatus {
+  PENDING
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum ReportReason {
+  R01
+  R02
+  R03
+  R04
+  R05
+  R06
+  R07
+}
+
+model Report {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId     String       @db.Uuid
+  reporter       Account      @relation("Filed", fields: [reporterId], references: [id])
+  listingId      String       @db.Uuid
+  listing        Listing      @relation(fields: [listingId], references: [id])
+  reason         ReportReason
+  description    String?      @db.VarChar(500)
+  evidenceId     String?      @db.Uuid
+  evidence       MediaAsset?  @relation(fields: [evidenceId], references: [id])
+  status         ReportStatus @default(PENDING)
+  decisionReason String?
+  reviewerId     String?      @db.Uuid
+  reviewer       Account?     @relation("Reviewed", fields: [reviewerId], references: [id])
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
 }

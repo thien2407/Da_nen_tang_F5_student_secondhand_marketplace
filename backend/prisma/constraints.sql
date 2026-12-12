@@ -88,3 +88,17 @@ ALTER TABLE "Message" ADD CHECK (
 );
 CREATE TRIGGER check_message BEFORE INSERT OR UPDATE OF "senderId","assetId" ON "Message"
 FOR EACH ROW EXECUTE FUNCTION check_attachment('assetId','senderId','CHAT');
+CREATE UNIQUE INDEX open_report ON "Report" ("reporterId","listingId") WHERE status IN ('PENDING','IN_REVIEW');
+ALTER TABLE "Report" ADD CHECK (status IN ('PENDING','IN_REVIEW') OR
+  ("reviewerId" IS NOT NULL AND coalesce(btrim("decisionReason"),'') <> ''));
+CREATE TRIGGER check_evidence BEFORE INSERT OR UPDATE OF "reporterId","evidenceId" ON "Report"
+FOR EACH ROW EXECUTE FUNCTION check_attachment('evidenceId','reporterId','REPORT_EVIDENCE');
+CREATE FUNCTION check_report() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT FROM "Listing" WHERE id=NEW."listingId" AND "sellerId"=NEW."reporterId") THEN
+    RAISE EXCEPTION 'Own listing' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER not_owner BEFORE INSERT OR UPDATE ON "Report"
+FOR EACH ROW EXECUTE FUNCTION check_report();
