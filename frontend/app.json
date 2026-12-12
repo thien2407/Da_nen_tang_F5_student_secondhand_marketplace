@@ -3,6 +3,7 @@
     "name": "Chợ Sinh Viên",
     "scheme": "vkumarket",
     "slug": "cho-sinh-vien",
+    "owner": "trongnd1695",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,8 +14,12 @@
     "android": {
       "versionCode": 1,
       "package": "vn.edu.vku.chosinhvien",
-      "permissions": ["android.permission.CAMERA"],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -31,8 +36,20 @@
       "expo-image",
       "expo-sqlite",
       "expo-secure-store",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#ffffff" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#ffffff"
+        }
+      ]
     ],
-    "description": "Đăng bán, tìm kiếm và trao đổi đồ cũ trong cộng đồng sinh viên VKU."
+    "description": "Đăng bán, tìm kiếm và trao đổi đồ cũ trong cộng đồng sinh viên VKU.",
+    "extra": {
+      "eas": {
+        "projectId": "716a6cbb-f801-4eee-b6d0-96136f5deca1"
+      }
+    }
   }
 }
