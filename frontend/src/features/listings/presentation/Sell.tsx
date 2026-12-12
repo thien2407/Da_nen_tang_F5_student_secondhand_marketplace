@@ -82,6 +82,25 @@ function Editor() {
     queryKey: ["areas"],
     queryFn: async () => (await api.get("/areas")).data.data.items,
   });
+  function validated() {
+    const { price, ...data } = form;
+    if (
+      !data.title.trim() ||
+      !data.description.trim() ||
+      !data.categoryId ||
+      !data.area
+    )
+      throw Error("Hãy nhập đủ thông tin.");
+    if (!/^\d+$/.test(price) || !Number.isSafeInteger(Number(price)))
+      throw Error("Giá phải là số nguyên không âm.");
+    if (
+      data.photoIds.length < 1 ||
+      data.photoIds.length > 5 ||
+      !data.photoIds.includes(data.coverId)
+    )
+      throw Error("Chọn 1–5 ảnh và ảnh bìa.");
+    return { ...data, priceVnd: Number(price) };
+  }
   // setup
   return (
     <Panel>
