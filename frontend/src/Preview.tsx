@@ -1,3 +1,4 @@
+import { states } from "./Scenario";
 import React from "react";
 import { StyleSheet, View, Text } from "react-native";
 import { Image } from "expo-image";
@@ -33,7 +34,7 @@ export function PreviewBar({
   width: number;
   bottom?: boolean;
 }) {
-  const admin = names[id]?.startsWith("K");
+  const admin = (names[id] ?? states[id]?.name)?.startsWith("K");
   const dark = id === 2192;
   const scale = width / designWidth;
   const size = (admin ? 24 : 16) * scale;

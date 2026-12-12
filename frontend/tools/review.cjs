@@ -37,7 +37,8 @@ function addFrame(id, png, source) {
   const height = png.readUInt32BE(20);
   if (!width || !height) throw new Error("Invalid PNG dimensions in " + source);
 
-  const isFullFrame = Math.abs(width / height - canvasWidth / canvasHeight) < 0.005;
+  const isFullFrame =
+    Math.abs(width / height - canvasWidth / canvasHeight) < 0.005;
   const panel = panelSizes[id] ?? geometry[id];
   const [targetWidth, targetHeight] =
     !isFullFrame && panel ? panel : [canvasWidth, canvasHeight];
@@ -49,9 +50,10 @@ function addFrame(id, png, source) {
     frame: {
       name: names[id],
       x: (canvasWidth - drawWidth) / 2,
-      y: !isFullFrame && offsets[id] !== undefined
-        ? offsets[id] + (targetHeight - drawHeight) / 2
-        : (canvasHeight - drawHeight) / 2,
+      y:
+        !isFullFrame && offsets[id] !== undefined
+          ? offsets[id] + (targetHeight - drawHeight) / 2
+          : (canvasHeight - drawHeight) / 2,
       width: drawWidth,
       height: drawHeight,
     },
@@ -84,6 +86,23 @@ for (const [template, target, marker] of [
   ["audit.html", "audit.html", "__FRAMES__"],
 ]) {
   const html = fs.readFileSync(path.join(__dirname, template), "utf8");
-  fs.writeFileSync(path.join(out, target), html.replace(marker, () => data));
+  fs.writeFileSync(
+    path.join(out, target),
+    html.replace(marker, () => data),
+  );
 }
 console.log(photos.size + "/" + Object.keys(names).length + " Figma frames");
+const refs = path.join(root, ".expo", "storyRefs.json");
+if (fs.existsSync(refs)) {
+  for (const [id, png] of JSON.parse(fs.readFileSync(refs, "utf8"))) {
+    if (Number.isInteger(id) && Object.hasOwn(names, id))
+      fs.writeFileSync(
+        path.join(out, "latest-" + id + ".png"),
+        Buffer.from(png, "base64"),
+      );
+  }
+}
+fs.copyFileSync(
+  path.join(__dirname, "story-review.html"),
+  path.join(out, "stories.html"),
+);

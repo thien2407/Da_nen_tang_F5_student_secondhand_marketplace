@@ -1,3 +1,5 @@
+import { useMarket } from "./MarketStore";
+import directLinks from "./prototypeLinks.json";
 import React, { memo, useMemo, useRef, useState } from "react";
 import {
   Pressable,
@@ -33,6 +35,7 @@ import {
   type SampleNotification,
 } from "./railFilters";
 import { authMenu } from "./prototypeMode";
+import { codes, Links, ReviewData } from "./Scenario";
 import { panels } from "./dialogs";
 import { PreviewBar } from "./Preview";
 
@@ -46,6 +49,7 @@ type Props = ScreenDetails & {
   width: number;
   go: (id: number, details?: ScreenDetails) => void;
   teamReview: boolean;
+  reference?: boolean;
 };
 const pressedStyle = { opacity: 0.7 };
 const { favoriteGrid, favoriteIds, isFavorite, managedFavorites } =
@@ -135,11 +139,14 @@ export const Frame = memo(function Frame({
   width,
   go,
   teamReview,
+  reference = false,
   report,
   notification,
 }: Props) {
   const { values, change, commit } = React.useContext(Selection);
+  const { data, update: reviewChange } = React.useContext(ReviewData);
   const { changes, update } = React.useContext(Favorites);
+  const market = useMarket();
   const { reviewing, startReview } = React.useContext(Moderation);
   const currentReport = report ?? defaultReport;
   const picked = (values.picked || "").split(",").filter(Boolean);
@@ -147,7 +154,10 @@ export const Frame = memo(function Frame({
   const [removed, setRemoved] = useState<string[]>([]);
   const [schoolQuery, setSchoolQuery] = useState("");
   const staged = { ...values, ...pending };
-  const sheet = useMemo(() => makeStyles(width), [width]);
+  const sheet = useMemo(
+    () => makeStyles(width, market.s.dark),
+    [width, market.s.dark],
+  );
   const root = useMemo(() => {
     const layout = screens[id]?.();
     if (!layout) return;
@@ -202,6 +212,16 @@ export const Frame = memo(function Frame({
       parentNotification ?? (notifications ? notificationForRow(n) : undefined);
     const style = sheet[n.style];
     let text = n.text ?? "";
+    if (id === 1683 && text === "4")
+      text = String(
+        market.s.guest ? 0 : market.s.notices.filter((x) => !x.read).length,
+      );
+    if ([2927, 4913].includes(id) && data.area && text.includes("Đà Nẵng"))
+      text = text.replace("Đà Nẵng", data.area);
+    if (id === 4913 && data.condition && text === "Còn như mới")
+      text = data.condition;
+    if (id === 2927 && data.count && text === "0/5 ảnh")
+      text = data.count + "/5 ảnh";
     if (id === 10216 && text === "0 đã chọn") text = picked.length + " đã chọn";
     if (id === 9734 && text === "6 sản phẩm")
       text = favoriteIds(changes).length + " sản phẩm";
@@ -231,11 +251,11 @@ export const Frame = memo(function Frame({
         3 -
           Object.keys(values).filter((k) => k.startsWith("cancelled:")).length,
       );
-    if (id === 3717 && text === "4/6 hình ảnh")
+    if (id === 3717 && text === "4/5 hình ảnh")
       text =
         4 -
         Object.keys(values).filter((k) => k.startsWith("deleted:")).length +
-        "/6 hình ảnh";
+        "/5 hình ảnh";
     if (text === "Tìm trường học" && id === 184)
       return (
         <TextInput
@@ -374,7 +394,40 @@ export const Frame = memo(function Frame({
         </Text>
       );
     }
-    const action = n.action;
+    const tabLabel =
+      n.style === 740 ? n.children?.find((c) => c.text)?.text : undefined;
+    if (id === 28500 && n.action?.name === "Deletion acknowledgement")
+      return (
+        <Pressable
+          key={index}
+          style={style}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: !!values.ack }}
+          onPress={() => change("ack", values.ack ? "" : "yes")}
+        >
+          <Text style={{ color: colors.primary }}>
+            {values.ack ? "☑" : "☐"} {n.action.label}
+          </Text>
+        </Pressable>
+      );
+    if (id === 28500 && n.style === 619)
+      return (
+        <Pressable
+          key={index}
+          accessibilityRole="button"
+          disabled={!values.ack}
+          style={[
+            style,
+            values.ack ? { backgroundColor: colors.primary } : null,
+          ]}
+          onPress={() => go(teamReview ? 28626 : 28574)}
+        >
+          <Text style={{ color: values.ack ? "white" : colors.muted }}>
+            Tiếp tục
+          </Text>
+        </Pressable>
+      );
+    const action = tabLabel ? { name: "Admin tab", label: tabLabel } : n.action;
     if (teamReview && action && authMenu(id, action.label)) return null;
     const product =
       action?.name.match(/^Product \/ (P\d+)$/)?.[1] ??
@@ -386,7 +439,9 @@ export const Frame = memo(function Frame({
       (/^Action \/ Save product$/.test(action?.name ?? "") ||
         (id === 9734 && action?.name === "" && !action.label))
     ) {
-      const saved = isFavorite(changes, owner);
+      const saved = reference
+        ? isFavorite(changes, owner)
+        : !market.s.guest && market.s.saved.includes(owner);
       return (
         <Pressable
           key={index}
@@ -395,6 +450,8 @@ export const Frame = memo(function Frame({
           accessibilityState={{ checked: saved }}
           accessibilityLabel="Yêu thích"
           onPress={() => {
+            if (market.s.guest) return go(75);
+            market.save(owner);
             update({ [owner]: !saved });
             change("lastProduct", owner);
             go(saved ? 11047 : 11045);
@@ -544,7 +601,18 @@ export const Frame = memo(function Frame({
       emptyRail = result.empty;
     }
     if (action?.name.startsWith("Product Grid /") && items) {
-      items = arrange(items, values);
+      items = arrange(items, values).filter(
+        (it) =>
+          !market.s.items.some(
+            (p) =>
+              it.action?.name === "Product / " + p.id &&
+              (p.status !== "ACTIVE" ||
+                market.s.suspended.includes(p.seller) ||
+                (market.s.offline &&
+                  !market.s.saved.includes(p.id) &&
+                  !market.s.seen.includes(p.id))),
+          ),
+      );
       if (!items.length)
         return (
           <Text key={index} style={styles.empty}>
@@ -624,7 +692,38 @@ export const Frame = memo(function Frame({
             },
           ]}
         >
+          {id === 1683 && !horizontal && market.s.offline && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={market.sync}
+              style={styles.button}
+            >
+              <Text style={styles.message}>Ngoại tuyến · Kết nối lại</Text>
+            </Pressable>
+          )}
+          {id === 1683 &&
+            !horizontal &&
+            market.s.items
+              .filter(
+                (i) => i.mine && i.status === "ACTIVE" && i.id.startsWith("M"),
+              )
+              .map((i) => (
+                <Pressable
+                  style={styles.button}
+                  key={i.id}
+                  accessibilityRole="button"
+                  onPress={() => {
+                    market.open(i.id);
+                    go(2172);
+                  }}
+                >
+                  <Text style={styles.message}>
+                    {i.title} · {i.price.toLocaleString("vi-VN")}đ
+                  </Text>
+                </Pressable>
+              ))}
           {children}
+          {!horizontal && <Links id={id} go={go} />}
           {isChat
             ? messages.map((m, i) => (
                 <View key={"msg" + i} style={styles.bubble}>
@@ -717,6 +816,8 @@ export const Frame = memo(function Frame({
           }
         : id === 11047 && label === "Hoàn tác"
           ? () => {
+              if (!market.s.saved.includes(values.lastProduct))
+                market.save(values.lastProduct);
               update({ [values.lastProduct]: true });
               go(-1);
             }
@@ -827,6 +928,7 @@ export const Frame = memo(function Frame({
           </Pressable>
         );
       if (id === 11196 && name.startsWith("Conversation / CV")) {
+        if (data.hiddenChat === name) return null;
         const selling = label.includes("Casio");
         if (!label.toLowerCase().includes(inbox.trim().toLowerCase()))
           return null;
@@ -853,7 +955,19 @@ export const Frame = memo(function Frame({
             {children}
           </Toggle>
         );
-      const to = action ? destination(id, action) : undefined;
+      const mapped = (directLinks as Record<number, Record<string, number>>)[
+        id
+      ]?.[name + "|" + label];
+      const to =
+        id === 3717 && label === "Thêm ảnh"
+          ? codes.D02plus
+          : id === 2927 && name === "Option / Khu vực giao dịch"
+            ? codes["D-AREA"]
+            : action
+              ? id >= 30596 && mapped
+                ? mapped
+                : (destination(id, action, reference) ?? mapped)
+              : undefined;
       const open = to
         ? () => {
             if (to === 18852) go(to, { notification: rowNotification });
@@ -862,35 +976,86 @@ export const Frame = memo(function Frame({
               go(to, { report: currentReport });
             else if (to === 32343 && id === 31878 && label.includes("P14"))
               go(to, { report: defaultReport });
-            else go(to);
+            else open?.();
           }
         : undefined;
       const activate =
-        (id === 33229 && label === "Bắt đầu xem xét"
-          ? () => startReview(currentReport.id)
-          : local) ??
-        (sendButton
-          ? send
-          : /Toggle visibility/i.test(name)
-            ? () => setVisible((x) => !x)
-            : open
-              ? open
-              : panels[id] && !n.children?.some((c) => c.action)
-                ? () => go(-1)
-                : undefined);
+        id === 1683 && label === "Khám phá ngay"
+          ? () => go(1790)
+          : id === 1683 && name === "btn_Notifications"
+            ? () => go(market.s.guest ? 75 : 17915)
+            : id === 1683 && name === "btn_Filter"
+              ? () => go(1860)
+              : id === 1683 && name === "btn_Sort"
+                ? () => go(1914)
+                : id === 1683 && name === "Nav / Create Listing"
+                  ? () => {
+                      market.set({ editing: null });
+                      go(2927);
+                    }
+                  : /^P\d+$/.test(owner) &&
+                      market.s.items.some((p) => p.id === owner) &&
+                      (!name || name.startsWith("Product /"))
+                    ? () => {
+                        market.open(owner);
+                        go(2172);
+                      }
+                    : name.includes("category_")
+                      ? () => {
+                          market.set({
+                            filter:
+                              market.s.categories.indexOf(label) > 0
+                                ? market.s.categories.indexOf(label)
+                                : 0,
+                          });
+                          go(1757);
+                        }
+                      : ((id === 13639 && label === "Ẩn cuộc trò chuyện"
+                          ? () => {
+                              reviewChange({
+                                hiddenChat:
+                                  data.activeChat || "Conversation / CV01",
+                              });
+                              go(11196);
+                            }
+                          : undefined) ??
+                        (id === 33229 && label === "Bắt đầu xem xét"
+                          ? () => {
+                              startReview(currentReport.id);
+                              open?.();
+                            }
+                          : local) ??
+                        (sendButton
+                          ? send
+                          : /Toggle visibility/i.test(name)
+                            ? () => setVisible((x) => !x)
+                            : to
+                              ? () => {
+                                  if (
+                                    id === 11196 &&
+                                    name.startsWith("Conversation / CV")
+                                  )
+                                    reviewChange({ activeChat: name });
+                                  go(to);
+                                }
+                              : panels[id] && !n.children?.some((c) => c.action)
+                                ? () => go(-1)
+                                : undefined));
       if (activate)
         return (
           <Pressable
             key={index}
             accessibilityRole="button"
             accessibilityLabel={
-              name === "Open notification" && rowNotification
-                ? "Mở thông báo: " + rowNotification.title
-                : photos.length && label === "1/4"
-                  ? photo + 1 + "/4"
-                  : values.region && label?.includes("Khu vực của bạn")
-                    ? values.region + " · Khu vực của bạn"
-                    : label || name
+              id === 1683 && name === "btn_Notifications"
+                ? "Thông báo"
+                : name === "Open notification" && rowNotification
+                  ? "Mở thông báo: " + rowNotification.title
+                  : photos.length && label === "1/4"
+                    ? photo + 1 + "/4"
+                    : values.region && label?.includes("Khu vực của bạn")
+                      ? values.region + " · Khu vực của bạn"
+                      : label || name
             }
             onPress={activate}
             onLongPress={() => go(0)}

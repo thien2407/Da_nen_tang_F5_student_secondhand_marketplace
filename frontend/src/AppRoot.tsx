@@ -1,3 +1,5 @@
+import { MarketProvider, useMarket } from "./MarketStore";
+import { MarketScreen } from "./MarketScreen";
 import React, { useEffect, useCallback } from "react";
 import {
   ActivityIndicator,
@@ -8,10 +10,12 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
-import { NavigationContainer } from "@react-navigation/native";
+import times from "./prototypeTimers.json";
+import { useIsFocused, NavigationContainer } from "@react-navigation/native";
 import {
   createNativeStackNavigator,
   type NativeStackScreenProps,
@@ -28,10 +32,19 @@ import offsets from "./overlayOffsets.json";
 import { Favorites, Moderation, Selection, type Choices } from "./selection";
 
 import { prototypeMode } from "./prototypeMode";
+import { ReviewData, Scenario, states } from "./Scenario";
 
 type Routes = { Prototype: { id: number } & ScreenDetails };
 const Stack = createNativeStackNavigator<Routes>();
-const ids = Object.keys(screens).map(Number);
+const dialogSizes: Record<number, number[]> = { ...panels };
+for (const [key, entry] of Object.entries(states)) {
+  if (entry.height < 844)
+    dialogSizes[Number(key)] = [entry.width, entry.height, 18];
+}
+const delays: Record<number, number[]> = times;
+const ids = [...Object.keys(states), ...Object.keys(screens)]
+  .map(Number)
+  .filter((id) => id !== 2484);
 const tabs = [1683, 9734, 2927, 11196, 26480];
 const timers: Record<number, number> = {
   4: 19,
@@ -77,6 +90,27 @@ const params =
     ? new URLSearchParams(window.location.search)
     : null;
 const reviewing = params?.has("review") ?? false;
+const interactive = new Set([
+  2172, 2192, 2209, 2927, 16117, 35618928, 4174, 4821, 3717, 4122, 4913, 31334,
+  34611, 35518973, 35519014, 11567, 11196, 12260, 12607, 2242, 13720, 13958,
+  14196, 14434, 9734, 27746, 29463, 29690, 1790, 1805, 1734, 1757, 17915, 18101,
+  18852, 34200, 33641, 31878, 32343, 31008, 32807, 33229, 33267, 33521, 26480,
+  26996, 27167, 27879, 28073, 28229, 28500, 35518765, 35518785, 35518805, 75,
+  89, 107, 121, 150, 27525, 28460, 5069, 30596, 29725, 35518588, 35518630,
+  16771, 16801, 16918, 5502, 1860, 1914,
+]);
+if (!reviewing) for (const id of interactive) delete dialogSizes[id];
+if (!reviewing)
+  Object.assign(dialogSizes, {
+    4174: [358, 680, 24],
+    4821: [358, 346, 24],
+    28460: [358, 278, 24],
+    5502: [358, 295, 24],
+    16771: [358, 332, 24],
+    16801: [358, 332, 24],
+    16918: [358, 332, 24],
+    34611: [390, 680, 24],
+  });
 const { initial, teamReview } = prototypeMode(
   params?.get("screen") ?? null,
   params?.get("demo") ?? null,
@@ -86,10 +120,47 @@ function Prototype({
   navigation,
   route,
 }: NativeStackScreenProps<Routes, "Prototype">) {
-  const requested = route.params.id;
-  const id = panels[requested] ? (entry[requested] ?? 1683) : requested;
+  const focused = useIsFocused();
+  const [query, setQuery] = React.useState("");
+  const matches = React.useMemo(
+    () =>
+      query.trim()
+        ? ids.filter((i) =>
+            [i, states[i]?.name ?? names[i], states[i]?.node]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()),
+          )
+        : ids,
+    [query],
+  );
+  const { s: market } = useMarket();
+  const requested =
+    !reviewing &&
+    market.deletedAt &&
+    !market.guest &&
+    [1683, 26480, 11567, 11196, 9734, 2927, 13720].includes(route.params.id)
+      ? 35518765
+      : route.params.id;
+  const id = dialogSizes[requested]
+    ? (!reviewing &&
+        (
+          {
+            4174: 2927,
+            4821: 2927,
+            28460: 27879,
+            5502: 4913,
+            16771: 13720,
+            16801: 13720,
+            16918: 13720,
+            34611: 31334,
+          } as Record<number, number>
+        )[requested]) ||
+      entry[requested] ||
+      1683
+    : requested;
   const [stack, setStack] = React.useState<number[]>(
-    panels[requested] ? [requested] : [],
+    dialogSizes[requested] ? [requested] : [],
   );
   const panel = stack[stack.length - 1];
   const [values, setValues] = React.useState<Choices>({});
@@ -109,7 +180,22 @@ function Prototype({
   const scale = width / designWidth;
   const go = useCallback(
     (next: number, details?: ScreenDetails) => {
-      if (panels[next]) {
+      if (
+        !reviewing &&
+        market.guest &&
+        [2927, 11567, 2242, 11196, 9734, 26480, 13720].includes(next)
+      )
+        next = 75;
+      if (
+        !reviewing &&
+        market.deletedAt &&
+        !market.guest &&
+        [1683, 2927, 26480, 13720, 11567].includes(next) &&
+        id !== 35518805 &&
+        id !== 75
+      )
+        next = 35518765;
+      if (dialogSizes[next]) {
         setStack((old) =>
           old.includes(next)
             ? old.slice(0, old.indexOf(next) + 1)
@@ -126,26 +212,33 @@ function Prototype({
         return;
       }
       setStack([]);
-      if (next === id) return;
+      if (next === id && id !== 2172) return;
       if (next === -1) {
         if (navigation.canGoBack()) navigation.goBack();
         else navigation.replace("Prototype", { id: 1683 });
-      } else if (next === 1683 || next === 75) {
+      } else if (
+        next === 1683 ||
+        next === 75 ||
+        next === 4950 ||
+        next === 35518765 ||
+        next === 35518805
+      ) {
         navigation.reset({
           index: 0,
           routes: [{ name: "Prototype", params: { id: next } }],
         });
       } else if (
         timers[id] ||
+        delays[id] ||
         (tabs.includes(id) && tabs.includes(next) && id !== 1683)
       ) {
         navigation.replace("Prototype", { id: next, ...details });
       } else navigation.push("Prototype", { id: next, ...details });
     },
-    [id, navigation, panel],
+    [id, navigation, panel, market.guest, market.deletedAt],
   );
   useEffect(() => {
-    if (!panel || reviewing) return;
+    if (!focused || !panel || reviewing) return;
     const after: Record<number, number> = {
       2478: 2403,
       5530: -1,
@@ -160,10 +253,11 @@ function Prototype({
       17756: 14434,
       17762: 13720,
     };
-    if (!after[panel]) return;
-    const handle = setTimeout(() => go(after[panel]), 1200);
+    const target = after[panel] ?? delays[panel]?.[1];
+    if (!target) return;
+    const handle = setTimeout(() => go(target), delays[panel]?.[0] ?? 1200);
     return () => clearTimeout(handle);
-  }, [panel, go]);
+  }, [panel, go, focused]);
   useEffect(() => {
     if (!panel) return;
     const back = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -174,11 +268,18 @@ function Prototype({
     return () => back.remove();
   }, [panel, navigation, go]);
   useEffect(() => {
-    const next = timers[id];
-    if (!next || !screens[next] || reviewing || panel) return;
-    const timer = setTimeout(() => go(next), 1500);
+    const next = timers[id] ?? delays[id]?.[1];
+    if (
+      !focused ||
+      !next ||
+      (next !== -1 && !screens[next] && !states[next]) ||
+      reviewing ||
+      panel
+    )
+      return;
+    const timer = setTimeout(() => go(next), delays[id]?.[0] ?? 1500);
     return () => clearTimeout(timer);
-  }, [id, go, panel]);
+  }, [id, go, panel, focused]);
   const row = useCallback(
     ({ item }: { item: number }) => (
       <Pressable
@@ -186,7 +287,9 @@ function Prototype({
         onPress={() => go(item)}
         accessibilityRole="button"
       >
-        <Text style={styles.label}>{names[item]}</Text>
+        <Text style={styles.label}>
+          {states[item] ? states[item].name : names[item]}
+        </Text>
       </Pressable>
     ),
     [go],
@@ -211,22 +314,37 @@ function Prototype({
             {isolate ? (
               <View style={styles.fill} />
             ) : id === 0 ? (
-              <FlatList
-                data={ids}
-                keyExtractor={String}
-                renderItem={row}
-                ListHeaderComponent={
-                  <Text style={[styles.row, styles.title]}>
-                    Chợ Sinh Viên · {ids.length} màn hình
-                  </Text>
-                }
-              />
+              <>
+                <TextInput
+                  style={[styles.row, styles.label]}
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder="Tìm theo tên, mã màn hình hoặc ID"
+                  accessibilityLabel="Tìm màn hình"
+                />
+                <FlatList
+                  keyboardShouldPersistTaps="handled"
+                  data={matches}
+                  keyExtractor={String}
+                  renderItem={row}
+                  ListHeaderComponent={
+                    <Text style={[styles.row, styles.title]}>
+                      Chợ Sinh Viên · {matches.length} màn hình và trạng thái
+                    </Text>
+                  }
+                />
+              </>
+            ) : !reviewing && interactive.has(id) ? (
+              <MarketScreen key={id} id={id} go={go} />
+            ) : states[id] ? (
+              <Scenario id={id} go={go} width={width} />
             ) : (
               <Frame
                 id={id}
                 width={width}
                 go={go}
                 teamReview={teamReview}
+                reference={reviewing}
                 report={route.params.report}
                 notification={route.params.notification}
               />
@@ -236,7 +354,7 @@ function Prototype({
             <PreviewBar id={id} width={width} bottom />
           ) : null}
           {stack.map((current) => {
-            const [w, h, r] = panels[current];
+            const [w, h, r] = dialogSizes[current];
             const y = (offsets as Record<number, number>)[current];
             const toast = h <= 80;
             const filterReference = isolate && current === 1860;
@@ -277,16 +395,24 @@ function Prototype({
                     {
                       width: w * scale,
                       height: h * scale,
+                      maxHeight: "94%",
                       borderRadius: r * scale,
                     },
                   ]}
                 >
-                  <Frame
-                    id={current}
-                    width={width}
-                    go={go}
-                    teamReview={teamReview}
-                  />
+                  {!reviewing && interactive.has(current) ? (
+                    <MarketScreen key={current} id={current} go={go} />
+                  ) : states[current] ? (
+                    <Scenario id={current} width={width} go={go} />
+                  ) : (
+                    <Frame
+                      id={current}
+                      width={width}
+                      go={go}
+                      teamReview={teamReview}
+                      reference={reviewing}
+                    />
+                  )}
                   {filterReference && (
                     <View
                       aria-hidden
@@ -312,6 +438,15 @@ function Prototype({
   );
 }
 export default function App() {
+  const [data, setData] = React.useState<Record<string, string>>({});
+  const reviewData = React.useMemo(
+    () => ({
+      data,
+      update: (patch: Record<string, string>) =>
+        setData((old) => ({ ...old, ...patch })),
+    }),
+    [data],
+  );
   const [changes, setChanges] = React.useState<Record<string, boolean>>({});
   const favorites = React.useMemo(
     () => ({
@@ -346,21 +481,29 @@ export default function App() {
     <SafeAreaProvider>
       <Favorites.Provider value={favorites}>
         <Moderation.Provider value={moderation}>
-          <NavigationContainer>
-            <Stack.Navigator
-              screenOptions={{
-                headerShown: false,
-                animation: "slide_from_right",
-              }}
+          {" "}
+          <ReviewData.Provider value={reviewData}>
+            <MarketProvider
+              preview={reviewing || params?.get("fixture") === "1"}
+              initial={initial}
             >
-              <Stack.Screen
-                name="Prototype"
-                component={Prototype}
-                initialParams={{ id: initial }}
-              />
-            </Stack.Navigator>
-          </NavigationContainer>
-        </Moderation.Provider>
+              <NavigationContainer>
+                <Stack.Navigator
+                  screenOptions={{
+                    headerShown: false,
+                    animation: "slide_from_right",
+                  }}
+                >
+                  <Stack.Screen
+                    name="Prototype"
+                    component={Prototype}
+                    initialParams={{ id: initial }}
+                  />
+                </Stack.Navigator>
+              </NavigationContainer>
+            </MarketProvider>
+          </ReviewData.Provider>
+        </Moderation.Provider>{" "}
       </Favorites.Provider>
     </SafeAreaProvider>
   );

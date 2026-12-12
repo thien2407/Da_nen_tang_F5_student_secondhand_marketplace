@@ -14,7 +14,7 @@
       {
        "type": "text",
        "style": 857,
-       "text": "Xóa cuộc trò chuyện?"
+       "text": "Ẩn cuộc trò chuyện?"
       },
       {
        "type": "box",
@@ -48,20 +48,20 @@
     {
      "type": "text",
      "style": 293,
-     "text": "Cuộc trò chuyện sẽ được xóa khỏi danh sách của bạn."
+     "text": "Bạn sẽ không thấy cuộc trò chuyện này trong danh sách."
     },
     {
      "type": "box",
      "style": 539,
      "action": {
       "name": "",
-      "label": "Xóa cuộc trò chuyện"
+      "label": "Ẩn cuộc trò chuyện"
      },
      "children": [
       {
        "type": "text",
        "style": 43,
-       "text": "Xóa cuộc trò chuyện",
+       "text": "Ẩn cuộc trò chuyện",
        "singleLine": true
       }
      ]

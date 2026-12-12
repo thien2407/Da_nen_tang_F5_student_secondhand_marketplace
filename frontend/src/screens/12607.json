@@ -326,8 +326,8 @@
        "type": "box",
        "style": 467,
        "action": {
-        "name": "Option / Xóa cuộc trò chuyện",
-        "label": "Xóa cuộc trò chuyện Xóa cuộc trò chuyện khỏi danh sách của bạn.",
+        "name": "Option / Ẩn cuộc trò chuyện",
+        "label": "Ẩn cuộc trò chuyện Ẩn cuộc trò chuyện khỏi danh sách của bạn.",
         "link": 13639
        },
        "children": [
@@ -355,12 +355,12 @@
           {
            "type": "text",
            "style": 351,
-           "text": "Xóa cuộc trò chuyện"
+           "text": "Ẩn cuộc trò chuyện"
           },
           {
            "type": "text",
            "style": 352,
-           "text": "Xóa cuộc trò chuyện khỏi danh sách của bạn."
+           "text": "Ẩn cuộc trò chuyện khỏi danh sách của bạn."
           }
          ]
         }

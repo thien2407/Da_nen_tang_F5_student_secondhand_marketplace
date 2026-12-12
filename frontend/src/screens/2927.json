@@ -120,7 +120,7 @@
         {
          "type": "text",
          "style": 286,
-         "text": "Thêm từ 1 đến 6 ảnh để người mua xem rõ sản phẩm."
+         "text": "Thêm từ 1 đến 5 ảnh để người mua xem rõ sản phẩm."
         },
         {
          "type": "box",
@@ -164,7 +164,7 @@
         {
          "type": "text",
          "style": 139,
-         "text": "0/6 ảnh"
+         "text": "0/5 ảnh"
         }
        ]
       },
