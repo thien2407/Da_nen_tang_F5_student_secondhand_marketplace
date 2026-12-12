@@ -15,6 +15,149 @@
       "jwt": []
     }
   ],
+  "x-deferred-gemini": {
+    "/ai/search": {
+      "post": {
+        "summary": "Phân tích truy vấn và tìm tin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-status": "deferred"
+      }
+    },
+    "/ai/advice": {
+      "post": {
+        "summary": "Tư vấn dựa trên tin hiện hành",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-status": "deferred"
+      }
+    }
+  },
+  "x-listing-policy": {
+    "stage": "draft",
+    "publish": "ACTIVE",
+    "owner": {
+      "ACTIVE": [
+        "HIDDEN",
+        "SOLD",
+        "DELETED"
+      ],
+      "HIDDEN": [
+        "ACTIVE",
+        "DELETED"
+      ],
+      "SOLD": [
+        "ACTIVE",
+        "DELETED"
+      ],
+      "REMOVED": [],
+      "DELETED": []
+    },
+    "admin": {
+      "removeFrom": [
+        "ACTIVE",
+        "SOLD",
+        "HIDDEN"
+      ],
+      "removeTo": "REMOVED",
+      "restoreFrom": [
+        "REMOVED"
+      ],
+      "restoreTo": "previousStatus",
+      "requires": [
+        "reason",
+        "audit",
+        "notification"
+      ]
+    },
+    "rules": [
+      "FR-003",
+      "BR-03",
+      "BR-04",
+      "SC-021"
+    ],
+    "description": "Đăng hợp lệ sau xác nhận. Kiểm tra chủ, quyền, trạng thái và version trong cùng giao dịch. Admin gỡ lưu trạng thái trước và chỉ trả về đúng trạng thái đó. DELETED giữ lịch sử chat và báo cáo. DISABLED ẩn tin theo chủ, không sửa trạng thái tin."
+  },
   "components": {
     "securitySchemes": {
       "jwt": {
@@ -505,370 +648,6 @@
         "security": [],
         "x-task-ids": [
           "T021.02"
-        ]
-      }
-    },
-    "/me": {
-      "get": {
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Hồ sơ của tôi",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "get_me",
-        "x-task-ids": [
-          "T018.10"
-        ]
-      },
-      "patch": {
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Cập nhật hồ sơ",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "patch_me",
-        "x-task-ids": [
-          "T018.11"
-        ]
-      }
-    },
-    "/me/avatar": {
-      "put": {
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Cập nhật ảnh đại diện",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "put_me_avatar",
-        "x-task-ids": [
-          "T018.12"
-        ]
-      },
-      "delete": {
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Xóa ảnh đại diện",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "delete_me_avatar",
-        "x-task-ids": [
-          "T018.12"
-        ]
-      }
-    },
-    "/me/password": {
-      "put": {
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Đổi mật khẩu",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "put_me_password",
-        "x-task-ids": [
-          "T018.09"
-        ]
-      }
-    },
-    "/me/deletion": {
-      "post": {
-        "summary": "Yêu cầu xóa tài khoản",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "password"
-                ],
-                "properties": {
-                  "password": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "draft",
-        "operationId": "post_me_deletion",
-        "x-task-ids": [
-          "T021.01"
-        ]
-      }
-    },
-    "/users/{id}": {
-      "get": {
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Mã đối tượng",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Hồ sơ công khai",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "get_users_id",
-        "security": [],
-        "x-task-ids": [
-          "T031.12"
-        ]
-      }
-    },
-    "/users/{id}/listings": {
-      "get": {
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Mã đối tượng",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Tin đang bán của người bán",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "get_users_id_listings",
-        "security": [],
-        "x-task-ids": [
-          "T031.13"
-        ]
-      }
-    },
-    "/schools": {
-      "get": {
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Danh sách trường",
-        "tags": [
-          "User & Profile"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "get_schools",
-        "security": [],
-        "x-task-ids": [
-          "T018.10"
         ]
       }
     },
@@ -1580,7 +1359,7 @@
         ]
       }
     },
-    "/favorites": {
+    "/me": {
       "get": {
         "parameters": [],
         "responses": {
@@ -1605,20 +1384,214 @@
             }
           }
         },
-        "summary": "Yêu thích",
+        "summary": "Hồ sơ của tôi",
         "tags": [
-          "Favorite & Sync"
+          "User & Profile"
         ],
         "x-contract-stage": "catalog",
-        "operationId": "get_favorites",
+        "operationId": "get_me",
         "x-task-ids": [
-          "T036.01"
+          "T018.10"
+        ]
+      },
+      "patch": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cập nhật hồ sơ",
+        "tags": [
+          "User & Profile"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "patch_me",
+        "x-task-ids": [
+          "T018.11"
         ]
       }
     },
-    "/listings/{id}/favorite": {
+    "/me/avatar": {
       "put": {
-        "summary": "Đặt trạng thái yêu thích",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cập nhật ảnh đại diện",
+        "tags": [
+          "User & Profile"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "put_me_avatar",
+        "x-task-ids": [
+          "T018.12"
+        ]
+      },
+      "delete": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Xóa ảnh đại diện",
+        "tags": [
+          "User & Profile"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "delete_me_avatar",
+        "x-task-ids": [
+          "T018.12"
+        ]
+      }
+    },
+    "/me/password": {
+      "put": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đổi mật khẩu",
+        "tags": [
+          "User & Profile"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "put_me_password",
+        "x-task-ids": [
+          "T018.09"
+        ]
+      }
+    },
+    "/me/deletion": {
+      "post": {
+        "summary": "Yêu cầu xóa tài khoản",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "password"
+                ],
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "User & Profile"
+        ],
+        "x-contract-stage": "draft",
+        "operationId": "post_me_deletion",
+        "x-task-ids": [
+          "T021.01"
+        ]
+      }
+    },
+    "/users/{id}": {
+      "get": {
         "parameters": [
           {
             "name": "id",
@@ -1653,46 +1626,67 @@
             }
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "present",
-                  "operationId",
-                  "version"
-                ],
-                "properties": {
-                  "present": {
-                    "type": "boolean"
-                  },
-                  "operationId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "version": {
-                    "type": "integer",
-                    "minimum": 0
-                  }
+        "summary": "Hồ sơ công khai",
+        "tags": [
+          "User & Profile"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "get_users_id",
+        "security": [],
+        "x-task-ids": [
+          "T031.12"
+        ]
+      }
+    },
+    "/users/{id}/listings": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã đối tượng",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
           }
         },
+        "summary": "Tin đang bán của người bán",
         "tags": [
-          "Favorite & Sync"
+          "User & Profile"
         ],
-        "x-contract-stage": "draft",
-        "operationId": "put_listings_id_favorite",
+        "x-contract-stage": "catalog",
+        "operationId": "get_users_id_listings",
+        "security": [],
         "x-task-ids": [
-          "T036.02",
-          "T036.03"
+          "T031.13"
         ]
       }
     },
-    "/favorites/changes": {
+    "/schools": {
       "get": {
         "parameters": [],
         "responses": {
@@ -1717,14 +1711,15 @@
             }
           }
         },
-        "summary": "Thay đổi kể cả dấu xóa",
+        "summary": "Danh sách trường",
         "tags": [
-          "Favorite & Sync"
+          "User & Profile"
         ],
         "x-contract-stage": "catalog",
-        "operationId": "get_favorites_changes",
+        "operationId": "get_schools",
+        "security": [],
         "x-task-ids": [
-          "T036.04"
+          "T018.10"
         ]
       }
     },
@@ -2044,6 +2039,154 @@
         ]
       }
     },
+    "/favorites": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Yêu thích",
+        "tags": [
+          "Favorite & Sync"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "get_favorites",
+        "x-task-ids": [
+          "T036.01"
+        ]
+      }
+    },
+    "/listings/{id}/favorite": {
+      "put": {
+        "summary": "Đặt trạng thái yêu thích",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã đối tượng",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "present",
+                  "operationId",
+                  "version"
+                ],
+                "properties": {
+                  "present": {
+                    "type": "boolean"
+                  },
+                  "operationId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Favorite & Sync"
+        ],
+        "x-contract-stage": "draft",
+        "operationId": "put_listings_id_favorite",
+        "x-task-ids": [
+          "T036.02",
+          "T036.03"
+        ]
+      }
+    },
+    "/favorites/changes": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Success"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Lỗi nghiệp vụ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Thay đổi kể cả dấu xóa",
+        "tags": [
+          "Favorite & Sync"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "get_favorites_changes",
+        "x-task-ids": [
+          "T036.04"
+        ]
+      }
+    },
     "/notifications": {
       "get": {
         "summary": "Danh sách và lọc",
@@ -2311,129 +2454,6 @@
         "operationId": "delete_devices_id",
         "x-task-ids": [
           "T045.07"
-        ]
-      }
-    },
-    "/reports": {
-      "post": {
-        "summary": "Báo cáo vi phạm",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "listingId",
-                  "reason"
-                ],
-                "properties": {
-                  "listingId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "reason": {
-                    "type": "string",
-                    "enum": [
-                      "R01",
-                      "R02",
-                      "R03",
-                      "R04",
-                      "R05",
-                      "R06",
-                      "R07"
-                    ]
-                  },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 500
-                  },
-                  "evidenceId": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Report"
-        ],
-        "x-contract-stage": "draft",
-        "operationId": "post_reports",
-        "x-task-ids": [
-          "T064.02"
-        ]
-      }
-    },
-    "/me/reports/{id}": {
-      "get": {
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Mã đối tượng",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Xem kết quả của mình",
-        "tags": [
-          "Report"
-        ],
-        "x-contract-stage": "catalog",
-        "operationId": "get_me_reports_id",
-        "x-task-ids": [
-          "T064.16"
         ]
       }
     },
@@ -3304,12 +3324,10 @@
           "T068.08"
         ]
       }
-    }
-  },
-  "x-deferred-gemini": {
-    "/ai/search": {
+    },
+    "/reports": {
       "post": {
-        "summary": "Phân tích truy vấn và tìm tin",
+        "summary": "Báo cáo vi phạm",
         "parameters": [],
         "responses": {
           "200": {
@@ -3340,10 +3358,31 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "query"
+                  "listingId",
+                  "reason"
                 ],
                 "properties": {
-                  "query": {
+                  "listingId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "R01",
+                      "R02",
+                      "R03",
+                      "R04",
+                      "R05",
+                      "R06",
+                      "R07"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "evidenceId": {
                     "type": "string",
                     "minLength": 1
                   }
@@ -3352,13 +3391,30 @@
             }
           }
         },
-        "x-status": "deferred"
+        "tags": [
+          "Report"
+        ],
+        "x-contract-stage": "draft",
+        "operationId": "post_reports",
+        "x-task-ids": [
+          "T064.02"
+        ]
       }
     },
-    "/ai/advice": {
-      "post": {
-        "summary": "Tư vấn dựa trên tin hiện hành",
-        "parameters": [],
+    "/me/reports/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Mã đối tượng",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Thành công",
@@ -3381,26 +3437,15 @@
             }
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "query"
-                ],
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-status": "deferred"
+        "summary": "Xem kết quả của mình",
+        "tags": [
+          "Report"
+        ],
+        "x-contract-stage": "catalog",
+        "operationId": "get_me_reports_id",
+        "x-task-ids": [
+          "T064.16"
+        ]
       }
     }
   }

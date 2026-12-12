@@ -112,5 +112,50 @@
         "x-status": "deferred"
       }
     }
+  },
+  "x-listing-policy": {
+    "stage": "draft",
+    "publish": "ACTIVE",
+    "owner": {
+      "ACTIVE": [
+        "HIDDEN",
+        "SOLD",
+        "DELETED"
+      ],
+      "HIDDEN": [
+        "ACTIVE",
+        "DELETED"
+      ],
+      "SOLD": [
+        "ACTIVE",
+        "DELETED"
+      ],
+      "REMOVED": [],
+      "DELETED": []
+    },
+    "admin": {
+      "removeFrom": [
+        "ACTIVE",
+        "SOLD",
+        "HIDDEN"
+      ],
+      "removeTo": "REMOVED",
+      "restoreFrom": [
+        "REMOVED"
+      ],
+      "restoreTo": "previousStatus",
+      "requires": [
+        "reason",
+        "audit",
+        "notification"
+      ]
+    },
+    "rules": [
+      "FR-003",
+      "BR-03",
+      "BR-04",
+      "SC-021"
+    ],
+    "description": "Đăng hợp lệ sau xác nhận. Kiểm tra chủ, quyền, trạng thái và version trong cùng giao dịch. Admin gỡ lưu trạng thái trước và chỉ trả về đúng trạng thái đó. DELETED giữ lịch sử chat và báo cáo. DISABLED ẩn tin theo chủ, không sửa trạng thái tin."
   }
 }
