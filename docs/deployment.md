@@ -19,3 +19,5 @@ Resend cần tên miền gửi đã xác minh, MAIL_FROM và RESEND_API_KEY riê
 
 ## Render
 Sau khi duyệt SHA, nhập render.yaml cho staging, nhập bí mật trong dashboard và chạy deploy thủ công đúng commit. Kiểm tra tiến trình lắng nghe PORT và log khởi động. Chưa thực hiện deploy chỉ bằng việc thêm blueprint.
+
+Chạy node scripts/health.cjs <origin> từ gốc. Health chỉ xác nhận process. Sau khi TV2 gắn Socket.IO, thử hai tài khoản hợp lệ, xác minh người ngoài không nhận sự kiện và reconnect không nhân đôi tin. Hiện server chưa gắn Socket.IO.
