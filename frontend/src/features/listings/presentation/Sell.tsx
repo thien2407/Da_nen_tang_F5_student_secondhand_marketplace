@@ -133,6 +133,19 @@ function Editor() {
       price: String(priceVnd),
     });
   }
+  async function transition(row: Row, status: string) {
+    if (status === "DELETED")
+      await api.delete("/listings/" + row.id, {
+        params: { version: row.version },
+      });
+    else
+      await api.patch("/listings/" + row.id + "/status", {
+        version: row.version,
+        status,
+      });
+    if (editing?.id === row.id) begin(null);
+    await mine.refetch();
+  }
   // setup
   return (
     <Panel>
@@ -218,6 +231,14 @@ function Editor() {
           {editing?.id === row.id && (
             <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
           )}
+          {row.status === "ACTIVE" &&
+            action("Đã bán", () => transition(row, "SOLD"))}
+          {row.status === "ACTIVE" &&
+            action("Ẩn tin", () => transition(row, "HIDDEN"))}
+          {["HIDDEN", "SOLD"].includes(row.status) &&
+            action("Đăng lại", () => transition(row, "ACTIVE"))}
+          {row.status !== "REMOVED" &&
+            action("Xóa tin", () => transition(row, "DELETED"))}
           {/* manage */}
         </View>
       ))}
