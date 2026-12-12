@@ -9,3 +9,17 @@ test("offer only mapped active categories above threshold without mutating a man
   assert.equal(suggest([{ text: "Book", confidence: 0.74 }], [c]), null);
   assert.equal(suggest([{ text: "Laptop", confidence: 0.9 }], [c]), null);
 });
+
+test("mock catalog works without HTTP", async () => {
+  const { browse } = require("../src/features/catalog/data/browse.ts");
+  const repo = browse(
+    {
+      get() {
+        throw Error("unexpected network");
+      },
+    },
+    "mock",
+  );
+  assert.equal((await repo.search(" BÀN ")).length, 1);
+  assert.equal((await repo.search("no match")).length, 0);
+});
