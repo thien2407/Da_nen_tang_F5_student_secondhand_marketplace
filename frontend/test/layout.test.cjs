@@ -311,3 +311,134 @@ test("Prototype delays lead to available screens or close the overlay", () => {
     assert.notEqual(+id, target);
   }
 });
+
+test("new favorites appear in the grid and management list and can be removed", () => {
+  const { createFavorites, findLayout } = require("../src/prototypeData.ts");
+  const favorites = createFavorites(
+    require("../src/screens/1683.json"),
+    require("../src/screens/9734.json"),
+    require("../src/screens/10216.json"),
+  );
+  assert.equal(favorites.isFavorite({}, "P04"), false);
+  const changes = { P04: true, P01: false };
+  assert.equal(favorites.favoriteIds(changes).length, 6);
+  assert.ok(favorites.favoriteIds(changes).includes("P04"));
+  assert.equal(favorites.isFavorite(changes, "P01"), false);
+  const grid = favorites.favoriteGrid(changes, "2");
+  assert.equal(grid.length, 6);
+  assert.equal(grid[0].children[0].action.name, "Product / P09");
+  assert.ok(
+    grid.some((row) => row.children[0].action.name === "Product / P04"),
+  );
+  const managed = favorites.managedFavorites(changes);
+  const p04 = managed.find((row) => row.action?.name === "Manage item / P04");
+  assert.match(p04.action.label, /Balo sinh viên 120\.000đ/);
+  assert.ok(findLayout(p04, (node) => node.text === "Balo sinh viên"));
+  assert.ok(!favorites.favoriteIds({ ...changes, P04: false }).includes("P04"));
+});
+
+test("reported listings and review status follow the selected sample report", () => {
+  const {
+    findLayout,
+    firstSampleReport,
+    sampleReport,
+    reportDetails,
+    reportedListing,
+    updateReportRows,
+  } = require("../src/prototypeData.ts");
+  const reports = require("../src/screens/32807.json");
+  const template = require("../src/screens/33229.json");
+  const first = firstSampleReport(reports);
+  const review = reportDetails(template, first, first, true);
+  assert.ok(
+    findLayout(
+      review,
+      (node) => node.text === "Đang xem xét" && node.style === 735,
+    ),
+  );
+  assert.ok(
+    !findLayout(review, (node) => node.action?.label === "Bắt đầu xem xét"),
+  );
+  const changed = updateReportRows(reports, { R001: true });
+  const firstRow = findLayout(changed, (node) =>
+    node.action?.label.startsWith("R001"),
+  );
+  assert.equal(sampleReport(firstRow.action.label).status, "Đang xem xét");
+  const secondRow = findLayout(changed, (node) =>
+    node.action?.label.startsWith("R002"),
+  );
+  const second = sampleReport(secondRow.action.label);
+  assert.equal(second.productId, "P15");
+  assert.ok(
+    findLayout(
+      reportDetails(template, first, second, false),
+      (node) => node.text === "R002 · Tin đăng mẫu P15",
+    ),
+  );
+  const listing = reportedListing(require("../src/screens/32343.json"), first);
+  assert.ok(findLayout(listing, (node) => node.text === "P14"));
+  assert.ok(!findLayout(listing, (node) => node.text?.startsWith("P01")));
+});
+
+test("listing retry and the admin reports tab have destinations", () => {
+  const { findLayout } = require("../src/prototypeData.ts");
+  const error = require("../src/screens/5118.json");
+  const retry = findLayout(error, (node) => node.action?.label === "Thử lại");
+  assert.equal(destination(5118, retry.action), 4950);
+  const edit = findLayout(
+    error,
+    (node) => node.action?.label === "Chỉnh sửa thông tin",
+  );
+  assert.equal(destination(5118, edit.action, false), 2927);
+  const admin = require("../src/screens/31008.json");
+  const reportsTab = findLayout(
+    admin,
+    (node) => node.action?.name === "Nav / Reports",
+  );
+  assert.equal(destination(31008, reportsTab.action), 32807);
+});
+
+test("notification detail uses the selected row from All and Unread inboxes", () => {
+  const { notificationForRow } = require("../src/railFilters.ts");
+  const { findLayout, notificationDetail } = require("../src/prototypeData.ts");
+  const template = require("../src/screens/18852.json");
+
+  function notifications(node) {
+    const record = notificationForRow(node);
+    return record ? [record] : (node.children ?? []).flatMap(notifications);
+  }
+
+  for (const [id, count] of [
+    [17915, 10],
+    [18101, 4],
+  ]) {
+    const records = notifications(require("../src/screens/" + id + ".json"));
+    assert.equal(records.length, count);
+    assert.equal(new Set(records.map((record) => record.id)).size, count);
+    for (const record of records) {
+      const detail = notificationDetail(template, record);
+      assert.equal(
+        findLayout(detail, (node) => node.style === 83).text,
+        record.title,
+      );
+      assert.equal(
+        findLayout(detail, (node) => node.style === 581).text,
+        record.category,
+      );
+      assert.equal(
+        findLayout(detail, (node) => node.style === 582).text,
+        record.time,
+      );
+      const body = findLayout(detail, (node) => node.style === 350);
+      if (record.id === "N08") {
+        assert.equal(detail, template);
+        assert.match(body.children[2].text, /Giữ mật khẩu/);
+      } else {
+        assert.deepEqual(
+          body.children.map((node) => node.text),
+          [record.message],
+        );
+      }
+    }
+  }
+});

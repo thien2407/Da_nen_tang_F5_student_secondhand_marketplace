@@ -81,10 +81,14 @@ const patterns: [RegExp, number][] = [
   [/Nav \/ Messages/i, 11196],
   [/Nav \/ Profile/i, 26480],
 ];
-export function destination(id: number, { name, label, link }: Action) {
+export function destination(
+  id: number,
+  { name, label, link }: Action,
+  reference = true,
+) {
   if (id === 5118) {
     if (label === "Thử lại") return 4950;
-    if (label === "Chỉnh sửa thông tin") return 3237;
+    if (label === "Chỉnh sửa thông tin") return reference ? 3237 : 2927;
     if (label === "Lưu bản nháp") return 5530;
   }
   if (id === 33229 && label === "Bắt đầu xem xét") return 33267;

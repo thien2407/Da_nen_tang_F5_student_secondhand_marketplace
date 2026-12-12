@@ -17,11 +17,11 @@ Ngày 12/12/2026 · [Figma, trang All Screens & Prototype](https://www.figma.com
 
 **Phạm vi review** gồm điều hướng, nút bấm, quay lại, đóng hộp thoại và trạng thái giao diện. Đăng tin, chat, yêu thích, thông báo, AI, đồng bộ và quản trị dùng dữ liệu hoặc trạng thái mô phỏng. Khi tích hợp BE, cần kiểm tra riêng xác thực, phân quyền và lưu dữ liệu. Cờ demo chỉ điều khiển giao diện.
 
-**Các điểm FE còn cần kiểm tra lại**
+**Các luồng đã bổ sung cho bản demo**
 
-- D11 và K07 chưa phản hồi khi bấm “Thử lại” và “Bắt đầu xem xét”.
-- K02 chưa chuyển màn khi bấm “Báo cáo” ở thanh dưới.
-- K07 mở chi tiết P01 từ báo cáo về P14.
+- Lưu sản phẩm từ trang chủ cập nhật danh sách, bộ đếm và màn quản lý yêu thích trong cùng phiên.
+- D11 mở lại bước đăng tin khi bấm “Thử lại”. “Chỉnh sửa thông tin” mở biểu mẫu đăng bán.
+- Tab “Báo cáo” ở K02 mở K06. K07 hiển thị đúng báo cáo đã chọn và chuyển báo cáo chờ xử lý sang “Đang xem xét” trong phiên demo. Chi tiết tin đăng dùng mã sản phẩm của báo cáo.
 
 ## Phạm vi
 
@@ -33,7 +33,7 @@ Ngày 12/12/2026 · [Figma, trang All Screens & Prototype](https://www.figma.com
 
 ## Kiểm tra từng frame
 
-Mở [bảng đo từng màn](http://127.0.0.1:8086/review/audit.html) sau khi chạy `npm run review`. Trang đo bốn frame cùng lúc, mỗi frame trong một cửa sổ 390 × 844. Đợi bộ đếm đạt 183/183 rồi chọn tên màn để xem hai bản cạnh nhau. Mỗi lần mở lại trang sẽ chạy lại phép đo.
+Mở [bảng đo từng màn](http://127.0.0.1:8086/review/audit.html) sau khi chạy `npm run review`. Trang đo bốn frame cùng lúc, mỗi frame trong một cửa sổ 390 × 844. Đợi bộ đếm đủ số ảnh đã nạp rồi chọn tên màn để xem hai bản cạnh nhau. Mỗi lần mở lại trang sẽ chạy lại phép đo.
 
 - Cột vùng chữ đếm các phần tử văn bản nhìn thấy có đủ diện tích để lấy mẫu. Công cụ kiểm tra độ tương phản của vùng tương ứng trên PNG Figma để tìm các vị trí có thể bị lệch. Công cụ không đọc nội dung trong ảnh và không đo độ giống nhau theo phần trăm.
 - Cột ảnh lỗi chỉ đếm thẻ ảnh đã tải xong nhưng không có kích thước tự nhiên. Ảnh nền và ảnh chưa tải xong cần kiểm tra riêng.
@@ -43,7 +43,11 @@ Mở [bảng đo từng màn](http://127.0.0.1:8086/review/audit.html) sau khi c
 
 Trang đối chiếu cục bộ tại [review](http://127.0.0.1:8086/review/#1683) hiển thị ảnh gốc cạnh bản React Native Web trong khung cố định. Chọn **Chồng ảnh** và kéo thanh độ mờ để kiểm tra vị trí. Các màn hình có bộ đếm thời gian sẽ đứng yên trong chế độ này. Hộp thoại được hiển thị riêng khi chọn trực tiếp để so với ảnh gốc. Dùng ứng dụng chính để kiểm tra hành vi mở, đóng và chuyển trạng thái.
 
-Chạy `npm run review` sau khi export web để tạo lại trang. Ảnh gốc chỉ nằm trong bộ nhớ đệm cục bộ `.expo/refs` dưới dạng các tệp JSON chứa danh sách cặp mã số frame và PNG base64. Thư mục này không đồng bộ qua Git. Không phát hành thư mục `dist/review` cùng ứng dụng.
+1. Trong Figma, chọn frame cần đối chiếu rồi xuất PNG ở 1× hoặc 2×. Đặt tên ảnh theo mã node, ví dụ `1683.png` hoặc `226-1683.png`. Có thể xuất một nhóm màn hình để kiểm tra trước.
+2. Chạy `npx expo export --platform web` và `npm run review -- <thư-mục-ảnh>` trong thư mục `frontend`. Nếu để ảnh trong `.expo/refs`, dùng `npm run review`. Công cụ cũng đọc bộ JSON cũ chứa các cặp mã frame và PNG base64.
+3. Chạy `npx expo serve --port 8086` rồi mở [trang đối chiếu](http://localhost:8086/review/) hoặc [bảng đo](http://localhost:8086/review/audit.html). Bộ đếm thể hiện số ảnh đã nạp. Ảnh toàn màn hình dùng khung 390 × 844. Ảnh cắt riêng lớp phủ được đặt theo kích thước và vị trí lớp phủ tương ứng.
+
+Lưu ảnh xuất cục bộ. Không phát hành thư mục `dist/review` cùng ứng dụng.
 
 ## Các điểm đã sửa
 

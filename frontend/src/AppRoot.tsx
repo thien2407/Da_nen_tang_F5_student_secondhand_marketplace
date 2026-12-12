@@ -23,17 +23,18 @@ import {
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
-import { Frame } from "./Frame";
+import { Frame, type ScreenDetails } from "./Frame";
 import { names, screens } from "./layouts";
 import { colors, designWidth } from "./theme";
 import { PreviewBar } from "./Preview";
 import { panels, entry } from "./dialogs";
 import offsets from "./overlayOffsets.json";
-import { Favorites, Selection, type Choices } from "./selection";
+import { Favorites, Moderation, Selection, type Choices } from "./selection";
+
 import { prototypeMode } from "./prototypeMode";
 import { ReviewData, Scenario, states } from "./Scenario";
 
-type Routes = { Prototype: { id: number } };
+type Routes = { Prototype: { id: number } & ScreenDetails };
 const Stack = createNativeStackNavigator<Routes>();
 const dialogSizes: Record<number, number[]> = { ...panels };
 for (const [key, entry] of Object.entries(states)) {
@@ -60,6 +61,12 @@ const styles = StyleSheet.create({
   },
   preview: { maxHeight: 844, overflow: "hidden" },
   dark: { backgroundColor: colors.ink },
+  filterReferenceBackdrop: { backgroundColor: "#000" },
+  filterReferenceIndicator: {
+    position: "absolute",
+    alignSelf: "center",
+    backgroundColor: colors.ink,
+  },
   backdrop: {
     ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.24)",
@@ -172,7 +179,7 @@ function Prototype({
   const isolate = reviewing && requested === panel;
   const scale = width / designWidth;
   const go = useCallback(
-    (next: number) => {
+    (next: number, details?: ScreenDetails) => {
       if (
         !reviewing &&
         market.guest &&
@@ -225,8 +232,8 @@ function Prototype({
         delays[id] ||
         (tabs.includes(id) && tabs.includes(next) && id !== 1683)
       ) {
-        navigation.replace("Prototype", { id: next });
-      } else navigation.push("Prototype", { id: next });
+        navigation.replace("Prototype", { id: next, ...details });
+      } else navigation.push("Prototype", { id: next, ...details });
     },
     [id, navigation, panel, market.guest, market.deletedAt],
   );
@@ -332,7 +339,15 @@ function Prototype({
             ) : states[id] ? (
               <Scenario id={id} go={go} width={width} />
             ) : (
-              <Frame id={id} width={width} go={go} teamReview={teamReview} />
+              <Frame
+                id={id}
+                width={width}
+                go={go}
+                teamReview={teamReview}
+                reference={reviewing}
+                report={route.params.report}
+                notification={route.params.notification}
+              />
             )}
           </KeyboardAvoidingView>
           {preview && !isolate ? (
@@ -342,6 +357,7 @@ function Prototype({
             const [w, h, r] = dialogSizes[current];
             const y = (offsets as Record<number, number>)[current];
             const toast = h <= 80;
+            const filterReference = isolate && current === 1860;
             const hasCancel = [5477, 5483, 5496, 5502].includes(current);
             return (
               <View
@@ -349,6 +365,7 @@ function Prototype({
                 accessibilityViewIsModal
                 style={[
                   styles.backdrop,
+                  filterReference && styles.filterReferenceBackdrop,
                   !isolate && w === 390 && styles.sheet,
                   isolate &&
                     y !== undefined && {
@@ -393,6 +410,22 @@ function Prototype({
                       width={width}
                       go={go}
                       teamReview={teamReview}
+                      reference={reviewing}
+                    />
+                  )}
+                  {filterReference && (
+                    <View
+                      aria-hidden
+                      pointerEvents="none"
+                      style={[
+                        styles.filterReferenceIndicator,
+                        {
+                          bottom: 30 * scale,
+                          width: 134 * scale,
+                          height: 4 * scale,
+                          borderRadius: 2 * scale,
+                        },
+                      ]}
                     />
                   )}
                 </View>
@@ -423,6 +456,17 @@ export default function App() {
     }),
     [changes],
   );
+  const [reviewingReports, setReviewingReports] = React.useState<
+    Record<string, boolean>
+  >({});
+  const moderation = React.useMemo(
+    () => ({
+      reviewing: reviewingReports,
+      startReview: (reportId: string) =>
+        setReviewingReports((current) => ({ ...current, [reportId]: true })),
+    }),
+    [reviewingReports],
+  );
   const [loaded, error] = useFonts({
     Regular: require("@expo-google-fonts/be-vietnam-pro/400Regular/BeVietnamPro_400Regular.ttf"),
     Medium: require("@expo-google-fonts/be-vietnam-pro/500Medium/BeVietnamPro_500Medium.ttf"),
@@ -436,27 +480,30 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <Favorites.Provider value={favorites}>
-        <ReviewData.Provider value={reviewData}>
-          <MarketProvider
-            preview={reviewing || params?.get("fixture") === "1"}
-            initial={initial}
-          >
-            <NavigationContainer>
-              <Stack.Navigator
-                screenOptions={{
-                  headerShown: false,
-                  animation: "slide_from_right",
-                }}
-              >
-                <Stack.Screen
-                  name="Prototype"
-                  component={Prototype}
-                  initialParams={{ id: initial }}
-                />
-              </Stack.Navigator>
-            </NavigationContainer>
-          </MarketProvider>
-        </ReviewData.Provider>
+        <Moderation.Provider value={moderation}>
+          {" "}
+          <ReviewData.Provider value={reviewData}>
+            <MarketProvider
+              preview={reviewing || params?.get("fixture") === "1"}
+              initial={initial}
+            >
+              <NavigationContainer>
+                <Stack.Navigator
+                  screenOptions={{
+                    headerShown: false,
+                    animation: "slide_from_right",
+                  }}
+                >
+                  <Stack.Screen
+                    name="Prototype"
+                    component={Prototype}
+                    initialParams={{ id: initial }}
+                  />
+                </Stack.Navigator>
+              </NavigationContainer>
+            </MarketProvider>
+          </ReviewData.Provider>
+        </Moderation.Provider>{" "}
       </Favorites.Provider>
     </SafeAreaProvider>
   );
