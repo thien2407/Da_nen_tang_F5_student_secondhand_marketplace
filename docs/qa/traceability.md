@@ -74,3 +74,16 @@ FR-009a và FR-009b thuộc Gemini đang hoãn. FR-009 vẫn yêu cầu ML Kit n
 | FR-025 | T042, T043 |
 | FR-025a | T044, T045, T046 |
 | FR-026 | T021, T023 |
+
+## T071.03 · NFR
+
+Kiểm tra riêng quyền, độ bền, hiệu năng, riêng tư, nhật ký và nền tảng. NFR-06 đề cập Gemini nhưng chưa áp dụng nhánh này trong đợt hiện tại.
+
+| Mã | Task đối chiếu |
+|---|---|
+| NFR-01 | T013, T023, T047, T070 |
+| NFR-02 | T038, T040, T054, T057 |
+| NFR-03 | T062, T073 |
+| NFR-04 | T058 (HOLD), T061 (HOLD), T068 |
+| NFR-05 | T068, T070 |
+| NFR-06 | T073, T074, T075, T076 |
