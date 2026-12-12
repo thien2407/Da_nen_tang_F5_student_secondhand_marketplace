@@ -2,8 +2,8 @@
 
 [Ghi chú triển khai FE theo từng màn hình](../../frontend/FIGMA_REVIEW.md#vị-trí-cần-bổ-sung-theo-27-user-stories)
 
-Bản rà soát ngày 12/12/2026 dựa trên [điều hướng](../../frontend/src/routes.ts),
-[màn hình](../../frontend/src/screens/) và [ghi chú review](../../frontend/FIGMA_REVIEW.md).
+Bản rà soát ngày 12/12/2026 dựa trên [điều hướng](../../docs/design/navigation.json),
+[màn hình](../../docs/design/screens.json) và [ghi chú review](../../frontend/FIGMA_REVIEW.md).
 Mã FE dùng riêng cho giao diện, không thay đổi số US trong [đặc tả](spec.md).
 P1 là luồng chính, P2 là phần bổ sung cho trải nghiệm và bản bảo vệ, P3 là quản trị
 bắt buộc trong bản giao. Đây là thứ tự review đề xuất. AI vẫn bắt buộc trong Chuyên đề 3.

@@ -18,3 +18,5 @@ Thumbs.db
 .DS_Store
 .report-build/
 deliverables/*.zip
+coverage/
+*.tsbuildinfo

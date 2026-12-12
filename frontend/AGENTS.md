@@ -26,7 +26,7 @@ Run lint and typecheck before declaring any task done.
 ## Navigation & Routing
 
 - Follow PL-11A. Use **React Navigation** with `@react-navigation/native` and `@react-navigation/native-stack`.
-- Keep the existing `NavigationContainer` in `src/AppRoot.tsx`. Type screen parameters and check route mappings in `src/routes.ts`.
+- Keep NavigationContainer in src/app/providers/AppProviders.tsx. Type routes in src/app/navigation/RootNavigator.tsx. Map approved flows using ../docs/design/ and the specification.
 - Verify back navigation, direct links and filter retention when changing routes.
 
 ## Building with EAS

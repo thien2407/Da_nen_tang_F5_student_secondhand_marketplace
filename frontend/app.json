@@ -24,6 +24,7 @@
     "plugins": [
       "expo-font",
       "expo-image"
-    ]
+    ],
+    "description": "Chợ đồ cũ dành cho sinh viên VKU"
   }
 }

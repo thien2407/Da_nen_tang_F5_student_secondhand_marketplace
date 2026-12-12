@@ -1,8 +1,10 @@
 # Review FE ngày 12/12/2026
 
+> Tài liệu tham chiếu prototype. Các đường dẫn mã cũ trỏ về mốc lưu trữ. Xem [tài nguyên thiết kế](../docs/design/README.md).
+
 [Thiết kế gốc](https://www.figma.com/design/3B2rAfrRxgiydTzeYTVBwl/?node-id=25-15)
 
-Mở / để vào trang chủ với dữ liệu mẫu. Dùng ?demo=0 để xem onboarding. Thao tác đăng tin, AI, quản trị và khôi phục tài khoản đều mô phỏng trên FE. Dữ liệu được lưu trên máy. Xem [kịch bản review và cách đặt lại](FE_SPEC_AUDIT.md).
+Mở / để vào trang chủ với dữ liệu mẫu. Dùng ?demo=0 để xem onboarding. Thao tác đăng tin, AI, quản trị và khôi phục tài khoản đều mô phỏng trên FE. Dữ liệu được lưu trên máy. Xem [kịch bản review và cách đặt lại](https://github.com/thien2407/Da_nen_tang_F5_student_secondhand_marketplace/blob/8c03a1e6675babfe01d34e1bd044860f0e4866b9/frontend/FE_SPEC_AUDIT.md).
 
 Mở ?screen=0 để tìm theo tên hoặc mã. Danh mục có 803 mục gồm 183 frame cũ và 620 màn hình, hộp thoại, thông báo và biến thể bổ sung. Frame 2484 chỉ điều hướng nên được ẩn. Thêm &review=1 vào link từng màn để dừng tự chuyển.
 
