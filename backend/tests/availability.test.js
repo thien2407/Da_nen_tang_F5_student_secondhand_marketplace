@@ -18,3 +18,13 @@ test("participants only and history retained", () => {
     );
   }
 });
+
+test("restriction lifted", () => {
+  for (const b of [true, false]) {
+    expect(accountCanWrite("ACTIVE", b)).toBe(!b);
+    expect(chatAllowed("ACTIVE", "send", true, b)).toBe(!b);
+  }
+  expect(accountCanWrite("DISABLED", false)).toBe(false);
+  expect(canRestore("ADMIN", "REMOVED", "SOLD", "SOLD")).toBe(true);
+  expect(canRestore("USER", "REMOVED", "SOLD", "SOLD")).toBe(false);
+});
