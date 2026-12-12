@@ -3,7 +3,7 @@ import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { Text, View, Image } from "react-native";
 import { useStore } from "zustand";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
@@ -74,7 +74,7 @@ function Editor() {
           } catch (error) {
             const status = (error as { status?: number }).status;
             if (status === 409 || status === 404) {
-              await mine.refetch();
+              await refresh();
               throw Error(
                 "Tin đã thay đổi hoặc không còn. Kiểm tra lại trước khi thao tác.",
               );
@@ -133,6 +133,13 @@ function Editor() {
       throw Error("Chọn 1–5 ảnh và ảnh bìa.");
     return { ...data, priceVnd: Number(price) };
   }
+  const client = useQueryClient();
+  async function refresh() {
+    await Promise.all([
+      mine.refetch(),
+      client.invalidateQueries({ queryKey: ["public"] }),
+    ]);
+  }
   const mine = useQuery<Row[]>({
     queryKey: ["my-listings"],
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
@@ -176,7 +183,7 @@ function Editor() {
         status,
       });
     if (editing?.id === row.id) begin(null);
-    await mine.refetch();
+    await refresh();
   }
   const [uris, remember] = useState<Record<string, string>>({});
   async function addPhoto(camera: boolean, replace?: string) {
@@ -201,7 +208,7 @@ function Editor() {
     } catch (e) {
       const err = e as { status?: number; code?: string };
       if (err.status === 409) {
-        await mine.refetch();
+        await refresh();
         throw Error("Tin đã thay đổi. Mở lại tin từ danh sách để kiểm tra.");
       }
       if (err.code === "NETWORK")
@@ -228,7 +235,7 @@ function Editor() {
       });
     setPending(null);
     begin(null);
-    await mine.refetch();
+    await refresh();
     return "Đã lưu tin.";
   }
   // setup
