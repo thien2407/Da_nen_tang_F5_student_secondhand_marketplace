@@ -159,3 +159,60 @@ Nguyên tắc XVI và XVII áp dụng cho mọi mã. Kiểm commit, SHA, PR, min
 | XV | T058 (HOLD), T061 (HOLD) |
 | XVI | T071, T076 |
 | XVII | T071, T072, T076 |
+
+## T071.07 · PL
+
+Với PL-25A, giữ phân loại cục bộ và hoãn Gemini. Các mã PL-26–29 còn phụ thuộc phê duyệt mở lại dịch vụ. PL-35A và PL-50A chi phối cả quy trình phát triển.
+
+| Mã | Task đối chiếu |
+|---|---|
+| PL-01A | T003, T013 |
+| PL-02A | T004 |
+| PL-03A | T001 |
+| PL-04A | T014 |
+| PL-05A | T013 |
+| PL-06A | T013 |
+| PL-07A | T006, T011 |
+| PL-08A | T003, T011 |
+| PL-09A | T011 |
+| PL-10A | T013, T025 |
+| PL-11A | T015 |
+| PL-12B | T004, T014 |
+| PL-13A | T004, T014 |
+| PL-14A | T004, T026 |
+| PL-15A | T015 |
+| PL-16A | T018, T020 |
+| PL-17A | T004, T020 |
+| PL-18B | T013, T049 |
+| PL-19A | T042, T044 |
+| PL-20B | T045 |
+| PL-21B | T043 |
+| PL-22B | T004, T038, T054 |
+| PL-23B | T032, T037 |
+| PL-24A | T027 |
+| PL-25A | T059, T058 (HOLD) |
+| PL-26A | T058 (HOLD), T061 (HOLD) |
+| PL-27A | T058 (HOLD) |
+| PL-28A | T058 (HOLD) |
+| PL-29A | T058 (HOLD), T032 |
+| PL-30B | T072 |
+| PL-31A | T003, T004, T072 |
+| PL-32A | T074 |
+| PL-33A | T075 |
+| PL-34A | T016, T075 |
+| PL-35A | T071 |
+| PL-36A | T018 |
+| PL-37A | T074 |
+| PL-38B | T005 |
+| PL-39A | T014 |
+| PL-40A | T013 |
+| PL-41A | T013 |
+| PL-42A | T013 |
+| PL-43A | T011 |
+| PL-44A | T003, T013 |
+| PL-45B | T013 |
+| PL-46A | T025, T036 |
+| PL-47A | T041, T044 |
+| PL-48A | T012 |
+| PL-49A | T001, T013 |
+| PL-50A | T071 |

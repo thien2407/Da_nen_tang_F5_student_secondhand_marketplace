@@ -17732,12 +17732,12 @@
         "docs/qa/traceability.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu 50 quyết định Plan — đối chiếu tài liệu với minh chứng",
       "commit": "docs(doc): [T071.07] Đối chiếu 50 quyết định Plan",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/traceability.md · 50 PL · mapping only",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu ngay, rà lại sau khi tích hợp."
