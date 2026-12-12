@@ -41,6 +41,23 @@ async function verify() {
       .items,
     [],
   );
+  const times = [];
+  for (const sort of ["price_asc", "price_desc", "newest"]) {
+    const start = performance.now();
+    let cursor;
+    const ids = [];
+    do {
+      const res = await get("/listings")
+        .query({ sort, cursor, school: id(1) })
+        .expect(200);
+      ids.push(...res.body.data.items.map((row) => row.id));
+      cursor = res.body.meta.nextCursor;
+      assert(ids.length <= 101);
+    } while (cursor);
+    assert.equal(new Set(ids).size, 101);
+    times.push(Math.round(performance.now() - start));
+  }
+  await get("/listings").query({ cursor: "bad" }).expect(400);
   // checks
 }
 verify()
