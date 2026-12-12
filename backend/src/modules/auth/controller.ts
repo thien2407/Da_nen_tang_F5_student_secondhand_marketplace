@@ -469,6 +469,24 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return { status: "PENDING_DELETE", deleteAt };
     }),
   );
+  router.post(
+    "/auth/restore-account",
+    route(async (req) => {
+      const input = z.object({ email, password }).parse(req.body);
+      const a = await db.account.findUnique({ where: { email: input.email } });
+      if (!a || !(await matches(a, input.password))) throw invalid();
+      const changed = await db.account.updateMany({
+        where: {
+          id: a.id,
+          status: "PENDING_DELETE",
+          deleteAt: { gt: new Date() },
+        },
+        data: { status: "ACTIVE", deleteAt: null },
+      });
+      check(changed.count, 403, "FORBIDDEN", "Không thể khôi phục tài khoản.");
+      return { status: "ACTIVE" };
+    }),
+  );
   // routes
   return router;
 }
