@@ -8,7 +8,11 @@ import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
-const labels: Record<string, string> = { ACTIVE: "Đang bán", SOLD: "Đã bán" };
+const labels: Record<string, string> = {
+  ACTIVE: "Đang bán",
+  HIDDEN: "Đang ẩn",
+  SOLD: "Đã bán",
+};
 type Form = {
   title: string;
   description: string;
