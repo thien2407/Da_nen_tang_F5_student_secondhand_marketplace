@@ -5,3 +5,14 @@ Preview dùng profile preview trong frontend/eas.json, trỏ đúng origin stagi
 ## GitHub Environment android-release
 
 Chỉ cho phép main được bảo vệ và yêu cầu reviewer. Thêm secrets KEYSTORE_BASE64, STORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. Thêm variables SIGNING_SHA256 (hex SHA-256 của chứng chỉ, viết thường không dấu hai chấm) và API_ORIGIN (HTTPS production). Không dùng khóa debug, không gửi khóa qua chat. Giữ bản sao khóa mã hóa và thủ tục khôi phục ngoài Git. Chưa xác nhận GitHub Environment.
+
+## CI/CD
+```mermaid
+flowchart LR
+  A[Manual dispatch on main] --> B[Contracts, FE, BE, PostgreSQL]
+  B --> C[Protected environment]
+  C --> D[Prebuild and Fastlane]
+  D --> E[Verify signing certificate]
+  E --> F[APK and checksum by SHA]
+```
+Workflow chỉ lưu artifact nội bộ. Không tự deploy hoặc gắn tag.
