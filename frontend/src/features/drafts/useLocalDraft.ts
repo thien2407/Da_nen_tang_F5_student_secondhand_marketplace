@@ -15,7 +15,15 @@ export function useLocalDraft(accountId: string) {
     const current = queue.current.then(async () => {
       await (await drafts()).save({ ...data, id, accountId, schemaVersion: 1 });
     });
-    queue.current = current.catch(() => message("Chưa lưu được nháp"));
+    void current.then(
+      () => {
+        if (queue.current === tail) message("Đã lưu nháp trên máy");
+      },
+      () => {},
+    );
+    const tail = (queue.current = current.catch(() =>
+      message("Chưa lưu được nháp"),
+    ));
   }
   return { status, persist, id, select, enabled: !!drafts };
 }
