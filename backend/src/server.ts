@@ -1,3 +1,4 @@
+import { listingRouter } from "./modules/listings/controller";
 import { logger } from "./infrastructure/logger";
 import { createApp } from "./app";
 import { serverConfig } from "./config/environment";
@@ -16,7 +17,10 @@ const mail = resendEmail(
   process.env.MAIL_FROM ?? "",
   process.env.APP_ORIGIN ?? "",
 );
-const app = createApp(logger, { auth: authRouter(db, mail, secret) });
+const app = createApp(logger, {
+  auth: authRouter(db, mail, secret),
+  listings: listingRouter(db, secret),
+});
 const expire = () =>
   expireAccounts(db).catch(() => logger.error("Account expiry failed"));
 void expire();
