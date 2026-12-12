@@ -42,3 +42,11 @@ test("only active verified principals reach a controller",async()=>{
     await request(app).get("/api/v1/session").set("Authorization","Bearer "+token).expect(status);
   }
 });
+
+const {authorize}=require("../dist/middleware/authorize");
+test("admin access depends on verified role",async()=>{
+  const auth=Router().get("/admin",identity,authorize(a=>a.role==="ADMIN"),(_req,res)=>res.sendStatus(204));
+  const app=createApp(undefined,{auth});
+  await request(app).get("/api/v1/admin").set("Authorization","Bearer user").expect(403);
+  await request(app).get("/api/v1/admin").set("Authorization","Bearer admin").expect(204);
+});
