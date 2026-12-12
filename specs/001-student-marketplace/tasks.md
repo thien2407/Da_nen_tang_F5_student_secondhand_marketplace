@@ -1,7 +1,7 @@
 # Tasks — Chợ Sinh Viên
 Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quickstart.md và Constitution 2.4.0. US là hành trình trong spec.md. FE là mã giao diện, có thể xuất hiện ở nhiều hành trình. Mức P của giai đoạn theo US, mức P của từng FE theo bảng 4.23.
 Đường dẫn tính từ gốc repo. Các tệp chưa tồn tại là đích cần tạo. [P] cho phép chạy song song sau khi đủ điều kiện. Mọi ô đang mở. Hoãn T058 và T061 về Gemini, triển khai ML Kit trên thiết bị, giữ tìm thủ công. Xem UX/UI trong Bàn giao Figma và Flow là đầu vào đã có. Không chờ sửa frame để xử lý nghiệp vụ.
-Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, 74 trong phạm vi hiện tại và 2 HOLD. 589 subtask được phân theo trách nhiệm, chưa giao cá nhân. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
+Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, 74 trong phạm vi hiện tại và 2 HOLD. 589 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
 FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ liệu, QA kiểm thử, DEVOPS phụ trách hạ tầng và DOC phụ trách tài liệu. Trạng thái gồm TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE và HOLD.
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
 ## Giai đoạn 1. Chuẩn bị
@@ -837,4 +837,6 @@ Trước khi viết mã từng module, duyệt operationId, method, path, xác t
 
 ## Phân công nhóm theo phương án A
 
-[TV1](assignments/member-1.md) phụ trách 353 subtask, [TV2](assignments/member-2.md) và [TV3](assignments/member-3.md) mỗi người 118. Xem [quy trình và bàn giao](assignments/README.md). Theo dõi người phụ trách qua trường assignee trong task-matrix.json.
+[TV1](assignments/member-1.md) phụ trách 336 subtask, [TV2](assignments/member-2.md) phụ trách 125 và [TV3](assignments/member-3.md) phụ trách 128. Xem [quy trình và bàn giao](assignments/README.md). Theo dõi người phụ trách qua trường assignee trong task-matrix.json.
+
+Có thể soạn hợp đồng riêng của T035, T041 và T063 ngay từ đầu. Trước khi code phải duyệt interface liên quan. Phân loại theo [hướng dẫn ba máy](assignments/README.md). Các task tham chiếu openapi.json sử dụng nguồn module, TV1 tổng hợp.

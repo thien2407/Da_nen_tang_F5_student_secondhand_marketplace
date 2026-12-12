@@ -1,30 +1,18 @@
-# 5.15. Team Assignment
+# Bàn giao ba máy
 
-Phương án A • 589 subtask • 12/12/2026
+TV1 giữ nền tảng và tích hợp. TV2 sở hữu toàn bộ Phase 6–7 cùng một số ca QA. TV3 sở hữu Phase 11. Tên TV chỉ vai trò. Thống nhất tên người thật trong nhóm.
 
-TV1 — Bạn, trưởng nhóm. 353 việc (59,93%). Phụ trách nền tảng, tài khoản, tin đăng, tìm kiếm, chính sách, nháp, ML Kit, tích hợp và phát hành.
+| Máy | Công việc | Bắt đầu | Lệnh từ gốc repo |
+|---|---|---|---|
+| [TV1](member-1.md) | 336 | T001.01–03, T003.01, T004, T005 | node specs/001-student-marketplace/assignments/check.cjs TV1 |
+| [TV2](member-2.md) | 125 | T035.01–03 và T041.01–05 | node specs/001-student-marketplace/assignments/check.cjs TV2 |
+| [TV3](member-3.md) | 128 | T063.01–10 | node specs/001-student-marketplace/assignments/check.cjs TV3 |
 
-TV2 — 118 việc (20,03%). Yêu thích, chat, thông báo và kiểm thử.
+Mở hướng dẫn Codex theo liên kết đầu mỗi danh sách. Đọc [bàn giao](integration.md), [quyền sửa](shared-ownership.md), [hợp đồng](../contracts/README.md) và [mock](../../../docs/team/mock/README.md).
 
-TV3 — 118 việc (20,03%). Báo cáo, quản trị, kiểm duyệt và nhật ký.
+- INDEPENDENT (57) bắt đầu từ tài liệu. Soạn hợp đồng riêng trước khi TV1 review.
+- MOCK_READY (107) phát triển với kho giả sau khi thống nhất interface và có khung chạy tương ứng.
+- DEPENDENCY_REQUIRED (206) cần đầu vào kỹ thuật.
+- INTEGRATION (219) cần hệ thống, thiết bị hoặc bản dựng thật.
 
-Tỷ lệ theo số subtask, chưa quy đổi sang giờ. T058 và T061 tiếp tục HOLD, không tính vào 589 việc. Các mã TV thay cho tên thành viên.
-
-## Tra cứu
-Mở 5.15.1–5.15.3 để xem danh sách từng người. Mục 5.17 liệt kê các điểm bàn giao. Mục 6.4 giữ nguyên nội dung tại thời điểm Analyze.
-
-- [5.15.1. TV1 — Trưởng nhóm](member-1.md) · [Google Docs](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E/edit?tab=t.n1xsk5xm4emw)
-- [5.15.2. TV2 — Yêu thích, chat và thông báo](member-2.md) · [Google Docs](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E/edit?tab=t.ksn7nlhzd7p)
-- [5.15.3. TV3 — Báo cáo và quản trị](member-3.md) · [Google Docs](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E/edit?tab=t.fx1b24dn6n9h)
-
-[Ma trận](../task-matrix.json) · [Quyền quản lý](shared-ownership.md) · [Phụ thuộc và tích hợp](integration.md)
-
-# 5.20. Team Progress Tracking
-
-Mốc phân công ban đầu • TV1 0/353 • TV2 0/118 • TV3 0/118.
-
-Nguồn theo dõi là specs/001-student-marketplace/task-matrix.json. Trường assignee ghi người chịu trách nhiệm. Các danh sách trong Docs và assignments là bản phân công tại thời điểm duyệt.
-
-Khi nhận việc chuyển TODO sang IN_PROGRESS. Ghi phụ thuộc và người cần hỗ trợ nếu BLOCKED. Khi mở PR chuyển IN_REVIEW. Chỉ ghi DONE sau review, có SHA, PR và minh chứng.
-
-Khi đổi người phụ trách, cập nhật ma trận và danh sách cá nhân cùng lúc. Không cộng task cha vào số subtask.
+Đợt trong ma trận là thứ tự tích hợp dự kiến. Dù bắt đầu sớm, phải thỏa điều kiện task cha trước khi đóng việc. Không tính hai task HOLD vào 589. Mỗi người gửi SHA, PR và minh chứng. TV1 cập nhật trạng thái, đồng bộ tasks.md và task-matrix.json, chạy check.cjs --write khi đổi phân công hoặc đầu vào rồi kiểm tra lại.
