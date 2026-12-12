@@ -512,6 +512,49 @@
         "expiresAt"
       ],
       "additionalProperties": false
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "publicName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schoolId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "avatarAssetId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "role": {
+          "$ref": "#/components/schemas/UserRole"
+        },
+        "status": {
+          "$ref": "#/components/schemas/AccountStatus"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "publicName",
+        "schoolId",
+        "avatarAssetId",
+        "role",
+        "status"
+      ],
+      "additionalProperties": false
     }
   }
 }

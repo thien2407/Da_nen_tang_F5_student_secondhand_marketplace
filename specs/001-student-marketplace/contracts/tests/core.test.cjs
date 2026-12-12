@@ -107,3 +107,11 @@ test('T017.01 draft account verification and session response contracts', () => 
   assert.match(auth('reset-password').description,/15 phút/)
   assert.equal(body(auth('register')).properties.email.format,'email')
 })
+
+
+test('T017.02 draft self profile and avatar permissions', () => {
+  const patch=body(paths['/me'].patch)
+  assert.deepEqual(Object.keys(patch.properties),['publicName','schoolId'])
+  assert.equal(patch.additionalProperties,false)
+  assert.equal(success(paths['/me/avatar'].delete).example.data.avatarAssetId,null)
+})
