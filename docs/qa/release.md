@@ -38,3 +38,5 @@ Website cần kiểm thử Preview trên HTTPS. Tại local đã kiểm tra hai 
 
 ## Tồn đọng
 Chưa đủ dữ liệu để duyệt phát hành. Chờ TV2 cho chat và thông báo, TV3 cho kiểm duyệt, đo thiết bị thật, staging, tài khoản dịch vụ và quy trình ký. T058 và T061 giữ nguyên.
+
+Bốn tài khoản seed gồm người bán, người mua, quản trị và người bị khóa. Xác minh bằng node backend/scripts/demo-roles.cjs trên DB thử. Mật khẩu fixture không đăng nhập được. Demo tương tác cần tài khoản riêng qua luồng đăng ký và xác minh, quyền quản trị do người phụ trách môi trường cấp.
