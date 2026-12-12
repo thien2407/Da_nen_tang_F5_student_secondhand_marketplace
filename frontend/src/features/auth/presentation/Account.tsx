@@ -42,6 +42,7 @@ export function Account({
       {field("password", "Mật khẩu (ít nhất 8 ký tự)", true)}
     </>
   );
+  const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
   // hooks
   return (
     <Panel>
@@ -139,6 +140,43 @@ export function Account({
             go("login");
             return "Đã đặt lại mật khẩu.";
           })}
+        </>
+      )}
+      {signed &&
+        submit("Hồ sơ", async () => {
+          const [me, list] = await Promise.all([
+            api.get("/me"),
+            api.get("/schools"),
+          ]);
+          go("profile");
+          update({
+            publicName: me.data.data.publicName,
+            schoolId: me.data.data.schoolId ?? "",
+          });
+          setSchools(list.data.data.items);
+        })}
+      {signed && mode === "profile" && (
+        <>
+          {field("publicName", "Tên hiển thị")}
+          {schools.map((s) => (
+            <Action
+              key={s.id}
+              label={(values.schoolId === s.id ? "✓ " : "") + s.name}
+              onPress={() => update({ ...values, schoolId: s.id })}
+            />
+          ))}
+          {submit("Lưu hồ sơ", async () => {
+            await api.patch("/me", {
+              publicName: values.publicName,
+              schoolId: values.schoolId || null,
+            });
+            return "Đã lưu.";
+          })}
+          {submit("Gỡ ảnh đại diện", async () => {
+            await api.delete("/me/avatar");
+            return "Đã gỡ ảnh.";
+          })}
+          {/* avatar */}
         </>
       )}
       {/* actions */}
