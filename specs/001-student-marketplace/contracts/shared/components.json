@@ -480,6 +480,38 @@
         "version"
       ],
       "additionalProperties": false
+    },
+    "SessionResult": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "accessToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "refreshToken": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "accountId",
+        "sessionId",
+        "accessToken",
+        "expiresAt"
+      ],
+      "additionalProperties": false
     }
   }
 }

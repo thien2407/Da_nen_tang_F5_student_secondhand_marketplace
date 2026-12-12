@@ -712,6 +712,38 @@
           "version"
         ],
         "additionalProperties": false
+      },
+      "SessionResult": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refreshToken": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "accountId",
+          "sessionId",
+          "accessToken",
+          "expiresAt"
+        ],
+        "additionalProperties": false
       }
     }
   },
@@ -725,7 +757,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -745,12 +851,56 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_register",
         "security": [],
         "x-task-ids": [
           "T018.01"
-        ]
+        ],
+        "description": "Khách đăng ký bằng email thông thường. Chờ xác minh, không tạo phiên sử dụng ngay.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "FR-023",
+          "SC-015"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "password",
+                    "writeOnly": true
+                  },
+                  "publicName": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "email",
+                  "password",
+                  "publicName"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "sample@example.invalid",
+                "password": "<input>",
+                "publicName": "Sinh viên A"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/verify-email": {
@@ -762,7 +912,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -782,12 +1006,42 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_verify_email",
         "security": [],
         "x-task-ids": [
           "T018.02"
-        ]
+        ],
+        "description": "Liên kết EMAIL_VERIFICATION dùng một lần, hết hiệu lực từ đúng 24 giờ.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "FR-023",
+          "SC-015"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "<one-time>"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/resend-verification": {
@@ -799,7 +1053,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -819,12 +1147,42 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_resend_verification",
         "security": [],
         "x-task-ids": [
           "T018.03"
-        ]
+        ],
+        "description": "Gửi lại chỉ thu hồi yêu cầu cũ cùng email và mục đích xác minh.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "FR-023",
+          "SC-015"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "sample@example.invalid"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/login": {
@@ -836,7 +1194,105 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResult"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accountId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "sessionId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                    "accessToken": "<access>",
+                    "expiresAt": "2026-12-12T01:00:00Z"
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -856,12 +1312,50 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_login",
         "security": [],
         "x-task-ids": [
           "T018.04"
-        ]
+        ],
+        "description": "Cấp phiên khi tài khoản đủ điều kiện. DISABLED và PENDING_DELETE không được cấp phiên thường. Trên web dùng cookie HttpOnly, Secure. Chỉ native nhận refreshToken trong data.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "BR-09",
+          "SC-014"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "sample@example.invalid",
+                "password": "<input>"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/logout": {
@@ -873,7 +1367,66 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -893,10 +1446,16 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_logout",
         "x-task-ids": [
           "T018.05"
+        ],
+        "description": "Thu hồi phiên hiện tại và hủy liên kết thiết bị push tương ứng. Không ảnh hưởng các thiết bị khác.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "SC-024"
         ]
       }
     },
@@ -910,7 +1469,105 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SessionResult"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accountId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "sessionId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                    "accessToken": "<access>",
+                    "expiresAt": "2026-12-12T01:00:00Z"
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -934,7 +1591,36 @@
         "operationId": "post_auth_refresh",
         "x-task-ids": [
           "T018.06"
-        ]
+        ],
+        "description": "Native truyền refreshToken trong body. Web chỉ dùng cookie HttpOnly, Secure và kiểm tra nguồn yêu cầu. Thiếu thông tin phiên hoặc phiên hết hiệu lực trả 401.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "SC-014"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "refreshToken": "<native-only>"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/forgot-password": {
@@ -946,7 +1632,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -966,12 +1726,42 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_forgot_password",
         "security": [],
         "x-task-ids": [
           "T018.07"
-        ]
+        ],
+        "description": "Yêu cầu đặt lại mật khẩu, giữ nguyên yêu cầu xác minh email còn hạn.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "FR-023",
+          "SC-015"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "sample@example.invalid"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/reset-password": {
@@ -983,7 +1773,81 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accepted": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "accepted"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accepted": true
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "RATE_LIMITED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1003,12 +1867,50 @@
         "tags": [
           "Authentication"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_auth_reset_password",
         "security": [],
         "x-task-ids": [
           "T018.08"
-        ]
+        ],
+        "description": "PASSWORD_RESET dùng một lần và hết hiệu lực từ đúng 15 phút. Không chấp nhận mã dùng sai mục đích.",
+        "x-review-task": "T017.01",
+        "x-acceptance": [
+          "FR-001",
+          "FR-023",
+          "SC-015"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "token",
+                  "newPassword"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "<one-time>",
+                "newPassword": "<input>"
+              }
+            }
+          }
+        }
       }
     },
     "/auth/restore-account": {

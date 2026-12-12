@@ -97,3 +97,13 @@ test('T024.03 specify owner state changes and versioned deletion', () => {
   assert.ok(del.parameters.some(p=>p.name==='version'&&p.required))
   assert.equal(success(del).example.data.status,'DELETED')
 })
+
+
+test('T017.01 draft account verification and session response contracts', () => {
+  const auth=n=>paths['/auth/'+n].post
+  assert.equal(auth('refresh').requestBody.required,false)
+  assert.ok(!models.SessionResult.required.includes('refreshToken'))
+  assert.match(auth('verify-email').description,/24 giờ/)
+  assert.match(auth('reset-password').description,/15 phút/)
+  assert.equal(body(auth('register')).properties.email.format,'email')
+})
