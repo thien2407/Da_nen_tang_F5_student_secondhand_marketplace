@@ -1,5 +1,7 @@
 import { test, expect, jest } from "@jest/globals";
 import { render } from "@testing-library/react-native";
+jest.mock("@react-native-async-storage/async-storage",()=>({}));
+jest.mock("../src/app/providers/AppProviders",()=>({}));
 import { MemoTile } from "../src/app/navigation/Marketplace";
 import { usePalette } from "../src/shared/theme/usePalette";
 jest.mock("../src/shared/theme/usePalette", () => ({
