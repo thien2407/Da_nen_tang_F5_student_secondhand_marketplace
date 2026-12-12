@@ -222,7 +222,20 @@ export function Home({
           label="Bộ lọc"
         />
       </View>
-      {/* top */}
+      {expanded && (cats.isError || lookups.isError) && (
+        <Chip
+          label="Thử tải lại bộ lọc"
+          press={() => {
+            cats.refetch();
+            lookups.refetch();
+          }}
+        />
+      )}
+      {feed.isPaused && (
+        <Text style={{ color: c.muted }}>
+          Đang ngoại tuyến. Kéo xuống để tải lại khi có mạng.
+        </Text>
+      )}
       {expanded && (
         <ScrollView
           style={{ maxHeight: 250 }}
