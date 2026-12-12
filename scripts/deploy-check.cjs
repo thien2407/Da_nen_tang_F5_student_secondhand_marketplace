@@ -4,7 +4,10 @@ const assert = require("node:assert/strict"),
 function check(ok, key) {
   assert(ok, "Missing or invalid " + key);
 }
-check(stage === "staging" && env.APP_ENV === stage, "APP_ENV");
+check(
+  ["staging", "production"].includes(stage) && env.APP_ENV === stage,
+  "APP_ENV",
+);
 check(!env.SEED_DEMO || env.SEED_DEMO === "false", "SEED_DEMO");
 check(env.JWT_SECRET?.length >= 32, "JWT_SECRET");
 function origin(raw) {
