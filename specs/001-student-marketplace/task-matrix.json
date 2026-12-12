@@ -2130,12 +2130,12 @@
         "docs/baseline.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T001.01] Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/baseline.md · 27 unique FE, Flow 01–16",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
