@@ -65,6 +65,21 @@ function Editor({ owner }: { owner: string }) {
     set((old) => ({ ...old, ...patch }));
     show(false);
   };
+  async function restore(key: string) {
+    const d = await draft.open(key);
+    if (!d) return;
+    set({
+      title: d.title ?? "",
+      description: d.description ?? "",
+      price: d.priceVnd === undefined ? "" : String(d.priceVnd),
+      area: d.area ?? "",
+      categoryId: d.categoryId ?? "",
+      condition: d.condition ?? "GOOD",
+      photoIds: [...d.photoPaths],
+      coverId: d.photoPaths[d.coverIndex ?? 0] ?? "",
+    });
+    show(false);
+  }
   const action = (label: string, fn: () => Promise<string | void>) => (
     <Action
       label={label}
@@ -247,8 +262,13 @@ function Editor({ owner }: { owner: string }) {
       {!editing && draft.enabled && (
         <View>
           {text("Bản nháp trên máy")}
+          {action("Tạo nháp mới", async () => {
+            draft.reset();
+            begin(null);
+          })}
           {draft.items.map((item) => (
             <View key={item.id}>
+              {action("Mở nháp", () => restore(item.id))}
               {text(
                 (item.title || "Chưa đặt tên") +
                   " · " +

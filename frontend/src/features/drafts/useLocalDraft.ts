@@ -31,5 +31,28 @@ export function useLocalDraft(accountId: string) {
       if (queue.current === tail) message(storageMessage(err));
     }));
   }
-  return { items, reload, status, persist, id, select, enabled: !!drafts };
+  async function open(key: string) {
+    await queue.current;
+    if (!drafts) return;
+    const row = await (await drafts()).find(accountId, key);
+    if (!row) throw Error("Nháp không còn trên máy");
+    select(key);
+    message("Đã mở nháp");
+    return row;
+  }
+  function reset() {
+    select(randomUUID());
+    message("");
+  }
+  return {
+    open,
+    reset,
+    items,
+    reload,
+    status,
+    persist,
+    id,
+    select,
+    enabled: !!drafts,
+  };
 }
