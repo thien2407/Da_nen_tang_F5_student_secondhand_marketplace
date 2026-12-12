@@ -114,7 +114,11 @@ export function Home({
   const account = useStore(session, (s) => s.accountId);
   const values = useStore(filters);
   const [expanded, toggle] = useState(false);
-  const term = values.search;
+  const [term, setTerm] = useState(values.search);
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(values.search), 320);
+    return () => clearTimeout(timer);
+  }, [values.search]);
   const params = {
     q: term.trim() || undefined,
     categoryId: values.categoryId || undefined,
