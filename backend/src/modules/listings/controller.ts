@@ -210,7 +210,7 @@ export function listingRouter(db: PrismaClient, secret: string) {
   ) {
     const row = await owned(tx, id, sellerId, version);
     const transitions: Partial<Record<ListingStatus, ListingStatus[]>> = {
-      ACTIVE: ["DELETED", "SOLD"],
+      ACTIVE: ["HIDDEN", "DELETED", "SOLD"],
       HIDDEN: ["DELETED"],
       SOLD: ["DELETED"],
     };
