@@ -10,3 +10,5 @@ Tách DB, tài khoản gửi thư, Cloudinary, JWT và miền web khỏi staging
 Tạo project đúng vùng. Dùng kết nối TLS direct hoặc session pooler phù hợp Prisma. Tách tài khoản migration khỏi runtime. Xác nhận DBA cấp quyền tạo role vku_runtime theo migration và runtime có thể SET LOCAL ROLE. Kiểm tra bằng npm run db:check -- --runtime với user ứng dụng. Không sử dụng service role hoặc tài khoản bỏ qua RLS cho server.
 
 Trước khi chuyển lưu lượng, sao lưu và thử phục hồi trên bản sao. Từ backend dùng DATABASE_URL của migration staging, chạy npm ci, npm run db:generate, npm run db:status, rà SQL pending rồi npm run db:deploy. Không dùng migrate dev hoặc reset trên staging.
+
+Đối soát npm run db:status sau migration, kiểm tra các migration không có finished_at hoặc bị rollback trong _prisma_migrations. So số lượng Account, Listing, Photo trước và sau theo kế hoạch dữ liệu. Chạy kiểm tra runtime TLS/RLS. Dừng nếu có chênh lệch bất ngờ.
