@@ -28,3 +28,6 @@ Chọn root frontend và Node 24. Đặt EXPO_PUBLIC_APP_ENV=staging, EXPO_PUBLI
 Mở trực tiếp /market, /sell, /account/verify, /account/reset, /users/<id>, /listings/<id>. Reload từng trang và kiểm tra JS, font, ảnh không bị trả về index.html. Link sai hoặc hết hạn phải có thông báo an toàn.
 
 Tạo tin trên Android Preview, tìm cùng id trên web bằng tài khoản khác, sửa giá rồi làm mới. Kiểm tra khi chủ tin ẩn hoặc xóa. Không dùng dữ liệu thật.
+
+## Quay lui
+Trước phát hành lưu SHA, artifact, backup, cấu hình theo phiên bản. Trên staging thử chuyển Render và Vercel về cặp bản trước tương thích schema, xác minh health, phiên đăng nhập, tin đăng. Nếu schema không tương thích, dừng ghi và thực hiện migration sửa tiến hoặc phục hồi bản sao đã duyệt. Không tự động rollback DB.
