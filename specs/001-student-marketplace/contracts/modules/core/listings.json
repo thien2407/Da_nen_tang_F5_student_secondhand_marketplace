@@ -7,64 +7,86 @@
           "name": "q",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Tìm trong tiêu đề sau khi bỏ khoảng trắng hai đầu."
         },
         {
           "name": "categoryId",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Danh mục"
         },
         {
           "name": "condition",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "$ref": "#/components/schemas/ProductCondition"
+          },
+          "description": "Tình trạng"
         },
         {
           "name": "school",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Account.schoolId của người bán"
         },
         {
           "name": "area",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": "Listing.areaId của tin"
         },
         {
           "name": "minPrice",
           "in": "query",
           "schema": {
-            "type": "integer"
-          }
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "VND, cận dưới bao gồm"
         },
         {
           "name": "maxPrice",
           "in": "query",
           "schema": {
-            "type": "integer"
-          }
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "VND, cận trên bao gồm"
         },
         {
           "name": "sort",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "type": "string",
+            "enum": [
+              "newest",
+              "price_asc",
+              "price_desc"
+            ],
+            "default": "newest"
+          },
+          "description": "Mới nhất theo createdAt hoặc giá, sau đó theo id."
         },
         {
           "name": "cursor",
           "in": "query",
           "schema": {
-            "type": "string"
-          }
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Dùng nguyên meta.nextCursor của trang trước với cùng bộ lọc."
         }
       ],
       "responses": {
@@ -190,13 +212,16 @@
       "x-task-ids": [
         "T031.01"
       ],
-      "description": "Khách và tài khoản đăng nhập. Chỉ trả tin ACTIVE của chủ ACTIVE. Khóa phụ id ổn định. Trang cuối có nextCursor null.",
+      "description": "Khách và tài khoản đăng nhập. Chỉ trả tin ACTIVE của chủ ACTIVE. Khóa phụ id ổn định. Trang cuối có nextCursor null. Kết hợp điều kiện bằng AND. Trả 400 nếu minPrice lớn hơn maxPrice hoặc cursor sai bộ lọc.",
       "x-review-task": "T030.01",
       "x-acceptance": [
         "FR-004",
         "SC-003",
-        "SC-008"
-      ]
+        "SC-008",
+        "FR-004a",
+        "SC-020"
+      ],
+      "x-filter-task": "T030.02"
     },
     "post": {
       "summary": "Đăng tin",

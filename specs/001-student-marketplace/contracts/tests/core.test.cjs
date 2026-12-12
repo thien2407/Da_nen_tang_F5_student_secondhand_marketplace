@@ -28,3 +28,12 @@ test('T030.01 specify public listing feed and cursor metadata', () => {
   assert.deepEqual(models.ListingCard.properties.status.enum, ['ACTIVE'])
   assert.equal(success(feed).example.meta.nextCursor, null)
 })
+
+
+test('T030.02 type search filters and stable sorting', () => {
+  const params = Object.fromEntries(paths['/listings'].get.parameters.map(p=>[p.name,p.schema]))
+  for (const k of ['school','area','categoryId']) assert.equal(params[k].format,'uuid')
+  assert.equal(params.minPrice.minimum,0)
+  assert.equal(params.sort.enum.length,3)
+  assert.ok(params.cursor)
+})
