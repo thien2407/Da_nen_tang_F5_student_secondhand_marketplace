@@ -28,3 +28,31 @@ test("a scoped repository cannot read or delete a different account's draft", as
   const saved = await repo.save({ id, accountId: id, photoPaths: [], coverIndex: null, schemaVersion: 1 });
   assert.equal(saved.accountId, accountId);
 });
+
+
+test("SQLite supports multiple drafts, scoped deletion, ordered photos and atomic validation", async () => {
+  const { DatabaseSync } = require("node:sqlite");
+  const { draftSchema } = await import("../src/features/drafts/data/draftSchema.ts");
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(draftSchema);
+    db.exec(draftSchema);
+    const put = db.prepare("INSERT INTO drafts(account_id,id,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,1)");
+    const instant = "2026-12-12T01:00:00Z";
+    const photos = JSON.stringify(["b.jpg","a.jpg"]);
+    put.run(accountId,id,photos,1,instant,instant);
+    put.run(accountId,accountId,"[]",null,instant,instant);
+    put.run(id,id,"[]",null,instant,instant);
+    assert.throws(() => put.run(accountId,id,"[]",null,instant,instant));
+    const change = db.prepare("UPDATE drafts SET photo_paths=?,cover_index=? WHERE account_id=? AND id=?");
+    for (const [paths,cover] of [["[]",0],[photos,2],[photos,-1],['[null]',null],['{}',null],['["a","b","c","d","e","f"]',null]]) {
+      assert.throws(() => change.run(paths,cover,accountId,id));
+    }
+    db.prepare("DELETE FROM drafts WHERE account_id=? AND id=?").run(accountId,accountId);
+    const get = db.prepare("SELECT * FROM drafts WHERE account_id=? AND id=?");
+    assert.equal(get.get(accountId,id).photo_paths,photos);
+    assert.equal(get.get(accountId,id).cover_index,1);
+    assert.equal(get.get(id,id).photo_paths,"[]");
+    assert.equal(get.get(accountId,accountId),undefined);
+  } finally { db.close(); }
+});

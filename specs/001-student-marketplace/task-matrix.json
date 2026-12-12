@@ -11410,12 +11410,12 @@
         "frontend/src/features/drafts/domain/DraftRepository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Một tài khoản được lưu nhiều nháp SQLite, mỗi nháp có id riêng. Bảng drafts tách các cột id, account_id, title, description, price_vnd, category_id, condition, area, photo_paths, cover_index, created_at, updated_at và schema_version. photo_paths chứa JSON tối đa 5 đường dẫn bền theo thứ tự. cover_index phải trỏ tới ảnh có sẵn hoặc để trống. updated_at là lần lưu thành công gần nhất. Chỉ yêu cầu nhập đủ khi xác nhận đăng. — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T053.03] Một tài khoản được lưu nhiều nháp SQLite, mỗi nháp có id riêng. Bảng",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "SQLite :memory: kiểm tra khóa ghép, 2 nháp, thứ tự, ràng buộc và xóa từng bản",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Soạn riêng theo module ngay. TV1 duyệt và hợp nhất trước khi code. Không sửa đồng thời file hợp đồng chung."
