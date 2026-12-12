@@ -172,6 +172,7 @@ enum MediaPurpose {
 }
 
 model MediaAsset {
+  messages        Message[]
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   ownerId         String       @db.Uuid
   owner           Account      @relation("Owner", fields: [ownerId], references: [id])
@@ -247,6 +248,8 @@ model Chat {
 }
 
 model Membership {
+  messages          Message[] @relation("Sent")
+  lastRead          Message?  @relation("Read", fields: [chatId, lastReadMessageId], references: [chatId, id], onDelete: Restrict, onUpdate: NoAction)
   chatId            String    @db.Uuid
   chat              Chat      @relation(fields: [chatId], references: [id])
   accountId         String    @db.Uuid
@@ -255,4 +258,27 @@ model Membership {
   lastReadMessageId String?   @db.Uuid
 
   @@id([chatId, accountId])
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+}
+
+model Message {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chatId          String       @db.Uuid
+  senderId        String       @db.Uuid
+  sender          Membership   @relation("Sent", fields: [chatId, senderId], references: [chatId, accountId])
+  clientMessageId String       @db.Uuid
+  type            MessageType
+  text            String?
+  assetId         String?      @db.Uuid
+  asset           MediaAsset?  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  readers         Membership[] @relation("Read")
+
+  @@unique([senderId, clientMessageId])
+  @@unique([chatId, id])
+  @@index([chatId, createdAt, id])
 }

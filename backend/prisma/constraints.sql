@@ -82,3 +82,9 @@ BEGIN
 END $$;
 CREATE TRIGGER participant BEFORE INSERT OR UPDATE ON "Membership"
 FOR EACH ROW EXECUTE FUNCTION check_member();
+ALTER TABLE "Message" ADD CHECK (
+  (type='TEXT' AND text IS NOT NULL AND btrim(text)<>'' AND "assetId" IS NULL)
+  OR (type='IMAGE' AND text IS NULL AND "assetId" IS NOT NULL)
+);
+CREATE TRIGGER check_message BEFORE INSERT OR UPDATE OF "senderId","assetId" ON "Message"
+FOR EACH ROW EXECUTE FUNCTION check_attachment('assetId','senderId','CHAT');
