@@ -1,0 +1,148 @@
+import { Router, type Request, type Response } from "express";
+import {
+  PrismaClient,
+  type Prisma,
+  type Account,
+  type VerificationPurpose,
+} from "@prisma/client";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import jwt from "jsonwebtoken";
+import { success, failure } from "../../shared/http";
+
+export type Mail = (
+  email: string,
+  purpose: VerificationPurpose,
+  token: string,
+) => Promise<string>;
+export type Tx = Prisma.TransactionClient;
+const digest = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+const random = () => randomBytes(32).toString("base64url");
+const day = 86400000;
+const email = z.string().trim().email().max(254).toLowerCase();
+const password = z.string().min(8).max(256);
+const name = z.string().trim().min(1).max(100);
+const accepted = { accepted: true };
+export class Problem extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+export function check(
+  condition: unknown,
+  status = 400,
+  code = "VALIDATION_ERROR",
+  message = "Dữ liệu không hợp lệ.",
+): asserts condition {
+  if (!condition) throw new Problem(status, code, message);
+}
+export function route(
+  fn: (req: Request, res: Response) => Promise<unknown>,
+  status = 200,
+): import("express").RequestHandler {
+  return (req, res, next) => {
+    fn(req, res)
+      .then((data) => {
+        if (!res.headersSent) success(res, data, status);
+      })
+      .catch((err) => {
+        if (err instanceof Problem)
+          return failure(res, err.status, err.code, err.message);
+        if (err instanceof z.ZodError)
+          return failure(
+            res,
+            400,
+            "VALIDATION_ERROR",
+            "Kiểm tra dữ liệu.",
+            Object.fromEntries(
+              err.issues.map((i) => [
+                i.path.join("."),
+                "Giá trị không hợp lệ.",
+              ]),
+            ),
+          );
+        if (err.code === "P2002" || err.code === "P2034")
+          return failure(res, 409, "CONFLICT", "Dữ liệu đã thay đổi.");
+        next(err);
+      });
+  };
+}
+async function hash(value: string, salt = random()) {
+  const bytes = await new Promise<Buffer>((resolve, reject) =>
+    scrypt(
+      value,
+      salt,
+      64,
+      { N: 131072, maxmem: 160 * 1024 * 1024 },
+      (err, b) => (err ? reject(err) : resolve(b)),
+    ),
+  );
+  return salt + "." + bytes.toString("hex");
+}
+async function matches(a: Account | null, value: string) {
+  const candidate = await hash(value, a?.passwordHash.split(".")[0]);
+  return (
+    !!a &&
+    candidate.length === a.passwordHash.length &&
+    timingSafeEqual(Buffer.from(candidate), Buffer.from(a.passwordHash))
+  );
+}
+const invalid = () =>
+  new Problem(
+    401,
+    "UNAUTHENTICATED",
+    "Thông tin đăng nhập hoặc phiên không hợp lệ.",
+  );
+async function issue(tx: Tx, accountId: string, purpose: VerificationPurpose) {
+  const token = random(),
+    createdAt = new Date();
+  await tx.accountVerification.updateMany({
+    where: { accountId, purpose, usedAt: null, revokedAt: null },
+    data: { revokedAt: createdAt },
+  });
+  await tx.accountVerification.create({
+    data: {
+      accountId,
+      purpose,
+      tokenHash: digest(token),
+      createdAt,
+      expiresAt: new Date(
+        +createdAt + (purpose === "EMAIL_VERIFICATION" ? day : 900000),
+      ),
+    },
+  });
+  return token;
+}
+export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
+  const router = Router();
+  router.post(
+    "/auth/register",
+    route(async (req) => {
+      const input = z
+        .strictObject({ email, password, publicName: name })
+        .parse(req.body);
+      const passwordHash = await hash(input.password);
+      const token = await db.$transaction(async (tx) => {
+        if (await tx.account.findUnique({ where: { email: input.email } }))
+          return null;
+        const a = await tx.account.create({
+          data: {
+            email: input.email,
+            publicName: input.publicName,
+            passwordHash,
+          },
+        });
+        return issue(tx, a.id, "EMAIL_VERIFICATION");
+      });
+      if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
+      return accepted;
+    }),
+  );
+  // routes
+  return router;
+}
