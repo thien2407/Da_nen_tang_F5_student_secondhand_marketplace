@@ -38,7 +38,10 @@ async function smoke() {
         servers.push(server);
       });
     browser = await chromium.launch({ channel: "chrome", headless: true });
-    for (const viewport of [{ width: 1366, height: 768 }]) {
+    for (const viewport of [
+      { width: 1366, height: 768 },
+      { width: 390, height: 844 },
+    ]) {
       const page = await browser.newPage({ viewport });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -57,7 +60,12 @@ async function smoke() {
         .first()
         .waitFor({ timeout: 10000 });
       await page.reload();
-      await field.waitFor(); // checks
+      await field.waitFor();
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
       assert.deepEqual(errors, []);
       await page.close();
     }
