@@ -2945,12 +2945,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra PushDevice.platform, PushDevice.enabled và PushDevice.revokedAt. Theo data-model.md, liên kết PushDevice.accountId, PushDevice.sessionId và PushDevice.installationId. PushDevice là bảng riêng. Một tài khoản có thể nhận push trên nhiều thiết bị. Khi đăng xuất chỉ hủy liên kết phiên tương ứng. Khi đổi tài khoản trên cùng thiết bị, không chuyển thông báo của phiên trước sang phiên mới. — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T010.04] Kiểm tra PushDevice.platform, PushDevice.enabled và PushDevice.revok",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm --prefix backend run test:schema (PGlite): isolate device bindings by session and retire on logout",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

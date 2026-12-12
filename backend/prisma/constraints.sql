@@ -103,3 +103,29 @@ END $$;
 CREATE TRIGGER not_owner BEFORE INSERT OR UPDATE ON "Report"
 FOR EACH ROW EXECUTE FUNCTION check_report();
 ALTER TABLE "Audit" ADD CHECK (btrim(reason)<>'' AND btrim(action)<>'');
+ALTER TABLE "PushDevice" ADD CHECK ("revokedAt" IS NULL OR NOT enabled);
+CREATE UNIQUE INDEX live_installation ON "PushDevice" ("installationId") WHERE "revokedAt" IS NULL;
+CREATE UNIQUE INDEX live_token ON "PushDevice" ("expoPushToken") WHERE "revokedAt" IS NULL;
+CREATE FUNCTION bind_session() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP='UPDATE' AND (OLD."sessionId"<>NEW."sessionId" OR OLD."accountId"<>NEW."accountId"
+     OR (OLD."revokedAt" IS NOT NULL AND NEW."revokedAt" IS NULL)) THEN
+    RAISE EXCEPTION 'Cannot transfer device binding' USING ERRCODE='23514';
+  END IF;
+  IF NEW."revokedAt" IS NULL THEN
+    PERFORM FROM "Session" WHERE id=NEW."sessionId" AND "accountId"=NEW."accountId"
+      AND "revokedAt" IS NULL AND "expiresAt">now() FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Inactive session' USING ERRCODE='23514'; END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER valid_session BEFORE INSERT OR UPDATE ON "PushDevice"
+FOR EACH ROW EXECUTE FUNCTION bind_session();
+CREATE FUNCTION detach_session() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE "PushDevice" SET enabled=false,"revokedAt"=NEW."revokedAt","updatedAt"=now()
+    WHERE "sessionId"=NEW.id AND "revokedAt" IS NULL;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER logout AFTER UPDATE OF "revokedAt" ON "Session"
+FOR EACH ROW WHEN (NEW."revokedAt" IS NOT NULL) EXECUTE FUNCTION detach_session();

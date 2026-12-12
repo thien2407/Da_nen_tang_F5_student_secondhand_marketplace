@@ -114,3 +114,23 @@ INSERT INTO "Notification"("recipientId","eventId",type,"targetId") VALUES
 ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000019','CHAT','00000000-0000-4000-8000-000000000015'),('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000019','CHAT','00000000-0000-4000-8000-000000000015');
 -- case T010.03 reject 23505 duplicate delivery
 INSERT INTO "Notification"("recipientId","eventId",type,"targetId") VALUES ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000019','CHAT','00000000-0000-4000-8000-000000000015');
+-- case T010.04 multiple devices per account
+INSERT INTO "PushDevice"("accountId","sessionId","installationId","expoPushToken",platform)
+VALUES ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000005','phone','one','ANDROID'),('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000007','tablet','two','IOS');
+-- case T010.04 reject 23514 mismatched session
+INSERT INTO "PushDevice"("accountId","sessionId","installationId","expoPushToken",platform)
+VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000005','other','three','ANDROID');
+-- case T010.04 reject 23505 installation still linked
+INSERT INTO "PushDevice"("accountId","sessionId","installationId","expoPushToken",platform)
+VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000006','phone','three','ANDROID');
+-- case T010.04 logout only phone then bind new account
+UPDATE "Session" SET "revokedAt"=now() WHERE id='00000000-0000-4000-8000-000000000005';
+INSERT INTO "PushDevice"("accountId","sessionId","installationId","expoPushToken",platform)
+VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000006','phone','one','ANDROID');
+DO $$ BEGIN
+  ASSERT EXISTS (SELECT FROM "PushDevice" WHERE "sessionId"='00000000-0000-4000-8000-000000000007' AND enabled);
+  ASSERT EXISTS (SELECT FROM "PushDevice" WHERE "sessionId"='00000000-0000-4000-8000-000000000005' AND NOT enabled AND "revokedAt" IS NOT NULL);
+END $$;
+-- case T010.04 reject 23514 revoked session
+INSERT INTO "PushDevice"("accountId","sessionId","installationId","expoPushToken",platform)
+VALUES ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000005','other','three','ANDROID');

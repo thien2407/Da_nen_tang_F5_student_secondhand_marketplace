@@ -31,6 +31,7 @@ model School {
 }
 
 model Account {
+  pushDevices      PushDevice[]
   notifications    Notification[]
   audits           Audit[]
   reports          Report[]              @relation("Filed")
@@ -61,13 +62,14 @@ model Account {
 }
 
 model Session {
-  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId   String    @db.Uuid
-  account     Account   @relation(fields: [accountId], references: [id])
-  refreshHash String    @unique
-  expiresAt   DateTime  @db.Timestamptz(3)
-  revokedAt   DateTime? @db.Timestamptz(3)
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  devices     PushDevice[]
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId   String       @db.Uuid
+  account     Account      @relation(fields: [accountId], references: [id])
+  refreshHash String       @unique
+  expiresAt   DateTime     @db.Timestamptz(3)
+  revokedAt   DateTime?    @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
 
   @@unique([id, accountId])
   @@index([accountId, revokedAt])
@@ -350,4 +352,28 @@ model Notification {
 
   @@unique([recipientId, eventId])
   @@index([recipientId, readAt, createdAt])
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+}
+
+model PushDevice {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId      String         @db.Uuid
+  account        Account        @relation(fields: [accountId], references: [id])
+  sessionId      String         @db.Uuid
+  session        Session        @relation(fields: [sessionId, accountId], references: [id, accountId])
+  installationId String
+  expoPushToken  String
+  platform       DevicePlatform
+  enabled        Boolean        @default(true)
+  lastSeenAt     DateTime       @default(now()) @db.Timestamptz(3)
+  revokedAt      DateTime?      @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([accountId, enabled])
+  @@index([sessionId])
 }
