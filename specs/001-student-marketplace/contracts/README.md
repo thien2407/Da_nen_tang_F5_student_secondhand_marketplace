@@ -28,3 +28,14 @@ Mã nghiệp vụ chi tiết do hợp đồng module quy định. Máy chủ ki�
 - Mỗi tệp HTTP trong modules chứa các path và method của một nhóm. Các tham chiếu #/components được giải quyết khi ghép. Socket.IO và Gemini nằm ngoài danh mục HTTP.
 - Từ gốc repository chạy `node specs/001-student-marketplace/contracts/build.cjs` để kiểm tra. Khi thay đổi hợp đồng, TV1 chạy cùng lệnh thêm `--write` trên nhánh tích hợp rồi kiểm tra lại. Bản ghép openapi.json chỉ do TV1 cập nhật.
 - Trong lúc soạn riêng, dùng `--validate` để kiểm tra nguồn khi bản ghép chưa cập nhật. Trước merge, TV1 đồng bộ và chạy kiểm tra mặc định. Kiểm tra cấu trúc không thay thế review nội dung hay kiểm thử máy chủ.
+
+
+## T013.08 · Bàn giao bản dự thảo để review
+
+Từ thư mục contracts chạy node build.cjs rồi node --test tests/*.test.cjs và node review.cjs --details. --strict trả lỗi khi còn mục thiếu. Đây là kiểm tra dữ liệu OpenAPI, chưa phải nghiệm thu API. Tên x-review-task cho biết task soạn hợp đồng. x-acceptance ghi mã yêu cầu cần đối chiếu. x-task-ids vẫn trỏ tới công việc triển khai.
+
+- TV1 đã soạn 31 thao tác trong core, chờ TV2 hoặc TV3 review. Đối chiếu x-listing-policy, x-chat-policy, x-stale-screen-errors và BR-07. Xác nhận cách truyền version khi xóa, danh sách giá trị sort, upload multipart, phản hồi đọc ảnh dạng nhị phân, tình huống phiên web/native và phục hồi tài khoản.
+- TV2 bổ sung 15 thao tác thuộc Favorite & Sync, Chat, Notification theo T035 và T041. Xác nhận phân trang, operationId, version, revision, quyền đọc, lỗi và liên kết Socket.IO.
+- TV3 bổ sung 21 thao tác Admin và Report theo T063. Xác nhận vai trò, trạng thái, điều kiện quyết định, lỗi và quyền truy cập minh chứng.
+
+Từng module cần review thủ công method, path, actor, trường bắt buộc, giới hạn, ví dụ, lỗi, tình huống từ chối và các quy tắc nghiệp vụ. Chỉ TV1 ghép nguồn sau khi đối chiếu. Phần ví dụ token và tài khoản chỉ là ký hiệu minh họa.

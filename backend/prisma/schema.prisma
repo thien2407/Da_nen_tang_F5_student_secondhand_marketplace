@@ -1,0 +1,9 @@
+// Domain models and migrations follow in T006–T011.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

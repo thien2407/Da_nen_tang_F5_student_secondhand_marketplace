@@ -1,10 +1,13 @@
 # Tasks — Chợ Sinh Viên
 Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quickstart.md và Constitution 2.4.0. US là hành trình trong spec.md. FE là mã giao diện, có thể xuất hiện ở nhiều hành trình. Mức P của giai đoạn theo US, mức P của từng FE theo bảng 4.23.
-Đường dẫn tính từ gốc repo. Các tệp chưa tồn tại là đích cần tạo. [P] cho phép chạy song song sau khi đủ điều kiện. Mọi ô đang mở. Hoãn T058 và T061 về Gemini, triển khai ML Kit trên thiết bị, giữ tìm thủ công. Xem UX/UI trong Bàn giao Figma và Flow là đầu vào đã có. Không chờ sửa frame để xử lý nghiệp vụ.
+Đường dẫn tính từ gốc repo. Các tệp chưa tồn tại là đích cần tạo. [P] cho phép chạy song song sau khi đủ điều kiện. Ô mở gồm TODO và IN_REVIEW. Đối chiếu task-matrix.json để tránh làm lại. Hoãn T058 và T061 về Gemini, triển khai ML Kit trên thiết bị, giữ tìm thủ công. Xem UX/UI trong Bàn giao Figma và Flow là đầu vào đã có. Không chờ sửa frame để xử lý nghiệp vụ.
 Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, 74 trong phạm vi hiện tại và 2 HOLD. 589 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
 FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ liệu, QA kiểm thử, DEVOPS phụ trách hạ tầng và DOC phụ trách tài liệu. Trạng thái gồm TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE và HOLD.
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
 ## Giai đoạn 1. Chuẩn bị
+
+TV1 đã gửi 19 subtask vào trạng thái IN_REVIEW cục bộ. Xem [minh chứng](../../docs/qa/phase-1.md) và SHA trong task-matrix.json. Chỉ đánh dấu hoàn thành khi đạt điều kiện review.
+
 - [ ] T001 Ghi phạm vi sinh mã Expo, web và Express theo Specification trong docs/baseline.md. Tách dữ liệu demo, ghi rõ phần chưa thử và theo dõi xác nhận React Native với giảng viên.
   - [ ] T001.01 [FE] Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã
   - [ ] T001.02 [BE] Đối chiếu 67 thao tác API v1 theo module
@@ -32,6 +35,9 @@ Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm th
 
 **Điều kiện hoàn thành Phase 1** — Không phụ thuộc phase trước. Xác định phạm vi sinh mã, chạy được FE và BE với cấu hình riêng, kiểm tra theo đặc tả và hoàn thành bảng ánh xạ màn hình.
 ## Giai đoạn 2. Nền tảng chung
+
+Chuẩn bị song song trước tích hợp theo phân loại INDEPENDENT. TV1 đã soạn T017.01–03, T024.01–03, T030.01–05, T048.01–03, T053.01–04 và đối chiếu tĩnh T071.01–07. Các mã này đang IN_REVIEW, chưa nghiệm thu chức năng. T013.08 còn chờ hợp đồng thành viên và review. Tra SHA và minh chứng tại task-matrix.json.
+
 - [ ] T006 Tạo lược đồ mới theo data-model.md, cấu hình Prisma Migrate trong backend/prisma/schema.prisma. Theo data-model.md, đặt Account.email duy nhất, Account.role, Account.status, Account.deleteAt, Session.accountId, Session.refreshHash, Session.expiresAt, Session.revokedAt và Restriction.endsAt.
   - [ ] T006.01 [DB] Account Schema, School, Account.schoolId và Account.avatarAssetId
   - [ ] T006.02 [DB] Session Schema

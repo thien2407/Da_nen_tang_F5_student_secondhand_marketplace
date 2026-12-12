@@ -155,6 +155,406 @@
         "CONFLICT",
         "FAILED"
       ]
+    },
+    "ListingCard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priceVnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "area": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "priceVnd",
+        "condition",
+        "categoryId",
+        "area",
+        "coverId",
+        "createdAt",
+        "status",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "LookupItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "SellerSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "publicName": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "publicName"
+      ],
+      "additionalProperties": false
+    },
+    "ListingDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priceVnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "area": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "photoIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "seller": {
+          "$ref": "#/components/schemas/SellerSummary"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "priceVnd",
+        "condition",
+        "categoryId",
+        "area",
+        "coverId",
+        "createdAt",
+        "status",
+        "version",
+        "description",
+        "photoIds",
+        "seller"
+      ],
+      "additionalProperties": false
+    },
+    "ListingWrite": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priceVnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "area": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "photoIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "coverId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "priceVnd",
+        "categoryId",
+        "condition",
+        "area",
+        "photoIds",
+        "coverId"
+      ],
+      "additionalProperties": false
+    },
+    "OwnListing": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priceVnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "area": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "$ref": "#/components/schemas/ListingStatus"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "photoIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "seller": {
+          "$ref": "#/components/schemas/SellerSummary"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "priceVnd",
+        "condition",
+        "categoryId",
+        "area",
+        "coverId",
+        "createdAt",
+        "status",
+        "version",
+        "description",
+        "photoIds",
+        "seller"
+      ],
+      "additionalProperties": false
+    },
+    "ListingReceipt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "$ref": "#/components/schemas/ListingStatus"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "SessionResult": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "accessToken": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "refreshToken": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "accountId",
+        "sessionId",
+        "accessToken",
+        "expiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "publicName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schoolId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "avatarAssetId": {
+          "type": "string",
+          "format": "uuid",
+          "nullable": true
+        },
+        "role": {
+          "$ref": "#/components/schemas/UserRole"
+        },
+        "status": {
+          "$ref": "#/components/schemas/AccountStatus"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "publicName",
+        "schoolId",
+        "avatarAssetId",
+        "role",
+        "status"
+      ],
+      "additionalProperties": false
     }
   }
 }

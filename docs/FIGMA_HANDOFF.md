@@ -452,3 +452,69 @@ K-O10 vô hiệu hóa tài khoản và I12 xóa tài khoản là các luồng kh
 - [ ] Chạy prototype với hai vai trò để kiểm tra các nút gửi, khôi phục, ẩn và báo cáo.
 - [ ] Chốt các biến thể mới và ghi lại node ID mới trước khi cập nhật ánh xạ FE. Ưu tiên giữ node hiện có.
 - [ ] Kiểm tra lại bốn đường chuyển ở mục 14–16 trên ứng dụng sau khi cập nhật. Không coi liên kết prototype là kết quả kiểm thử tích hợp.
+
+
+## Ánh xạ T002.01 · phạm vi TV1
+
+Đối chiếu [Flow](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E/edit?tab=t.mls4xryy0abk), screens.json và user-stories-fe.md. Số là frame trong docs/design/screens.json. Tên route dưới đây là đích đề xuất cho navigator, chưa đăng ký trong app. Bản hiện tại chỉ có Launch. FE07 áp dụng 05 cho nhánh xóa tài khoản.
+
+| Mã | Frame | Flow | Route đề xuất |
+|---|---|---|---|
+| FE01 | 75 → 1683 | 13 | GuestHome |
+| FE02 | 89 → 121 → 150 | 13 | Register |
+| FE03 | 75 → 1683 | 05, 13 | Login |
+| FE04 | 75 → 107 → 121 | 13 | ForgotPassword |
+| FE05 | 26480 → 26996 → 27167 | 10 | Profile |
+| FE06 | 27525 | 05 | Password |
+| FE07 | 27879 → 28073 | 05 | Settings |
+| FE08 | 1683 → 1734 → 1757 | 10, 13 | Home |
+| FE09 | 1790 → 1805 | 08, 10 | Search |
+| FE10 | 2172 → 2192 | 13 | ListingDetail |
+| FE11 | 2172 → 2209 | 03, 13 | SellerProfile |
+| FE12 | 9734 | 12 | Favorites |
+| FE13 | 27746 là lịch sử | 12 | Viewed |
+| FE14 | 2172 → 11567 | 03, 07 | Contact |
+| FE15 | 2242 | 06 | Report |
+| FE16 | 2927 | 01, 10 | ListingForm |
+| FE17 | 4020 → 4122 | 09 | SuggestCategory |
+| FE18 | 4913 | 01, 14 | Preview |
+| FE19 | 13720, 13958, 14196, 14434 | 07 | MyListings |
+| FE20 | 16117 và 16771 | 07 | EditListing |
+| FE21 | 16801 và 16918 | 07 | ManageListing |
+| FE22 | 11196 → 11567 → 12260 | 03, 04 | Chat |
+| FE23 | 17915 → 18101 → 18852 | 11 | Notifications |
+| FE24 | 30596 → 31008 → 31334 | 02, 05, 15 | AdminUsers |
+| FE25 | 31878 → 32343 | 07, 16 | AdminListings |
+| FE26 | 32807 → 33229 | 06, 15, 16 | AdminReports |
+| FE27 | 34200 | 02, 06, 07 | Audit |
+
+
+### T002.02 · Kiểm tra điều hướng
+
+Kiểm tra tĩnh tại caf083d. RootNavigator chỉ khai báo Launch, nên bốn đường sau đã có trong tài liệu Figma nhưng chưa thể nghiệm thu trên thiết bị. Kiểm tra lại khi nối route bằng ID nghiệp vụ thay vì ID frame.
+
+| Flow | Chuyển màn cần giữ | Điều kiện khi chạy |
+|---|---|---|
+| 14 | D11 → D09 → D10 | Thử lại với cùng khóa tạo tin, chỉ một bản ghi sau mất phản hồi |
+| 15 | K02 → K06 | Tab Báo cáo được chọn, quyền Admin được kiểm tra |
+| 16 | K07 → K07a | Bắt đầu xem xét đúng reportId, giữ trạng thái khi quay lại |
+| 16 | K07 → K05a | Truyền listingId của P14, không mở P01 mặc định |
+
+C01 → F02 nhận listingId, dùng conversationId khi đã có hội thoại. Từ thông báo kiểm tra lại người nhận và trạng thái trước khi mở. Đổi tài khoản phải bỏ back stack riêng tư. Khách đăng nhập xong chỉ trở lại đích còn được phép. Khi hủy giữ bộ lọc và dữ liệu đang nhập. FE17 chạy ML Kit trên ảnh bìa, không tự chọn thay người bán.
+
+
+### T002.03 · Điểm thay kho giả
+
+Chọn adapter trong src/app/bootstrap/AppRoot.tsx và truyền qua src/app/providers. Interface đặt tại src/features/<feature>/domain, adapter ở data của cùng feature. Các điểm dưới đây là đích triển khai. Dùng cùng test case cho mock và adapter thật, bao gồm rỗng, lỗi và thiếu quyền.
+
+| Mã | Feature | Nguồn khi tích hợp | Mốc |
+|---|---|---|---|
+| FE01–07 | auth | /auth, /me, /schools, SecureStore native | T022 |
+| FE08–11 | catalog | /listings, /categories, /areas, /users | T033 |
+| FE12–13 | favorites | SQLite Viewed và FavoriteCache, /favorites, Outbox | T039 |
+| FE14, FE22 | chat | /conversations và sự kiện Socket.IO | T046 |
+| FE15, FE24–27 | moderation | /reports, /me/reports, /admin | T069 |
+| FE16–21 | listings, drafts, ai | /media/images, /listings, SQLite, ML Kit offline | T028, T056, T062 |
+| FE23 | notifications | /notifications, /devices và push thật | T046 |
+
+Không tự rơi về mock khi API lỗi. Dùng nhãn dữ liệu mẫu trong dev/test. Không dùng mock ở staging hoặc production.

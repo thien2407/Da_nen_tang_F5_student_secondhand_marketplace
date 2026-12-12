@@ -14,7 +14,7 @@
 
 ## Điều kiện duyệt hợp đồng
 
-Trước khi viết mã từng module, duyệt operationId, method, path, xác thực, quyền, tham số, request, validation, phản hồi thành công, lỗi, ví dụ, BR và x-task-ids trong contracts/openapi.json. 67 thao tác gồm 13 bản nháp và 54 mục danh mục. Dùng meta.nextCursor khi phân trang. Cảnh báo FR-018 là hành động trong hợp đồng kiểm duyệt, không mở API riêng.
+Trước khi viết mã từng module, duyệt operationId, method, path, xác thực, quyền, tham số, request, validation, phản hồi thành công, lỗi, ví dụ, BR và x-task-ids trong contracts/openapi.json. 67 thao tác gồm 39 bản nháp và 28 mục danh mục tại lần soạn hợp đồng TV1. Xem review.cjs để kiểm tra tình trạng hiện tại. Dùng meta.nextCursor khi phân trang. Cảnh báo FR-018 là hành động trong hợp đồng kiểm duyệt, không mở API riêng.
 
 Favorite.version thuộc từng cặp tài khoản và tin. Outbox.baseVersion gửi dưới tên version. Operation lưu operationId ổn định khi thử lại và sequence theo tài khoản trên thiết bị. Kiểm tra operationId trước version. Khi gặp 409, đọc lại và giải quyết xung đột trước khi ghi tiếp. Không cho phản hồi cũ ghi đè dữ liệu mới.
 revision tăng theo tài khoản, gồm cả dấu xóa. GET /favorites/changes trả thay đổi theo revision. Chỉ cập nhật lastSyncedRevision bền vững sau khi áp dụng trọn trang vào SQLite. Khi phiên hết hạn, tạm dừng đến lúc chính tài khoản đó đăng nhập lại.

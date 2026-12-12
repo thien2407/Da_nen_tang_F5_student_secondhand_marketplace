@@ -8,7 +8,108 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Profile"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                  "email": "sample@example.invalid",
+                  "publicName": "Sinh viên A",
+                  "schoolId": null,
+                  "avatarAssetId": null,
+                  "role": "USER",
+                  "status": "ACTIVE"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -28,10 +129,16 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_me",
       "x-task-ids": [
         "T018.10"
+      ],
+      "description": "Chỉ trả hồ sơ của phiên hiện tại.",
+      "x-review-task": "T017.02",
+      "x-acceptance": [
+        "FR-001",
+        "SC-002"
       ]
     },
     "patch": {
@@ -42,7 +149,108 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Profile"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                  "email": "sample@example.invalid",
+                  "publicName": "Sinh viên A",
+                  "schoolId": null,
+                  "avatarAssetId": null,
+                  "role": "USER",
+                  "status": "ACTIVE"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -62,11 +270,43 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_me",
       "x-task-ids": [
         "T018.11"
-      ]
+      ],
+      "description": "Chỉ cập nhật tên và trường học của chính mình.",
+      "x-review-task": "T017.02",
+      "x-acceptance": [
+        "FR-001",
+        "SC-002"
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "publicName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "schoolId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            },
+            "example": {
+              "publicName": "Sinh viên A"
+            }
+          }
+        }
+      }
     }
   },
   "/me/avatar": {
@@ -78,7 +318,108 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Profile"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                  "email": "sample@example.invalid",
+                  "publicName": "Sinh viên A",
+                  "schoolId": null,
+                  "avatarAssetId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                  "role": "USER",
+                  "status": "ACTIVE"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -98,11 +439,40 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "put_me_avatar",
       "x-task-ids": [
         "T018.12"
-      ]
+      ],
+      "description": "Yêu cầu tài nguyên AVATAR thuộc tài khoản hiện tại.",
+      "x-review-task": "T017.02",
+      "x-acceptance": [
+        "FR-001",
+        "SC-002"
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "assetId"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "assetId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf"
+            }
+          }
+        }
+      }
     },
     "delete": {
       "parameters": [],
@@ -112,7 +482,108 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/Profile"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                  "email": "sample@example.invalid",
+                  "publicName": "Sinh viên A",
+                  "schoolId": null,
+                  "avatarAssetId": null,
+                  "role": "USER",
+                  "status": "ACTIVE"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -132,10 +603,16 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_me_avatar",
       "x-task-ids": [
         "T018.12"
+      ],
+      "description": "Gỡ liên kết ảnh đại diện của chính mình.",
+      "x-review-task": "T017.02",
+      "x-acceptance": [
+        "FR-001",
+        "SC-002"
       ]
     }
   },
@@ -148,7 +625,111 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "changed": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "changed"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "changed": true
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -168,11 +749,50 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "put_me_password",
       "x-task-ids": [
         "T018.09"
-      ]
+      ],
+      "description": "Kiểm tra mật khẩu hiện tại trước khi đổi.",
+      "x-review-task": "T017.02",
+      "x-acceptance": [
+        "FR-023",
+        "SC-015"
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "currentPassword": {
+                  "type": "string",
+                  "minLength": 1,
+                  "format": "password",
+                  "writeOnly": true
+                },
+                "newPassword": {
+                  "type": "string",
+                  "minLength": 1,
+                  "format": "password",
+                  "writeOnly": true
+                }
+              },
+              "required": [
+                "currentPassword",
+                "newPassword"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "currentPassword": "<input>",
+              "newPassword": "<new>"
+            }
+          }
+        }
+      }
     }
   },
   "/me/deletion": {
@@ -185,7 +805,135 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "PENDING_DELETE"
+                        ]
+                      },
+                      "deleteAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "deleteAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "status": "PENDING_DELETE",
+                  "deleteAt": "2026-12-12T01:00:00Z"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "VERSION_CONFLICT",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "ACCOUNT_STATE_CONFLICT",
+                "message": "VERSION_CONFLICT",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "429": {
+          "description": "RATE_LIMITED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "RATE_LIMITED",
+                "message": "RATE_LIMITED",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -207,15 +955,21 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "password"
-              ],
               "properties": {
                 "password": {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "format": "password",
+                  "writeOnly": true
                 }
-              }
+              },
+              "required": [
+                "password"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "password": "<input>"
             }
           }
         }
@@ -227,6 +981,13 @@
       "operationId": "post_me_deletion",
       "x-task-ids": [
         "T021.01"
+      ],
+      "description": "Xác nhận đúng mật khẩu. Thu hồi các phiên và xóa nháp sau xác nhận thành công. Trả hạn khôi phục đúng 30 ngày theo UTC.",
+      "x-review-task": "T017.03",
+      "x-acceptance": [
+        "BR-09",
+        "FR-026",
+        "SC-024"
       ]
     }
   },
@@ -250,7 +1011,73 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/SellerSummary"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                  "publicName": "Sinh viên A"
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -270,11 +1097,17 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_users_id",
       "security": [],
       "x-task-ids": [
         "T031.12"
+      ],
+      "description": "Hồ sơ công khai chỉ trả tên và mã người bán đang hoạt động. Không có thông tin phiên hay email.",
+      "x-review-task": "T030.05",
+      "x-acceptance": [
+        "FR-005",
+        "SC-016"
       ]
     }
   },
@@ -290,6 +1123,15 @@
             "type": "string",
             "format": "uuid"
           }
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Dùng nguyên meta.nextCursor của trang trước với cùng bộ lọc."
         }
       ],
       "responses": {
@@ -298,7 +1140,114 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/ListingCard"
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "items": [
+                    {
+                      "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                      "title": "Bàn học",
+                      "priceVnd": 150000,
+                      "condition": "GOOD",
+                      "categoryId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                      "area": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                      "coverId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                      "createdAt": "2026-12-12T01:00:00Z",
+                      "status": "ACTIVE",
+                      "version": 1
+                    }
+                  ]
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                "meta": {
+                  "nextCursor": null
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -318,11 +1267,18 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_users_id_listings",
       "security": [],
       "x-task-ids": [
         "T031.13"
+      ],
+      "description": "Chỉ tin ACTIVE thuộc người bán ACTIVE trong đường dẫn. Trả 404 nếu hồ sơ không còn công khai.",
+      "x-review-task": "T030.05",
+      "x-acceptance": [
+        "FR-005",
+        "SC-016",
+        "SC-017"
       ]
     }
   },
@@ -335,7 +1291,59 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/LookupItem"
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "items": [
+                    {
+                      "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                      "name": "VKU"
+                    }
+                  ]
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -355,11 +1363,18 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_schools",
       "security": [],
       "x-task-ids": [
         "T018.10"
+      ],
+      "description": "Khách và người dùng xem lựa chọn đang hoạt động. Mục đã tắt không dùng cho lựa chọn mới.",
+      "x-review-task": "T030.03",
+      "x-acceptance": [
+        "FR-004",
+        "FR-004a",
+        "SC-020"
       ]
     }
   }

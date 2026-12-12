@@ -112,5 +112,122 @@
         "x-status": "deferred"
       }
     }
+  },
+  "x-listing-policy": {
+    "stage": "draft",
+    "publish": "ACTIVE",
+    "owner": {
+      "ACTIVE": [
+        "HIDDEN",
+        "SOLD",
+        "DELETED"
+      ],
+      "HIDDEN": [
+        "ACTIVE",
+        "DELETED"
+      ],
+      "SOLD": [
+        "ACTIVE",
+        "DELETED"
+      ],
+      "REMOVED": [],
+      "DELETED": []
+    },
+    "admin": {
+      "removeFrom": [
+        "ACTIVE",
+        "SOLD",
+        "HIDDEN"
+      ],
+      "removeTo": "REMOVED",
+      "restoreFrom": [
+        "REMOVED"
+      ],
+      "restoreTo": "previousStatus",
+      "requires": [
+        "reason",
+        "audit",
+        "notification"
+      ]
+    },
+    "rules": [
+      "FR-003",
+      "BR-03",
+      "BR-04",
+      "SC-021"
+    ],
+    "description": "Đăng hợp lệ sau xác nhận. Kiểm tra chủ, quyền, trạng thái và version trong cùng giao dịch. Admin gỡ lưu trạng thái trước và chỉ trả về đúng trạng thái đó. DELETED giữ lịch sử chat và báo cáo. DISABLED ẩn tin theo chủ, không sửa trạng thái tin."
+  },
+  "x-chat-policy": {
+    "stage": "draft",
+    "rules": [
+      "BR-07",
+      "SC-017",
+      "SC-022"
+    ],
+    "byStatus": {
+      "ACTIVE": {
+        "create": true,
+        "send": true,
+        "read": true
+      },
+      "SOLD": {
+        "create": false,
+        "send": true,
+        "read": true
+      },
+      "HIDDEN": {
+        "create": false,
+        "send": true,
+        "read": true
+      },
+      "REMOVED": {
+        "create": false,
+        "send": false,
+        "read": true
+      },
+      "DELETED": {
+        "create": false,
+        "send": false,
+        "read": true
+      }
+    },
+    "restricted": {
+      "create": false,
+      "send": false,
+      "read": true
+    },
+    "disabled": {
+      "create": false,
+      "send": false,
+      "read": false
+    },
+    "description": "Cần phiên hợp lệ. Chỉ thành viên được đọc và gửi. Không tự nhắn. Lấy giao quyền theo trạng thái tin và tài khoản, áp dụng cho chữ và ảnh. Kiểm tra lại khi gửi. Mỗi bộ listingId, buyerId, sellerId dùng một conversationId. Ẩn một phía không xóa lịch sử của phía kia."
+  },
+  "x-stale-screen-errors": {
+    "VERSION_CONFLICT": {
+      "status": 409,
+      "action": "Đọc phiên bản mới. Giữ dữ liệu nhập để so sánh. Chỉ ghi lại khi xác nhận.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    },
+    "LISTING_UNAVAILABLE": {
+      "status": 409,
+      "action": "Không tạo hội thoại từ màn cũ. Làm mới tin và chỉ hiện hành động theo quyền mới.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    },
+    "NOT_FOUND": {
+      "status": 404,
+      "action": "Ẩn nội dung không còn công khai, quay lại kết quả tìm kiếm.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    },
+    "FORBIDDEN": {
+      "status": 403,
+      "action": "Chặn thao tác thiếu quyền. Hiện lý do được phép công bố.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    }
   }
 }
