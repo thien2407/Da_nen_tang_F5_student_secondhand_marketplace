@@ -78,6 +78,15 @@ async function test() {
     token: reset,
     newPassword: randomUUID(),
   }).expect(400);
+  await call("get", "/me").expect(401);
+  await call("get", "/schools").expect(200);
+  await call(
+    "patch",
+    "/me",
+    { role: "ADMIN" },
+    web.body.data.accessToken,
+  ).expect(400);
+  await call("get", "/me", null, randomUUID()).expect(401);
   // checks
   console.log("PASS authentication integration");
 }
