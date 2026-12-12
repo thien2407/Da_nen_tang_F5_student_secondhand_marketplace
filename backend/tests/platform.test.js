@@ -30,3 +30,15 @@ test("bad JSON and controller exceptions are normalized", async ()=>{
   expect(res.text).not.toContain("internal details");
   expect(res.body.code).toBe("INTERNAL_ERROR");
 });
+
+const {authenticate}=require("../dist/middleware/authenticate");
+const identity = authenticate(async token => token==="unknown" ? null : ({
+  accountId:"demo",role:token==="admin"?"ADMIN":"USER",status:token==="disabled"?"DISABLED":"ACTIVE"
+}));
+test("only active verified principals reach a controller",async()=>{
+  const auth=Router().get("/session",identity,(_req,res)=>success(res,res.locals.actor.accountId));
+  const app=createApp(undefined,{auth});
+  for(const [token,status] of [["",401],["unknown",401],["disabled",403],["user",200]]) {
+    await request(app).get("/api/v1/session").set("Authorization","Bearer "+token).expect(status);
+  }
+});
