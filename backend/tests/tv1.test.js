@@ -21,3 +21,10 @@ test("only current and editable listings may change", () => {
   expect(editable("HIDDEN")).toBe(true);
   expect(ownerCanChange("REMOVED", "ACTIVE")).toBe(false);
 });
+
+test("admin can only restore the original allowed state", () => {
+  const { canRestore } = require("../dist/modules/availability/policy");
+  expect(canRestore("ADMIN", "REMOVED", "HIDDEN", "ACTIVE")).toBe(false);
+  expect(canRestore("ADMIN", "REMOVED", "HIDDEN", "HIDDEN")).toBe(true);
+  expect(canRestore("ADMIN", "REMOVED", "DELETED", "DELETED")).toBe(false);
+});
