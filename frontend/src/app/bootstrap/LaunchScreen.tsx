@@ -1,3 +1,4 @@
+import { appConfig } from "../../core/config/environment";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
@@ -8,7 +9,7 @@ export function LaunchScreen() {
   return (
     <SafeAreaView style={styles.page}>
       <View style={styles.card}>
-        <Text style={styles.tag}>VKU   /   BẢN PHÁT TRIỂN</Text>
+        <Text style={styles.tag}>VKU   /   {appConfig.stage.toUpperCase()}{appConfig.source === "mock" ? " · DỮ LIỆU MẪU" : ""}</Text>
         <Text accessibilityRole="header" style={styles.heading}>Chợ Sinh Viên</Text>
         <Text style={styles.body}>Ứng dụng đã khởi động. Các chức năng mua bán đang được phát triển.</Text>
         <Pressable accessibilityRole="button" accessibilityState={{ expanded }}

@@ -2491,12 +2491,12 @@
         "frontend/.env.example"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Thiết lập Development, Staging, Production — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T005.01] Thiết lập Development, Staging, Production",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Test stage/port/source/origin, FE & BE lint, typecheck, test",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
