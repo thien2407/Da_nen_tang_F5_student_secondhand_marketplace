@@ -10,7 +10,6 @@ export function listingRouter(
   router.get("/me/listings", service.getMeListings);
   router.get("/me/listings/:id", service.getMeListingsId);
 
-  router.get("/areas", service.getAreas);
   router.delete("/listings/:id", service.deleteListingsId);
   router.patch("/listings/:id/status", service.patchListingsIdStatus);
   return router;

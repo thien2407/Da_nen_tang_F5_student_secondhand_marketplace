@@ -10,6 +10,7 @@ const schema = z.strictObject({
   maxPrice: z.coerce.number().int().nonnegative().optional(),
   condition: z.nativeEnum(ProductCondition).optional(),
   school: z.uuid().optional(),
+  area: z.uuid().optional(),
   // filters
 });
 const card = {
@@ -60,6 +61,7 @@ export function catalog(db: PrismaClient) {
     where.condition = input.condition;
     if (input.school)
       where.seller = { status: "ACTIVE", schoolId: input.school };
+    where.areaId = input.area;
     // conditions
     const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
       { createdAt: "desc" },
@@ -85,6 +87,13 @@ export function catalog(db: PrismaClient) {
         where: { status: "ACTIVE" },
         select: { id: true, name: true },
         orderBy: { name: "asc" },
+      }),
+    })),
+    areas: route(async () => ({
+      items: await db.area.findMany({
+        where: { active: true },
+        select: { id: true, name: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       }),
     })),
     // handlers
