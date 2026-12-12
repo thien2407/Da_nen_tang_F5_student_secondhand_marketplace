@@ -173,6 +173,19 @@ export function catalog(db: PrismaClient) {
       check(row, 404, "NOT_FOUND", "Hồ sơ không khả dụng.");
       return row;
     }),
+    inventory: route(async (req, res) => {
+      const id = z.uuid().parse(req.params.id);
+      check(
+        await db.account.findFirst({
+          where: { id, status: "ACTIVE" },
+          select: { id: true },
+        }),
+        404,
+        "NOT_FOUND",
+        "Hồ sơ không khả dụng.",
+      );
+      return page(req, res, id);
+    }),
     // handlers
   };
 }
