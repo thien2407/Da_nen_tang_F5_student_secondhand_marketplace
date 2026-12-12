@@ -64,7 +64,24 @@ function Editor() {
     show(false);
   };
   const action = (label: string, fn: () => Promise<string | void>) => (
-    <Action label={label} disabled={busy} onPress={() => run(fn)} />
+    <Action
+      label={label}
+      disabled={busy}
+      onPress={() =>
+        run(async () => {
+          try {
+            return await fn();
+          } catch (error) {
+            const status = (error as { status?: number }).status;
+            if (status === 403)
+              throw Error(
+                "Bạn không có quyền thực hiện. Kiểm tra hạn chế tài khoản.",
+              );
+            throw error;
+          }
+        })
+      }
+    />
   );
   const text = (s: string) => (
     <Text style={{ color: c.ink, fontSize: 16 }}>{s}</Text>
