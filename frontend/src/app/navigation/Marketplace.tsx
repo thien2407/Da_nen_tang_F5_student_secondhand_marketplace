@@ -25,6 +25,9 @@ export function Home({
       {appConfig.source === "mock" && (
         <Text style={{ color: colors.muted }}>Dữ liệu mẫu</Text>
       )}
+      <Text style={{ color: colors.muted }}>
+        Bạn có thể xem tin trước khi đăng nhập.
+      </Text>
       <TextInput
         value={search}
         accessibilityLabel="Tìm sản phẩm"
