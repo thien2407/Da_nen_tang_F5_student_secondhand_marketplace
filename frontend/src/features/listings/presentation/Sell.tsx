@@ -73,6 +73,12 @@ function Editor() {
             return await fn();
           } catch (error) {
             const status = (error as { status?: number }).status;
+            if (status === 409 || status === 404) {
+              await mine.refetch();
+              throw Error(
+                "Tin đã thay đổi hoặc không còn. Kiểm tra lại trước khi thao tác.",
+              );
+            }
             if (status === 403)
               throw Error(
                 "Bạn không có quyền thực hiện. Kiểm tra hạn chế tài khoản.",
