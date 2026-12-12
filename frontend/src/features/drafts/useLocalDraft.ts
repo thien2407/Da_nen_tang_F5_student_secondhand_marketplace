@@ -1,10 +1,14 @@
 import { storageMessage } from "./data/sqliteDrafts";
-import { useState, useRef } from "react";
+import { useCallback, useState, useRef } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAppState } from "../../app/providers/AppProviders";
-import type { DraftInput } from "./domain/DraftRepository";
+import type { Draft, DraftInput } from "./domain/DraftRepository";
 export function useLocalDraft(accountId: string) {
   const { drafts } = useAppState();
+  const [items, list] = useState<readonly Draft[]>([]);
+  const reload = useCallback(async () => {
+    if (drafts) list(await (await drafts()).list(accountId));
+  }, [accountId, drafts]);
   const [status, message] = useState("");
   const [id, select] = useState(() => randomUUID() as string);
   const queue = useRef(Promise.resolve());
@@ -15,6 +19,7 @@ export function useLocalDraft(accountId: string) {
     message("Đang lưu nháp…");
     const current = queue.current.then(async () => {
       await (await drafts()).save({ ...data, id, accountId, schemaVersion: 1 });
+      await reload();
     });
     void current.then(
       () => {
@@ -26,5 +31,5 @@ export function useLocalDraft(accountId: string) {
       if (queue.current === tail) message(storageMessage(err));
     }));
   }
-  return { status, persist, id, select, enabled: !!drafts };
+  return { items, reload, status, persist, id, select, enabled: !!drafts };
 }

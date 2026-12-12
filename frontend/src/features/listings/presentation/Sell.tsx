@@ -244,6 +244,20 @@ function Editor({ owner }: { owner: string }) {
   return (
     <Panel>
       {text(editing ? "Chỉnh sửa tin" : "Đăng tin")}
+      {!editing && draft.enabled && (
+        <View>
+          {text("Bản nháp trên máy")}
+          {draft.items.map((item) => (
+            <View key={item.id}>
+              {text(
+                (item.title || "Chưa đặt tên") +
+                  " · " +
+                  new Date(item.updatedAt).toLocaleString(),
+              )}
+            </View>
+          ))}
+        </View>
+      )}
       {busy && text("Đang xử lý…")}
       {!!notice && text(notice)}
       {!editing && !!draft.status && text(draft.status)}
