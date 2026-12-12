@@ -31,6 +31,7 @@ model School {
 }
 
 model Account {
+  memberships      Membership[]
   purchases        Chat[]
   operations       Operation[]
   favorites        Favorite[]
@@ -233,13 +234,25 @@ model Operation {
 }
 
 model Chat {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  listingId String   @db.Uuid
-  sellerId  String   @db.Uuid
-  listing   Listing  @relation(fields: [listingId, sellerId], references: [id, sellerId])
-  buyerId   String   @db.Uuid
-  buyer     Account  @relation(fields: [buyerId], references: [id])
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  members   Membership[]
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String       @db.Uuid
+  sellerId  String       @db.Uuid
+  listing   Listing      @relation(fields: [listingId, sellerId], references: [id, sellerId])
+  buyerId   String       @db.Uuid
+  buyer     Account      @relation(fields: [buyerId], references: [id])
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
 
   @@unique([listingId, buyerId, sellerId])
+}
+
+model Membership {
+  chatId            String    @db.Uuid
+  chat              Chat      @relation(fields: [chatId], references: [id])
+  accountId         String    @db.Uuid
+  account           Account   @relation(fields: [accountId], references: [id])
+  hiddenAt          DateTime? @db.Timestamptz(3)
+  lastReadMessageId String?   @db.Uuid
+
+  @@id([chatId, accountId])
 }

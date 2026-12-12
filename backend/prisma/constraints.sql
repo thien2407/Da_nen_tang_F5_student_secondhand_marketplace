@@ -73,3 +73,12 @@ CREATE TRIGGER favorite_revision BEFORE INSERT OR UPDATE ON "Favorite"
 FOR EACH ROW EXECUTE FUNCTION advance_favorite();
 ALTER TABLE "Operation" ADD CHECK (sequence >= 0 AND "baseVersion" >= 0 AND revision > 0);
 ALTER TABLE "Chat" ADD CHECK ("buyerId" <> "sellerId");
+CREATE FUNCTION check_member() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM "Chat" WHERE id=NEW."chatId" AND NEW."accountId" IN ("buyerId","sellerId")) THEN
+    RAISE EXCEPTION 'Not a participant' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER participant BEFORE INSERT OR UPDATE ON "Membership"
+FOR EACH ROW EXECUTE FUNCTION check_member();
