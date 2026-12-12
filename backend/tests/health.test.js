@@ -15,3 +15,15 @@ test("unknown business routes return the common error envelope", async () => {
   const { body } = await request(app).get("/api/v1/no-such-route").expect(404);
   expect(body).toEqual({ code: "NOT_FOUND", message: expect.any(String), requestId: expect.any(String) });
 });
+
+
+test("parallel requests isolate response IDs including errors", async () => {
+  const responses = await Promise.all(
+    ["/api/health", "/api/health", "/missing"].map(path => request(app).get(path))
+  );
+  const ids = responses.map(({ body, headers }) => {
+    expect(body.requestId).toBe(headers["x-request-id"]);
+    return body.requestId;
+  });
+  expect(new Set(ids).size).toBe(3);
+});
