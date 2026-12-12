@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Prisma, PrismaClient, ProductCondition } from "@prisma/client";
 import { z } from "zod";
 import { check, route } from "../auth/service";
@@ -12,7 +13,7 @@ const schema = z.strictObject({
   school: z.uuid().optional(),
   area: z.uuid().optional(),
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
-  // filters
+  cursor: z.string().max(500).optional(),
 });
 const card = {
   id: true,
@@ -72,16 +73,67 @@ export function catalog(db: PrismaClient) {
       orderBy.unshift({
         priceVnd: input.sort === "price_asc" ? "asc" : "desc",
       });
-    // paging
+    const signature = JSON.stringify({ ...input, cursor: undefined, sellerId });
+    const scope = createHash("sha256").update(signature).digest("hex");
+    if (input.cursor) {
+      let decoded: unknown;
+      try {
+        decoded = JSON.parse(Buffer.from(input.cursor, "base64url").toString());
+      } catch {
+        check(false);
+      }
+      const token = z
+        .object({
+          id: z.uuid(),
+          time: z.iso.datetime(),
+          price: z.string().regex(/^\d{1,19}$/),
+          scope: z.literal(scope),
+        })
+        .parse(decoded);
+      const time = new Date(token.time);
+      const older: Prisma.ListingWhereInput = {
+        OR: [
+          { createdAt: { lt: time } },
+          { createdAt: time, id: { lt: token.id } },
+        ],
+      };
+      const price = BigInt(token.price);
+      where.AND =
+        input.sort === "newest"
+          ? older
+          : {
+              OR: [
+                {
+                  priceVnd:
+                    input.sort === "price_asc" ? { gt: price } : { lt: price },
+                },
+                { priceVnd: price, ...older },
+              ],
+            };
+    }
     const rows = await db.listing.findMany({
       where,
       select: card,
       orderBy,
-      take: 20,
+      take: 21,
     });
+    const more = rows.length > 20;
+    if (more) rows.pop();
+    const last = rows.at(-1);
+    const nextCursor =
+      more && last
+        ? Buffer.from(
+            JSON.stringify({
+              id: last.id,
+              time: last.createdAt.toISOString(),
+              price: String(last.priceVnd),
+              scope,
+            }),
+          ).toString("base64url")
+        : null;
     res.json({
       data: { items: rows.map(present) },
-      meta: { nextCursor: null },
+      meta: { nextCursor },
       requestId: res.locals.requestId,
     });
   }
