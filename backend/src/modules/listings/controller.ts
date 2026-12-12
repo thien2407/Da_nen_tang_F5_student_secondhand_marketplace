@@ -201,6 +201,47 @@ export function listingRouter(db: PrismaClient, secret: string) {
       }),
     })),
   );
+  async function transition(
+    tx: Tx,
+    id: string,
+    sellerId: string,
+    version: number,
+    status: ListingStatus,
+  ) {
+    const row = await owned(tx, id, sellerId, version);
+    const transitions: Partial<Record<ListingStatus, ListingStatus[]>> = {
+      ACTIVE: ["DELETED"],
+      HIDDEN: ["DELETED"],
+      SOLD: ["DELETED"],
+    };
+    check(
+      transitions[row.status]?.includes(status),
+      409,
+      "CONFLICT",
+      "Không thể chuyển trạng thái này.",
+    );
+    if (status === "ACTIVE") await allowed(tx, sellerId);
+    return tx.listing.update({
+      where: { id, version, sellerId },
+      data: { status, version: { increment: 1 } },
+      select: receipt,
+    });
+  }
+  router.delete(
+    "/listings/:id",
+    route(async (req) => {
+      const { accountId } = await actor(db, secret, req);
+      return db.$transaction((tx) =>
+        transition(
+          tx,
+          req.params.id,
+          accountId,
+          z.coerce.number().int().positive().parse(req.query.version),
+          "DELETED",
+        ),
+      );
+    }),
+  );
   // endpoints
   return router;
 }
