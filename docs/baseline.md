@@ -117,3 +117,8 @@ Loại Orders, Offers và Reviews khỏi v1. Không đặt hàng, giữ chỗ, t
 ### Dữ liệu và minh chứng
 
 Seed dùng tài khoản thử. Mock chỉ trong dev/test, phải ghi nhãn dữ liệu mẫu. Cache theo tài khoản hiển thị trạng thái đồng bộ. API lỗi không chuyển sang kho giả. Không coi ảnh demo, điều hướng tĩnh hoặc log mock là giao dịch thật. Cần kiểm tra quyền và trạng thái trên máy chủ trước khi nghiệm thu.
+
+
+## Kiểm tra đầu vào T001.04
+
+Windows PowerShell 7, Node 26.15.0, npm 11.21.3. Chạy docs/qa/check-bootstrap.ps1 trên nhánh codex/tv1-foundation trước khi thêm dependencies Phase 1. Kết quả đạt 589 mã duy nhất, 74 điểm bàn giao, 67 API khớp, 5 test mock, 2 test Express, 2 kiểm tra FE, lint và typecheck hai ứng dụng, build BE và export Web. Chưa kiểm tra nghiệp vụ, PostgreSQL, dịch vụ ngoài, APK, iOS hoặc hiệu năng thiết bị thật.

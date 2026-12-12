@@ -2197,12 +2197,12 @@
         "docs/baseline.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Ghi kết quả kiểm thử ban đầu — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T001.04] Ghi kết quả kiểm thử ban đầu",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/check-bootstrap.ps1 · 9/9, lint, types, web export",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
