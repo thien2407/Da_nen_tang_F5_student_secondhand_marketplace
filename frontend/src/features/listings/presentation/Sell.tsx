@@ -1,4 +1,5 @@
 import { upload } from "../../../core/api/photo";
+import { randomUUID } from "expo-crypto";
 import { useState, useRef } from "react";
 import { Text, View, Image } from "react-native";
 import { useStore } from "zustand";
@@ -161,6 +162,21 @@ function Editor() {
       coverId: !form.coverId || form.coverId === replace ? id : form.coverId,
     });
   }
+  const pending = useRef<{ key: string; body: string } | null>(null);
+  async function publish() {
+    const payload = validated();
+    const body = JSON.stringify(payload);
+    if (pending.current?.body !== body)
+      pending.current = { key: randomUUID(), body };
+    // save
+    await api.post("/listings", payload, {
+      headers: { "Idempotency-Key": pending.current.key },
+    });
+    pending.current = null;
+    begin(null);
+    await mine.refetch();
+    return "Đã lưu tin.";
+  }
   // setup
   return (
     <Panel>
@@ -267,7 +283,7 @@ function Editor() {
           {text(form.title)}
           {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
           {text(form.description)}
-          {/* submit */}
+          {action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
         </View>
       )}
       {/* preview */}
