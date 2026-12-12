@@ -206,6 +206,29 @@ export function Account({
           <Action label="Quay lại" onPress={() => go("login")} />
         </>
       )}
+      {signed && (
+        <Action label="Yêu cầu xóa tài khoản" onPress={() => go("delete")} />
+      )}
+      {signed && mode === "delete" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Bạn sẽ đăng xuất ngay. Sau 30 ngày, tài khoản không thể khôi phục.
+          </Text>
+          {field("password", "Xác nhận mật khẩu", true)}
+          {submit("Xác nhận xóa", async () => {
+            await api.post("/me/deletion", { password: values.password });
+            await services.auth.clear();
+            go("login");
+            return "Có thể khôi phục trước hạn 30 ngày.";
+          })}
+        </>
+      )}
+      {!signed &&
+        mode === "login" &&
+        submit("Khôi phục tài khoản chờ xóa", async () => {
+          await api.post("/auth/restore-account", credentials);
+          return "Đã khôi phục. Hãy đăng nhập.";
+        })}
       {/* actions */}
     </Panel>
   );
