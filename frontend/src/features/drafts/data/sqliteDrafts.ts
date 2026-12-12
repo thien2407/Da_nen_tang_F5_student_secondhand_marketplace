@@ -1,0 +1,71 @@
+import type { SQLiteDatabase } from "expo-sqlite";
+import type {
+  Draft,
+  DraftInput,
+  DraftRepository,
+} from "../domain/DraftRepository";
+type DB = Pick<SQLiteDatabase, "runAsync" | "getAllAsync" | "getFirstAsync">;
+type Row = {
+  id: string;
+  account_id: string;
+  title?: string;
+  description?: string;
+  area?: string;
+  category_id?: string;
+  condition?: DraftInput["condition"];
+  price_vnd?: number;
+  photo_paths: string;
+  cover_index: number | null;
+  created_at: string;
+  updated_at: string;
+  schema_version: 1;
+};
+function decode(row: Row): Draft {
+  return {
+    id: row.id,
+    accountId: row.account_id,
+    title: row.title ?? undefined,
+    description: row.description ?? undefined,
+    priceVnd: row.price_vnd ?? undefined,
+    area: row.area ?? undefined,
+    condition: row.condition ?? undefined,
+    categoryId: row.category_id ?? undefined,
+    photoPaths: JSON.parse(row.photo_paths),
+    coverIndex: row.cover_index,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    schemaVersion: row.schema_version,
+  };
+}
+export function sqliteDrafts(db: DB, validate: (d: DraftInput) => void) {
+  async function find(account: string, id: string) {
+    const row = await db.getFirstAsync<Row>(
+      "SELECT * FROM drafts WHERE account_id=? AND id=?",
+      account,
+      id,
+    );
+    return row ? decode(row) : null;
+  }
+  async function save(d: DraftInput) {
+    validate(d);
+    const now = new Date().toISOString();
+    await db.runAsync(
+      "INSERT INTO drafts(id,account_id,title,description,price_vnd,category_id,condition,area,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      d.id,
+      d.accountId,
+      d.title ?? null,
+      d.description ?? null,
+      d.priceVnd ?? null,
+      d.categoryId ?? null,
+      d.condition ?? null,
+      d.area ?? null,
+      JSON.stringify(d.photoPaths),
+      d.coverIndex,
+      now,
+      now,
+      d.schemaVersion,
+    );
+    return { ...d, createdAt: now, updatedAt: now };
+  }
+  return { save, find };
+}
