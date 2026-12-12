@@ -27,6 +27,7 @@ model School {
 }
 
 model Account {
+  restrictions  Restriction[]
   sessions      Session[]
   id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email         String        @unique
@@ -53,4 +54,18 @@ model Session {
 
   @@unique([id, accountId])
   @@index([accountId, revokedAt])
+}
+
+model Restriction {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId     String    @db.Uuid
+  account       Account   @relation(fields: [accountId], references: [id])
+  violationType String
+  severity      String
+  reason        String
+  endsAt        DateTime? @db.Timestamptz(3)
+  restoredAt    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([accountId, restoredAt, endsAt])
 }

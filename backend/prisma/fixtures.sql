@@ -11,3 +11,7 @@ INSERT INTO "Session"(id,"accountId","refreshHash","expiresAt") VALUES
 ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','a',now()+interval '1 day'),('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000003','b',now()+interval '1 day'),('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000002','c',now()+interval '1 day');
 -- case T006.02 reject 23514 invalid lifetime
 UPDATE "Session" SET "expiresAt"="createdAt";
+-- case T006.03 record restriction
+INSERT INTO "Restriction"("accountId","violationType",severity,reason) VALUES ('00000000-0000-4000-8000-000000000004','spam','low','fixture');
+-- case T006.03 reject 23514 invalid restoration
+UPDATE "Restriction" SET "restoredAt"="createdAt"-interval '1 day';
