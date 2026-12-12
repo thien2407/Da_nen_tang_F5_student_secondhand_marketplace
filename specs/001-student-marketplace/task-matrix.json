@@ -3467,12 +3467,12 @@
         "backend/src/app.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "BLOCKED",
       "acceptance": "H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác. — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T013.08] H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và re",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "contracts/review.cjs --details · 31 core drafts pending review. Awaiting T035, T041 (15 operations), T063 (21 operations).",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Soạn riêng theo module ngay. TV1 duyệt và hợp nhất trước khi code. Không sửa đồng thời file hợp đồng chung."
