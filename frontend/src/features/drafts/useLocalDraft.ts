@@ -1,5 +1,6 @@
 import { storageMessage } from "./data/sqliteDrafts";
-import { useCallback, useState, useRef } from "react";
+import { AppState } from "react-native";
+import { useEffect, useCallback, useState, useRef } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAppState } from "../../app/providers/AppProviders";
 import type { Draft, DraftInput } from "./domain/DraftRepository";
@@ -12,15 +13,28 @@ export function useLocalDraft(accountId: string) {
   const [status, message] = useState("");
   const [id, select] = useState(() => randomUUID() as string);
   const queue = useRef(Promise.resolve());
+  const latest = useRef<(() => Promise<void>) | null>(null);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" || !latest.current) return;
+      const flush = latest.current;
+      queue.current = queue.current
+        .then(flush)
+        .catch((err) => message(storageMessage(err)));
+    });
+    return () => subscription.remove();
+  }, []);
   function persist(
     data: Omit<DraftInput, "accountId" | "schemaVersion" | "id">,
   ) {
     if (!drafts) return;
     message("Đang lưu nháp…");
-    const current = queue.current.then(async () => {
+    const flush = async () => {
       await (await drafts()).save({ ...data, id, accountId, schemaVersion: 1 });
       await reload();
-    });
+    };
+    latest.current = flush;
+    const current = queue.current.then(flush);
     void current.then(
       () => {
         if (queue.current === tail) message("Đã lưu nháp trên máy");
@@ -33,6 +47,7 @@ export function useLocalDraft(accountId: string) {
   }
   async function discard(key: string) {
     if (!drafts) return;
+    if (key === id) latest.current = null;
     await queue.current;
     await (await drafts()).remove(accountId, key);
     if (key === id) reset();
@@ -43,11 +58,13 @@ export function useLocalDraft(accountId: string) {
     if (!drafts) return;
     const row = await (await drafts()).find(accountId, key);
     if (!row) throw Error("Nháp không còn trên máy");
+    latest.current = null;
     select(key);
     message("Đã mở nháp");
     return row;
   }
   function reset() {
+    latest.current = null;
     select(randomUUID());
     message("");
   }
