@@ -8,6 +8,22 @@ import express from "express";
 export function createApp(log = logger, modules: Modules = {}) {
   const app = express();
   app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    const origin = req.get("origin");
+    if (!origin) return next();
+    if (origin !== process.env.APP_ORIGIN)
+      return failure(res, 403, "FORBIDDEN", "Nguồn yêu cầu không hợp lệ.");
+    res.vary("Origin");
+    res.set({
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Credentials": "true",
+      "Access-Control-Allow-Headers":
+        "Authorization, Content-Type, Idempotency-Key, X-Platform",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    });
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+    return next();
+  });
   app.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
     res.setHeader("X-Request-Id", res.locals.requestId);

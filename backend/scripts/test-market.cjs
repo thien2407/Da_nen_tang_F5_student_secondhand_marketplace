@@ -1,0 +1,57 @@
+const assert = require("node:assert/strict");
+const { randomUUID, randomBytes } = require("node:crypto");
+const { PrismaClient } = require("@prisma/client");
+const request = require("supertest");
+const { createApp } = require("../dist/app");
+const { authRouter } = require("../dist/modules/auth/controller");
+const { expireAccounts } = require("../dist/modules/auth/expiry");
+const url = new URL(process.env.TEST_DATABASE_URL);
+assert(
+  ["localhost", "127.0.0.1"].includes(url.hostname),
+  "Only disposable local test databases",
+);
+const db = new PrismaClient({ datasourceUrl: url.href });
+const secret = randomBytes(32).toString("hex");
+const sent = [];
+const mail = async (email, purpose, token) => {
+  sent.push({ email, purpose, token });
+  return randomUUID();
+};
+const app = createApp({ info() {} }, { auth: authRouter(db, mail, secret) });
+const email = randomUUID() + "@example.test",
+  password = randomUUID();
+const credentials = { email, password };
+function call(method, path, body, token) {
+  const r = request(app)[method]("/api/v1" + path);
+  if (token) r.set("Authorization", "Bearer " + token);
+  return body ? r.send(body) : r;
+}
+const post = (path, body, token) => call("post", "/auth/" + path, body, token);
+async function test() {
+  await post("register", { ...credentials, publicName: "Demo" }).expect(200);
+  await post("login", credentials).expect(403);
+  const verify = sent.at(-1).token;
+  // verify
+  await post("verify-email", { token: verify }).expect(200);
+  await post("verify-email", { token: verify }).expect(400);
+  const { accessToken, refreshToken, accountId } = (
+    await post("login", credentials).expect(200)
+  ).body.data;
+  assert.ok(accessToken && refreshToken);
+  const profile = await call("get", "/me", null, accessToken).expect(200);
+  assert.equal(profile.body.data.id, accountId);
+  assert.equal(profile.body.data.passwordHash, undefined);
+  const rotated = (await post("refresh", { refreshToken }).expect(200)).body
+    .data;
+  await post("refresh", { refreshToken }).expect(401);
+  await post("logout", {}, rotated.accessToken).expect(200);
+  await call("get", "/me", null, accessToken).expect(401);
+  // checks
+  console.log("PASS authentication integration");
+}
+test()
+  .catch((e) => {
+    console.error(e.message);
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());

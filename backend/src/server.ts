@@ -1,6 +1,26 @@
 import { logger } from "./infrastructure/logger";
 import { createApp } from "./app";
 import { serverConfig } from "./config/environment";
+import { PrismaClient } from "@prisma/client";
+import { authRouter } from "./modules/auth/controller";
+import { expireAccounts } from "./modules/auth/expiry";
+import { resendEmail } from "./infrastructure/email";
 
 const { port, stage } = serverConfig(process.env);
-createApp().listen(port, () => logger.info({ module: "server", port, stage }, "listening"));
+const secret = process.env.JWT_SECRET;
+const db = new PrismaClient();
+if (!secret || secret.length < 32)
+  throw Error("JWT_SECRET must have at least 32 characters");
+const mail = resendEmail(
+  process.env.RESEND_API_KEY ?? "",
+  process.env.MAIL_FROM ?? "",
+  process.env.APP_ORIGIN ?? "",
+);
+const app = createApp(logger, { auth: authRouter(db, mail, secret) });
+const expire = () =>
+  expireAccounts(db).catch(() => logger.error("Account expiry failed"));
+void expire();
+setInterval(expire, 3600000).unref();
+app.listen(port, () =>
+  logger.info({ module: "server", port, stage }, "listening"),
+);
