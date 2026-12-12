@@ -35,6 +35,9 @@ TV1 đã gửi 19 subtask vào trạng thái IN_REVIEW cục bộ. Xem [minh ch�
 
 **Điều kiện hoàn thành Phase 1** — Không phụ thuộc phase trước. Xác định phạm vi sinh mã, chạy được FE và BE với cấu hình riêng, kiểm tra theo đặc tả và hoàn thành bảng ánh xạ màn hình.
 ## Giai đoạn 2. Nền tảng chung
+
+Chuẩn bị song song trước tích hợp theo phân loại INDEPENDENT. TV1 đã soạn T017.01–03, T024.01–03, T030.01–05, T048.01–03, T053.01–04 và đối chiếu tĩnh T071.01–07. Các mã này đang IN_REVIEW, chưa nghiệm thu chức năng. T013.08 còn chờ hợp đồng thành viên và review. Tra SHA và minh chứng tại task-matrix.json.
+
 - [ ] T006 Tạo lược đồ mới theo data-model.md, cấu hình Prisma Migrate trong backend/prisma/schema.prisma. Theo data-model.md, đặt Account.email duy nhất, Account.role, Account.status, Account.deleteAt, Session.accountId, Session.refreshHash, Session.expiresAt, Session.revokedAt và Restriction.endsAt.
   - [ ] T006.01 [DB] Account Schema, School, Account.schoolId và Account.avatarAssetId
   - [ ] T006.02 [DB] Session Schema
