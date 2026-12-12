@@ -179,6 +179,22 @@ export function Account({
           {/* avatar */}
         </>
       )}
+      {signed && <Action label="Đổi mật khẩu" onPress={() => go("change")} />}
+      {signed && mode === "change" && (
+        <>
+          {field("currentPassword", "Mật khẩu hiện tại", true)}
+          {field("newPassword", "Mật khẩu mới", true)}
+          {submit("Xác nhận thay đổi", async () => {
+            await api.put("/me/password", {
+              currentPassword: values.currentPassword,
+              newPassword: values.newPassword,
+            });
+            await services.auth.clear();
+            go("login");
+            return "Vui lòng đăng nhập lại.";
+          })}
+        </>
+      )}
       {/* actions */}
     </Panel>
   );
