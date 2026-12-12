@@ -1,3 +1,4 @@
+import { useLocalDraft } from "../../drafts/useLocalDraft";
 import { upload } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
@@ -45,14 +46,15 @@ export function Sell() {
   const { session } = useAppState();
   const owner = useStore(session, (s) => s.accountId);
   return owner ? (
-    <Editor key={owner} />
+    <Editor key={owner} owner={owner} />
   ) : (
     <Panel>
       <Text>Vui lòng đăng nhập để đăng tin.</Text>
     </Panel>
   );
 }
-function Editor() {
+function Editor({ owner }: { owner: string }) {
+  const draft = useLocalDraft(owner);
   const { api, catalog, token } = useAppState(),
     c = usePalette();
   const { busy, run, notice } = useAction();
@@ -244,6 +246,7 @@ function Editor() {
       {text(editing ? "Chỉnh sửa tin" : "Đăng tin")}
       {busy && text("Đang xử lý…")}
       {!!notice && text(notice)}
+      {!editing && !!draft.status && text(draft.status)}
       <Field
         label="Tên sản phẩm"
         value={form.title}

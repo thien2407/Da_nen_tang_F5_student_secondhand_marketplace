@@ -5,6 +5,9 @@ import { appConfig } from "../../core/config/environment";
 import { createApiClient } from "../../core/api/client";
 import { browse } from "../../features/catalog/data/browse";
 import { categories } from "../../features/catalog/data/categories";
+import { sqliteDrafts } from "../../features/drafts/data/sqliteDrafts";
+import { checkDraft } from "../../features/drafts/domain/DraftRepository";
+import { draftFiles } from "../../features/drafts/data/draftFiles";
 import { draftSchema } from "../../features/drafts/data/draftSchema";
 import { nativeStorage } from "../../core/storage/nativeStorage";
 import { initialize } from "../../core/database/initialize";
@@ -15,9 +18,19 @@ export function createServices() {
   const state = createAppState();
   const api = createApiClient(appConfig.apiOrigin, state.token);
   const auth = sessionManager(api, state, nativeStorage);
+  const drafts =
+    nativeStorage && draftFiles
+      ? async () =>
+          sqliteDrafts(
+            await nativeStorage!.openDatabase(),
+            checkDraft,
+            draftFiles!.remove,
+          )
+      : null;
   let opening: ReturnType<typeof initialize> | undefined;
   return {
     ...state,
+    drafts,
     auth,
     async clearDrafts(id: string) {
       if (!nativeStorage) return;
