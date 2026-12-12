@@ -31,6 +31,8 @@ model School {
 }
 
 model Account {
+  assets        MediaAsset[]          @relation("Owner")
+  avatar        MediaAsset?           @relation("Avatar", fields: [avatarAssetId], references: [id])
   listings      Listing[]
   verifications AccountVerification[]
   restrictions  Restriction[]
@@ -133,6 +135,7 @@ model Area {
 }
 
 model Listing {
+  photos         Photo[]
   id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   sellerId       String           @db.Uuid
   seller         Account          @relation(fields: [sellerId], references: [id])
@@ -151,4 +154,40 @@ model Listing {
 
   @@unique([id, sellerId])
   @@index([status, createdAt, id])
+}
+
+enum MediaPurpose {
+  AVATAR
+  LISTING
+  CHAT
+  REPORT_EVIDENCE
+}
+
+model MediaAsset {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId         String       @db.Uuid
+  owner           Account      @relation("Owner", fields: [ownerId], references: [id])
+  avatars         Account[]    @relation("Avatar")
+  purpose         MediaPurpose
+  providerAssetId String       @unique
+  mimeType        String
+  sizeBytes       Int
+  width           Int
+  height          Int
+  status          String
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  deletedAt       DateTime?    @db.Timestamptz(3)
+  photos          Photo[]
+}
+
+model Photo {
+  listingId String     @db.Uuid
+  listing   Listing    @relation(fields: [listingId], references: [id])
+  assetId   String     @db.Uuid
+  asset     MediaAsset @relation(fields: [assetId], references: [id])
+  position  Int
+  isCover   Boolean    @default(false)
+
+  @@id([listingId, assetId])
+  @@unique([listingId, position])
 }

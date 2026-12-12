@@ -40,3 +40,18 @@ INSERT INTO "Listing"(id,"sellerId","categoryId","areaId",condition,title,descri
 VALUES ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000009','GOOD','Book','Used',0,'HIDDEN');
 -- case T007.02 reject 23514 negative price
 UPDATE "Listing" SET "priceVnd"=-1;
+-- case T007.03 reject 23514 no cover
+UPDATE "Listing" SET status='ACTIVE';
+-- case T007.03 publish with owned photo
+INSERT INTO "MediaAsset"(id,"ownerId",purpose,"providerAssetId","mimeType","sizeBytes",width,height,status)
+VALUES ('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000002','LISTING','img','image/png',20,2,2,'READY'),('00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000002','LISTING','img2','image/png',20,2,2,'READY');
+UPDATE "Listing" SET status='ACTIVE';
+INSERT INTO "Photo"("listingId","assetId",position,"isCover") VALUES ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000011',0,true);
+-- case T007.03 reject 23505 duplicate cover
+INSERT INTO "Photo"("listingId","assetId",position,"isCover") VALUES ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012',1,true);
+-- case T007.03 reject 23514 sixth position
+INSERT INTO "Photo"("listingId","assetId",position) VALUES ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000012',5);
+-- case T007.03 reject 23514 remove only cover
+DELETE FROM "Photo";
+-- case T007.03 reject 23514 wrong avatar purpose
+UPDATE "Account" SET "avatarAssetId"='00000000-0000-4000-8000-000000000011' WHERE id='00000000-0000-4000-8000-000000000002';

@@ -19,3 +19,45 @@ END $$;
 CREATE TRIGGER verification_once BEFORE UPDATE ON "AccountVerification"
 FOR EACH ROW EXECUTE FUNCTION guard_redemption();
 ALTER TABLE "Listing" ADD CHECK ("priceVnd" >= 0 AND version > 0);
+ALTER TABLE "MediaAsset" ADD CHECK (width > 0 AND height > 0 AND "sizeBytes" > 0);
+ALTER TABLE "Photo" ADD CHECK (position BETWEEN 0 AND 4);
+CREATE UNIQUE INDEX one_cover ON "Photo" ("listingId") WHERE "isCover";
+
+CREATE FUNCTION check_attachment() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  asset uuid := (to_jsonb(NEW)->>TG_ARGV[0])::uuid;
+  owner_id uuid := (to_jsonb(NEW)->>TG_ARGV[1])::uuid;
+BEGIN
+  IF TG_TABLE_NAME='Photo' THEN
+    SELECT "sellerId" INTO owner_id FROM "Listing" WHERE id=NEW."listingId";
+  END IF;
+  IF asset IS NOT NULL AND NOT EXISTS (
+    SELECT FROM "MediaAsset" WHERE id=asset AND "ownerId"=owner_id
+      AND purpose::text=TG_ARGV[2] AND "deletedAt" IS NULL
+  ) THEN
+    RAISE EXCEPTION 'Invalid attachment' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER check_avatar BEFORE INSERT OR UPDATE OF "avatarAssetId" ON "Account"
+FOR EACH ROW EXECUTE FUNCTION check_attachment('avatarAssetId','id','AVATAR');
+CREATE TRIGGER check_photo BEFORE INSERT OR UPDATE ON "Photo"
+FOR EACH ROW EXECUTE FUNCTION check_attachment('assetId','listingId','LISTING');
+
+-- Validate at commit so an atomic cover replacement can temporarily have no cover.
+CREATE FUNCTION check_publication() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE target uuid;
+BEGIN
+  IF TG_TABLE_NAME='Listing' THEN target := NEW.id;
+  ELSE target := OLD."listingId";
+  END IF;
+  IF EXISTS (SELECT FROM "Listing" WHERE id=target AND status='ACTIVE')
+     AND NOT EXISTS (SELECT FROM "Photo" WHERE "listingId"=target AND "isCover") THEN
+    RAISE EXCEPTION 'Missing cover' USING ERRCODE='23514';
+  END IF;
+  RETURN NULL;
+END $$;
+CREATE CONSTRAINT TRIGGER publish_listing AFTER INSERT OR UPDATE ON "Listing"
+DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_publication();
+CREATE CONSTRAINT TRIGGER retain_cover AFTER DELETE OR UPDATE ON "Photo"
+DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_publication();
