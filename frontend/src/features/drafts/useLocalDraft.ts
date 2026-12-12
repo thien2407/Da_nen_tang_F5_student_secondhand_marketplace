@@ -11,6 +11,9 @@ export function useLocalDraft(accountId: string) {
     if (drafts) list(await (await drafts()).list(accountId));
   }, [accountId, drafts]);
   const [status, message] = useState("");
+  useEffect(() => {
+    void reload().catch(() => message("Không đọc được nháp trên máy"));
+  }, [reload]);
   const [id, select] = useState(() => randomUUID() as string);
   const queue = useRef(Promise.resolve());
   const latest = useRef<(() => Promise<void>) | null>(null);
