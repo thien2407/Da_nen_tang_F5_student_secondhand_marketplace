@@ -55,3 +55,9 @@ INSERT INTO "Photo"("listingId","assetId",position) VALUES ('00000000-0000-4000-
 DELETE FROM "Photo";
 -- case T007.03 reject 23514 wrong avatar purpose
 UPDATE "Account" SET "avatarAssetId"='00000000-0000-4000-8000-000000000011' WHERE id='00000000-0000-4000-8000-000000000002';
+-- case T008.01 favorite deletion advances both counters
+INSERT INTO "Favorite"("accountId","listingId",present) VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000010',true);
+UPDATE "Favorite" SET present=false,"deletedAt"=now();
+DO $$ BEGIN ASSERT EXISTS (SELECT FROM "Favorite" WHERE version=2 AND revision=2); END $$;
+-- case T008.01 reject 23514 inconsistent tombstone
+UPDATE "Favorite" SET present=true;

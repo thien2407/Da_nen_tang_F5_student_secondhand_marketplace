@@ -2745,12 +2745,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Favorite Schema với Favorite.version và Favorite.revision — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T008.01] Favorite Schema với Favorite.version và Favorite.revision",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm --prefix backend run test:schema (PGlite): version favorites and retain ordered deletion markers",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

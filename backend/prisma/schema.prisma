@@ -31,24 +31,26 @@ model School {
 }
 
 model Account {
-  assets        MediaAsset[]          @relation("Owner")
-  avatar        MediaAsset?           @relation("Avatar", fields: [avatarAssetId], references: [id])
-  listings      Listing[]
-  verifications AccountVerification[]
-  restrictions  Restriction[]
-  sessions      Session[]
-  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email         String                @unique
-  passwordHash  String
-  verifiedAt    DateTime?             @db.Timestamptz(3)
-  publicName    String
-  schoolId      String?               @db.Uuid
-  school        School?               @relation(fields: [schoolId], references: [id])
-  avatarAssetId String?               @db.Uuid
-  role          UserRole              @default(USER)
-  status        AccountStatus         @default(ACTIVE)
-  deleteAt      DateTime?             @db.Timestamptz(3)
-  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
+  favorites        Favorite[]
+  favoriteRevision BigInt                @default(0)
+  assets           MediaAsset[]          @relation("Owner")
+  avatar           MediaAsset?           @relation("Avatar", fields: [avatarAssetId], references: [id])
+  listings         Listing[]
+  verifications    AccountVerification[]
+  restrictions     Restriction[]
+  sessions         Session[]
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String                @unique
+  passwordHash     String
+  verifiedAt       DateTime?             @db.Timestamptz(3)
+  publicName       String
+  schoolId         String?               @db.Uuid
+  school           School?               @relation(fields: [schoolId], references: [id])
+  avatarAssetId    String?               @db.Uuid
+  role             UserRole              @default(USER)
+  status           AccountStatus         @default(ACTIVE)
+  deleteAt         DateTime?             @db.Timestamptz(3)
+  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
 }
 
 model Session {
@@ -135,6 +137,7 @@ model Area {
 }
 
 model Listing {
+  favorites      Favorite[]
   photos         Photo[]
   id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   sellerId       String           @db.Uuid
@@ -190,4 +193,18 @@ model Photo {
 
   @@id([listingId, assetId])
   @@unique([listingId, position])
+}
+
+model Favorite {
+  accountId String    @db.Uuid
+  account   Account   @relation(fields: [accountId], references: [id])
+  listingId String    @db.Uuid
+  listing   Listing   @relation(fields: [listingId], references: [id])
+  present   Boolean
+  version   Int       @default(1)
+  revision  BigInt
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  @@id([accountId, listingId])
+  @@unique([accountId, revision])
 }

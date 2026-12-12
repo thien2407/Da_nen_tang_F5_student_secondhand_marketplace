@@ -61,3 +61,13 @@ CREATE CONSTRAINT TRIGGER publish_listing AFTER INSERT OR UPDATE ON "Listing"
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_publication();
 CREATE CONSTRAINT TRIGGER retain_cover AFTER DELETE OR UPDATE ON "Photo"
 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION check_publication();
+ALTER TABLE "Favorite" ADD CHECK (present = ("deletedAt" IS NULL) AND version > 0 AND revision > 0);
+CREATE FUNCTION advance_favorite() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP='UPDATE' THEN NEW.version := OLD.version + 1; END IF;
+  UPDATE "Account" SET "favoriteRevision"="favoriteRevision"+1
+    WHERE id=NEW."accountId" RETURNING "favoriteRevision" INTO NEW.revision;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER favorite_revision BEFORE INSERT OR UPDATE ON "Favorite"
+FOR EACH ROW EXECUTE FUNCTION advance_favorite();
