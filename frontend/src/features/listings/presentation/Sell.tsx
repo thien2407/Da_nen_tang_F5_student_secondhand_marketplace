@@ -298,10 +298,22 @@ function Editor({ owner }: { owner: string }) {
       await api.post("/listings", payload, {
         headers: { "Idempotency-Key": attempt.key },
       });
+    let cleanupFailed = false;
+    if (!editing && draft.enabled) {
+      try {
+        await draft.discard(draft.id);
+      } catch {
+        cleanupFailed = true;
+        draft.reset();
+      }
+      uploaded.clear();
+    }
     setPending(null);
     begin(null);
     await refresh();
-    return "Đã lưu tin.";
+    return cleanupFailed
+      ? "Đã đăng tin. Không gửi lại, hãy xóa nháp còn sót."
+      : "Đã lưu tin.";
   }
   // setup
   return (
