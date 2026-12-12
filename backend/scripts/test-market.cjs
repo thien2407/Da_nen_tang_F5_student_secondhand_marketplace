@@ -46,6 +46,12 @@ async function test() {
   await post("refresh", { refreshToken }).expect(401);
   await post("logout", {}, rotated.accessToken).expect(200);
   await call("get", "/me", null, accessToken).expect(401);
+  const web = await post("login", credentials)
+    .set("X-Platform", "web")
+    .expect(200);
+  assert.match(web.headers["set-cookie"][0], /HttpOnly/);
+  assert.equal(web.body.data.refreshToken, undefined);
+  await post("login", { email, password: randomUUID() }).expect(401);
   // checks
   console.log("PASS authentication integration");
 }
