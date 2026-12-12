@@ -1,117 +1,183 @@
-import { Feedback } from "../../shared/ui/Feedback";
-import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { useState, useEffect, memo } from "react";
+import {
+  FlatList,
+  ScrollView,
+  TextInput,
+  View,
+  Text,
+  Pressable,
+} from "react-native";
 import { useStore } from "zustand";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAppState } from "../providers/AppProviders";
 import { usePalette } from "../../shared/theme/usePalette";
 import type { RootStackParams } from "./routes";
 import { appConfig } from "../../core/config/environment";
+import type { Card } from "../../features/catalog/domain/Browse";
+import { Feedback } from "../../shared/ui/Feedback";
 
-const money = (price: number) => price.toLocaleString("vi-VN") + " ₫";
-
+const money = (v: number) => v.toLocaleString("vi-VN") + " ₫";
+function Chip({
+  label,
+  active = false,
+  press,
+}: {
+  label: string;
+  active?: boolean;
+  press: () => void;
+}) {
+  const c = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={press}
+      style={{
+        paddingHorizontal: 14,
+        paddingVertical: 11,
+        borderRadius: 18,
+        backgroundColor: active ? c.primary : c.tint,
+      }}
+    >
+      <Text style={{ color: active ? c.onPrimary : c.ink, fontWeight: "600" }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+function Tile({ item, open }: { item: Card; open: (id: string) => void }) {
+  const c = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => open(item.id)}
+      style={{
+        backgroundColor: c.card,
+        height: 112,
+        marginBottom: 10,
+        borderRadius: 16,
+        padding: 12,
+        flexDirection: "row",
+        gap: 16,
+      }}
+    >
+      {/* thumb */}
+      <View style={{ flex: 1, justifyContent: "center", gap: 6 }}>
+        <Text
+          style={{ color: c.ink, fontWeight: "600", fontSize: 17 }}
+          numberOfLines={2}
+        >
+          {item.title}
+        </Text>
+        <Text style={{ color: c.primary, fontWeight: "700" }}>
+          {money(item.priceVnd)}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+// helpers
 export function Home({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Home">) {
-  const { filters, browse, session } = useAppState();
+  const { api, browse, filters, session, catalog } = useAppState(),
+    c = usePalette();
   const account = useStore(session, (s) => s.accountId);
-  const search = useStore(filters, (s) => s.search);
-  const colors = usePalette();
-  const query = useQuery({
-    queryKey: ["public", "listings", search],
-    queryFn: () => browse.search(search),
+  const values = useStore(filters);
+  const [expanded, toggle] = useState(false);
+  const term = values.search;
+  const params = {
+    q: term.trim() || undefined,
+    // params
+  };
+  const feed = useInfiniteQuery({
+    queryKey: ["public", "listings", params],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => browse.page({ ...params, cursor: pageParam }),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
+  const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  // hooks
   return (
-    <View style={{ flex: 1, padding: 20, gap: 16 }}>
+    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <Chip label="Tài khoản" press={() => navigation.navigate("Account")} />
+        <Chip
+          label="Đăng tin và quản lý"
+          active
+          press={() =>
+            account
+              ? navigation.navigate("Sell")
+              : navigation.navigate("Account")
+          }
+        />
+      </View>
       {appConfig.source === "mock" && (
-        <Text style={{ color: colors.muted }}>Dữ liệu mẫu</Text>
+        <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
       )}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => navigation.navigate("Account")}
-      >
-        <Text
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <TextInput
+          accessibilityLabel="Tìm sản phẩm"
           style={{
-            color: colors.primary,
-            fontWeight: "700",
-            paddingVertical: 10,
+            flex: 1,
+            color: c.ink,
+            backgroundColor: c.card,
+            padding: 12,
+            borderRadius: 14,
           }}
+          placeholder="Tìm sản phẩm"
+          placeholderTextColor={c.muted}
+          value={values.search}
+          onChangeText={(search) => filters.setState({ search })}
+        />
+        <Chip
+          active={expanded}
+          press={() => toggle(!expanded)}
+          label="Bộ lọc"
+        />
+      </View>
+      {/* top */}
+      {expanded && (
+        <ScrollView
+          style={{ maxHeight: 250 }}
+          contentContainerStyle={{ gap: 12 }}
         >
-          Tài khoản
-        </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
-          account ? navigation.navigate("Sell") : navigation.navigate("Account")
-        }
-      >
-        <Text style={{ color: colors.primary, padding: 8, fontWeight: "700" }}>
-          Đăng tin và quản lý
-        </Text>
-      </Pressable>
-      <TextInput
-        value={search}
-        accessibilityLabel="Tìm sản phẩm"
-        placeholder="Tìm sản phẩm"
-        placeholderTextColor={colors.muted}
-        onChangeText={(value) => filters.setState({ search: value })}
-        style={{
-          color: colors.ink,
-          backgroundColor: colors.card,
-          padding: 16,
-          borderRadius: 14,
-        }}
-      />
+          {/* filters */}
+          <Chip
+            label="Xóa bộ lọc"
+            press={() => filters.setState(filters.getInitialState(), true)}
+          />
+        </ScrollView>
+      )}
       <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
         contentContainerStyle={{ flexGrow: 1 }}
         ListEmptyComponent={
           <Feedback
             status={
-              query.isPaused || query.isError
-                ? "error"
-                : query.isPending
-                  ? "loading"
-                  : "empty"
+              feed.isError ? "error" : feed.isPending ? "loading" : "empty"
             }
-            retry={() => query.refetch()}
+            retry={() => feed.refetch()}
           />
         }
-        data={query.data}
-        keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => navigation.navigate("Detail", { id: item.id })}
-            style={{
-              backgroundColor: colors.card,
-              borderRadius: 16,
-              marginBottom: 12,
-              padding: 18,
-              gap: 8,
-            }}
-          >
-            <Text
-              style={{ color: colors.ink, fontSize: 18, fontWeight: "600" }}
-            >
-              {item.title}
-            </Text>
-            <Text style={{ color: colors.primary }}>
-              {money(item.priceVnd)}
-            </Text>
-          </Pressable>
+          <Tile
+            item={item}
+            open={(id) => navigation.navigate("Detail", { id })}
+          />
         )}
       />
     </View>
   );
 }
-
 export function Detail({
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
-  const { browse } = useAppState();
-  const colors = usePalette();
-  const { id } = route.params;
+  const { browse } = useAppState(),
+    c = usePalette(),
+    { id } = route.params;
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
@@ -119,22 +185,22 @@ export function Detail({
   if (!query.data)
     return (
       <Feedback
-        status={query.isError || query.isPaused ? "error" : "loading"}
+        status={query.isError ? "error" : "loading"}
         retry={() => query.refetch()}
       />
     );
+  const product = query.data;
   return (
-    <View style={{ padding: 24, gap: 14 }}>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 26, fontWeight: "700", color: colors.ink }}
-      >
-        {query.data.title}
+    <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
+      {/* gallery */}
+      <Text style={{ fontWeight: "700", fontSize: 23, color: c.ink }}>
+        {product.title}
       </Text>
-      <Text style={{ color: colors.primary, fontSize: 20 }}>
-        {money(query.data.priceVnd)}
+      <Text style={{ fontWeight: "700", color: c.primary }}>
+        {money(product.priceVnd)}
       </Text>
-      <Text style={{ color: colors.muted }}>{query.data.description}</Text>
-    </View>
+      <Text style={{ color: c.ink }}>{product.description}</Text>
+      {/* details */}
+    </ScrollView>
   );
 }

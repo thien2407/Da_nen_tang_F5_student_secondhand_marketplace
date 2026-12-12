@@ -9,6 +9,15 @@ const sample: Product = {
 };
 export function browse(api: AxiosInstance, source: string): Browse {
   return {
+    async page(input) {
+      if (source === "mock")
+        return {
+          items: [...(await this.search(input.q ?? ""))],
+          nextCursor: null,
+        };
+      const { data } = await api.get("/listings", { params: input });
+      return { items: data.data.items, nextCursor: data.meta.nextCursor };
+    },
     async search(query) {
       const q = query.trim();
       if (source === "mock")
