@@ -31,6 +31,7 @@ model School {
 }
 
 model Account {
+  operations       Operation[]
   favorites        Favorite[]
   favoriteRevision BigInt                @default(0)
   assets           MediaAsset[]          @relation("Owner")
@@ -137,6 +138,7 @@ model Area {
 }
 
 model Listing {
+  operations     Operation[]
   favorites      Favorite[]
   photos         Photo[]
   id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -206,5 +208,24 @@ model Favorite {
   deletedAt DateTime? @db.Timestamptz(3)
 
   @@id([accountId, listingId])
+  @@unique([accountId, revision])
+}
+
+model Operation {
+  accountId   String   @db.Uuid
+  account     Account  @relation(fields: [accountId], references: [id])
+  operationId String   @db.Uuid
+  deviceId    String
+  sequence    BigInt
+  listingId   String   @db.Uuid
+  listing     Listing  @relation(fields: [listingId], references: [id])
+  present     Boolean
+  baseVersion Int
+  revision    BigInt
+  result      Json
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([accountId, operationId])
+  @@unique([accountId, deviceId, sequence])
   @@unique([accountId, revision])
 }

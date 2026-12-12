@@ -71,3 +71,4 @@ BEGIN
 END $$;
 CREATE TRIGGER favorite_revision BEFORE INSERT OR UPDATE ON "Favorite"
 FOR EACH ROW EXECUTE FUNCTION advance_favorite();
+ALTER TABLE "Operation" ADD CHECK (sequence >= 0 AND "baseVersion" >= 0 AND revision > 0);

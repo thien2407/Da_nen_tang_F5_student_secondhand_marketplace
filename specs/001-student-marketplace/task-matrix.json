@@ -2770,12 +2770,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Sync Operation Schema với operationId và sequence theo thiết bị — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T008.02] Sync Operation Schema với operationId và sequence theo thiết bị",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm --prefix backend run test:schema (PGlite): deduplicate sync operations and device sequences",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

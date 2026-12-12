@@ -61,3 +61,10 @@ UPDATE "Favorite" SET present=false,"deletedAt"=now();
 DO $$ BEGIN ASSERT EXISTS (SELECT FROM "Favorite" WHERE version=2 AND revision=2); END $$;
 -- case T008.01 reject 23514 inconsistent tombstone
 UPDATE "Favorite" SET present=true;
+-- case T008.02 same sequence on different devices
+INSERT INTO "Operation"("accountId","operationId","deviceId",sequence,"listingId",present,"baseVersion",revision,result)
+VALUES ('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000013','a',1,'00000000-0000-4000-8000-000000000010',true,0,1,'{}'),('00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000014','b',1,'00000000-0000-4000-8000-000000000010',false,1,2,'{}');
+-- case T008.02 reject 23505 operation replay
+UPDATE "Operation" SET "operationId"='00000000-0000-4000-8000-000000000013' WHERE "deviceId"='b';
+-- case T008.02 reject 23505 repeated sequence
+UPDATE "Operation" SET "deviceId"='a' WHERE "deviceId"='b';
