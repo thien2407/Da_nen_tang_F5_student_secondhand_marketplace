@@ -83,3 +83,15 @@ test("restore photo order, cover and missing image fallback", async () => {
   );
   db.close();
 });
+
+test("full SQLite keeps the last committed version", async () => {
+  const { db, repo } = setup();
+  await repo.save(input);
+  db.exec("PRAGMA max_page_count=1");
+  await assert.rejects(
+    repo.save({ ...input, title: "x".repeat(200000) }),
+    (e) => storageMessage(e).includes("đầy"),
+  );
+  assert.equal((await repo.find(input.accountId, input.id)).title, input.title);
+  db.close();
+});
