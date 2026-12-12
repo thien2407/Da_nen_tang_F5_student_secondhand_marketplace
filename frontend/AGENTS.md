@@ -25,9 +25,9 @@ Run lint and typecheck before declaring any task done.
 
 ## Navigation & Routing
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Follow PL-11A. Use **React Navigation** with `@react-navigation/native` and `@react-navigation/native-stack`.
+- Keep the existing `NavigationContainer` in `src/AppRoot.tsx`. Type screen parameters and check route mappings in `src/routes.ts`.
+- Verify back navigation, direct links and filter retention when changing routes.
 
 ## Building with EAS
 
