@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import { useEffect, useCallback, useState, useRef } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAppState } from "../../app/providers/AppProviders";
+import { checkDraft } from "./domain/DraftRepository";
 import type { Draft, DraftInput } from "./domain/DraftRepository";
 export function useLocalDraft(accountId: string) {
   const { drafts } = useAppState();
@@ -62,6 +63,9 @@ export function useLocalDraft(accountId: string) {
     const row = await (await drafts()).find(accountId, key);
     if (!row) throw Error("Nháp không còn trên máy");
     latest.current = null;
+    checkDraft(row);
+    if (row.accountId !== accountId || row.id !== key)
+      throw Error("Sai tài khoản");
     select(key);
     message("Đã mở nháp");
     return row;

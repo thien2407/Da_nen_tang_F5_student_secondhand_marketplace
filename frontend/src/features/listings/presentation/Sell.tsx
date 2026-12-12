@@ -1,4 +1,5 @@
 import { useLocalDraft } from "../../drafts/useLocalDraft";
+import { recoverPhotos } from "../../drafts/data/sqliteDrafts";
 import { draftFiles } from "../../drafts/data/draftFiles";
 import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
@@ -85,6 +86,10 @@ function Editor({ owner }: { owner: string }) {
   async function restore(key: string) {
     const d = await draft.open(key);
     if (!d) return;
+    const photos = recoverPhotos(
+      d,
+      (path) => !!draftFiles?.exists(owner, key, path),
+    );
     set({
       title: d.title ?? "",
       description: d.description ?? "",
@@ -92,10 +97,12 @@ function Editor({ owner }: { owner: string }) {
       area: d.area ?? "",
       categoryId: d.categoryId ?? "",
       condition: d.condition ?? "GOOD",
-      photoIds: [...d.photoPaths],
-      coverId: d.photoPaths[d.coverIndex ?? 0] ?? "",
+      photoIds: photos.paths,
+      coverId: photos.cover,
     });
     show(false);
+    if (photos.missing)
+      return "Thiếu ảnh trên máy. Kiểm tra lại ảnh bìa trước khi đăng.";
   }
   const action = (label: string, fn: () => Promise<string | void>) => (
     <Action
