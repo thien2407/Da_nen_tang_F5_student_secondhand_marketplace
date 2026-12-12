@@ -3632,12 +3632,12 @@
         "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Local Database Initialization — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T014.05] Local Database Initialization",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · initialize native SQLite schema atomically and skip web",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

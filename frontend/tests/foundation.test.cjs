@@ -35,3 +35,17 @@ test("rotation preserves filters and logout forgets credentials",async()=>{
   state.changeAccount(null);
   assert.equal(state.token(),null);
 });
+
+test("initialize SQLite twice and roll back failed setup",async()=>{
+  const {DatabaseSync}=require("node:sqlite");
+  const {initialize}=await import("../src/core/database/initialize.ts");
+  const {draftSchema}=await import("../src/features/drafts/data/draftSchema.ts");
+  const db=new DatabaseSync(":memory:");
+  const storage={openDatabase:async()=>({execAsync:async sql=>db.exec(sql)})};
+  await initialize(storage,draftSchema);
+  await initialize(storage,draftSchema);
+  await assert.rejects(initialize(storage,"DROP TABLE drafts; BAD SQL;"));
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM drafts").get().n,0);
+  assert.equal(await initialize(null,draftSchema),null);
+  db.close();
+});
