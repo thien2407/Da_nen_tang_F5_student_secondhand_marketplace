@@ -2239,12 +2239,12 @@
         "docs/FIGMA_HANDOFF.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra route, navigation và màn đích — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T002.02] Kiểm tra route, navigation và màn đích",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Đối chiếu tĩnh RootNavigator và Flow 14–16. Chưa chạy UI thật.",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."

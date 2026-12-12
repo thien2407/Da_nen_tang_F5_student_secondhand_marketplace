@@ -487,3 +487,17 @@ K-O10 vô hiệu hóa tài khoản và I12 xóa tài khoản là các luồng kh
 | FE25 | 31878 → 32343 | 07, 16 | AdminListings |
 | FE26 | 32807 → 33229 | 06, 15, 16 | AdminReports |
 | FE27 | 34200 | 02, 06, 07 | Audit |
+
+
+### T002.02 · Kiểm tra điều hướng
+
+Kiểm tra tĩnh tại caf083d. RootNavigator chỉ khai báo Launch, nên bốn đường sau đã có trong tài liệu Figma nhưng chưa thể nghiệm thu trên thiết bị. Kiểm tra lại khi nối route bằng ID nghiệp vụ thay vì ID frame.
+
+| Flow | Chuyển màn cần giữ | Điều kiện khi chạy |
+|---|---|---|
+| 14 | D11 → D09 → D10 | Thử lại với cùng khóa tạo tin, chỉ một bản ghi sau mất phản hồi |
+| 15 | K02 → K06 | Tab Báo cáo được chọn, quyền Admin được kiểm tra |
+| 16 | K07 → K07a | Bắt đầu xem xét đúng reportId, giữ trạng thái khi quay lại |
+| 16 | K07 → K05a | Truyền listingId của P14, không mở P01 mặc định |
+
+C01 → F02 nhận listingId, dùng conversationId khi đã có hội thoại. Từ thông báo kiểm tra lại người nhận và trạng thái trước khi mở. Đổi tài khoản phải bỏ back stack riêng tư. Khách đăng nhập xong chỉ trở lại đích còn được phép. Khi hủy giữ bộ lọc và dữ liệu đang nhập. FE17 chạy ML Kit trên ảnh bìa, không tự chọn thay người bán.
