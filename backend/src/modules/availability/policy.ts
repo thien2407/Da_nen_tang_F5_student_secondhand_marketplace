@@ -41,3 +41,17 @@ import type { Tx } from "../auth/service";
 export async function lockListing(tx: Tx, id: string) {
   await tx.$queryRaw`SELECT id FROM "Listing" WHERE id=${id}::uuid FOR UPDATE`;
 }
+
+export function canRestore(
+  role: UserRole,
+  current: ListingStatus,
+  previous: ListingStatus | null,
+  target: ListingStatus,
+) {
+  return (
+    role === "ADMIN" &&
+    current === "REMOVED" &&
+    previous === target &&
+    ["ACTIVE", "HIDDEN", "SOLD"].includes(target)
+  );
+}
