@@ -385,6 +385,7 @@ function Editor({ owner }: { owner: string }) {
           onChange={(description) => change({ description })}
         />
         {text("Danh mục")}
+        {option && text("Gợi ý từ ảnh bìa: " + option.name)}
         {select("categoryId", available)}
         {categories.isError && (
           <Action
