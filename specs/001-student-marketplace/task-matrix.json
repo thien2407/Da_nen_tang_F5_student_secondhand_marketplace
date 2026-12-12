@@ -17606,12 +17606,12 @@
         "docs/qa/traceability.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu 27 FE với task — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T071.01] Đối chiếu 27 FE với task",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/traceability.md · 27 FE · mapping only",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu ngay, rà lại sau khi tích hợp."
