@@ -1,0 +1,351 @@
+# TV1 · 336 subtask
+
+[Hướng dẫn Codex](prompts/member-1.md) · [Phụ thuộc](integration.md) · [Quy ước](README.md)
+
+## INDEPENDENT · 39
+
+- T001.01 [FE] Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã
+- T001.02 [BE] Đối chiếu 67 thao tác API v1 theo module
+- T001.03 [DOC] Ghi phạm vi theo H04, loại Orders, Offers và Reviews khỏi v1
+- T002.01 [FE] Ánh xạ 27 FE với màn hình Figma và Flow
+- T002.02 [FE] Kiểm tra route, navigation và màn đích
+- T002.03 [FE] Xác định vị trí chuyển mock data sang dữ liệu thật
+- T003.01 [BE] Cấu hình Backend TypeScript
+- T004.01 [FE] Cấu hình Zustand và TanStack Query
+- T004.02 [FE] Cấu hình Axios
+- T004.03 [FE] Cấu hình React Hook Form và Zod
+- T004.04 [FE] Cấu hình SQLite, AsyncStorage và SecureStore
+- T005.01 [DEVOPS] Thiết lập Development, Staging, Production
+- T005.02 [DEVOPS] Tạo và chuẩn hóa .env.example
+- T013.08 [BE] H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác.
+- T017.01 [DOC] Authentication API Contract. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích.
+- T017.02 [DOC] Profile API Contract
+- T017.03 [DOC] Account Lifecycle API Contract
+- T024.01 [DOC] Product API Contract cho chủ tin, tham chiếu T030.04 cho dữ liệu công khai
+- T024.02 [DOC] Image Upload Contract
+- T024.03 [DOC] Product Lifecycle Contract
+- T030.01 [DOC] Hợp đồng API bảng tin
+- T030.02 [DOC] Hợp đồng tìm kiếm và bộ lọc
+- T030.03 [DOC] Hợp đồng danh mục
+- T030.04 [DOC] Hợp đồng chi tiết công khai, dùng chung với T024.01
+- T030.05 [DOC] Hợp đồng hồ sơ công khai người bán
+- T048.01 [DOC] Chuẩn hóa chuyển trạng thái tin
+- T048.02 [DOC] Quyền tạo và gửi chat
+- T048.03 [DOC] Mã lỗi xung đột
+- T053.01 [FE] Định nghĩa thực thể Draft
+- T053.02 [FE] Định nghĩa giao diện kho nháp
+- T053.03 [FE] Một tài khoản được lưu nhiều nháp SQLite, mỗi nháp có id riêng. Bảng drafts tách các cột id, account_id, title, description, price_vnd, category_id, condition, area, photo_paths, cover_index, created_at, updated_at và schema_version. photo_paths chứa JSON tối đa 5 đường dẫn bền theo thứ tự. cover_index phải trỏ tới ảnh có sẵn hoặc để trống. updated_at là lần lưu thành công gần nhất. Chỉ yêu cầu nhập đủ khi xác nhận đăng.
+- T053.04 [DOC] Quy định vòng đời nháp
+- T071.01 [QA] Đối chiếu 27 FE với task
+- T071.02 [QA] Đối chiếu 32 FR
+- T071.03 [QA] Đối chiếu NFR
+- T071.04 [QA] Đối chiếu BR
+- T071.05 [QA] Đối chiếu 25 SC
+- T071.06 [QA] Đối chiếu 17 nguyên tắc Constitution
+- T071.07 [DOC] Đối chiếu 50 quyết định Plan
+
+## MOCK_READY · 54
+
+- T014.02 [FE] Domain và Repository Interface
+- T015.03 [FE] Chuẩn hóa trạng thái Loading, Empty, Error
+- T019.01 [FE] Kết nối luồng Guest
+- T019.02 [FE] Kết nối đăng ký và xác minh email
+- T019.03 [FE] Kết nối đăng nhập và đăng xuất
+- T019.04 [FE] Kết nối quên và đặt lại mật khẩu
+- T019.05 [FE] Kết nối hồ sơ, avatar và trường học
+- T019.06 [FE] Kết nối đổi mật khẩu
+- T019.07 [FE] Kết nối cài đặt, trợ giúp và giao diện
+- T021.04 [FE] Kết nối luồng yêu cầu xóa và khôi phục
+- T026.01 [FE] Kết nối biểu mẫu đăng tin
+- T026.02 [FE] Kết nối danh mục và tình trạng
+- T026.03 [FE] Kết nối khu vực giao dịch
+- T026.04 [FE] Validation biểu mẫu
+- T026.05 [FE] Kết nối xem trước tin đăng
+- T026.06 [FE] Kết nối danh sách tin của tôi
+- T026.07 [FE] Kết nối chỉnh sửa tin đăng
+- T026.08 [FE] Kết nối các hành động chuyển trạng thái
+- T027.03 [FE] Kiểm tra kích thước và định dạng
+- T027.05 [FE] Sắp xếp và chọn ảnh bìa
+- T027.06 [FE] Xóa và thay thế ảnh
+- T032.01 [FE] Nối dữ liệu trang chủ
+- T032.02 [FE] Nối danh mục
+- T032.03 [FE] Trì hoãn tìm kiếm khi đang gõ bằng debounce
+- T032.04 [FE] Quản lý bộ lọc bằng Zustand
+- T032.05 [FE] Nối sắp xếp
+- T032.06 [FE] Tải thêm khi cuộn và làm mới
+- T032.07 [FE] Nối chi tiết sản phẩm
+- T032.08 [FE] Xem thư viện ảnh
+- T032.09 [FE] Nối hồ sơ người bán
+- T032.10 [FE] Khôi phục vị trí cuộn
+- T032.11 [FE] Theo data-model.md, lưu tối đa 20 từ khóa cục bộ theo SearchHistory.accountId, SearchHistory.query và SearchHistory.searchedAt. Cho phép xóa
+- T050.01 [FE] Xử lý tin đã bán
+- T050.02 [FE] Tin tự ẩn
+- T050.03 [FE] Tin bị gỡ
+- T050.04 [FE] Tin đã xóa
+- T050.05 [FE] Tài khoản Restricted
+- T050.06 [FE] Xử lý HTTP 409
+- T055.01 [FE] Nối trạng thái đang lưu
+- T055.02 [FE] Nối trạng thái đã lưu
+- T055.03 [FE] Nối lỗi lưu
+- T055.04 [FE] Nối danh sách nháp
+- T055.05 [FE] Nối khôi phục
+- T055.06 [FE] Nối xác nhận hủy
+- T060.01 [FE] Kết nối nhận diện với ảnh bìa
+- T060.02 [FE] Hiển thị danh mục gợi ý
+- T060.03 [FE] Cho phép xác nhận, sửa hoặc bỏ qua
+- T060.04 [FE] Bảo toàn danh mục đã chọn khi kết quả trả về muộn hoặc đổi ảnh
+- T072.02 [QA] Domain với kho giả
+- T072.03 [QA] Unit test xác thực
+- T072.04 [QA] Unit test tin đăng
+- T072.05 [QA] Unit test tìm kiếm và lọc
+- T072.07 [QA] Unit test nháp
+- T072.10 [QA] Unit test kiểm duyệt
+
+## DEPENDENCY_REQUIRED · 117
+
+- T001.04 [QA] Ghi kết quả kiểm thử ban đầu
+- T003.02 [BE] Cấu hình Prisma
+- T003.03 [QA] Cấu hình Jest và Supertest
+- T003.04 [BE] Cấu hình Pino
+- T004.05 [FE] Kiểm tra tương thích Expo và thư viện
+- T005.03 [QA] Kiểm tra cấu hình theo môi trường
+- T006.01 [DB] Account Schema, School, Account.schoolId và Account.avatarAssetId
+- T006.02 [DB] Session Schema
+- T006.03 [DB] Restriction Schema
+- T006.04 [DB] Kiểm tra AccountVerification.expiresAt, AccountVerification.usedAt và AccountVerification.revokedAt. Theo data-model.md, AccountVerification.accountId và AccountVerification.purpose tách yêu cầu. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích.
+- T007.01 [DB] Category Schema
+- T007.02 [DB] Listing Schema, Area, Listing.areaId và Listing.condition
+- T007.03 [DB] Photo Schema và MediaAsset theo data-model.md
+- T008.01 [DB] Favorite Schema với Favorite.version và Favorite.revision
+- T008.02 [DB] Sync Operation Schema với operationId và sequence theo thiết bị
+- T009.01 [DB] Chat Schema
+- T009.02 [DB] Chat Membership Schema
+- T009.03 [DB] Message Schema
+- T010.01 [DB] Report và Evidence Schema
+- T010.02 [DB] Audit Log Schema
+- T010.03 [DB] Notification Schema
+- T010.04 [DB] Kiểm tra PushDevice.platform, PushDevice.enabled và PushDevice.revokedAt. Theo data-model.md, liên kết PushDevice.accountId, PushDevice.sessionId và PushDevice.installationId. PushDevice là bảng riêng. Một tài khoản có thể nhận push trên nhiều thiết bị. Khi đăng xuất chỉ hủy liên kết phiên tương ứng. Khi đổi tài khoản trên cùng thiết bị, không chuyển thông báo của phiên trước sang phiên mới.
+- T012.01 [DB] Seed tài khoản theo vai trò
+- T012.02 [DB] Seed sản phẩm theo trạng thái
+- T012.03 [DB] Seed hội thoại, báo cáo và thông báo
+- T012.04 [QA] Seed dữ liệu kiểm thử hiệu năng
+- T013.01 [BE] Cấu trúc module Backend
+- T013.02 [BE] API Versioning /api/v1
+- T013.03 [BE] Chuẩn hóa API Response
+- T013.04 [BE] Global Error Handler
+- T013.05 [BE] Authentication Middleware
+- T013.06 [BE] Authorization Middleware
+- T013.07 [BE] Request Validation
+- T014.01 [FE] Cấu trúc Frontend theo feature
+- T014.03 [FE] API Client và Interceptor
+- T014.04 [FE] Global State Management
+- T014.05 [FE] Local Database Initialization
+- T014.06 [FE] Network Status Monitoring
+- T014.07 [FE] Bootstrap và Dependency Injection
+- T015.01 [FE] Tích hợp Design Tokens và theme hiện có, bỏ khóa sáng trong frontend/app.json, kiểm tra sáng và tối
+- T015.02 [FE] Kết nối Navigation với luồng nghiệp vụ
+- T018.01 [BE] Register API
+- T018.02 [BE] Verify Email API
+- T018.03 [BE] Resend Verification Email API
+- T018.04 [BE] Login API
+- T018.05 [BE] Logout API
+- T018.06 [BE] Refresh Token API
+- T018.07 [BE] Forgot Password API
+- T018.08 [BE] Reset Password API
+- T018.09 [BE] Change Password API
+- T018.10 [BE] Get Profile API và GET /schools
+- T018.11 [BE] Update Profile API
+- T018.12 [BE] Update Avatar API và DELETE /me/avatar
+- T021.01 [BE] Request Account Deletion API
+- T021.02 [BE] Restore Account API
+- T021.03 [BE] Xử lý dữ liệu khi hết hạn 30 ngày
+- T025.01 [BE] Create Listing API
+- T025.02 [BE] Update Listing API
+- T025.03 [BE] Get My Listings API và GET /me/listings/{id}
+- T025.04 [BE] Delete Listing API
+- T025.05 [BE] Mark as Sold API
+- T025.06 [BE] Hide Listing API
+- T025.07 [BE] Restore Hidden Listing API
+- T025.08 [BE] Relist Sold Listing API
+- T025.09 [BE] Kiểm tra quyền sở hữu sản phẩm
+- T025.10 [BE] Chống đăng sản phẩm trùng khi retry
+- T031.01 [BE] Trả danh sách tin công khai
+- T031.02 [BE] Lấy danh mục
+- T031.03 [BE] Tìm theo tên sản phẩm
+- T031.04 [BE] Lọc danh mục
+- T031.05 [BE] Lọc khoảng giá
+- T031.06 [BE] Lọc tình trạng
+- T031.07 [BE] Lọc trường đại học
+- T031.08 [BE] Lọc khu vực giao dịch và GET /areas
+- T031.09 [BE] Sắp xếp theo giá và thời gian
+- T031.10 [BE] Phân trang bằng cursor
+- T031.11 [BE] Lấy chi tiết sản phẩm
+- T031.12 [BE] Lấy hồ sơ công khai người bán
+- T031.13 [BE] Lấy tin đang bán của người bán
+- T049.01 [BE] Xây dựng chính sách quyền tin đăng
+- T049.02 [BE] Xây dựng chính sách quyền hội thoại dùng chung
+- T049.03 [BE] Kiểm tra trạng thái khi ghi
+- T049.04 [BE] So phiên bản tin
+- T049.05 [BE] Kiểm tra trạng thái tài khoản
+- T049.06 [BE] Xử lý giao dịch đồng thời
+- T049.07 [BE] Chặn khôi phục trái quyền
+- T054.01 [FE] Lưu biểu mẫu vào SQLite
+- T054.02 [FE] Lưu ảnh vào thư mục bền
+- T054.03 [FE] Lưu thứ tự và bìa
+- T054.04 [FE] Cập nhật nháp
+- T054.05 [FE] Xóa nháp và tệp liên quan
+- T054.06 [FE] Tách theo tài khoản
+- T054.07 [FE] Xử lý đầy bộ nhớ và thiếu ảnh
+- T059.03 [FE] Chuẩn hóa ảnh đầu vào
+- T059.04 [FE] Xây dựng Image Classification Adapter
+- T059.05 [FE] Ánh xạ nhãn sang danh mục đang hoạt động từ bản lưu cục bộ
+- T059.06 [FE] Bỏ gợi ý khi độ tin cậy thấp, cho chọn thủ công
+- T059.07 [DOC] Ghi nguồn, phiên bản, giấy phép và thông tin mô hình
+- T062.01 [QA] Chuẩn bị 30 ảnh có nhãn thuộc ít nhất 3 danh mục
+- T072.01 [QA] Tách môi trường kiểm thử
+- T074.01 [DEVOPS] Chuẩn bị Staging
+- T074.02 [DEVOPS] Chuẩn bị Production
+- T074.20 [DOC] Viết hướng dẫn triển khai
+- T075.01 [FE] Metadata Expo
+- T075.02 [FE] Android package name
+- T075.03 [FE] Icon và splash từ tài sản có sẵn
+- T075.04 [FE] Quyền Android
+- T075.05 [FE] Phiên bản ứng dụng
+- T075.06 [DEVOPS] Cấu hình eas.json
+- T076.10 [DOC] Hoàn thiện README
+- T076.11 [DOC] Hướng dẫn cài FE
+- T076.12 [DOC] Hướng dẫn cài BE
+- T076.13 [DOC] Hướng dẫn database
+- T076.14 [DOC] Hoàn thiện tài liệu API
+- T076.15 [DOC] ERD, sơ đồ ca sử dụng, kiến trúc hệ thống và sơ đồ phụ thuộc ba lớp
+- T076.20 [DOC] Báo cáo kỹ thuật theo đề cương
+- T076.21 [DOC] Tổng hợp liên kết và sản phẩm bàn giao
+
+## INTEGRATION · 126
+
+- T011.01 [DB] Kết nối Supabase PostgreSQL
+- T011.02 [DB] Thiết lập Prisma Migration
+- T011.03 [DB] Index, Foreign Key và Constraint
+- T011.04 [DB] Thiết lập và kiểm tra RLS
+- T011.05 [DB] Kiểm tra migration trên DB thử mới bằng dữ liệu tối thiểu
+- T011.06 [QA] Kiểm tra rollback migration
+- T013.09 [BE] Cloudinary Service, tải lên, đọc và xóa ảnh theo chủ và mục đích
+- T013.10 [BE] Resend Email Service
+- T016.01 [DEVOPS] GitHub Actions Workflow
+- T016.02 [DEVOPS] Tự động lint, typecheck và test
+- T016.03 [QA] Kiểm tra Clean Architecture và lỗi hồi quy
+- T020.01 [FE] Lưu phiên bằng SecureStore
+- T020.02 [FE] Tự động làm mới phiên
+- T020.03 [FE] Xử lý phiên hết hạn
+- T020.04 [FE] Xóa dữ liệu phiên khi đổi tài khoản
+- T022.01 [FE] Tích hợp Authentication với API thật
+- T022.02 [FE] Kiểm tra điều hướng theo trạng thái phiên
+- T023.01 [QA] Unit Test Authentication
+- T023.02 [QA] SC-015 thử trước và đúng hạn 24 giờ, 15 phút, dùng lại, sai mục đích và gửi lại
+- T023.03 [QA] Kiểm thử Guest và phân quyền
+- T023.04 [QA] Kiểm thử vòng đời tài khoản 30 ngày
+- T025.11 [BE] Upload và quản lý ảnh Cloudinary
+- T025.12 [BE] Dọn ảnh không còn sử dụng
+- T027.01 [FE] Camera Permission
+- T027.02 [FE] Chọn ảnh từ thư viện
+- T027.04 [FE] Nén và xử lý chiều ảnh
+- T028.01 [FE] Tích hợp đăng tin với Backend
+- T028.02 [FE] Tích hợp quản lý sản phẩm
+- T028.03 [FE] Xử lý lỗi và gửi lại khi mất kết nối
+- T029.01 [QA] Kiểm thử giới hạn ảnh
+- T029.02 [QA] Kiểm thử CRUD sản phẩm
+- T029.03 [QA] Kiểm thử quyền sở hữu
+- T029.04 [QA] Kiểm thử đăng trùng và mất mạng
+- T029.05 [QA] Kiểm thử vòng đời sản phẩm
+- T033.01 [FE] Tích hợp TanStack Query
+- T033.02 [FE] Xử lý tải, trống, lỗi và thử lại
+- T033.03 [FE] Tối ưu FlatList và memo hóa thẻ
+- T033.04 [FE] Tối ưu tải và cache ảnh
+- T033.05 [FE] Xử lý tin không còn khả dụng
+- T034.01 [QA] Thử tìm theo từ khóa, xóa lịch sử và chuyển tài khoản
+- T034.02 [QA] Thử tổ hợp bộ lọc
+- T034.03 [QA] Phân trang không trùng
+- T034.04 [QA] Quay lại giữ bộ lọc
+- T034.05 [QA] Thử quyền xem tin và hồ sơ
+- T034.06 [QA] Đo hiệu năng danh sách
+- T051.01 [BE] Tích hợp policy vào Listing Service
+- T051.02 [BE] Tích hợp policy vào Chat Service và kiểm tra các điểm gọi T042.08
+- T051.03 [FE] Làm mới tin khi trạng thái đổi
+- T051.04 [FE] Khôi phục bộ lọc và màn nguồn
+- T052.01 [QA] Hai thiết bị sửa cùng tin
+- T052.02 [QA] Liên hệ từ màn cũ
+- T052.03 [QA] Quyền chat theo trạng thái
+- T052.04 [QA] Hạn chế và khôi phục
+- T052.05 [QA] Không phục hồi tin đã xóa
+- T056.01 [FE] Tự lưu khi thay đổi
+- T056.02 [FE] Lưu khi chuyển nền
+- T056.03 [FE] Khôi phục khi mở lại
+- T056.04 [FE] Kiểm tra dữ liệu trước khôi phục
+- T056.05 [FE] Giữ nháp khi đăng lỗi
+- T056.06 [FE] Dọn nháp sau xác nhận đăng thành công
+- T056.07 [FE] Xử lý nháp khi yêu cầu xóa tài khoản
+- T057.01 [QA] Mất mạng khi nhập liệu
+- T057.02 [QA] Đóng ứng dụng đột ngột
+- T057.03 [QA] Khôi phục đầy đủ ảnh
+- T057.04 [QA] Hết dung lượng
+- T057.05 [QA] Sửa, xóa và khôi phục độc lập hai nháp rồi đổi tài khoản
+- T057.06 [QA] Đăng lỗi và thử lại
+- T057.07 [QA] Không tự đăng khi có mạng
+- T059.01 [FE] Kiểm tra tương thích ML Kit với Expo và native build
+- T059.02 [FE] Tích hợp mô hình Image Labeling đóng gói trên máy
+- T062.02 [QA] Kiểm thử hoàn toàn ngoại tuyến trên thiết bị thật
+- T062.03 [QA] Đo độ chính xác và thời gian suy luận. Ít nhất 24/30 đúng và 27/30 trong 3 giây
+- T062.04 [DOC] Tổng hợp kết quả theo thiết bị và danh mục
+- T071.08 [QA] So API thật với hợp đồng
+- T071.09 [QA] Đối chiếu Figma Flow
+- T071.10 [DOC] Tổng hợp phần chưa xong và tạm hoãn
+- T072.12 [QA] Tích hợp API
+- T072.13 [QA] Tích hợp database
+- T072.16 [QA] Tích hợp phân quyền
+- T072.17 [QA] Hồi quy các hành trình đã tích hợp theo Specification
+- T072.18 [QA] TypeScript và ESLint toàn hệ thống
+- T072.19 [DOC] Tổng hợp báo cáo kiểm thử
+- T073.01 [QA] Dùng bộ 100 tin có ảnh từ T012.04
+- T073.02 [QA] Đo khởi động
+- T073.03 [QA] Đo FPS khi cuộn
+- T073.04 [QA] Đếm lần render thẻ tin
+- T073.06 [QA] Đo phản hồi API
+- T073.12 [QA] Web desktop
+- T073.13 [QA] Web mobile
+- T073.14 [QA] iOS khi đủ điều kiện
+- T073.15 [DOC] Tổng hợp số đo
+- T074.03 [DB] Thiết lập Supabase PostgreSQL
+- T074.04 [DB] Chạy Prisma Migration trên Staging
+- T074.05 [DB] Đối soát sau migration
+- T074.06 [DEVOPS] Cấu hình Cloudinary theo môi trường
+- T074.07 [DEVOPS] Cấu hình Resend theo môi trường
+- T074.08 [DEVOPS] Chuẩn bị Render
+- T074.09 [DEVOPS] Triển khai Express lên Render
+- T074.10 [QA] Kiểm tra health endpoint
+- T074.11 [QA] Kiểm tra Socket.IO sau triển khai
+- T074.12 [FE] Cấu hình địa chỉ API cho Expo
+- T074.13 [FE] Build Expo Web
+- T074.14 [DEVOPS] Triển khai Vercel Preview
+- T074.15 [QA] Điều hướng và tải lại web
+- T074.16 [QA] Web và Android dùng chung dữ liệu
+- T074.17 [DEVOPS] Triển khai Production sau khi được duyệt
+- T074.18 [DEVOPS] Thử quay lui phiên bản
+- T074.19 [DEVOPS] Theo dõi log và mức sử dụng
+- T075.07 [DEVOPS] Tạo Development Build
+- T075.08 [DEVOPS] Tạo Preview APK bằng EAS
+- T075.09 [DEVOPS] Cấu hình Fastlane Android
+- T075.10 [DEVOPS] Thiết lập ký APK
+- T075.11 [DEVOPS] Cấu hình GitHub Secrets
+- T075.12 [DEVOPS] Cấu hình Release Workflow và vẽ sơ đồ CI/CD
+- T075.13 [DEVOPS] Kiểm tra phát hành thành công và ba trường hợp phải chặn gồm test lỗi, build lỗi và thiếu khóa ký
+- T075.14 [DEVOPS] Tạo Signed Release APK
+- T075.15 [QA] Xác minh chữ ký và cài đặt
+- T075.16 [DEVOPS] Gắn Git release tag, lưu bản dựng, commit và phiên bản
+- T076.01 [QA] Cài APK trên thiết bị thật
+- T076.02 [QA] Đăng ký và đăng nhập
+- T076.03 [QA] Đăng bán và tìm kiếm
+- T076.06 [QA] Báo cáo và quản trị
+- T076.07 [QA] Vòng đời tài khoản
+- T076.08 [QA] Website đã triển khai
+- T076.09 [QA] Tổng hợp lỗi tồn đọng
+- T076.18 [QA] Chuẩn bị tài khoản demo theo vai trò

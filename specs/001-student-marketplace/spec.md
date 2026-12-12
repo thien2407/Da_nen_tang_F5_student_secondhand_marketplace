@@ -1,0 +1,424 @@
+# Feature Specification: Chợ Sinh Viên trên di động
+
+**Feature Branch**: `codex/frontend-team-review` (nhánh hiện tại)
+
+**Created**: 2026-12-12
+
+**Status**: Draft
+
+**Input**: Chuyên đề 3 (1).docx, năm yêu cầu kỹ thuật và lộ trình 13 tuần, cùng ba mini-project do người học cung cấp.
+
+Sinh viên có thể đăng đồ cũ, tìm món phù hợp, lưu lại và liên hệ trực tiếp với nhau.
+P1 là luồng giao dịch cốt lõi. P2 bổ sung trải nghiệm và AI. P3 gồm kiểm duyệt
+và quản trị. Cả ba mức đều thuộc bản giao, thứ tự chỉ biểu thị ưu tiên triển khai.
+
+[2.1. User Stories](user-stories-fe.md) · [2.2. Checklist](checklists/requirements.md)
+
+Các tiêu chí kỹ thuật và bằng chứng phát hành nằm trong nguyên tắc VI–XIII của
+[quy ước dự án](../../.specify/memory/constitution.md).
+
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: Ứng dụng chính thức sẽ dùng nền tảng nào? → A: Tiếp tục phát triển `frontend/` bằng React Native, Expo và TypeScript, với Zustand, SQLite và Supabase.
+- Q: Backend sẽ dùng kiến trúc nào? → A: PL-04A và PL-16A. Node.js và Express xử lý nghiệp vụ, kiểm tra quyền và gọi API AI bằng khóa giữ trên máy chủ. Express quản lý JWT. Supabase cung cấp PostgreSQL và Cloudinary lưu ảnh. SQLite trên thiết bị lưu dữ liệu ngoại tuyến.
+- Q: Nhóm triển khai AI theo phương án nào? → A: Chọn B, không tự huấn luyện. Dùng Gemini API qua Express cho tìm kiếm, tư vấn, phân tích ảnh và gợi ý mô tả trực tuyến. Đóng gói mô hình Google ML Kit Image Labeling có sẵn để phân loại ảnh ngoại tuyến và ánh xạ nhãn sang danh mục của chợ. Đợt này thực hiện ML Kit, chỉ hoãn Gemini.
+- Q: Hai bên giao dịch thế nào? → A: Chọn A. Hai bên thỏa thuận giá và địa điểm qua chat, gặp mặt và thanh toán trực tiếp. Sau giao dịch, người bán tự đánh dấu tin đã bán.
+- Q: Quản trị viên cần những chức năng nào? → A: Chọn C. Bản giao gồm toàn bộ luồng quản trị FE24–FE27 trên K01–K08 và K11, cùng luồng gửi báo cáo FE15.
+- Q: CL-06 — Đăng ký cần loại email nào? → A: Chọn D. Dùng email thông thường và giữ xác nhận email tài khoản. Không yêu cầu email trường, xác minh tư cách sinh viên hoặc cấp huy hiệu sinh viên.
+- Q: CL-07 — Chat và thông báo hoạt động thế nào? → A: PL-19A và PL-20B. Dùng Socket.IO cho chat văn bản và ảnh. Hiển thị số tin nhắn chưa đọc và thông báo trong ứng dụng về tin nhắn mới, kiểm duyệt tin đăng và kết quả báo cáo. Dùng Expo Push khi người dùng cấp quyền, kể cả khi ứng dụng đóng.
+- Q: CL-08 — Tài khoản bị hạn chế được làm gì? → A: Chọn B. Tài khoản bị hạn chế vẫn đăng nhập được nhưng không được đăng bán hoặc gửi tin nhắn mới. Quản trị viên phải ghi lý do khi hạn chế, có thể khôi phục quyền và phải lưu nhật ký cả hai thao tác. Admin căn cứ vào loại và mức độ vi phạm đã xác định để chọn thời hạn cho từng trường hợp. Không mặc định 7 ngày.
+- Q: CL-09 — Ảnh đăng bán có giới hạn nào? → A: PL-10A và PL-24A. Mỗi tin có 1–5 ảnh JPEG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh trước khi nén. Ứng dụng nén ảnh trước khi tải lên Cloudinary. Bản nháp ngoại tuyến lưu trên máy.
+- Q: CL-10 — Nền tảng nào dùng để nghiệm thu? → A: Chọn C. Android là nền tảng nghiệm thu chính với APK đã ký. Hỗ trợ iOS và Expo Web. Kiểm thử và phát hành iOS khi đủ điều kiện. Bản web triển khai dưới dạng website.
+- Q: CL-11 — Chợ phục vụ khu vực nào? → A: Chọn B. Tập trung vào VKU và các trường đại học tại Đà Nẵng. Cho chọn trường trong hồ sơ và khu vực giao dịch khi đăng tin. Không yêu cầu GPS, bản đồ hoặc email trường.
+- Q: CL-12 — Tin đăng được kiểm duyệt thế nào? → A: Chọn A. Tin hợp lệ được công khai ngay khi người bán xác nhận đăng thành công. Admin hậu kiểm khi phát hiện vi phạm hoặc nhận báo cáo. Không cần Admin hay AI duyệt trước.
+- Q: CL-13 — Hội thoại được tổ chức thế nào? → A: Chọn B. Mỗi cặp người mua và người bán có tối đa một hội thoại cho từng tin. Mở lại cùng tin dùng lại hội thoại cũ. Không cho tự nhắn tin. Ẩn hội thoại chỉ tác động tới danh sách của người ẩn.
+- Q: CL-14 — Báo cáo vi phạm được xử lý thế nào? → A: Chọn B. Admin xem xét minh chứng, ghi lý do xử lý hoặc bác bỏ. Hệ thống thông báo kết quả cho người báo cáo, bảo mật danh tính của họ trước chủ tin và ghi nhật ký quản trị.
+- Q: CL-15 — Tài khoản và dữ liệu được xử lý thế nào khi người dùng yêu cầu xóa? → A: Chọn B. Sau khi xác nhận mật khẩu, tài khoản bị vô hiệu hóa ngay. Chủ tài khoản có thể khôi phục trong 30 ngày. Khi hết hạn, tài khoản bị xóa và dữ liệu được xử lý theo BR-09.
+
+Chi tiết công nghệ nằm tại mục 1.1 của Constitution. Cần xác nhận với giảng viên
+về việc thay Flutter bằng React Native. Các quyết định trên là mục tiêu triển khai.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Quản lý tài khoản (Priority: P1)
+
+**Why this priority**: Sinh viên cần giữ hồ sơ riêng khi dùng chung thiết bị.
+
+**Independent Test**: Dùng hai tài khoản A và B trên cùng một máy.
+
+**Acceptance Scenarios**:
+
+1. A đăng ký, đăng nhập và sửa tên, khi mở lại phiên hợp lệ thì tên mới vẫn hiển thị.
+2. Khi nhập sai mật khẩu hoặc mất mạng lúc đăng nhập, ứng dụng kết thúc trạng thái chờ và báo lỗi để thử lại.
+3. Sau khi A đăng xuất, B không xem được dữ liệu riêng của A và không thể sửa hồ sơ A.
+
+---
+
+### User Story 2 - Đăng và quản lý tin (Priority: P1)
+
+**Why this priority**: Người bán cần công bố đúng giá và kiểm soát vòng đời tin.
+
+**Independent Test**: Dùng tài khoản người bán, một tài khoản khác và ba ảnh.
+
+**Acceptance Scenarios**:
+
+1. Khi chọn ba ảnh và bỏ một ảnh trước khi đăng, tin hợp lệ hiển thị đúng hai ảnh còn lại và giá đã nhập.
+2. Khi tải ảnh bị gián đoạn, không xuất hiện tin thiếu ảnh. Thử lại thành công chỉ tạo một tin.
+3. Chủ tin sửa giá, ẩn, mở bán lại, đánh dấu đã bán và xóa được tin. Tài khoản khác bị từ chối từng thao tác.
+
+---
+
+### User Story 3 - Tìm đồ phù hợp (Priority: P1)
+
+**Why this priority**: Người mua cần so sánh các món còn bán trong ngân sách.
+
+**Independent Test**: Chuẩn bị hai trang tin có giá, ngày đăng và tình trạng khác nhau.
+
+**Acceptance Scenarios**:
+
+1. Khi tìm theo tên, kết hợp danh mục, giá và tình trạng, mọi tin trả về thỏa tất cả điều kiện kể cả hai biên giá.
+2. Khi đổi cách sắp xếp và tải thêm, danh sách giữ đúng thứ tự, không lặp tin. Mở một tin thấy đúng thông tin người bán và món hàng.
+3. Khi không có kết quả, người mua có thể xóa bộ lọc. Khi mất mạng, ứng dụng báo lỗi kết nối và cho thử lại.
+
+4. Khi kiểm thử tìm kiếm và tư vấn, nhập “Laptop dưới 7 triệu để học lập trình”.
+Chỉ đề xuất tin đang bán dưới 7 triệu đồng. Khi không có kết quả, báo rõ và cho
+đổi điều kiện. Khi dịch vụ AI lỗi, vẫn dùng được tìm kiếm theo từ khóa và bộ lọc.
+
+---
+
+### User Story 4 - Lưu yêu thích khi mất mạng (Priority: P1)
+
+**Why this priority**: Người mua cần giữ lựa chọn qua lần đóng ứng dụng.
+
+**Independent Test**: Mở hai tin trên máy A, lưu một tin rồi bật chế độ máy bay.
+
+**Acceptance Scenarios**:
+
+1. Sau khi mở lại, người mua đọc được hai tin, bỏ yêu thích tin cũ và thêm tin mới. Mở lại lần nữa vẫn thấy lựa chọn đang chờ.
+2. Khi kết nối trở lại, máy B cùng tài khoản thấy đúng lựa chọn sau khi làm mới. Gửi lại không sinh bản trùng.
+3. Khi đồng bộ thất bại, thay đổi vẫn còn với trạng thái lỗi và có thể thử lại.
+
+---
+
+### User Story 5 - Liên hệ người bán (Priority: P1)
+
+**Why this priority**: Hai sinh viên cần trao đổi đúng món hàng.
+
+**Independent Test**: Dùng tin còn bán và ba tài khoản độc lập.
+
+**Acceptance Scenarios**:
+
+1. Khi người mua nhắn từ chi tiết tin, người bán nhận được nội dung kèm đúng tin và có thể trả lời. Mở lại vẫn thấy các tin nhắn theo thời gian.
+2. Người thứ ba bị từ chối đọc và gửi. Khi mất mạng, người gửi thấy thông báo chưa gửi và có thể thử lại.
+3. Sau khi hai bên thỏa thuận, tin vẫn đang bán cho đến khi chủ tin đổi trạng thái.
+   Khi chủ tin đánh dấu đã bán, tin biến mất khỏi danh sách đang bán sau khi tải lại.
+
+---
+
+### User Story 6 - Gợi ý danh mục từ ảnh (Priority: P2)
+
+**Why this priority**: Người bán cần giảm thao tác nhập liệu và giữ quyền quyết định.
+
+**Independent Test**: Mở biểu mẫu khi đã đăng nhập, tắt mạng và chọn ảnh mới chưa từng dùng.
+
+**Acceptance Scenarios**:
+
+1. Khi chọn ảnh, người bán nhận được gợi ý ngay trên máy, có thể xác nhận hoặc sửa. Khi có mạng và đăng tin, danh mục đã xác nhận được giữ nguyên.
+2. Nếu ảnh không phân loại được, người bán vẫn chọn thủ công. Thay ảnh không làm mất danh mục đã chọn.
+
+---
+
+### User Story 7 - Tiếp tục soạn tin ở nơi mất sóng (Priority: P2)
+
+Người bán có thể chụp ảnh và soạn tin trong tầng hầm rồi kiểm tra lại trước khi đăng.
+
+**Why this priority**: Bổ sung khả năng phục hồi biểu mẫu cho luồng đăng bán của Chuyên đề 3.
+
+**Independent Test**: Dùng một phiên đã đăng nhập, bật chế độ máy bay và chuẩn bị hai ảnh.
+
+**Acceptance Scenarios**:
+
+1. Sau khi nhập một phần thông tin và chọn hai ảnh, chờ báo đã lưu rồi đóng ứng dụng.
+   Khi mở lại ngoại tuyến, người bán thấy đúng các trường, thứ tự ảnh và danh mục đã chọn.
+2. Khi có mạng trở lại, tin vẫn ở dạng nháp. Chỉ khi người bán bấm đăng và nhận xác nhận
+   thì tin mới xuất hiện công khai và bản nháp tương ứng được xóa.
+3. Nếu người bán từ chối quyền chụp, họ vẫn chọn được ảnh có sẵn. Khi hủy chụp
+   hoặc chọn ảnh hỏng, các trường và ảnh hợp lệ trước đó vẫn còn.
+4. Khi đổi tài khoản, người dùng mới không thấy bản nháp cũ. Chủ cũ đăng nhập lại
+   có thể tiếp tục soạn hoặc xác nhận bỏ nháp. Nháp đã bỏ không xuất hiện khi mở lại.
+
+---
+
+### User Story 8 - Tránh liên hệ nhầm tin vừa ngừng bán (Priority: P1)
+
+Người mua đang xem một tin trong danh sách đã lọc cần biết nếu người bán đổi trạng thái.
+
+**Why this priority**: Tránh tạo liên hệ mới cho món đồ không còn bán.
+
+**Independent Test**: Dùng hai máy với hai tài khoản cùng mở một tin đang bán.
+
+**Acceptance Scenarios**:
+
+1. Người bán đánh dấu đã bán khi người mua vẫn mở chi tiết. Khi người mua bấm liên hệ,
+   ứng dụng báo đã bán, không tạo cuộc trò chuyện và cập nhật trạng thái hiển thị.
+2. Khi quay lại, từ khóa, bộ lọc và thứ tự sắp xếp vẫn giữ nguyên. Tin ngừng bán
+   không còn trong kết quả sau khi tải lại.
+3. Khi chủ tin gửi bản sửa giá từ màn hình cũ sau khi đã đánh dấu bán ở máy khác,
+   ứng dụng từ chối cập nhật và hiển thị trạng thái mới nhất.
+
+### User Story 9 - Báo cáo và kiểm duyệt (Priority: P3)
+
+Sinh viên cần báo cáo tin đáng ngờ. Quản trị viên cần đối chiếu minh chứng, xử lý
+đúng đối tượng và truy vết quyết định. Phạm vi gồm FE15, FE24–FE27.
+
+Kiểm thử độc lập với một quản trị viên, một sinh viên và hai tin P01, P14.
+
+1. Sinh viên gửi báo cáo P14 kèm lý do. Quản trị viên mở Báo cáo từ K02,
+   chọn báo cáo tại K06 và bắt đầu xem xét ở K07. Trạng thái phải đổi và
+   chi tiết phải mở P14, không mở P01. Hủy gửi không tạo báo cáo.
+2. Khi quản trị viên ẩn P14, tin biến mất khỏi danh sách công khai sau khi tải lại.
+   P01 giữ nguyên. K11 ghi đúng người thực hiện, hành động, mã tin và thời điểm.
+3. Sinh viên mở trực tiếp màn quản trị hoặc gửi yêu cầu kiểm duyệt phải bị từ chối.
+   Không hiển thị dữ liệu quản trị và không thay đổi dữ liệu đích.
+
+4. Khi hủy báo cáo, hệ thống không gửi dữ liệu. Mô tả tối đa 500 ký tự.
+   Nếu quản trị viên mở sai mã tin hoặc tin đã bị gỡ, phải báo tình trạng và chặn xử lý nhầm.
+
+### Edge Cases
+
+- Nếu người bán không đồng ý gửi ảnh để phân tích trực tuyến, chỉ xử lý trên thiết bị.
+  Nếu dịch vụ trực tuyến lỗi, giữ nguyên biểu mẫu và cho phép nhập thủ công.
+
+- Khi bộ nhớ đầy, phải báo chưa lưu, giữ nội dung đang soạn trên màn hình và cho thử lại.
+- Khi mất phản hồi sau khi gửi, hiển thị trạng thái chưa xác nhận. Thử lại không tạo
+  tin thứ hai hoặc áp dụng lại một lựa chọn yêu thích đã xử lý.
+- Khi từ chối quyền ảnh và camera, người bán vẫn lưu được nháp văn bản. Chưa cho đăng
+  đến khi có ảnh hợp lệ.
+
+- Tên chỉ có khoảng trắng, giá âm hoặc tệp không phải ảnh phải bị từ chối tại trường tương ứng. Giá 0 hợp lệ.
+- Khi chưa có dữ liệu lưu, màn hình ngoại tuyến giải thích cần kết nối lần đầu. Ảnh chưa lưu có vùng thay thế.
+- Tin đã bán chỉ cho xem trạng thái qua liên kết cũ. Tin tự ẩn, bị gỡ hoặc đã xóa báo không còn khả dụng.
+  Cả bốn trường hợp đều chặn liên hệ mới. Tin đã xóa phải biến mất khỏi danh sách lưu khi đồng bộ.
+- Nếu hai máy thay đổi cùng một mục, thay đổi được xác nhận sau cùng có hiệu lực.
+  Một lần gửi lại thao tác đã được xác nhận không được đảo ngược lựa chọn mới hơn.
+- Nếu phiên hết hạn khi đang đồng bộ, tạm dừng cho đến khi đúng tài khoản đăng nhập lại.
+
+## Requirements *(mandatory)*
+
+### 2.3. Functional Requirements
+
+- **FR-001** Phải cho đăng ký bằng email thông thường, đăng nhập, duy trì phiên hợp lệ, đăng xuất và sửa hồ sơ của chính mình. Khi chờ xác thực phải hiển thị tiến trình và chặn gửi lặp.
+- **FR-002** Tin phải có tên, mô tả, giá không âm tính bằng đồng, danh mục, tình trạng và 1–5 ảnh hợp lệ theo BR-02. Cho chọn nhiều ảnh, xem trước và bỏ ảnh trước khi đăng.
+- **FR-003** Trong vai trò người bán, chỉ chủ tin được sửa, ẩn, mở lại tin tự ẩn hoặc đã bán, đánh dấu đã bán hoặc xóa trong trang quản lý. Tin bị kiểm duyệt không được chủ tin tự mở lại. Khi chủ tin xác nhận đăng, công khai ngay sau khi lưu đủ ảnh và thông tin hợp lệ, không qua bước duyệt trước.
+- **FR-004** Trang chủ phải cho tìm tin đang bán theo tên, lọc kết hợp danh mục, khoảng giá và tình trạng, sắp theo giá tăng hoặc giảm hay mới nhất trước và tải thêm.
+- **FR-004a** Người mua có thể lọc theo trường do người bán khai trong hồ sơ, theo khu vực giao dịch của tin hoặc kết hợp cả hai. AI ưu tiên tin ở khu vực người mua chọn khi các tiêu chí khác tương đương. Không suy ra vị trí từ trường học.
+- **FR-005** Chi tiết phải hiển thị tên, ảnh, giá, mô tả, danh mục, tình trạng, trạng thái bán và tên công khai của người bán. Phân biệt đang tải, danh sách trống và lỗi mạng.
+- **FR-006** Phải cho thêm và bỏ yêu thích cả khi mất mạng, đọc lại thông tin đã xem và danh sách đã lưu sau khi đóng ứng dụng. Đánh dấu dữ liệu ngoại tuyến. Lưu tin đã xem 30 ngày từ lần xem cuối, cache ảnh tối đa 200 MB. Dọn ảnh ít dùng trước, bảo toàn yêu thích, nháp và hàng đợi.
+- **FR-007** Phải tự đồng bộ khi có mạng, hiển thị trạng thái từng thay đổi, thử lại lỗi tạm thời và cho thử lại thủ công. Áp dụng quy tắc xung đột, xóa và hết phiên ở trên.
+- **FR-008** Chỉ người mua và chủ tin được tham gia theo BR-07. Mỗi cặp người mua và người bán có tối đa một hội thoại cho từng tin. Mở lại cùng tin dùng lại hội thoại cũ. Không cho tự nhắn tin. Ẩn hội thoại chỉ tác động tới danh sách của người ẩn. Phải giữ lịch sử và phân biệt tin nhắn gửi lỗi với tin đã gửi.
+- **FR-008a** Trao đổi qua chat không tự giữ chỗ, tạo đơn hoặc chuyển tin sang đã bán.
+  Chủ tin có thể đánh dấu đã bán mà không cần xác nhận thanh toán trong ứng dụng.
+- **FR-009** Phải dùng AI trên thiết bị để gợi ý danh mục từ ảnh khi không có mạng. Phải cho phép chọn thủ công, xác nhận và sửa trước khi đăng.
+- **FR-009a** Khi có mạng, người bán có thể yêu cầu phân tích ảnh và gợi ý mô tả.
+  Phải thông báo và xin xác nhận trước khi gửi ảnh đã chọn. Không tự gửi bản nháp
+  hoặc ghi đè nội dung chưa được người bán duyệt.
+- **FR-009b** Cho phép tìm kiếm bằng câu tiếng Việt và hỏi đáp để so sánh sản phẩm.
+  Mỗi đề xuất phải mở được tin tương ứng và chỉ dựa vào dữ liệu công khai của tin
+  đang bán. Nếu thiếu thông số, phải nêu rõ thay vì suy đoán.
+- **FR-010** Phải có giao diện sáng và tối, điều hướng dưới tới trang chủ, yêu thích và hồ sơ. Các nút chính phải thao tác được khi mở bàn phím hoặc sau khi cuộn.
+- **FR-011** Đăng tin, sửa tin và gửi tin nhắn cần kết nối. Khi bị gián đoạn phải báo chưa hoàn tất, giữ nội dung trong màn hình và cho thử lại.
+- **FR-012** Phải tự lưu từng thay đổi của bản nháp trên máy, gồm trường chưa hoàn chỉnh và ảnh. Mỗi tài khoản có thể lưu nhiều nháp độc lập, mở lại và bỏ từng nháp có xác nhận. Hiển thị trạng thái lưu. Không tự đăng.
+- **FR-013** Phải cho chụp hoặc chọn ảnh, xem trước đúng chiều, thay hoặc loại ảnh trước khi xác nhận. Ảnh mờ có thể chụp lại. Ảnh không đọc được phải bị từ chối mà không mất dữ liệu khác. Người bán được chọn ảnh bìa, sắp xếp và xóa ảnh. Lưu thứ tự và ảnh bìa cùng bản nháp trên máy. Tự động nén trước khi tải lên. AI mặc định phân tích ảnh bìa. Phân tích trực tuyến vẫn cần xác nhận theo FR-009a.
+- **FR-014** Phải giữ từ khóa, bộ lọc và thứ tự khi quay về danh sách trong cùng phiên. Khi đổi tài khoản phải đặt lại các lựa chọn này. TK-02 cho phép lưu 20 từ khóa gần nhất cục bộ riêng theo tài khoản và xóa lịch sử của mình.
+- **FR-015** Phải kiểm tra trạng thái hiện tại trước khi tạo hội thoại hoặc lưu thay đổi tin. Nếu trạng thái đã thay đổi, phải ngăn thao tác không còn hợp lệ và cho xem tình trạng mới nhất.
+- **FR-016** Phải tiếp tục gửi các thay đổi yêu thích theo thứ tự khi mở lại ứng dụng có mạng. Khi chưa nhận xác nhận đăng tin, cho thử lại cùng lần đăng mà không tạo bản sao.
+- **FR-017** Chỉ quản trị viên được dùng K01–K08 và K11. Máy chủ phải kiểm tra
+  quyền khi đọc và ghi. K01 hiển thị số liệu tổng quan khớp danh sách tương ứng.
+- **FR-018** K02–K03 cho phép tra cứu, xem chi tiết, hạn chế và khôi phục đúng
+  tài khoản đã chọn. K04–K05 cho phép xem tin, cảnh báo người bán, ẩn hoặc gỡ tin.
+  DISABLED khóa đăng nhập, phiên cũ và mọi thao tác tài khoản, kể cả chat. Ẩn toàn bộ tin của người bán khỏi truy cập công khai mà không đổi trạng thái tin. Chỉ Admin được kích hoạt lại. Chỉ công khai tin ACTIVE khi chủ tin ACTIVE và vẫn áp dụng các hạn chế còn hiệu lực. Không kích hoạt lại PENDING_DELETE hoặc DELETED theo luồng này.
+  Quyền kiểm duyệt không bao gồm sửa giá hoặc đánh dấu đã bán thay chủ tin. DISABLED là trạng thái vô hiệu hóa riêng do Admin quyết định. Không cho dùng phiên thường hoặc đăng nhập khi bị vô hiệu hóa. Admin ghi lý do, thông báo quyết định và lưu K11 khi vô hiệu hóa hoặc kích hoạt lại. Kích hoạt lại không xóa hạn chế còn hiệu lực và không khôi phục tài khoản chờ xóa.
+- **FR-018a** Máy chủ áp dụng bảng 2.7 ngay khi quản trị viên xác nhận hạn chế hoặc khôi phục. Không chấp nhận hạn chế thiếu lý do. Chặn cả tin văn bản và ảnh trong hội thoại mới lẫn hội thoại có sẵn. Ghi cả hai thao tác vào K11 theo FR-021. Báo cáo chưa được xác minh không tự tạo hạn chế. Admin phải ghi loại vi phạm, mức độ, lý do và thời điểm kết thúc sau thời điểm bắt đầu. Hiển thị thời hạn cho người bị hạn chế. Hạn chế hết hiệu lực khi đến hạn hoặc khi Admin khôi phục sớm. Không khôi phục quyền của tài khoản đang chờ xóa hoặc đã xóa. Ghi căn cứ, thời hạn và việc khôi phục vào K11.
+- **FR-019** Người dùng đã đăng nhập chọn một lý do R01–R07, có thể thêm mô tả tối đa 500 ký tự và ảnh minh chứng. K06–K07 phải hiển thị đúng tin, minh chứng và người liên quan cho Admin. Áp dụng BR-08. Khi kết thúc, bắt buộc ghi lý do, thông báo kết quả cho người gửi và lưu quyết định tại K11. Không tiết lộ danh tính người gửi cho chủ tin.
+- **FR-020** K08 cho phép tạo và cập nhật danh mục. Danh mục mới có thể chọn
+  thủ công ngay. AI chỉ đề xuất danh mục đã có ánh xạ. Theo TK-01, tên danh mục không được trùng. Admin có thể vô hiệu hóa và kích hoạt lại. Danh mục bị tắt không được chọn cho tin mới, tin cũ giữ liên kết. Chỉ xóa danh mục chưa sử dụng và không có sản phẩm tham chiếu.
+- **FR-021** Mỗi thay đổi quản trị thành công phải có bản ghi tại K11 gồm người
+  thực hiện, thời điểm, hành động và đối tượng. Nhật ký chỉ cho phép đọc.
+- **FR-022** Khách được duyệt và xem tin công khai. Yêu cầu đăng nhập khi lưu yêu thích, đăng tin, gửi tin nhắn hoặc báo cáo.
+- **FR-023** Cho phép xác minh email, khôi phục và đổi mật khẩu. Liên kết hết hạn không được thay đổi tài khoản. Cho phép yêu cầu liên kết mới. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích.
+- **FR-024** Người dùng mở được hồ sơ công khai của người bán, trợ giúp và danh sách thông báo của mình. Bộ lọc chưa đọc phải loại thông báo đã đọc.
+- **FR-025** Hai bên được gửi từng ảnh JPEG, PNG hoặc WebP trong hội thoại của mình, tối đa 5 MB trước nén. Cho xem trước và nén trước khi tải. Hủy chọn ảnh không gửi tệp hoặc làm mất nội dung đang soạn.
+- **FR-025a** Khi hai bên trực tuyến, tin nhắn mới phải xuất hiện mà không cần tải lại. Hiển thị số tin chưa đọc và lọc thông báo đã đọc hoặc chưa đọc. Thông báo kiểm duyệt gửi cho chủ tin, kết quả báo cáo gửi cho người báo cáo. Trên di động, gửi thêm Expo Push khi được cấp quyền. PushDevice là bảng riêng. Một tài khoản có thể nhận push trên nhiều thiết bị. Khi đăng xuất chỉ hủy liên kết phiên tương ứng. Khi đổi tài khoản trên cùng thiết bị, không chuyển thông báo của phiên trước sang phiên mới.
+- **FR-026** Trước khi xác nhận xóa, hiển thị rõ thời hạn 30 ngày và cảnh báo bản nháp sẽ mất ngay. Mật khẩu sai hoặc hủy yêu cầu phải giữ nguyên dữ liệu. Khi xác nhận thành công, hiển thị hạn khôi phục, vô hiệu hóa các phiên và ẩn hồ sơ, tin đăng, ảnh công khai. Cho chủ tài khoản xác thực để khôi phục trước hạn.
+
+### 2.4. Non-Functional Requirements
+
+- **NFR-01 · Phân quyền** — Không cho phép truy cập chéo tài khoản, kể cả qua đường dẫn trực tiếp. Đo bằng SC-002 và SC-012.
+- **NFR-02 · Độ bền dữ liệu** — Bảo toàn nháp và đồng bộ đúng thứ tự qua các lần khởi động lại. Đo bằng SC-004, SC-007 và SC-009.
+- **NFR-03 · Hiệu năng** — Đo tốc độ nhận diện và cuộn danh sách trên thiết bị thật theo SC-005 và SC-006.
+- **NFR-04 · Quyền riêng tư** — Chỉ gửi ảnh người bán đồng ý cho phân tích trực tuyến. Đo bằng SC-011.
+- **NFR-05 · Khả năng kiểm toán** — Mỗi thay đổi quản trị phải truy lại được người thực hiện và đối tượng theo SC-013.
+- **NFR-06 · Phạm vi nền tảng** — Cả ba nền tảng hỗ trợ mua bán, chat realtime, Gemini và quản trị. Android và iOS hỗ trợ lưu ngoại tuyến, đồng bộ và phân loại ảnh trên thiết bị. Web hỗ trợ ngoại tuyến tùy khả năng, không bắt buộc ML Kit.
+
+### 2.5. Business Rules
+
+- **BR-01** Một sinh viên có thể mua và bán. Khách chỉ xem thông tin công khai.
+- **BR-02** Tin công khai cần tên, giá từ 0 đồng và 1–5 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB trước khi nén, cùng các trường FR-002.
+  ProductCondition dùng chung cho D07 và B06. NEW = Mới, LIKE_NEW = Như mới, GOOD = Còn tốt, FAIR = Đã qua sử dụng, POOR = Cần sửa chữa. Kiểm tra lại nhãn trực tiếp trên Figma trước khi bàn giao.
+- **BR-03** Chat không giữ chỗ. Hai bên tự giao nhận và thanh toán. Chỉ chủ tin đánh dấu đã bán.
+- **BR-04** Quyền ẩn hoặc gỡ tin của quản trị viên độc lập với quyền sửa tin của chủ sở hữu. Chủ tin không được tự hủy quyết định kiểm duyệt.
+- **BR-05** Mỗi cặp tài khoản và sản phẩm có tối đa một mục yêu thích. Không tự đăng nháp khi có mạng.
+- **BR-06** AI chỉ gợi ý. Người bán quyết định nội dung đăng. Tư vấn chỉ dựa trên tin đang bán.
+
+#### Vòng đời tin đăng
+
+Tin hợp lệ được công khai ngay khi người bán xác nhận đăng thành công. Admin hậu kiểm khi phát hiện vi phạm hoặc nhận báo cáo. Không cần Admin hay AI duyệt trước. Bảng mô tả trạng thái tin đăng, tách biệt với tình trạng vật lý của món đồ.
+
+| Trạng thái | Ý nghĩa | Ai có thể khôi phục hoặc mở bán lại? |
+|---|---|---|
+| DRAFT | Bản nháp | Chủ tin mở lại để soạn và chủ động gửi đăng. |
+| ACTIVE | Đang bán | Tin đang công khai, không cần khôi phục. |
+| SOLD | Đã bán | Chủ tin có thể chủ động mở bán lại. |
+| HIDDEN | Chủ tin tự ẩn | Chủ tin có thể hiện lại. |
+| REMOVED | Admin gỡ do vi phạm | Chỉ Admin có thể khôi phục. |
+| DELETED | Chủ tin xóa | Chủ tin không được khôi phục. |
+
+Chỉ ACTIVE xuất hiện trong kết quả tìm kiếm và tư vấn. HIDDEN dành cho chủ tin tự ẩn. Khi Admin ẩn hoặc gỡ tin vi phạm, trạng thái là REMOVED. Admin phải ghi lý do, hệ thống thông báo cho người bán và chỉ Admin được khôi phục. DELETED là xóa mềm để giữ lịch sử chat và báo cáo. Chủ tin không thể khôi phục tin đã xóa.
+
+#### BR-07 · Quyền chat theo trạng thái tin
+
+Chỉ hai bên được đọc lịch sử của mình. Restricted chỉ được đọc, không được tạo hội thoại hoặc gửi văn bản, ảnh dù trạng thái tin cho phép. Bản nháp chưa công khai nên không có hội thoại.
+
+| Trạng thái | Tạo mới | Gửi trong chat cũ | Đọc lịch sử |
+|---|---|---|---|
+| ACTIVE | Có | Có | Có |
+| SOLD | Không | Có | Có |
+| HIDDEN | Không | Có | Có |
+| REMOVED | Không | Không | Có |
+| DELETED | Không | Không | Có |
+
+#### BR-08 · Báo cáo vi phạm
+
+PENDING (chờ xử lý) → IN_REVIEW (đang xem xét) → RESOLVED (đã xử lý) hoặc REJECTED (bác bỏ). Không cho báo cáo tin của chính mình. Mỗi người chỉ có một báo cáo đang chờ hoặc đang xem xét trên cùng một tin. Người khác vẫn được báo cáo độc lập.
+
+- R01 — Lừa đảo hoặc gian lận
+- R02 — Sản phẩm bị cấm
+- R03 — Thông tin sai sự thật
+- R04 — Hình ảnh không phù hợp
+- R05 — Spam hoặc đăng trùng
+- R06 — Giá không chính xác
+- R07 — Lý do khác
+
+#### BR-09 · Xóa và khôi phục tài khoản
+
+Tính 30 ngày từ khi máy chủ xác nhận yêu cầu. Trong thời gian PENDING_DELETE, chỉ cho phép xác thực để khôi phục tài khoản. Khôi phục trước hạn phải hủy lịch xóa, giữ các hạn chế còn hiệu lực và không tự mở bán tin đã bán, ẩn hoặc bị gỡ. Từ thời điểm hết hạn, chuyển sang DELETED và không cho khôi phục. Trạng thái tài khoản độc lập với trạng thái tin đăng.
+
+| Dữ liệu | Khi xác nhận xóa | Khi hết 30 ngày nếu chưa khôi phục |
+|---|---|---|
+| Tài khoản | Vô hiệu hóa | Xóa tài khoản |
+| Hồ sơ cá nhân | Ẩn | Xóa |
+| Tin đăng | Ngừng hiển thị | Xóa hoặc ẩn danh |
+| Ảnh sản phẩm | Ngừng công khai | Xóa |
+| Yêu thích | Giữ để khôi phục | Xóa |
+| Bản nháp | Xóa trên thiết bị | Không khôi phục |
+| Tin nhắn | Giữ lịch sử | Ẩn danh người gửi đã xóa tài khoản |
+| Báo cáo vi phạm | Giữ để xử lý | Ẩn danh khi phù hợp |
+| Nhật ký quản trị | Giữ | Giữ theo chính sách lưu trữ |
+
+### Key Entities
+
+- **Quản trị viên** là tài khoản có quyền kiểm duyệt, tách khỏi vai trò mua bán.
+- **Báo cáo** liên kết người gửi, tin bị báo cáo, lý do, minh chứng, trạng thái và kết quả.
+- **Danh mục** có mã, tên và ánh xạ nhãn nhận diện nếu có.
+- **Nhật ký quản trị** lưu lịch sử thao tác theo tài khoản và đối tượng bị tác động.
+
+- **Bản nháp** thuộc một tài khoản trên một thiết bị, gồm các trường đang nhập, ảnh theo thứ tự, thời điểm lưu gần nhất và trạng thái lưu. Chỉ chủ nháp xem được.
+
+- **Sinh viên** có hồ sơ, trường tự khai và tên công khai, có thể vừa mua vừa bán.
+- **Tin đăng** thuộc một người bán, có khu vực giao dịch, các ảnh và một danh mục. Tình trạng món đồ khác với trạng thái bán của tin.
+- **Tin đã xem** lưu thông tin lần xem gần nhất theo tài khoản và thời điểm lưu.
+- **Yêu thích** biểu thị lựa chọn của một tài khoản cho một tin, kèm trạng thái đồng bộ và thay đổi đang chờ.
+- **Hội thoại** là duy nhất theo tin, người mua và người bán. Trạng thái ẩn được lưu riêng theo từng bên. Mỗi tin nhắn có người gửi, nội dung, thời điểm và trạng thái gửi.
+
+## Success Criteria *(mandatory)*
+
+### 2.6. Acceptance Criteria
+
+- **SC-001** Trong 5 lượt với hai tài khoản, cả 5 hoàn thành đăng nhập → đăng tin → tìm → xem chi tiết → lưu yêu thích → trao đổi hai chiều. Không có tin đăng trùng khi thử lại.
+- **SC-002** Không lần nào trong các phép thử sửa hồ sơ, sửa hoặc xóa tin, xem yêu thích và đọc hoặc gửi tin nhắn của người khác thành công khi thiếu quyền.
+- **SC-003** Với 30 tin đã biết trước kết quả, mỗi tổ hợp lọc thử nghiệm trả đủ và đúng tin theo thứ tự chọn, không trùng khi tải thêm.
+- **SC-004** Sau 3 chu kỳ mất mạng, đóng và mở lại rồi kết nối, cả 10 tin đã xem còn đọc được trước khi đồng bộ. Hai máy thống nhất danh sách yêu thích trong 60 giây sau khi mạng ổn định, không khôi phục tin đã xóa.
+- **SC-005** Trên mỗi máy thử, dùng 30 ảnh mới có nhãn đối chiếu thuộc ít nhất 3 danh mục khi tắt mạng. Ít nhất 24 ảnh được gợi ý đúng và 27 ảnh nhận kết quả trong 3 giây. Mọi lựa chọn sửa tay được giữ khi đăng.
+- **SC-006** Trên Android và trên iOS khi đủ điều kiện kiểm thử, hoàn thành chín hành trình ở cả hai chế độ màu mà không có nút chính bị che không thể chạm. Khi cuộn danh sách 100 tin có ảnh trong 30 giây trên máy 60 Hz, đạt trung bình ít nhất 58 khung hình/giây, hướng tới 60.
+
+- **SC-007** Trong 5 lần đóng và mở lại sau khi có báo đã lưu, khôi phục đủ mọi trường và ảnh, không có tin tự đăng. Thử cả từ chối camera, ảnh hỏng, bộ nhớ đầy và đổi tài khoản. Không lần nào báo lưu thành công khi ghi thất bại. Lưu hai nháp, sửa một, xóa một rồi mở lại. Nháp còn lại phải giữ đúng trường, bìa và thứ tự ảnh.
+- **SC-008** Với mỗi trạng thái đã bán, tự ẩn, bị gỡ và đã xóa, thử tạo liên hệ từ màn hình cũ 3 lần. Không có hội thoại mới. Cả 12 lần quay lại đều giữ đúng bộ lọc. Bản sửa cũ không làm tin xuất hiện lại.
+- **SC-009** Mô phỏng mất phản hồi sau khi ghi thành công, sau đó thử lại 3 lần. Chỉ có một tin công khai. Với chuỗi thêm → bỏ → thêm yêu thích, thiết bị thứ hai thấy đúng một mục sau khi đồng bộ.
+
+- **SC-010** Với bộ tin gồm laptop đang bán giá 6 và 7 triệu, laptop đã bán giá 5 triệu
+  và điện thoại giá 4 triệu, cả tìm kiếm lẫn tư vấn “laptop dưới 7 triệu” chỉ được
+  đề xuất laptop 6 triệu. Khi ẩn tin này, cả hai phải báo không có kết quả phù hợp.
+- **SC-011** Kiểm tra ba trường hợp từ chối gửi ảnh, đồng ý và dịch vụ lỗi.
+  Không gửi ảnh khi từ chối. Khi thành công chỉ áp dụng phần đã duyệt. Khi lỗi không mất dữ liệu.
+
+- **SC-012** Kiểm tra cả 9 màn quản trị bằng hai vai trò. Quản trị viên mở được
+  cả 9 màn, sinh viên không đọc được dữ liệu quản trị hoặc thay đổi dữ liệu qua các thao tác đó.
+- **SC-013** Chạy luồng báo cáo P14, hạn chế và khôi phục tài khoản, tạo và sửa
+  danh mục. Tất cả thay đổi thành công đều truy được ở K11, không tác động nhầm
+  bản ghi. Sau khi tải lại, số liệu K01 khớp danh sách cùng phạm vi. Tại K08, tắt danh mục rồi kiểm tra tin cũ giữ liên kết, tin mới không thể chọn. Bật lại để chọn được. Chặn xóa danh mục đang dùng và thử xóa một danh mục chưa dùng. Kiểm tra K11 cho từng thay đổi thành công.
+
+- **SC-014** Kiểm tra khách xem tin và bốn thao tác cần đăng nhập ở FR-022. Cả bốn đều phải yêu cầu đăng nhập trước khi ghi dữ liệu.
+- **SC-015** Thử xác minh email, khôi phục và đổi mật khẩu. Liên kết hết hạn không làm thay đổi tài khoản. Sau khi đổi thành công, mật khẩu cũ không đăng nhập được. Thử trước và đúng hạn 24 giờ, 15 phút theo mục đích. Chặn dùng lại hoặc dùng sai mục đích. Gửi lại không làm mất hiệu lực yêu cầu thuộc mục đích khác.
+- **SC-016** Mở đúng hồ sơ người bán và trợ giúp. Với một thông báo đã đọc và một chưa đọc, bộ lọc chỉ hiện mục chưa đọc. Gửi một ảnh rồi hủy chọn ảnh thứ hai, hội thoại chỉ có một ảnh mới. Thử đúng 5 MB, vượt 5 MB và sai định dạng trước nén.
+- **SC-016a** Mở hai tài khoản trên hai thiết bị. Gửi một tin và một ảnh khi bên nhận đang xem danh sách hội thoại. Số chưa đọc tăng hai mà không cần tải lại, sau khi mở hội thoại thì trở về mức cũ. Kiểm tra thông báo tin nhắn, kiểm duyệt và kết quả báo cáo xuất hiện đúng tài khoản, đúng bộ lọc. Đóng ứng dụng trên máy đã cấp quyền, nhận push và mở đúng mục. Khi từ chối, chỉ nhận trong ứng dụng. Đăng xuất rồi đổi tài khoản, không nhận push của phiên cũ. Thiết bị thứ hai vẫn nhận nếu phiên của nó còn hiệu lực và đã cấp quyền.
+
+- **SC-017** Dùng tài khoản U đang đăng nhập và một tài khoản đối chứng. Thử hạn chế U khi chưa nhập lý do, yêu cầu phải bị từ chối. Khi có lý do, U vẫn đăng nhập, xem, tìm kiếm, lưu yêu thích, đọc lịch sử chat của mình và báo cáo được. Thử đăng bán, gửi văn bản và gửi ảnh từ màn hình đang mở và sau khi đăng nhập lại. Mọi lần đều phải bị chặn. Sau khi Admin khôi phục, cả ba thao tác hợp lệ phải thành công. Kiểm tra K11 có đủ hai bản ghi, đúng U và lý do hạn chế. Quyền của tài khoản đối chứng giữ nguyên. Thử hai vi phạm khác mức độ với hai hạn kết thúc do Admin chọn. Từ chối khi thiếu căn cứ hoặc hạn kết thúc không hợp lệ. Kiểm tra ngay trước hạn, đúng hạn và khi Admin khôi phục sớm. Thử DISABLED riêng, phiên cũ và đăng nhập đều bị chặn. Kích hoạt lại giữ hạn chế còn hiệu lực và kiểm tra K11. Xác nhận hệ thống dùng thời hạn đã chọn, không áp một mốc chung. Tài khoản chờ xóa vẫn bị chặn sau khi hết hạn hạn chế.
+  Dùng tài khoản đối chứng kiểm tra danh sách, tìm kiếm, hồ sơ và liên kết trực tiếp trước và sau khi vô hiệu hóa. Thử gửi chat với phiên cũ. Khi kích hoạt lại, kiểm tra chỉ tin ACTIVE hiện lại, SOLD, HIDDEN, REMOVED và DELETED giữ nguyên. Kiểm tra hạn chế còn hạn và nhật ký K11.
+- **SC-018** Cho đăng với 1 hoặc 5 ảnh hợp lệ, gồm ảnh đúng 5 MB. Chặn đăng khi không có ảnh. Từ chối ảnh thứ 6, ảnh vượt 5 MB và tệp sai định dạng mà vẫn giữ ảnh hợp lệ. Đổi bìa, sắp xếp, xóa một ảnh khác rồi mở lại nháp ngoại tuyến. Kiểm tra thứ tự và bìa được giữ, AI dùng đúng bìa và ảnh được nén trước khi tải lên.
+- **SC-019** Cài APK đã ký trên Android và kiểm tra đủ chín hành trình. Trên website đã triển khai, thử đăng và tìm tin, chat hai chiều, tư vấn AI và xử lý báo cáo. Khi có thiết bị và môi trường iOS, kiểm tra cùng bộ ca như Android. Ghi riêng từng nền tảng, phiên bản và kết quả. Ca chưa chạy ghi “Chưa kiểm thử”.
+- **SC-020** Chuẩn bị ba tin đang bán có cùng giá và loại sản phẩm. Tin A và B của người bán thuộc VKU, tin C thuộc trường khác. A và C giao dịch tại khu vực X, B tại Y. Lọc VKU trả A và B, lọc X trả A và C, kết hợp cả hai chỉ trả A. Khi người mua ưu tiên X, AI xếp A và C trước B. Thử khi không cấp quyền vị trí. Nhập 21 từ khóa khác nhau, chỉ giữ 20 từ khóa mới nhất. Tìm bằng hai tài khoản trên cùng máy. Mỗi tài khoản chỉ thấy lịch sử của mình sau khi mở lại. Xóa lịch sử của A không làm mất lịch sử của B.
+- **SC-021** Đăng tin hợp lệ và kiểm tra ngay bằng tài khoản thứ hai khi chưa có thao tác kiểm duyệt. Tin phải ở ACTIVE. Thử chuyển sang SOLD rồi chủ động mở bán lại. Khi Admin gỡ tin, phải có lý do và thông báo cho chủ tin. Chủ tin không thể mở lại REMOVED. Sau khi Admin khôi phục và chủ tin xóa mềm, tin không còn công khai, lịch sử chat và báo cáo vẫn còn.
+- **SC-022** Hai người liên hệ hai lần về tin A và một lần về tin B của cùng người bán. Phải có đúng hai hội thoại, không lẫn tin nhắn. Thử tự nhắn phải bị chặn. Ẩn hội thoại ở một bên, bên kia vẫn thấy toàn bộ lịch sử. Với từng trạng thái ở BR-07, thử tạo mới bằng người mua khác, gửi chữ và ảnh trong hội thoại cũ, rồi đọc lịch sử. Đối chiếu bảng và lặp lại với tài khoản Restricted.
+- **SC-023** Dùng chủ tin, hai người báo cáo và Admin. Chặn chủ tin tự báo cáo và chặn cùng người gửi lại ở cả PENDING lẫn IN_REVIEW. Chấp nhận báo cáo độc lập từ người thứ hai. Thử một báo cáo có ảnh, một không ảnh. Kiểm tra cả RESOLVED và REJECTED đều bị chặn khi thiếu lý do. Khi hoàn tất, mỗi người gửi nhận đúng kết quả của mình, K11 ghi đúng quyết định và chủ tin không thấy danh tính người báo cáo.
+- **SC-024** Dùng hai tài khoản thử và thời gian mô phỏng. Kiểm tra hủy hoặc nhập sai mật khẩu không làm mất dữ liệu. Sau khi xác nhận, kiểm tra phiên cũ bị chặn, hồ sơ và tin ngừng công khai. Khôi phục tài khoản thứ nhất ngay trước hạn và kiểm tra sau hạn vẫn hoạt động, giữ quyền cũ và yêu thích nhưng không phục hồi nháp. Với tài khoản thứ hai, từ đúng hạn 30 ngày phải từ chối khôi phục. Đối chiếu từng nhóm dữ liệu theo BR-09.
+
+### 2.7. Actors & Permissions
+
+FR-018 • DISABLED khóa đăng nhập, phiên cũ và mọi thao tác tài khoản, kể cả chat. Ẩn toàn bộ tin của người bán khỏi truy cập công khai mà không đổi trạng thái tin. Chỉ Admin được kích hoạt lại. Chỉ công khai tin ACTIVE khi chủ tin ACTIVE và vẫn áp dụng các hạn chế còn hiệu lực. Không kích hoạt lại PENDING_DELETE hoặc DELETED theo luồng này.
+
+Guest là khách chưa đăng nhập. User là người dùng đã đăng nhập. Restricted là trạng thái hạn chế của User. DISABLED chặn đăng nhập và sử dụng phiên thường cho đến khi Admin kích hoạt lại. Admin là quản trị viên. Khi tài khoản chờ xóa, quyền sử dụng tài khoản tạm dừng theo BR-09. Không áp dụng quyền User, Restricted hoặc Admin trong thời gian này. Với Restricted, Admin chọn thời hạn theo loại và mức độ vi phạm đã xác định. Xem FR-018a và SC-017.
+
+| Chức năng | Guest | User | Restricted | Admin | DISABLED |
+|---|---|---|---|---|---|
+| Xem sản phẩm | Có | Có | Có | Có | Không |
+| Tìm kiếm | Có | Có | Có | Có | Không |
+| Yêu thích | Không | Có | Có | Có | Không |
+| Đăng bán | Không | Có | Không | Theo vai trò | Không |
+| Gửi tin nhắn mới | Không | Có | Không | Theo vai trò | Không |
+| Xem lịch sử chat cá nhân | Không | Có | Có | Theo vai trò | Không |
+| Báo cáo vi phạm | Không | Có | Có | Có | Không |
+| Quản lý người dùng | Không | Không | Không | Có | Không |
+| Kiểm duyệt sản phẩm | Không | Không | Không | Có | Không |
+| Nhật ký quản trị | Không | Không | Không | Có | Không |
+
+“Theo vai trò” nghĩa là quản trị viên chỉ thực hiện thao tác cá nhân khi có quyền người dùng tương ứng. Quyền quản trị không cho phép đọc hội thoại riêng của người khác.
+
+## Assumptions
+
+- FR-022 đến FR-025 và SC-014 đến SC-016 thuộc phạm vi đã duyệt.
+
+- Nguồn chính là Chuyên đề 3. Các yêu cầu FR-012–016 là đề xuất vận dụng kiến thức
+  từ ba mini-project. P1, P2 và P3 biểu thị thứ tự ưu tiên trong dự thảo này.
+- Khảo sát hiện trường đóng góp cách lưu nháp và gửi lại (US4, US7). Đặt phòng
+  đóng góp cách giữ bộ lọc và tránh xung đột (US3, US8). Quét hóa đơn đóng góp
+  cách chụp, kiểm tra ảnh và sửa kết quả AI (US6, US7).
+- Lưu nháp chỉ áp dụng trên thiết bị đang dùng. Tự đồng bộ yêu thích khi ứng dụng
+  hoạt động hoặc mở lại. Không giả định tiến trình vẫn chạy sau khi người dùng đóng hẳn.
+- Phạm vi không bao gồm đặt phòng, mã QR, định vị, đọc hóa đơn hoặc biểu đồ chi tiêu.
+
+- Hai bên tự giao nhận và thanh toán trực tiếp. Ứng dụng không cung cấp giỏ hàng, giữ chỗ, đặt hàng, thanh toán trực tuyến hoặc vận chuyển. H04 — Lấy Specification làm chuẩn khi sinh mã mới. Hai bên thỏa thuận qua chat, giao nhận và thanh toán trực tiếp. Không đưa Orders, Offers có quy trình trả giá riêng hoặc Reviews vào phạm vi v1. Không xóa dữ liệu hay mã cũ.
+- P3 là thứ tự triển khai. Quản trị bắt buộc trong bản giao. Xác minh tư cách sinh viên ngoài phạm vi đợt này.
+- Cần tài khoản thử, danh mục thống nhất, ảnh có quyền sử dụng, thiết bị thật và kết nối để xác nhận giao dịch trực tuyến. Ngoại tuyến không cam kết tải ảnh mới.
+- Áp dụng thứ tự xác nhận và các ngưỡng SC-001–024 và SC-016a đã duyệt. Cần đo thực tế trước khi kết luận đạt.

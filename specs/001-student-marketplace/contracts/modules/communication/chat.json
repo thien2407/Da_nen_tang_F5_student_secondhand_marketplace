@@ -1,0 +1,318 @@
+{
+  "/conversations": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Danh sách hội thoại",
+      "tags": [
+        "Chat"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_conversations",
+      "x-task-ids": [
+        "T042.02"
+      ]
+    },
+    "post": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Tạo hoặc mở lại theo tin",
+      "tags": [
+        "Chat"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "post_conversations",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "listingId"
+              ],
+              "properties": {
+                "listingId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "Lấy người bán từ tin và người mua từ phiên. Trả data.conversationId. Theo BR-07, không tạo mới khi tin không còn ACTIVE.",
+      "x-task-ids": [
+        "T042.01"
+      ]
+    }
+  },
+  "/conversations/{id}/messages": {
+    "get": {
+      "summary": "Lịch sử tin nhắn",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "conversationId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Chat"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "get_conversations_id_messages",
+      "x-task-ids": [
+        "T042.03"
+      ]
+    },
+    "post": {
+      "summary": "Gửi tin nhắn",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "conversationId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "clientMessageId"
+              ],
+              "properties": {
+                "clientMessageId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "assetId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "text"
+                  ]
+                },
+                {
+                  "required": [
+                    "assetId"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "tags": [
+        "Chat"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "post_conversations_id_messages",
+      "x-task-ids": [
+        "T042.05",
+        "T042.06"
+      ]
+    }
+  },
+  "/conversations/{id}/read": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "conversationId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Đánh dấu đã đọc",
+      "tags": [
+        "Chat"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_conversations_id_read",
+      "x-task-ids": [
+        "T042.10"
+      ]
+    }
+  },
+  "/conversations/{id}/hide": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "conversationId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Ẩn một phía",
+      "tags": [
+        "Chat"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_conversations_id_hide",
+      "x-task-ids": [
+        "T042.12"
+      ]
+    }
+  }
+}

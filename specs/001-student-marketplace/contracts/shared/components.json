@@ -1,0 +1,160 @@
+{
+  "securitySchemes": {
+    "jwt": {
+      "type": "http",
+      "scheme": "bearer",
+      "bearerFormat": "JWT"
+    }
+  },
+  "schemas": {
+    "Success": {
+      "type": "object",
+      "required": [
+        "data",
+        "requestId"
+      ],
+      "properties": {
+        "data": {},
+        "requestId": {
+          "type": "string"
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "nextCursor": {
+              "type": "string",
+              "nullable": true
+            }
+          }
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message",
+        "requestId"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "object"
+        }
+      }
+    },
+    "UserRole": {
+      "type": "string",
+      "enum": [
+        "USER",
+        "ADMIN"
+      ]
+    },
+    "AccountStatus": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "DISABLED",
+        "PENDING_DELETE",
+        "DELETED"
+      ]
+    },
+    "ListingStatus": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "SOLD",
+        "HIDDEN",
+        "REMOVED",
+        "DELETED"
+      ]
+    },
+    "ProductCondition": {
+      "type": "string",
+      "enum": [
+        "NEW",
+        "LIKE_NEW",
+        "GOOD",
+        "FAIR",
+        "POOR"
+      ]
+    },
+    "ReportStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "IN_REVIEW",
+        "RESOLVED",
+        "REJECTED"
+      ]
+    },
+    "ReportReason": {
+      "type": "string",
+      "enum": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ]
+    },
+    "CategoryStatus": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "INACTIVE"
+      ]
+    },
+    "MessageType": {
+      "type": "string",
+      "enum": [
+        "TEXT",
+        "IMAGE"
+      ]
+    },
+    "MediaPurpose": {
+      "type": "string",
+      "enum": [
+        "AVATAR",
+        "LISTING",
+        "CHAT",
+        "REPORT_EVIDENCE"
+      ]
+    },
+    "VerificationPurpose": {
+      "type": "string",
+      "enum": [
+        "EMAIL_VERIFICATION",
+        "PASSWORD_RESET"
+      ]
+    },
+    "DevicePlatform": {
+      "type": "string",
+      "enum": [
+        "ANDROID",
+        "IOS"
+      ]
+    },
+    "SyncStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_SYNC",
+        "SYNCING",
+        "SYNCED",
+        "RETRY_PENDING",
+        "CONFLICT",
+        "FAILED"
+      ]
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "/media/images": {
+    "post": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Tải ảnh lên",
+      "tags": [
+        "Media"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "post_media_images",
+      "x-task-ids": [
+        "T013.09",
+        "T025.11"
+      ]
+    }
+  },
+  "/media/images/{id}": {
+    "delete": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Xóa ảnh được phép",
+      "tags": [
+        "Media"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "delete_media_images_id",
+      "x-task-ids": [
+        "T013.09"
+      ]
+    },
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Đọc ảnh theo quyền",
+      "tags": [
+        "Media"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_media_images_id",
+      "security": [
+        {},
+        {
+          "jwt": []
+        }
+      ],
+      "description": "Chỉ ảnh công khai được xem khi chưa đăng nhập. Kiểm tra quyền tương ứng với ảnh riêng.",
+      "x-task-ids": [
+        "T013.09"
+      ]
+    }
+  }
+}
