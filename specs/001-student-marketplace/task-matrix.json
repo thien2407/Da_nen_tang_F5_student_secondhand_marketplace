@@ -2983,12 +2983,12 @@
         "docs/migration.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối Supabase PostgreSQL — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T011.01] Kết nối Supabase PostgreSQL",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "PostgreSQL local db:check passed. Supabase pending DATABASE_URL.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
