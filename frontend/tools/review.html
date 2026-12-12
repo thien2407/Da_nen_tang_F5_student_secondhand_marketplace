@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#1e293b;font:14px system-ui}header{position:sticky;top:0;z-index:2;background:white;border-bottom:1px solid #d5dee7;padding:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 button,select,a{padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;color:inherit;background:white;cursor:pointer;max-width:100%;text-decoration:none;font:inherit}button:hover{background:#dcfce7}
 main{display:flex;gap:20px;width:max-content;margin:16px auto}section{width:390px;position:relative}h2{font-size:15px;text-align:center}iframe,.canvas{display:flex;width:390px;height:844px;border:none;background:white;justify-content:center;align-items:center}
-img{display:block;max-width:100%;max-height:100%}main.overlay section:first-child{position:absolute;z-index:1;pointer-events:none}main.overlay h2{visibility:hidden}main.overlay section:last-child h2{visibility:visible}main.overlay .canvas{opacity:var(--mix,.5)}output{font-variant-numeric:tabular-nums}
+.canvas{position:relative}.canvas img{position:absolute;display:block}main.overlay section:first-child{position:absolute;z-index:1;pointer-events:none}main.overlay h2{visibility:hidden}main.overlay section:last-child h2{visibility:visible}main.overlay .canvas{opacity:var(--mix,.5)}output{font-variant-numeric:tabular-nums}
 </style>
 <header><b>Chợ Sinh Viên</b><button id="prev">←</button><select id="pick" aria-label="Màn hình"></select><button id="next">→</button><output></output>
 <label><input type="checkbox" id="over">Chồng ảnh</label><input id="mix" type="range" aria-label="Độ mờ" disabled>
@@ -17,7 +17,9 @@ for(const id of ids)pick.add(new Option(frames[id].name,id))
 function show(){
  const id=pick.value
  $('output').value=(pick.selectedIndex+1)+' / '+ids.length
- $('img').src=id+'.png'
+ const image=$('img'), {x,y,width,height}=frames[id]
+ Object.assign(image.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'})
+ image.src=id+'.png'
  $('iframe').src='../?screen='+id+'&review=1'
  $('#source').href='https://www.figma.com/design/3B2rAfrRxgiydTzeYTVBwl/?node-id=226-'+id
  history.replaceState(null,'','#'+id)

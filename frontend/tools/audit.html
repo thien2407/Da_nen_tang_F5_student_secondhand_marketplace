@@ -94,11 +94,8 @@
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, 390, 844);
-    ctx.drawImage(
-      ref,
-      Math.round((390 - ref.width) / 2),
-      Math.round((844 - ref.height) / 2),
-    );
+    const { x, y, width, height } = frames[id];
+    ctx.drawImage(ref, x, y, width, height);
     const pixels = ctx.getImageData(0, 0, 390, 844).data;
     const issues = [],
       blank = [];

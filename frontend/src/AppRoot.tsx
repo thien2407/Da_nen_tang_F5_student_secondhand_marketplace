@@ -47,6 +47,12 @@ const styles = StyleSheet.create({
   },
   preview: { maxHeight: 844, overflow: "hidden" },
   dark: { backgroundColor: colors.ink },
+  filterReferenceBackdrop: { backgroundColor: "#000" },
+  filterReferenceIndicator: {
+    position: "absolute",
+    alignSelf: "center",
+    backgroundColor: colors.ink,
+  },
   backdrop: {
     ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.24)",
@@ -225,6 +231,7 @@ function Prototype({
             const [w, h, r] = panels[current];
             const y = (offsets as Record<number, number>)[current];
             const toast = h <= 80;
+            const filterReference = isolate && current === 1860;
             const hasCancel = [5477, 5483, 5496, 5502].includes(current);
             return (
               <View
@@ -232,6 +239,7 @@ function Prototype({
                 accessibilityViewIsModal
                 style={[
                   styles.backdrop,
+                  filterReference && styles.filterReferenceBackdrop,
                   !isolate && w === 390 && styles.sheet,
                   isolate &&
                     y !== undefined && {
@@ -271,6 +279,21 @@ function Prototype({
                     go={go}
                     teamReview={teamReview}
                   />
+                  {filterReference && (
+                    <View
+                      aria-hidden
+                      pointerEvents="none"
+                      style={[
+                        styles.filterReferenceIndicator,
+                        {
+                          bottom: 30 * scale,
+                          width: 134 * scale,
+                          height: 4 * scale,
+                          borderRadius: 2 * scale,
+                        },
+                      ]}
+                    />
+                  )}
                 </View>
               </View>
             );
