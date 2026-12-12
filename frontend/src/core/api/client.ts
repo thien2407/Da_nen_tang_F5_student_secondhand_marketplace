@@ -1,0 +1,28 @@
+import axios from "axios";
+
+export function createApiClient(origin: string) {
+  const url = new URL(origin);
+  if (!["https:", "http:"].includes(url.protocol) || url.pathname !== "/" ||
+      url.username || url.password || url.search || url.hash) {
+    throw new Error("Expected an HTTP origin without path");
+  }
+  const api = axios.create({
+    baseURL: url.origin + "/api/v1",
+    timeout: 15000,
+    allowAbsoluteUrls: false,
+    headers: { Accept: "application/json" },
+  });
+
+  api.interceptors.response.use(undefined, (err: unknown) => {
+    if (!axios.isAxiosError(err) || axios.isCancel(err)) throw err;
+    const data = err.response?.data;
+    const fallback = err.response ? "HTTP_ERROR" : "NETWORK";
+    throw Object.assign(new Error(typeof data?.message === "string" ? data.message : fallback), {
+      code: typeof data?.code === "string" ? data.code : fallback,
+      requestId: typeof data?.requestId === "string" ? data.requestId : undefined,
+      status: err.response?.status,
+      fields: data?.fields,
+    });
+  });
+  return api;
+}

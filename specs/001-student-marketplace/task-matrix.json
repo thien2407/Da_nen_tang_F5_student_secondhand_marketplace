@@ -2398,12 +2398,12 @@
         "frontend/package.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình Axios — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T004.02] Cấu hình Axios",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "frontend/tests/api.test.cjs · v1, 409, lỗi mạng, khóa ghi. Refresh ở T020.",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
