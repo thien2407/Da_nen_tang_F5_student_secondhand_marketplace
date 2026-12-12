@@ -9,3 +9,7 @@ Chạy các lệnh trong `backend/`. Chỉ dùng database thử riêng, không d
 ## T011.02 · bootstrap versioned Prisma migrations
 
 Dùng `npm run db:deploy` rồi `npm run db:status`. Không dùng `db push` vì sẽ thiếu trigger và RLS. Giữ nguyên các migration đã triển khai.
+
+## T011.03 · install indexes and relational constraints
+
+Migration initial chứa FK và index Prisma. Migration constraints bổ sung kiểm tra dữ liệu, unique có điều kiện và trigger. `npm run test:schema` chạy các ca hợp lệ và ca bị từ chối trên PGlite.

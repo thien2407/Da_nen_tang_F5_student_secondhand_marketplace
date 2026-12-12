@@ -11,7 +11,7 @@ async function run() {
   const db = new PGlite();
   try {
     await db.exec(ddl);
-    await db.exec(readFileSync('prisma/constraints.sql', 'utf8'));
+    await db.exec(readFileSync('prisma/migrations/20261213000200_constraints/migration.sql', 'utf8'));
     // Each SQL block runs in its own implicit transaction. Fixtures build on prior blocks.
     const cases = readFileSync('prisma/fixtures.sql', 'utf8').split(/^-- case /m).slice(1);
     assert.ok(cases.length);
