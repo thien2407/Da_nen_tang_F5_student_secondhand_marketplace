@@ -48,6 +48,10 @@ export function sqliteDrafts(db: DB, validate: (d: DraftInput) => void) {
   }
   async function save(d: DraftInput) {
     validate(d);
+    if (d.photoPaths.length && d.coverIndex === null)
+      throw Error("Thiếu ảnh bìa");
+    if (new Set(d.photoPaths).size !== d.photoPaths.length)
+      throw Error("Ảnh trùng");
     const now = new Date().toISOString();
     await db.runAsync(
       "INSERT INTO drafts(id,account_id,title,description,price_vnd,category_id,condition,area,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
