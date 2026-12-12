@@ -214,6 +214,24 @@
         "version"
       ],
       "additionalProperties": false
+    },
+    "LookupItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
     }
   }
 }

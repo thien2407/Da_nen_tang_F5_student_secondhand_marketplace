@@ -335,7 +335,59 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/LookupItem"
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "items": [
+                    {
+                      "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                      "name": "VKU"
+                    }
+                  ]
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -355,11 +407,18 @@
       "tags": [
         "User & Profile"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_schools",
       "security": [],
       "x-task-ids": [
         "T018.10"
+      ],
+      "description": "Khách và người dùng xem lựa chọn đang hoạt động. Mục đã tắt không dùng cho lựa chọn mới.",
+      "x-review-task": "T030.03",
+      "x-acceptance": [
+        "FR-004",
+        "FR-004a",
+        "SC-020"
       ]
     }
   }

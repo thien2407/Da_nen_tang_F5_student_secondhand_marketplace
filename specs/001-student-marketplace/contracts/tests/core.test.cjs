@@ -37,3 +37,12 @@ test('T030.02 type search filters and stable sorting', () => {
   assert.equal(params.sort.enum.length,3)
   assert.ok(params.cursor)
 })
+
+
+test('T030.03 describe active category school and area lists', () => {
+  for (const name of ['categories','schools','areas']) {
+    const op = paths['/'+name].get
+    assert.deepEqual(op.security,[])
+    assert.ok(success(op).example.data.items[0].name)
+  }
+})
