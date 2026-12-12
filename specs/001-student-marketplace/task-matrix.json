@@ -2538,12 +2538,12 @@
         "frontend/.env.example"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra cấu hình theo môi trường — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T005.03] Kiểm tra cấu hình theo môi trường",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "node docs/qa/check-environments.cjs · 3 profiles, no deployments",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
