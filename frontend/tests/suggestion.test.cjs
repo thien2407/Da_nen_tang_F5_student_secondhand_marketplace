@@ -23,3 +23,19 @@ test("mock catalog works without HTTP", async () => {
   assert.equal((await repo.search(" BÀN ")).length, 1);
   assert.equal((await repo.search("no match")).length, 0);
 });
+
+test("paging preserves combined filters", async () => {
+  const { browse } = require("../src/features/catalog/data/browse.ts");
+  const input = { q: "abc", minPrice: 10, categoryId: "books", cursor: "next" };
+  const repo = browse(
+    {
+      get: async (path, { params }) => {
+        assert.equal(path, "/listings");
+        assert.deepEqual(params, input);
+        return { data: { data: { items: [] }, meta: { nextCursor: null } } };
+      },
+    },
+    "http",
+  );
+  assert.equal((await repo.page(input)).nextCursor, null);
+});
