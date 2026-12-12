@@ -1,0 +1,23 @@
+const assert = require("node:assert/strict"),
+  env = process.env,
+  stage = process.argv[2];
+function check(ok, key) {
+  assert(ok, "Missing or invalid " + key);
+}
+check(stage === "staging" && env.APP_ENV === stage, "APP_ENV");
+check(!env.SEED_DEMO || env.SEED_DEMO === "false", "SEED_DEMO");
+check(env.JWT_SECRET?.length >= 32, "JWT_SECRET");
+function origin(raw) {
+  try {
+    const u = new URL(raw);
+    return (
+      u.protocol === "https:" &&
+      u.origin === raw &&
+      !u.hostname.endsWith(".invalid") &&
+      u.hostname !== "localhost"
+    );
+  } catch {
+    return false;
+  }
+}
+check(origin(env.APP_ORIGIN), "APP_ORIGIN");
