@@ -20,3 +20,17 @@ test("history isolates accounts, deduplicates, caps and clears", async () => {
   assert.deepEqual(await a.list(), []);
   assert.equal((await b.list()).length, 1);
 });
+
+test("navigation preserves selected filters and offset within session", async () => {
+  const { createAppState } = await import("../src/app/providers/state.ts");
+  const state = createAppState();
+  state.filters.setState({ school: "vku", sort: "price_desc" });
+  state.scroll.offset = 244;
+  state.selection.setState({ listingId: "one" });
+  state.selection.setState({ listingId: null });
+  assert.equal(state.filters.getState().school, "vku");
+  assert.equal(state.scroll.offset, 244);
+  state.changeAccount("another");
+  assert.equal(state.scroll.offset, 0);
+  assert.equal(state.filters.getState().school, "");
+});
