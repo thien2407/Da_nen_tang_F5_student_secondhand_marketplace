@@ -8,6 +8,7 @@ import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
+const labels: Record<string, string> = { ACTIVE: "Đang bán", SOLD: "Đã bán" };
 type Form = {
   title: string;
   description: string;
@@ -325,7 +326,7 @@ function Editor() {
             borderRadius: 16,
           }}
         >
-          {text(row.title + " · " + row.status)}
+          {text(row.title + " · " + (labels[row.status] ?? row.status))}
           {["ACTIVE", "HIDDEN"].includes(row.status) && (
             <Action label="Sửa tin" onPress={() => begin(row)} />
           )}
