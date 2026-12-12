@@ -307,6 +307,7 @@ export function Home({
   );
 }
 export function Detail({
+  navigation,
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
   const { browse, catalog: browseCatalog } = useAppState(),
@@ -354,7 +355,75 @@ export function Detail({
           "Sản phẩm"}{" "}
         · {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
       </Text>
-      {/* details */}
+      {product.seller && (
+        <Chip
+          label={"Người bán · " + product.seller.publicName}
+          press={() =>
+            navigation.navigate("Seller", { id: product.seller!.id })
+          }
+        />
+      )}
     </ScrollView>
+  );
+}
+
+export function Seller({
+  route,
+  navigation,
+}: NativeStackScreenProps<RootStackParams, "Seller">) {
+  const { api } = useAppState(),
+    { id } = route.params,
+    c = usePalette();
+  const seller = useQuery({
+    queryKey: ["public", "seller", id],
+    queryFn: async () =>
+      (await api.get("/users/" + encodeURIComponent(id))).data.data,
+  });
+  const query = useInfiniteQuery({
+    queryKey: ["public", "inventory", id],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) =>
+      (
+        await api.get("/users/" + encodeURIComponent(id) + "/listings", {
+          params: { cursor: pageParam },
+        })
+      ).data,
+    getNextPageParam: (p) => p.meta.nextCursor ?? undefined,
+  });
+  if (!seller.data || !query.data)
+    return (
+      <Feedback
+        status={seller.isError || query.isError ? "error" : "loading"}
+        retry={() => {
+          seller.refetch();
+          query.refetch();
+        }}
+      />
+    );
+  return (
+    <FlatList
+      contentContainerStyle={{ padding: 16 }}
+      data={query.data.pages.flatMap((p) => p.data.items)}
+      keyExtractor={(item) => item.id}
+      ListHeaderComponent={
+        <Text
+          style={{
+            fontSize: 22,
+            color: c.ink,
+            fontWeight: "700",
+            marginBottom: 16,
+          }}
+        >
+          {seller.data.publicName}
+        </Text>
+      }
+      ListEmptyComponent={<Feedback status="empty" />}
+      renderItem={({ item }) => (
+        <Tile item={item} open={(id) => navigation.push("Detail", { id })} />
+      )}
+      onEndReached={() => {
+        if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
+      }}
+    />
   );
 }
