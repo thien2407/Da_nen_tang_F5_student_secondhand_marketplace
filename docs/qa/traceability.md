@@ -216,3 +216,15 @@ Với PL-25A, giữ phân loại cục bộ và hoãn Gemini. Các mã PL-26–2
 | PL-48A | T012 |
 | PL-49A | T001, T013 |
 | PL-50A | T071 |
+
+## Đối chiếu bản Figma đã xuất với RootStackParams
+
+| Mục trong docs/design/navigation.json | Đích | Route TV1 |
+|---|---:|---|
+| Trang chủ | 1683 | Home, /market |
+| Đăng bán | 2927 | Sell, /sell |
+| Cá nhân | 26480 | Account, /account |
+| Tin nhắn | 11196 | Chờ TV2 |
+| Yêu thích | 9734 | Chờ TV2 |
+
+Dùng screens.json để so nhãn và trạng thái khi review. Đây là bản xuất cục bộ, chưa xác minh giao diện với phiên bản Figma trực tuyến.
