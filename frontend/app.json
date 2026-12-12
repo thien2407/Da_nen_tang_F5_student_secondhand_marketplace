@@ -28,7 +28,7 @@
       "expo-image",
       "expo-sqlite",
       "expo-secure-store",
-      "expo-splash-screen"
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#ffffff" }]
     ],
     "description": "Đăng bán, tìm kiếm và trao đổi đồ cũ trong cộng đồng sinh viên VKU."
   }
