@@ -28,3 +28,10 @@ test("restriction lifted", () => {
   expect(canRestore("ADMIN", "REMOVED", "SOLD", "SOLD")).toBe(true);
   expect(canRestore("USER", "REMOVED", "SOLD", "SOLD")).toBe(false);
 });
+
+test("deleted is terminal", () => {
+  for (const s of ["ACTIVE", "SOLD", "HIDDEN", "REMOVED", "DELETED"]) {
+    expect(ownerCanChange("DELETED", s)).toBe(false);
+    expect(canRestore("ADMIN", "DELETED", s, s)).toBe(false);
+  }
+});
