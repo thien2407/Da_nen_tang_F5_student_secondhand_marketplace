@@ -2513,12 +2513,12 @@
         "frontend/.env.example"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tạo và chuẩn hóa .env.example — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T005.02] Tạo và chuẩn hóa .env.example",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "git check-ignore và xác thực schema từ .env.example",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."

@@ -46,3 +46,16 @@ node --test docs/team/mock/repository.test.mjs
 - [Spec](specs/001-student-marketplace/spec.md) · [Plan](specs/001-student-marketplace/plan.md) · [Tasks](specs/001-student-marketplace/tasks.md)
 - [Tài nguyên Figma](docs/design/README.md) · [Bản lưu mã cũ](docs/architecture/legacy.md)
 - [Hợp đồng API](specs/001-student-marketplace/contracts/README.md) · [Kiến trúc](docs/architecture/README.md)
+
+
+## Chọn môi trường
+
+Trên từng máy, sao chép riêng backend/.env.example và frontend/.env.example thành .env trong thư mục tương ứng nếu chưa có. Giữ APP_ENV và EXPO_PUBLIC_APP_ENV cùng giá trị. Khởi động lại server và Expo sau khi đổi cấu hình. Không lưu thông tin đăng nhập hoặc URL cơ sở dữ liệu vào frontend.
+
+| Môi trường | API của app | Dữ liệu |
+|---|---|---|
+| development | http://localhost:3000 trên web, IP LAN máy chạy Express trên thiết bị | http hoặc mock có nhãn |
+| staging | HTTPS của server thử | http, tài khoản thử tách biệt |
+| production | HTTPS của server đã duyệt | http, không SEED_DEMO |
+
+Đặt EXPO_PUBLIC_API_ORIGIN là origin thuần. Axios thêm /api/v1. Các biến EXPO_PUBLIC được đóng gói vào app, cần xuất lại khi đổi. Không đưa đường dẫn API vào DATABASE_URL. Prisma dùng riêng backend/.env. Từ backend chạy npm run db:validate và npm run db:generate trước khi dùng client. Hai lệnh này không áp dụng migration.
