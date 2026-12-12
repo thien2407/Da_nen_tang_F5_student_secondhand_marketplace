@@ -210,7 +210,7 @@ export function listingRouter(db: PrismaClient, secret: string) {
   ) {
     const row = await owned(tx, id, sellerId, version);
     const transitions: Partial<Record<ListingStatus, ListingStatus[]>> = {
-      ACTIVE: ["DELETED"],
+      ACTIVE: ["DELETED", "SOLD"],
       HIDDEN: ["DELETED"],
       SOLD: ["DELETED"],
     };
@@ -239,6 +239,21 @@ export function listingRouter(db: PrismaClient, secret: string) {
           z.coerce.number().int().positive().parse(req.query.version),
           "DELETED",
         ),
+      );
+    }),
+  );
+  router.patch(
+    "/listings/:id/status",
+    route(async (req) => {
+      const { accountId } = await actor(db, secret, req);
+      const { status, version } = z
+        .strictObject({
+          status: z.enum(["ACTIVE", "HIDDEN", "SOLD"]),
+          version: z.number().int().positive(),
+        })
+        .parse(req.body);
+      return db.$transaction((tx) =>
+        transition(tx, req.params.id, accountId, version, status),
       );
     }),
   );
