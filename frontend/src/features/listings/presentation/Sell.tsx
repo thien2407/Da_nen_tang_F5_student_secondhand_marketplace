@@ -9,6 +9,7 @@ import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
 const labels: Record<string, string> = {
+  REMOVED: "Đã bị gỡ · liên hệ quản trị viên",
   ACTIVE: "Đang bán",
   HIDDEN: "Đang ẩn",
   SOLD: "Đã bán",
