@@ -167,6 +167,20 @@ async function test() {
   ]);
   assert.equal(pair[0].body.data.id, pair[1].body.data.id);
   assert.equal(await db.listing.count({ where: { sellerId: accountId } }), 2);
+  let version = 2;
+  for (const status of ["HIDDEN", "ACTIVE", "SOLD", "ACTIVE"]) {
+    const result = await call(
+      "patch",
+      path + "/status",
+      { version, status },
+      owner,
+    ).expect(200);
+    assert.equal(result.body.data.version, ++version);
+    assert.equal(result.body.data.status, status);
+  }
+  await call("delete", path + "?version=" + version, null, owner).expect(200);
+  await call("get", "/me" + path, null, owner).expect(404);
+  console.log("PASS listing lifecycle, isolation and concurrent retries");
   // listings
   await call(
     "post",
