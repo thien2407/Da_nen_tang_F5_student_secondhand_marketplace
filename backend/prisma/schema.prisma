@@ -1,4 +1,3 @@
-// Domain models and migrations follow in T006–T011.
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +5,38 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+  PENDING_DELETE
+  DELETED
+}
+
+model School {
+  id       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String    @unique
+  active   Boolean   @default(true)
+  accounts Account[]
+}
+
+model Account {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email         String        @unique
+  passwordHash  String
+  verifiedAt    DateTime?     @db.Timestamptz(3)
+  publicName    String
+  schoolId      String?       @db.Uuid
+  school        School?       @relation(fields: [schoolId], references: [id])
+  avatarAssetId String?       @db.Uuid
+  role          UserRole      @default(USER)
+  status        AccountStatus @default(ACTIVE)
+  deleteAt      DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
 }

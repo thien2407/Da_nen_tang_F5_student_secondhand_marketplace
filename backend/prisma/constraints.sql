@@ -1,0 +1,2 @@
+-- Include after Prisma DDL in the initial T011 migration.
+CREATE UNIQUE INDEX account_email_ci ON "Account" (lower(email));

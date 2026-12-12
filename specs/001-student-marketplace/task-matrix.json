@@ -2564,12 +2564,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Account Schema, School, Account.schoolId và Account.avatarAssetId — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T006.01] Account Schema, School, Account.schoolId và Account.avatarAssetId",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm --prefix backend run test:schema (PGlite): link accounts to schools and enforce unique email",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
