@@ -35,3 +35,42 @@ Tra frame tại docs/FIGMA_HANDOFF.md. Bổ sung FR-011 cho FE16, FE18, FE20 và
 | FE25 | T065, T067 |
 | FE26 | T064, T065 |
 | FE27 | T065, T068 |
+
+## T071.02 · FR
+
+FR-009a và FR-009b thuộc Gemini đang hoãn. FR-009 vẫn yêu cầu ML Kit ngoại tuyến. FR-011 áp dụng cả sửa tin và gửi chat.
+
+| Mã | Task đối chiếu |
+|---|---|
+| FR-001 | T018, T019, T020 |
+| FR-002 | T025, T026, T027 |
+| FR-003 | T025, T028 |
+| FR-004 | T031, T032 |
+| FR-004a | T031, T032, T058 (HOLD) |
+| FR-005 | T031, T032 |
+| FR-006 | T037, T038 |
+| FR-007 | T036, T038, T039 |
+| FR-008 | T042, T043 |
+| FR-008a | T042, T047 |
+| FR-009 | T059, T060 |
+| FR-009a | T061 (HOLD) |
+| FR-009b | T058 (HOLD) |
+| FR-010 | T015, T073 |
+| FR-011 | T028, T043, T047 |
+| FR-012 | T054, T056 |
+| FR-013 | T027, T054 |
+| FR-014 | T032, T033 |
+| FR-015 | T049, T051 |
+| FR-016 | T038, T039 |
+| FR-017 | T066, T070 |
+| FR-018 | T065, T066 |
+| FR-018a | T066, T070 |
+| FR-019 | T064, T065 |
+| FR-020 | T067, T070 |
+| FR-021 | T068, T070 |
+| FR-022 | T019, T031 |
+| FR-023 | T018, T023 |
+| FR-024 | T019, T031 |
+| FR-025 | T042, T043 |
+| FR-025a | T044, T045, T046 |
+| FR-026 | T021, T023 |
