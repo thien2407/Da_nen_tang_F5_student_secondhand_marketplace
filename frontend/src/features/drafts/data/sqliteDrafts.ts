@@ -54,7 +54,7 @@ export function sqliteDrafts(db: DB, validate: (d: DraftInput) => void) {
       throw Error("Ảnh trùng");
     const now = new Date().toISOString();
     await db.runAsync(
-      "INSERT INTO drafts(id,account_id,title,description,price_vnd,category_id,condition,area,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      "INSERT INTO drafts(id,account_id,title,description,price_vnd,category_id,condition,area,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(account_id,id) DO UPDATE SET title=excluded.title,description=excluded.description,price_vnd=excluded.price_vnd,category_id=excluded.category_id,condition=excluded.condition,area=excluded.area,photo_paths=excluded.photo_paths,cover_index=excluded.cover_index,updated_at=excluded.updated_at",
       d.id,
       d.accountId,
       d.title ?? null,
@@ -69,7 +69,9 @@ export function sqliteDrafts(db: DB, validate: (d: DraftInput) => void) {
       now,
       d.schemaVersion,
     );
-    return { ...d, createdAt: now, updatedAt: now };
+    const result = await find(d.accountId, d.id);
+    if (!result) throw Error("Không thể đọc lại nháp");
+    return result;
   }
   return { save, find };
 }
