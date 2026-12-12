@@ -1,6 +1,6 @@
 # Phạm vi triển khai TV1 · 12/12/2026
 
-Mốc main caf083d. [27 hành trình](../specs/001-student-marketplace/user-stories-fe.md) đối chiếu [Flow](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E/edit?tab=t.mls4xryy0abk). ID số là frame tham chiếu của bản cũ. Cột Flow là nhóm sửa liên quan, không phải route của ứng dụng mới. FE07 dùng tiêu chí trực tiếp vì không có mục sửa riêng. Nhánh Gemini ở 08–09 hoãn, giữ tìm thủ công và gợi ý danh mục ML Kit.
+Mốc main caf083d. [27 hành trình](../specs/001-student-marketplace/user-stories-fe.md) đối chiếu [Flow](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E/edit?tab=t.mls4xryy0abk). ID số là frame tham chiếu của bản cũ. Cột Flow là nhóm sửa liên quan, không phải route của ứng dụng mới. FE07 dùng Flow 05 cho xóa tài khoản và tiêu chí trực tiếp cho giao diện, trợ giúp. Nhánh Gemini ở 08–09 hoãn, giữ tìm thủ công và gợi ý danh mục ML Kit.
 
 | FE | Ưu tiên | Frame đầu vào | Flow | Đối chiếu |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ Mốc main caf083d. [27 hành trình](../specs/001-student-marketplace/user-stor
 | FE04 | P2 | 75 → 107 → 121 | 13 | CL-06 · FR-023 · SC-015 |
 | FE05 | P2 | 26480 → 26996 → 27167 | 10 | CL-06, CL-11 · FR-001, FR-004a · SC-002, SC-020 |
 | FE06 | P2 | 27525 | 05 | CL-06 · FR-023 · SC-015 |
-| FE07 | P2 | 27879 → 28073 | — | CL-10, CL-15 · FR-010, FR-026 · SC-006, SC-024 |
+| FE07 | P2 | 27879 → 28073 | 05 | CL-10, CL-15 · FR-010, FR-026 · SC-006, SC-024 |
 | FE08 | P1 | 1683 → 1734 → 1757 | 10, 13 | CL-05, CL-12 · FR-004, FR-020 · SC-003, SC-013 |
 | FE09 | P1 | 1790 → 1805 | 08, 10 | CL-03, CL-11 · FR-004a, FR-009b, FR-014 · SC-010, SC-020 |
 | FE10 | P1 | 2172 → 2192 | 13 | CL-09, CL-12 · FR-005, FR-015 · SC-008, SC-018 |

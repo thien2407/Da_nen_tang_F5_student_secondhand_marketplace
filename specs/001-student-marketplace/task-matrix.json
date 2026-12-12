@@ -2218,12 +2218,12 @@
         "docs/FIGMA_HANDOFF.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Ánh xạ 27 FE với màn hình Figma và Flow — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T002.01] Ánh xạ 27 FE với màn hình Figma và Flow",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "27 FE · đối chiếu frame với docs/design/screens.json",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
