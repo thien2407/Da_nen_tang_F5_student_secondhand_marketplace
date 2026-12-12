@@ -1,3 +1,9 @@
+import {
+  editable,
+  currentVersion,
+  ownerCanChange,
+  accountCanWrite,
+} from "../availability/policy";
 import { withActor } from "../../db/withActor";
 import { createHash } from "node:crypto";
 
@@ -29,7 +35,16 @@ async function allowed(tx: Tx, accountId: string) {
       OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }],
     },
   });
-  check(!blocked, 403, "FORBIDDEN", "Tài khoản đang bị hạn chế.");
+  const account = await tx.account.findUniqueOrThrow({
+    where: { id: accountId },
+    select: { status: true },
+  });
+  check(
+    accountCanWrite(account.status, !!blocked),
+    403,
+    "FORBIDDEN",
+    "Tài khoản đang bị hạn chế.",
+  );
 }
 async function content(
   tx: Tx,
@@ -131,7 +146,12 @@ export function listingsService(db: PrismaClient, secret: string) {
     );
     check(row.sellerId === sellerId, 403, "FORBIDDEN", "Bạn không sở hữu tin.");
     if (version !== undefined)
-      check(row.version === version, 409, "CONFLICT", "Tin đã thay đổi.");
+      check(
+        currentVersion(row.version, version),
+        409,
+        "CONFLICT",
+        "Tin đã thay đổi.",
+      );
     return row;
   }
   async function transition(
@@ -142,13 +162,8 @@ export function listingsService(db: PrismaClient, secret: string) {
     status: ListingStatus,
   ) {
     const row = await owned(tx, id, sellerId, version);
-    const transitions: Partial<Record<ListingStatus, ListingStatus[]>> = {
-      ACTIVE: ["HIDDEN", "DELETED", "SOLD"],
-      HIDDEN: ["ACTIVE", "DELETED"],
-      SOLD: ["ACTIVE", "DELETED"],
-    };
     check(
-      transitions[row.status]?.includes(status),
+      ownerCanChange(row.status, status),
       409,
       "CONFLICT",
       "Không thể chuyển trạng thái này.",
@@ -209,12 +224,7 @@ export function listingsService(db: PrismaClient, secret: string) {
       return withActor(db, accountId, async (tx) => {
         await allowed(tx, accountId);
         const row = await owned(tx, req.params.id, accountId, version);
-        check(
-          ["ACTIVE", "HIDDEN"].includes(row.status),
-          409,
-          "CONFLICT",
-          "Không thể sửa tin.",
-        );
+        check(editable(row.status), 409, "CONFLICT", "Không thể sửa tin.");
         const input = fields.parse({
           ...fields.strip().parse(view(row)),
           ...patch,
