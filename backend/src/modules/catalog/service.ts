@@ -59,6 +59,13 @@ export function catalog(db: PrismaClient) {
   }
   return {
     feed: route((req, res) => page(req, res)),
+    categories: route(async () => ({
+      items: await db.category.findMany({
+        where: { status: "ACTIVE" },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      }),
+    })),
     // handlers
   };
 }

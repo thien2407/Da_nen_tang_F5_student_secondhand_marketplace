@@ -4,6 +4,7 @@ export function catalogRouter(...args: Parameters<typeof catalog>) {
   const router = Router(),
     service = catalog(...args);
   router.get("/listings", service.feed);
+  router.get("/categories", service.categories);
   // routes
   return router;
 }
