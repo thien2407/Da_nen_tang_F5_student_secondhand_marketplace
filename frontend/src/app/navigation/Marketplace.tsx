@@ -1,3 +1,5 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
 import { useState, useEffect, memo } from "react";
 import {
@@ -163,6 +165,11 @@ export function Home({
       ),
   });
   const filterKey = JSON.stringify(params);
+  const history = searchHistory(AsyncStorage, account ?? "guest");
+  const recent = useQuery({
+    queryKey: ["history", account],
+    queryFn: history.list,
+  });
   // hooks
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
@@ -194,6 +201,12 @@ export function Home({
           placeholder="Tìm sản phẩm"
           placeholderTextColor={c.muted}
           value={values.search}
+          onSubmitEditing={() =>
+            history
+              .add(values.search)
+              .then(() => recent.refetch())
+              .catch(() => recent.refetch())
+          }
           onChangeText={(search) => filters.setState({ search })}
         />
         <Chip
@@ -260,7 +273,22 @@ export function Home({
             value={values.sort}
             onSelect={(sort) => filters.setState({ sort: sort || "newest" })}
           />
-          {/* filters */}
+          {!!recent.data?.length && (
+            <>
+              <Options
+                title="Tìm gần đây"
+                items={recent.data.map(({ query }) => ({
+                  id: query,
+                  name: query,
+                }))}
+                onSelect={(search) => filters.setState({ search })}
+              />
+              <Chip
+                label="Xóa lịch sử"
+                press={() => history.clear().then(() => recent.refetch())}
+              />
+            </>
+          )}
           <Chip
             label="Xóa bộ lọc"
             press={() => filters.setState(filters.getInitialState(), true)}
