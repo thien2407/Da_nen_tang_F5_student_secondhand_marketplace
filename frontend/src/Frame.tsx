@@ -19,6 +19,7 @@ import { Favorites, Moderation, Selection, type Choices } from "./selection";
 import {
   createFavorites,
   firstSampleReport,
+  notificationDetail,
   reportDetails,
   reportedListing,
   sampleReport,
@@ -26,17 +27,25 @@ import {
   type SampleReport,
 } from "./prototypeData";
 import { arrange } from "./catalog";
-import { filterRail } from "./railFilters";
+import {
+  filterRail,
+  notificationForRow,
+  type SampleNotification,
+} from "./railFilters";
 import { authMenu } from "./prototypeMode";
 import { panels } from "./dialogs";
 import { PreviewBar } from "./Preview";
 
-type Props = {
+export type ScreenDetails = {
+  report?: SampleReport;
+  notification?: SampleNotification;
+};
+
+type Props = ScreenDetails & {
   id: number;
   width: number;
-  go: (id: number, report?: SampleReport) => void;
+  go: (id: number, details?: ScreenDetails) => void;
   teamReview: boolean;
-  report?: SampleReport;
 };
 const pressedStyle = { opacity: 0.7 };
 const { favoriteGrid, favoriteIds, isFavorite, managedFavorites } =
@@ -127,6 +136,7 @@ export const Frame = memo(function Frame({
   go,
   teamReview,
   report,
+  notification,
 }: Props) {
   const { values, change, commit } = React.useContext(Selection);
   const { changes, update } = React.useContext(Favorites);
@@ -149,10 +159,12 @@ export const Frame = memo(function Frame({
         reviewing[currentReport.id],
       );
     if (id === 32343 && report) return reportedListing(layout, report);
+    if (id === 18852 && notification)
+      return notificationDetail(layout, notification);
     if (id === 30596 || id === 32807)
       return updateReportRows(layout, reviewing);
     return layout;
-  }, [id, currentReport, report, reviewing]);
+  }, [id, currentReport, report, reviewing, notification]);
   const [visible, setVisible] = useState(false);
   const [messages, setMessages] = useState<string[]>([]);
   const [photo, setPhoto] = useState(0);
@@ -180,7 +192,14 @@ export const Frame = memo(function Frame({
     setMessages((prev) => [...prev, value]);
     setDraft("");
   }
-  function render(n: Layout, index: number, owner = ""): React.ReactNode {
+  function render(
+    n: Layout,
+    index: number,
+    owner = "",
+    parentNotification?: SampleNotification,
+  ): React.ReactNode {
+    const rowNotification =
+      parentNotification ?? (notifications ? notificationForRow(n) : undefined);
     const style = sheet[n.style];
     let text = n.text ?? "";
     if (id === 10216 && text === "0 đã chọn") text = picked.length + " đã chọn";
@@ -553,7 +572,9 @@ export const Frame = memo(function Frame({
     ) {
       items = managedFavorites(changes);
     }
-    const children = items?.map((child, j) => render(child, j, owner));
+    const children = items?.map((child, j) =>
+      render(child, j, owner, rowNotification),
+    );
     if (emptyRail)
       children?.push(
         <Text key="no-results" style={styles.empty}>
@@ -835,10 +856,12 @@ export const Frame = memo(function Frame({
       const to = action ? destination(id, action) : undefined;
       const open = to
         ? () => {
-            if (to === 33229) go(to, sampleReport(label));
-            else if (to === 32343 && id === 33229) go(to, currentReport);
+            if (to === 18852) go(to, { notification: rowNotification });
+            else if (to === 33229) go(to, { report: sampleReport(label) });
+            else if (to === 32343 && id === 33229)
+              go(to, { report: currentReport });
             else if (to === 32343 && id === 31878 && label.includes("P14"))
-              go(to, defaultReport);
+              go(to, { report: defaultReport });
             else go(to);
           }
         : undefined;
@@ -861,11 +884,13 @@ export const Frame = memo(function Frame({
             key={index}
             accessibilityRole="button"
             accessibilityLabel={
-              photos.length && label === "1/4"
-                ? photo + 1 + "/4"
-                : values.region && label?.includes("Khu vực của bạn")
-                  ? values.region + " · Khu vực của bạn"
-                  : label || name
+              name === "Open notification" && rowNotification
+                ? "Mở thông báo: " + rowNotification.title
+                : photos.length && label === "1/4"
+                  ? photo + 1 + "/4"
+                  : values.region && label?.includes("Khu vực của bạn")
+                    ? values.region + " · Khu vực của bạn"
+                    : label || name
             }
             onPress={activate}
             onLongPress={() => go(0)}

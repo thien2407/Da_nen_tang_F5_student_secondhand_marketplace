@@ -19,17 +19,17 @@ import {
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
-import { Frame } from "./Frame";
+import { Frame, type ScreenDetails } from "./Frame";
 import { names, screens } from "./layouts";
 import { colors, designWidth } from "./theme";
 import { PreviewBar } from "./Preview";
 import { panels, entry } from "./dialogs";
 import offsets from "./overlayOffsets.json";
 import { Favorites, Moderation, Selection, type Choices } from "./selection";
-import type { SampleReport } from "./prototypeData";
+
 import { prototypeMode } from "./prototypeMode";
 
-type Routes = { Prototype: { id: number; report?: SampleReport } };
+type Routes = { Prototype: { id: number } & ScreenDetails };
 const Stack = createNativeStackNavigator<Routes>();
 const ids = Object.keys(screens).map(Number);
 const tabs = [1683, 9734, 2927, 11196, 26480];
@@ -108,7 +108,7 @@ function Prototype({
   const isolate = reviewing && requested === panel;
   const scale = width / designWidth;
   const go = useCallback(
-    (next: number, report?: SampleReport) => {
+    (next: number, details?: ScreenDetails) => {
       if (panels[next]) {
         setStack((old) =>
           old.includes(next)
@@ -139,8 +139,8 @@ function Prototype({
         timers[id] ||
         (tabs.includes(id) && tabs.includes(next) && id !== 1683)
       ) {
-        navigation.replace("Prototype", { id: next, report });
-      } else navigation.push("Prototype", { id: next, report });
+        navigation.replace("Prototype", { id: next, ...details });
+      } else navigation.push("Prototype", { id: next, ...details });
     },
     [id, navigation, panel],
   );
@@ -228,6 +228,7 @@ function Prototype({
                 go={go}
                 teamReview={teamReview}
                 report={route.params.report}
+                notification={route.params.notification}
               />
             )}
           </KeyboardAvoidingView>

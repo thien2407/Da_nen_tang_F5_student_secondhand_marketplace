@@ -343,3 +343,48 @@ test("listing retry and the admin reports tab have destinations", () => {
   );
   assert.equal(destination(31008, reportsTab.action), 32807);
 });
+
+test("notification detail uses the selected row from All and Unread inboxes", () => {
+  const { notificationForRow } = require("../src/railFilters.ts");
+  const { findLayout, notificationDetail } = require("../src/prototypeData.ts");
+  const template = require("../src/screens/18852.json");
+
+  function notifications(node) {
+    const record = notificationForRow(node);
+    return record ? [record] : (node.children ?? []).flatMap(notifications);
+  }
+
+  for (const [id, count] of [
+    [17915, 10],
+    [18101, 4],
+  ]) {
+    const records = notifications(require("../src/screens/" + id + ".json"));
+    assert.equal(records.length, count);
+    assert.equal(new Set(records.map((record) => record.id)).size, count);
+    for (const record of records) {
+      const detail = notificationDetail(template, record);
+      assert.equal(
+        findLayout(detail, (node) => node.style === 83).text,
+        record.title,
+      );
+      assert.equal(
+        findLayout(detail, (node) => node.style === 581).text,
+        record.category,
+      );
+      assert.equal(
+        findLayout(detail, (node) => node.style === 582).text,
+        record.time,
+      );
+      const body = findLayout(detail, (node) => node.style === 350);
+      if (record.id === "N08") {
+        assert.equal(detail, template);
+        assert.match(body.children[2].text, /Giữ mật khẩu/);
+      } else {
+        assert.deepEqual(
+          body.children.map((node) => node.text),
+          [record.message],
+        );
+      }
+    }
+  }
+});
