@@ -42,6 +42,29 @@ export function sessionManager(
       inFlight = undefined;
     }));
   }
-  // session
+  api.interceptors.response.use(undefined, async (error) => {
+    const config = error.config;
+    if (
+      error.status !== 401 ||
+      !config ||
+      config.url?.startsWith("/auth/") ||
+      !state.token()
+    )
+      throw error;
+    const previous = config.headers.get("Authorization");
+    if (previous !== "Bearer " + state.token()) throw error;
+    if (config.retried) {
+      await clear();
+      throw error;
+    }
+    config.retried = true;
+    try {
+      await renew();
+    } catch (reason) {
+      if ((reason as { status?: number }).status === 401) await clear();
+      throw reason;
+    }
+    return api.request(config);
+  });
   return { accept, clear, renew };
 }
