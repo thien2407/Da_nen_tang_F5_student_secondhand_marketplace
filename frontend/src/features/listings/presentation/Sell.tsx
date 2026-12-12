@@ -101,6 +101,10 @@ function Editor() {
       throw Error("Chọn 1–5 ảnh và ảnh bìa.");
     return { ...data, priceVnd: Number(price) };
   }
+  const mine = useQuery<Row[]>({
+    queryKey: ["my-listings"],
+    queryFn: async () => (await api.get("/me/listings")).data.data.items,
+  });
   // setup
   return (
     <Panel>
@@ -165,6 +169,24 @@ function Editor() {
         </View>
       )}
       {/* preview */}
+      {text("Tin của tôi")}
+      {mine.isError && (
+        <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
+      )}
+      {mine.data?.map((row) => (
+        <View
+          key={row.id}
+          style={{
+            padding: 14,
+            gap: 10,
+            backgroundColor: c.card,
+            borderRadius: 16,
+          }}
+        >
+          {text(row.title + " · " + row.status)}
+          {/* manage */}
+        </View>
+      ))}
       {/* mine */}
     </Panel>
   );
