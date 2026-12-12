@@ -37,7 +37,11 @@ function decode(row: Row): Draft {
     schemaVersion: row.schema_version,
   };
 }
-export function sqliteDrafts(db: DB, validate: (d: DraftInput) => void) {
+export function sqliteDrafts(
+  db: DB,
+  validate: (d: DraftInput) => void,
+  clean: (account: string, id?: string) => void,
+) {
   async function find(account: string, id: string) {
     const row = await db.getFirstAsync<Row>(
       "SELECT * FROM drafts WHERE account_id=? AND id=?",
@@ -73,5 +77,17 @@ export function sqliteDrafts(db: DB, validate: (d: DraftInput) => void) {
     if (!result) throw Error("Không thể đọc lại nháp");
     return result;
   }
-  return { save, find };
+  async function remove(account: string, id: string) {
+    await db.runAsync(
+      "DELETE FROM drafts WHERE account_id=? AND id=?",
+      account,
+      id,
+    );
+    clean(account, id);
+  }
+  async function clearForDeletion(account: string) {
+    await db.runAsync("DELETE FROM drafts WHERE account_id=?", account);
+    clean(account);
+  }
+  return { save, find, remove, clearForDeletion };
 }
