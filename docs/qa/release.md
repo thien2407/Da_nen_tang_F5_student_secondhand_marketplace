@@ -25,3 +25,5 @@ Ghi versionName, versionCode, commit, URL artifact và SHA-256 vào biên bản.
 
 ## Bảng chạy thử
 Ghi model, OS, SHA, bản dựng và kết quả từng bước. Kiểm tra adb devices trước khi cài. Mở app lần đầu, từ chối rồi cấp quyền camera, khởi động lại. Phân biệt bản dev cần Metro với APK độc lập.
+
+Đăng ký bằng email thử, mở đúng link xác minh, đăng nhập, đóng mở lại và đăng xuất. Thử sai mật khẩu và link hết hạn. API local kiểm thử bằng mail giả lập, chưa kiểm tra hộp thư Resend.
