@@ -1,0 +1,870 @@
+{
+  "/admin/dashboard": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Thống kê",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_dashboard",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T066.04",
+        "T067.01"
+      ]
+    }
+  },
+  "/admin/users": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Danh sách tài khoản",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_users",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T066.01"
+      ]
+    }
+  },
+  "/admin/users/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Chi tiết tài khoản",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_users_id",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T066.03"
+      ]
+    }
+  },
+  "/admin/users/{id}/restrictions": {
+    "post": {
+      "summary": "Hạn chế",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "violationType",
+                "severity",
+                "reason",
+                "endsAt"
+              ],
+              "properties": {
+                "violationType": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "severity": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "endsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "post_admin_users_id_restrictions",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T066.05"
+      ]
+    }
+  },
+  "/admin/users/{id}/restrictions/current": {
+    "delete": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Khôi phục quyền",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "delete_admin_users_id_restrictions_current",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T066.13"
+      ]
+    }
+  },
+  "/admin/users/{id}/status": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Vô hiệu hóa hoặc kích hoạt lại",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_admin_users_id_status",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T066.05"
+      ]
+    }
+  },
+  "/admin/listings": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Danh sách tin",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_listings",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.02"
+      ]
+    }
+  },
+  "/admin/listings/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Chi tiết kiểm duyệt",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_listings_id",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.04"
+      ]
+    }
+  },
+  "/admin/listings/{id}/moderation": {
+    "post": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Gỡ hoặc khôi phục",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "post_admin_listings_id_moderation",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.05",
+        "T067.08"
+      ]
+    }
+  },
+  "/admin/reports": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Danh sách báo cáo",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_reports",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T064.08"
+      ]
+    }
+  },
+  "/admin/reports/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Chi tiết báo cáo",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_reports_id",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T064.10"
+      ]
+    }
+  },
+  "/admin/reports/{id}/review": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Bắt đầu xem xét",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_admin_reports_id_review",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T064.11"
+      ]
+    }
+  },
+  "/admin/reports/{id}/resolution": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Xử lý hoặc bác bỏ",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_admin_reports_id_resolution",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T064.12",
+        "T064.13"
+      ]
+    }
+  },
+  "/admin/categories": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Quản lý danh mục",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_categories",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.12"
+      ]
+    },
+    "post": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Tạo danh mục",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "post_admin_categories",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.13"
+      ]
+    }
+  },
+  "/admin/categories/{id}": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Sửa, tắt hoặc bật lại",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_admin_categories_id",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.14"
+      ]
+    },
+    "delete": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Xóa danh mục chưa sử dụng",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "delete_admin_categories_id",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T067.16"
+      ]
+    }
+  },
+  "/admin/audit-logs": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Nhật ký quản trị",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_audit_logs",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T068.06"
+      ]
+    }
+  },
+  "/admin/audit-logs/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Chi tiết nhật ký",
+      "tags": [
+        "Admin"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_admin_audit_logs_id",
+      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "x-task-ids": [
+        "T068.08"
+      ]
+    }
+  }
+}

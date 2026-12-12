@@ -1,0 +1,28 @@
+{
+  "owner": "TV2",
+  "stage": "draft",
+  "tasks": [
+    "T041.03"
+  ],
+  "events": [
+    {
+      "name": "message.created",
+      "required": [
+        "eventId",
+        "targetId"
+      ],
+      "publish": "after-commit",
+      "scope": "authorized-recipient"
+    },
+    {
+      "name": "notification.created",
+      "required": [
+        "eventId",
+        "targetId"
+      ],
+      "publish": "after-commit",
+      "scope": "authorized-recipient"
+    }
+  ],
+  "reconnect": "Read REST history and deduplicate by eventId"
+}

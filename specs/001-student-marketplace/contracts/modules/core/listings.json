@@ -1,0 +1,574 @@
+{
+  "/listings": {
+    "get": {
+      "summary": "Duyệt, tìm và lọc tin",
+      "parameters": [
+        {
+          "name": "q",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "categoryId",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "condition",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "school",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "area",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "minPrice",
+          "in": "query",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "maxPrice",
+          "in": "query",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "security": [],
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "get_listings",
+      "x-task-ids": [
+        "T031.01"
+      ]
+    },
+    "post": {
+      "summary": "Đăng tin",
+      "parameters": [
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "title",
+                "description",
+                "priceVnd",
+                "categoryId",
+                "condition",
+                "area",
+                "photoIds",
+                "coverId"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "priceVnd": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "categoryId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "area": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "photoIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 5,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "coverId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "post_listings",
+      "x-task-ids": [
+        "T025.01"
+      ]
+    }
+  },
+  "/listings/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Chi tiết công khai",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_listings_id",
+      "security": [],
+      "x-task-ids": [
+        "T031.11"
+      ]
+    },
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Sửa tin",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_listings_id",
+      "x-task-ids": [
+        "T025.02"
+      ]
+    },
+    "delete": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Xóa mềm",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "delete_listings_id",
+      "x-task-ids": [
+        "T025.04"
+      ]
+    }
+  },
+  "/listings/{id}/status": {
+    "patch": {
+      "summary": "Đổi trạng thái",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "status",
+                "version"
+              ],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "patch_listings_id_status",
+      "x-task-ids": [
+        "T025.05",
+        "T025.06",
+        "T025.07",
+        "T025.08"
+      ]
+    }
+  },
+  "/me/listings": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Tin của tôi",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_me_listings",
+      "x-task-ids": [
+        "T025.03"
+      ]
+    }
+  },
+  "/me/listings/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Chi tiết quản lý",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_me_listings_id",
+      "x-task-ids": [
+        "T025.03"
+      ]
+    }
+  },
+  "/categories": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Danh mục khả dụng",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_categories",
+      "security": [],
+      "x-task-ids": [
+        "T031.02"
+      ]
+    }
+  },
+  "/areas": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Khu vực giao dịch",
+      "tags": [
+        "Product & Listing"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_areas",
+      "security": [],
+      "x-task-ids": [
+        "T031.08"
+      ]
+    }
+  }
+}

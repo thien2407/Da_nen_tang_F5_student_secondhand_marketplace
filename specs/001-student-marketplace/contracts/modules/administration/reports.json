@@ -1,0 +1,125 @@
+{
+  "/reports": {
+    "post": {
+      "summary": "Báo cáo vi phạm",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "listingId",
+                "reason"
+              ],
+              "properties": {
+                "listingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "R01",
+                    "R02",
+                    "R03",
+                    "R04",
+                    "R05",
+                    "R06",
+                    "R07"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "evidenceId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Report"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "post_reports",
+      "x-task-ids": [
+        "T064.02"
+      ]
+    }
+  },
+  "/me/reports/{id}": {
+    "get": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Xem kết quả của mình",
+      "tags": [
+        "Report"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_me_reports_id",
+      "x-task-ids": [
+        "T064.16"
+      ]
+    }
+  }
+}

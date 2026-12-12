@@ -1,0 +1,272 @@
+{
+  "/notifications": {
+    "get": {
+      "summary": "Danh sách và lọc",
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Notification"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "get_notifications",
+      "x-task-ids": [
+        "T045.02"
+      ]
+    }
+  },
+  "/notifications/unread-count": {
+    "get": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Đếm chưa đọc",
+      "tags": [
+        "Notification"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "get_notifications_unread_count",
+      "x-task-ids": [
+        "T045.02"
+      ]
+    }
+  },
+  "/notifications/{id}/read": {
+    "patch": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Đánh dấu đã đọc",
+      "tags": [
+        "Notification"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_notifications_id_read",
+      "x-task-ids": [
+        "T045.04"
+      ]
+    }
+  },
+  "/notifications/read-all": {
+    "patch": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Đánh dấu tất cả đã đọc",
+      "tags": [
+        "Notification"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "patch_notifications_read_all",
+      "x-task-ids": [
+        "T045.05"
+      ]
+    }
+  },
+  "/devices": {
+    "post": {
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Đăng ký thiết bị",
+      "tags": [
+        "Notification"
+      ],
+      "x-contract-stage": "draft",
+      "operationId": "post_devices",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "installationId",
+                "expoPushToken",
+                "platform"
+              ],
+              "properties": {
+                "installationId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expoPushToken": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "platform": {
+                  "type": "string",
+                  "enum": [
+                    "ANDROID",
+                    "IOS"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "x-task-ids": [
+        "T045.06"
+      ]
+    }
+  },
+  "/devices/{id}": {
+    "delete": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Mã đối tượng",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Thành công",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Success"
+              }
+            }
+          }
+        },
+        "default": {
+          "description": "Lỗi nghiệp vụ",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      },
+      "summary": "Hủy liên kết thiết bị",
+      "tags": [
+        "Notification"
+      ],
+      "x-contract-stage": "catalog",
+      "operationId": "delete_devices_id",
+      "x-task-ids": [
+        "T045.07"
+      ]
+    }
+  }
+}
