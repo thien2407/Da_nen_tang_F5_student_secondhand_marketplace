@@ -1,3 +1,4 @@
+import { upload } from "../../../core/api/photo";
 import { useState, useRef } from "react";
 import { Text, View, Image } from "react-native";
 import { useStore } from "zustand";
@@ -146,6 +147,20 @@ function Editor() {
     if (editing?.id === row.id) begin(null);
     await mine.refetch();
   }
+  const [uris, remember] = useState<Record<string, string>>({});
+  async function addPhoto(camera: boolean, replace?: string) {
+    if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
+    const result = await upload(api, camera, "LISTING");
+    if (!result) return;
+    const { id, uri } = result;
+    remember((old) => ({ ...old, [id]: uri }));
+    change({
+      photoIds: replace
+        ? form.photoIds.map((v) => (v === replace ? id : v))
+        : [...form.photoIds, id],
+      coverId: !form.coverId || form.coverId === replace ? id : form.coverId,
+    });
+  }
   // setup
   return (
     <Panel>
@@ -189,6 +204,43 @@ function Editor() {
         <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
       )}
       {/* controls */}
+      {action("Chụp ảnh", () => addPhoto(true))}
+      {action("Chọn từ thư viện", () => addPhoto(false))}
+      {form.photoIds.map((id, i) => (
+        <View key={id} style={{ gap: 8 }}>
+          <Image
+            source={
+              uris[id]
+                ? { uri: uris[id] }
+                : {
+                    uri: api.getUri({ url: "/media/images/" + id }),
+                    headers: {
+                      Authorization: String(
+                        api.defaults.headers.common.Authorization ?? "",
+                      ),
+                    },
+                  }
+            }
+            style={{ width: "100%", height: 160, borderRadius: 12 }}
+          />
+          <Action
+            label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
+            onPress={() => change({ coverId: id })}
+          />
+          {i > 0 && (
+            <Action
+              label="Di chuyển lên"
+              onPress={() => {
+                const ids = [...form.photoIds];
+                ids.splice(i, 1);
+                ids.splice(i - 1, 0, id);
+                change({ photoIds: ids });
+              }}
+            />
+          )}
+          {/* replace */}
+        </View>
+      ))}
       {/* photos */}
       {action("Xem trước", async () => {
         validated();
