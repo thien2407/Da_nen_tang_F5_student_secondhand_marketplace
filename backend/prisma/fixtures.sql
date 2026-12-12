@@ -1,5 +1,5 @@
 -- case T006.01 create school and accounts
-INSERT INTO "School"(id,name) VALUES ('00000000-0000-4000-8000-000000000001','VKU');
+INSERT INTO "School"(id,name,"shortName",city) VALUES ('00000000-0000-4000-8000-000000000001','VKU','VKU','Da Nang');
 INSERT INTO "Account"(id,email,"passwordHash","publicName","schoolId") VALUES
 ('00000000-0000-4000-8000-000000000002','a@example.test','fixture','A','00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000003','b@example.test','fixture','B','00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000004','c@example.test','fixture','C',NULL);
 -- case T006.01 reject 23505 duplicate email
@@ -34,3 +34,9 @@ UPDATE "AccountVerification" SET "usedAt"="expiresAt" WHERE "tokenHash"='again';
 INSERT INTO "Category"(id,name) VALUES ('00000000-0000-4000-8000-000000000008','Books');
 -- case T007.01 reject 23505 duplicate category
 INSERT INTO "Category"(name) VALUES ('Books');
+-- case T007.02 free listing
+INSERT INTO "Area"(id,name,city) VALUES ('00000000-0000-4000-8000-000000000009','Campus','Da Nang');
+INSERT INTO "Listing"(id,"sellerId","categoryId","areaId",condition,title,description,"priceVnd",status)
+VALUES ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000009','GOOD','Book','Used',0,'HIDDEN');
+-- case T007.02 reject 23514 negative price
+UPDATE "Listing" SET "priceVnd"=-1;

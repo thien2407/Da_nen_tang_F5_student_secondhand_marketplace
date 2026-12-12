@@ -18,3 +18,4 @@ BEGIN
 END $$;
 CREATE TRIGGER verification_once BEFORE UPDATE ON "AccountVerification"
 FOR EACH ROW EXECUTE FUNCTION guard_redemption();
+ALTER TABLE "Listing" ADD CHECK ("priceVnd" >= 0 AND version > 0);

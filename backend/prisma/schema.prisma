@@ -20,13 +20,18 @@ enum AccountStatus {
 }
 
 model School {
-  id       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name     String    @unique
-  active   Boolean   @default(true)
-  accounts Account[]
+  shortName String
+  city      String
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique
+  active    Boolean   @default(true)
+  accounts  Account[]
 }
 
 model Account {
+  listings      Listing[]
   verifications AccountVerification[]
   restrictions  Restriction[]
   sessions      Session[]
@@ -94,7 +99,56 @@ enum CategoryStatus {
 }
 
 model Category {
-  id     String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name   String         @unique
-  status CategoryStatus @default(ACTIVE)
+  listings Listing[]
+  id       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String         @unique
+  status   CategoryStatus @default(ACTIVE)
+}
+
+enum ProductCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  POOR
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  HIDDEN
+  REMOVED
+  DELETED
+}
+
+model Area {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  city      String
+  active    Boolean   @default(true)
+  sortOrder Int       @default(0)
+  listings  Listing[]
+
+  @@unique([city, name])
+}
+
+model Listing {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId       String           @db.Uuid
+  seller         Account          @relation(fields: [sellerId], references: [id])
+  categoryId     String           @db.Uuid
+  category       Category         @relation(fields: [categoryId], references: [id])
+  areaId         String           @db.Uuid
+  area           Area             @relation(fields: [areaId], references: [id])
+  condition      ProductCondition
+  title          String
+  description    String
+  priceVnd       BigInt
+  status         ListingStatus    @default(ACTIVE)
+  previousStatus ListingStatus?
+  version        Int              @default(1)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([id, sellerId])
+  @@index([status, createdAt, id])
 }
