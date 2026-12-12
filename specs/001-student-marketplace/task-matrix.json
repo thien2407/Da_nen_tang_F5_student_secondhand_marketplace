@@ -2642,12 +2642,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra AccountVerification.expiresAt, AccountVerification.usedAt và AccountVerification.revokedAt. Theo data-model.md, AccountVerification.accountId và AccountVerification.purpose tách yêu cầu. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích. — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T006.04] Kiểm tra AccountVerification.expiresAt, AccountVerification.usedAt v",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm --prefix backend run test:schema (PGlite): separate verification and reset lifetimes and redemption",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

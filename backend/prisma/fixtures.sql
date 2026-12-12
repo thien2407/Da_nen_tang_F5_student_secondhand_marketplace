@@ -15,3 +15,18 @@ UPDATE "Session" SET "expiresAt"="createdAt";
 INSERT INTO "Restriction"("accountId","violationType",severity,reason) VALUES ('00000000-0000-4000-8000-000000000004','spam','low','fixture');
 -- case T006.03 reject 23514 invalid restoration
 UPDATE "Restriction" SET "restoredAt"="createdAt"-interval '1 day';
+-- case T006.04 two purposes coexist
+INSERT INTO "AccountVerification"("accountId",purpose,"tokenHash","expiresAt") VALUES
+('00000000-0000-4000-8000-000000000002','EMAIL_VERIFICATION','email',now()+interval '24 hours'),('00000000-0000-4000-8000-000000000002','PASSWORD_RESET','reset',now()+interval '15 minutes');
+-- case T006.04 reject 23514 wrong reset lifetime
+UPDATE "AccountVerification" SET "expiresAt"="createdAt"+interval '24 hours' WHERE purpose='PASSWORD_RESET';
+-- case T006.04 reject 23505 duplicate outstanding request
+INSERT INTO "AccountVerification"("accountId",purpose,"tokenHash","expiresAt") VALUES ('00000000-0000-4000-8000-000000000002','PASSWORD_RESET','again',now()+interval '15 minutes');
+-- case T006.04 resend reset and consume email independently
+UPDATE "AccountVerification" SET "revokedAt"=now() WHERE "accountId"='00000000-0000-4000-8000-000000000002' AND purpose='PASSWORD_RESET';
+INSERT INTO "AccountVerification"("accountId",purpose,"tokenHash","expiresAt") VALUES ('00000000-0000-4000-8000-000000000002','PASSWORD_RESET','again',now()+interval '15 minutes');
+UPDATE "AccountVerification" SET "usedAt"=now() WHERE purpose='EMAIL_VERIFICATION';
+-- case T006.04 reject 23514 reuse
+UPDATE "AccountVerification" SET "usedAt"=now() WHERE purpose='EMAIL_VERIFICATION';
+-- case T006.04 reject 23514 expired
+UPDATE "AccountVerification" SET "usedAt"="expiresAt" WHERE "tokenHash"='again';

@@ -27,20 +27,21 @@ model School {
 }
 
 model Account {
+  verifications AccountVerification[]
   restrictions  Restriction[]
   sessions      Session[]
-  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email         String        @unique
+  id            String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email         String                @unique
   passwordHash  String
-  verifiedAt    DateTime?     @db.Timestamptz(3)
+  verifiedAt    DateTime?             @db.Timestamptz(3)
   publicName    String
-  schoolId      String?       @db.Uuid
-  school        School?       @relation(fields: [schoolId], references: [id])
-  avatarAssetId String?       @db.Uuid
-  role          UserRole      @default(USER)
-  status        AccountStatus @default(ACTIVE)
-  deleteAt      DateTime?     @db.Timestamptz(3)
-  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  schoolId      String?               @db.Uuid
+  school        School?               @relation(fields: [schoolId], references: [id])
+  avatarAssetId String?               @db.Uuid
+  role          UserRole              @default(USER)
+  status        AccountStatus         @default(ACTIVE)
+  deleteAt      DateTime?             @db.Timestamptz(3)
+  createdAt     DateTime              @default(now()) @db.Timestamptz(3)
 }
 
 model Session {
@@ -68,4 +69,21 @@ model Restriction {
   createdAt     DateTime  @default(now()) @db.Timestamptz(3)
 
   @@index([accountId, restoredAt, endsAt])
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model AccountVerification {
+  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String              @db.Uuid
+  account   Account             @relation(fields: [accountId], references: [id])
+  purpose   VerificationPurpose
+  tokenHash String              @unique
+  expiresAt DateTime            @db.Timestamptz(3)
+  usedAt    DateTime?           @db.Timestamptz(3)
+  revokedAt DateTime?           @db.Timestamptz(3)
+  createdAt DateTime            @default(now()) @db.Timestamptz(3)
 }
