@@ -21,3 +21,6 @@ Resend cần tên miền gửi đã xác minh, MAIL_FROM và RESEND_API_KEY riê
 Sau khi duyệt SHA, nhập render.yaml cho staging, nhập bí mật trong dashboard và chạy deploy thủ công đúng commit. Kiểm tra tiến trình lắng nghe PORT và log khởi động. Chưa thực hiện deploy chỉ bằng việc thêm blueprint.
 
 Chạy node scripts/health.cjs <origin> từ gốc. Health chỉ xác nhận process. Sau khi TV2 gắn Socket.IO, thử hai tài khoản hợp lệ, xác minh người ngoài không nhận sự kiện và reconnect không nhân đôi tin. Hiện server chưa gắn Socket.IO.
+
+## Vercel Preview
+Chọn root frontend và Node 24. Đặt EXPO_PUBLIC_APP_ENV=staging, EXPO_PUBLIC_DATA_SOURCE=http, EXPO_PUBLIC_API_ORIGIN bằng origin Render. Chỉ tạo Preview. Dùng domain staging cố định và cùng site với API cho cookie. Cập nhật APP_ORIGIN phía Render, xác nhận CORS và cookie với phiên mới.
