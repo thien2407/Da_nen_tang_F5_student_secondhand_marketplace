@@ -21,3 +21,7 @@ Cấp `GRANT vku_runtime TO <login_backend>` bằng tài khoản quản trị. L
 ## T011.05 · replay migration history on a clean PostgreSQL cluster
 
 Trên cụm thử mới chưa có role `vku_runtime`, đặt DATABASE_URL và TEST_DATABASE_URL cùng trỏ tới DB riêng. Chạy `npm run db:deploy` hai lần rồi `npm run test:rls` với hai tài khoản và hai thông báo tạm. `npm run test:schema` độc lập chạy SQL đã commit trên PGlite, kiểm tra 19 bảng bật RLS và 53 ca dữ liệu. Role có phạm vi toàn cụm, không dùng chung cụm giữa các lần tạo DB mới.
+
+## T011.06 · rehearse transactional schema reversal and verify recovery
+
+Chỉ trên cụm thử riêng đã chạy đúng ba migration, chạy `npx prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql`. Bài thử gỡ bảng, hàm, enum và role trong giao dịch, kiểm tra không còn bảng nghiệp vụ rồi ROLLBACK để giữ nguyên dữ liệu và lịch sử Prisma. Kiểm tra lại 19 bảng, role, `npm run db:status` và `npm run test:rls`. Đây là diễn tập, không phải lệnh hạ phiên bản production. Khi đã triển khai có dữ liệu, dùng bản sao lưu đã xác minh và migration sửa tiếp.

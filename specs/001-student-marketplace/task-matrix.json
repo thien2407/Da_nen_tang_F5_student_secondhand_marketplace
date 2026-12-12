@@ -3173,12 +3173,12 @@
         "docs/migration.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra rollback migration — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T011.06] Kiểm tra rollback migration",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "PostgreSQL transactional reversal, rollback, verify 19 RLS tables, status and test:rls",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
