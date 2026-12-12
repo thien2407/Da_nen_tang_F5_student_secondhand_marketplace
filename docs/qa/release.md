@@ -29,3 +29,5 @@ Ghi model, OS, SHA, bản dựng và kết quả từng bước. Kiểm tra adb 
 Đăng ký bằng email thử, mở đúng link xác minh, đăng nhập, đóng mở lại và đăng xuất. Thử sai mật khẩu và link hết hạn. API local kiểm thử bằng mail giả lập, chưa kiểm tra hộp thư Resend.
 
 Người bán nhập nháp ngoại tuyến, đổi bìa và mở lại. Kết nối mạng không được tự đăng. Xem trước, gửi đúng một lần, người mua tìm theo giá và từ khóa, kiểm tra ảnh, trạng thái bán và ẩn.
+
+Người mua báo cáo. TV3 kiểm tra hàng đợi và duyệt. Quản trị viên gỡ tin, người bán không tự khôi phục, người mua không mở chat mới. Chưa có dịch vụ kiểm duyệt hoàn chỉnh.
