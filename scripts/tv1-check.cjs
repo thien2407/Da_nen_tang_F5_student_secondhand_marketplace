@@ -13,3 +13,5 @@ if (integration) {
     "Use isolated local DB only",
   );
 }
+
+run("backend/scripts/check-routes.cjs");
