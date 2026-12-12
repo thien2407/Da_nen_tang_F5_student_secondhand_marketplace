@@ -1,0 +1,374 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 408,
+     "text": "Tùy chọn"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 427,
+     "children": [
+      {
+       "type": "box",
+       "style": 459,
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 239,
+         "children": [
+          {
+           "type": "text",
+           "style": 237,
+           "text": "Nguyễn Minh Anh"
+          },
+          {
+           "type": "text",
+           "style": 458,
+           "text": "Người mua"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 436,
+       "children": [
+        {
+         "type": "box",
+         "style": 433,
+         "children": [
+          {
+           "type": "box",
+           "style": 432,
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 179,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 333,
+         "children": [
+          {
+           "type": "text",
+           "style": 332,
+           "text": "Laptop Dell Inspiron 15"
+          },
+          {
+           "type": "text",
+           "style": 434,
+           "text": "4.500.000đ"
+          },
+          {
+           "type": "text",
+           "style": 435,
+           "text": "Đang bán"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 466,
+       "children": [
+        {
+         "type": "box",
+         "style": 274,
+         "children": [
+          {
+           "type": "text",
+           "style": 460,
+           "text": "Tắt thông báo"
+          },
+          {
+           "type": "text",
+           "style": 461,
+           "text": "Bạn vẫn có thể nhận tin nhắn trong cuộc trò chuyện."
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 465,
+         "children": [
+          {
+           "type": "box",
+           "style": 464,
+           "action": {
+            "name": "",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 463,
+             "children": [
+              {
+               "type": "box",
+               "style": 462
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 467,
+       "action": {
+        "name": "Option / Hình ảnh đã trao đổi",
+        "label": "Hình ảnh đã trao đổi Xem các ảnh trong cuộc trò chuyện."
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "d8be2f0529e060ba.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 353,
+         "children": [
+          {
+           "type": "text",
+           "style": 351,
+           "text": "Hình ảnh đã trao đổi"
+          },
+          {
+           "type": "text",
+           "style": 352,
+           "text": "Xem các ảnh trong cuộc trò chuyện."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 467,
+       "action": {
+        "name": "Option / Báo cáo người dùng",
+        "label": "Báo cáo người dùng Gửi thông tin để được xem xét.",
+        "link": 13418
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "0813bbb31fee9b51.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 353,
+         "children": [
+          {
+           "type": "text",
+           "style": 351,
+           "text": "Báo cáo người dùng"
+          },
+          {
+           "type": "text",
+           "style": 352,
+           "text": "Gửi thông tin để được xem xét."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 467,
+       "action": {
+        "name": "Option / Chặn người dùng",
+        "label": "Chặn người dùng Tạm dừng gửi và nhận tin nhắn.",
+        "link": 13621
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "fba03f36c938c31d.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 353,
+         "children": [
+          {
+           "type": "text",
+           "style": 351,
+           "text": "Chặn người dùng"
+          },
+          {
+           "type": "text",
+           "style": 352,
+           "text": "Tạm dừng gửi và nhận tin nhắn."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 467,
+       "action": {
+        "name": "Option / Xóa cuộc trò chuyện",
+        "label": "Xóa cuộc trò chuyện Xóa cuộc trò chuyện khỏi danh sách của bạn.",
+        "link": 13639
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "a3dcbae8aa0e6cac.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 353,
+         "children": [
+          {
+           "type": "text",
+           "style": 351,
+           "text": "Xóa cuộc trò chuyện"
+          },
+          {
+           "type": "text",
+           "style": 352,
+           "text": "Xóa cuộc trò chuyện khỏi danh sách của bạn."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

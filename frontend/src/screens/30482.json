@@ -1,0 +1,72 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 678,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 531,
+     "children": [
+      {
+       "type": "text",
+       "style": 872,
+       "text": "Cần kết nối Internet"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 293,
+     "text": "Kết nối lại để gửi tin nhắn, đăng bán hoặc thực hiện thao tác cần máy chủ."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Đã hiểu"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Đã hiểu",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

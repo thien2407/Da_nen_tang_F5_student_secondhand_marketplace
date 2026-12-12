@@ -1,0 +1,113 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 874,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 873,
+     "children": [
+      {
+       "type": "box",
+       "style": 792
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 745,
+     "text": "Khoảng thời gian"
+    },
+    {
+     "type": "text",
+     "style": 84,
+     "text": "Chỉ áp dụng cho chỉ số theo thời gian."
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Hôm nay"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Hôm nay",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "7 ngày qua"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "7 ngày qua",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "30 ngày qua"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "30 ngày qua",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Tất cả thời gian"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Tất cả thời gian",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 285,
+     "action": {
+      "name": "",
+      "label": "Hủy"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 67,
+       "text": "Hủy",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

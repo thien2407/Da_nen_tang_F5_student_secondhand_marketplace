@@ -1,0 +1,149 @@
+{
+ "type": "scroll",
+ "style": 796,
+ "children": [
+  {
+   "type": "box",
+   "style": 791,
+   "children": [
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Ảnh đại diện"
+    },
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Button / Close",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "5a864b70593f183e.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 792
+  },
+  {
+   "type": "box",
+   "style": 793,
+   "action": {
+    "name": "Action / camera",
+    "label": "Chụp ảnh",
+    "link": 238
+   },
+   "children": [
+    {
+     "type": "box",
+     "style": 94,
+     "children": [
+      {
+       "type": "box",
+       "style": 90,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "2d556097d467a43b.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 101,
+     "text": "Chụp ảnh",
+     "singleLine": true
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 793,
+   "action": {
+    "name": "Action / gallery",
+    "label": "Chọn ảnh từ thư viện",
+    "link": 240
+   },
+   "children": [
+    {
+     "type": "box",
+     "style": 94,
+     "children": [
+      {
+       "type": "box",
+       "style": 90,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "faf273df16d3aa7c.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 101,
+     "text": "Chọn ảnh từ thư viện",
+     "singleLine": true
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 793,
+   "action": {
+    "name": "Action / remove",
+    "label": "Xóa ảnh đại diện"
+   },
+   "children": [
+    {
+     "type": "box",
+     "style": 94,
+     "children": [
+      {
+       "type": "box",
+       "style": 90,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "0cd48e42de1b946d.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 794,
+     "text": "Xóa ảnh đại diện",
+     "singleLine": true
+    }
+   ]
+  }
+ ]
+}

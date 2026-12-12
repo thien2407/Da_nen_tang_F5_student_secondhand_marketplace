@@ -1,0 +1,66 @@
+{
+ "type": "scroll",
+ "style": 884,
+ "children": [
+  {
+   "type": "box",
+   "style": 7,
+   "children": [
+    {
+     "type": "box",
+     "style": 6,
+     "children": [
+      {
+       "type": "image",
+       "style": 5,
+       "asset": "2572099c88ce5e60.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "style": 801,
+   "text": "Cho phép truy cập ảnh?"
+  },
+  {
+   "type": "text",
+   "style": 802,
+   "text": "Chọn ảnh đại diện từ thư viện của bạn."
+  },
+  {
+   "type": "box",
+   "style": 881,
+   "action": {
+    "name": "Button / Allow permission",
+    "label": "Cho phép",
+    "link": 285
+   },
+   "children": [
+    {
+     "type": "text",
+     "style": 43,
+     "text": "Cho phép",
+     "singleLine": true
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 882,
+   "action": {
+    "name": "Button / Deny permission",
+    "label": "Để sau"
+   },
+   "children": [
+    {
+     "type": "text",
+     "style": 15,
+     "text": "Để sau",
+     "singleLine": true
+    }
+   ]
+  }
+ ]
+}

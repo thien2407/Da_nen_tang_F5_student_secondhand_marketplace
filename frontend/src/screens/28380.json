@@ -1,0 +1,176 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 586,
+     "text": "Điều khoản sử dụng"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "text",
+       "style": 83,
+       "text": "Điều khoản sử dụng Chợ Sinh Viên"
+      },
+      {
+       "type": "text",
+       "style": 655,
+       "text": "Nội dung minh họa · Chờ nhóm dự án xác nhận"
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "1. Phạm vi sử dụng"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Chợ Sinh Viên hỗ trợ tìm, đăng và trao đổi đồ dùng cũ giữa sinh viên."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "2. Tài khoản"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Cung cấp thông tin phù hợp và giữ an toàn thông tin đăng nhập."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "3. Trách nhiệm người dùng"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Mô tả trung thực sản phẩm và tôn trọng người dùng khác."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "4. Quy định đăng bán"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Dùng ảnh đúng sản phẩm, ghi rõ tình trạng và giá dự kiến."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "5. Nội dung và sản phẩm bị cấm"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Không đăng sản phẩm hoặc nội dung trái quy định áp dụng."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "6. Trao đổi và giao nhận"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Hai bên tự thống nhất việc kiểm tra, thời gian và nơi gặp."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "7. Báo cáo vi phạm"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Dùng chức năng báo cáo để gửi thông tin về nội dung có dấu hiệu vi phạm."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "8. Quyền sở hữu nội dung"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Chỉ đăng nội dung và hình ảnh bạn có quyền sử dụng."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "9. Trách nhiệm giao dịch"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Kiểm tra thông tin trước khi quyết định giao dịch."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "10. Thay đổi điều khoản"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Nhóm dự án sẽ xác định cách thông báo khi có bản cập nhật."
+      },
+      {
+       "type": "text",
+       "style": 264,
+       "text": "11. Thông tin liên hệ"
+      },
+      {
+       "type": "text",
+       "style": 234,
+       "text": "Xem mục Trợ giúp và hỗ trợ để tra cứu kênh liên hệ khi được công bố."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

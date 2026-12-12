@@ -1,0 +1,63 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 344,
+     "text": "Đăng nhập để dùng yêu thích"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Đăng nhập hoặc tạo tài khoản để lưu sản phẩm."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Đăng nhập",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Đăng ký",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 308,
+     "action": {
+      "name": "",
+      "label": "Để sau"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Để sau",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

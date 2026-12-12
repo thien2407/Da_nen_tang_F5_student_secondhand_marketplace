@@ -1,0 +1,160 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 337,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 329
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 528,
+       "text": "Chọn khu vực"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 286,
+     "text": "Chọn khu vực giao dịch của bạn."
+    },
+    {
+     "type": "box",
+     "style": 868,
+     "action": {
+      "name": "Option / Đà Nẵng",
+      "label": "Đà Nẵng"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 867,
+       "text": "Đà Nẵng"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 868,
+     "action": {
+      "name": "Option / Quảng Nam",
+      "label": "Quảng Nam"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 867,
+       "text": "Quảng Nam"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 868,
+     "action": {
+      "name": "Option / Huế",
+      "label": "Huế"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 867,
+       "text": "Huế"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 868,
+     "action": {
+      "name": "Option / Khu vực khác",
+      "label": "Khu vực khác"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 867,
+       "text": "Khu vực khác"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

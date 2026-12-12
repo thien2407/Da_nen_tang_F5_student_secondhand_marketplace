@@ -1,0 +1,259 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const { destination } = require("../src/routes.ts");
+const styles = require("../src/styles.json");
+const geometry = require("./figma-frames.json");
+const overlays = require("../src/overlaySizes.json");
+const { arrange } = require("../src/catalog.ts");
+test("B06/B07 filter and sort the original product data without mutating it", () => {
+  const grid = [...nodes(frames.get(1683))].find(
+    (n) => n.action?.name === "Product Grid / Home",
+  ).children;
+  const original = grid.map((x) => x.action.name);
+  assert.equal(arrange(grid, { sort: "3" })[0].action.name, "Product / P03");
+  assert.equal(arrange(grid, { sort: "2" })[0].action.name, "Product / P01");
+  assert.deepEqual(
+    arrange(grid, { category: "2", price: "4" }).map((x) => x.action.name),
+    ["Product / P03"],
+  );
+  assert.equal(arrange(grid, { price: "6", min: "9999999" }).length, 0);
+  assert.deepEqual(
+    grid.map((x) => x.action.name),
+    original,
+  );
+});
+test("Overlay transitions match key Figma actions", () => {
+  for (const [id, expected] of [
+    [1860, 1941],
+    [1860, 1958],
+    [2336, 2351],
+    [2336, 2242],
+    [2242, 2381],
+    [2242, 2478],
+    [5393, 5412],
+    [5393, 5418],
+    [5412, 3717],
+    [13367, 13378],
+    [13367, 13388],
+    [20077, 20111],
+    [20077, 20129],
+    [27420, 27448],
+    [27420, 27458],
+    [34551, 34200],
+  ]) {
+    const actions = [...nodes(frames.get(id))].filter((n) => n.action);
+    assert.ok(
+      actions.some((n) => destination(id, n.action) === expected),
+      id + " -> " + expected,
+    );
+  }
+});
+const frames = new Map(
+  fs
+    .readdirSync("src/screens")
+    .map((file) => [parseInt(file), require("../src/screens/" + file)]),
+);
+function* nodes(node) {
+  yield node;
+  for (const child of node.children ?? []) yield* nodes(child);
+}
+// Figma 25:15, measured at 1x. Fixture columns: width, height, status bar, scroll viewport.
+test("Pinned sections leave the original viewport on all full screens", () => {
+  function fixedHeight(node) {
+    const s = styles[node.style];
+    if (s.position === "absolute") return 0;
+    if (s.height) return s.height;
+    const kids = node.children ?? [];
+    const heights = kids.map(fixedHeight);
+    return (
+      2 * (s.paddingVertical ?? s.padding ?? 0) +
+      (s.flexDirection === "row"
+        ? Math.max(0, ...heights)
+        : heights.reduce((x, y) => x + y, 0) +
+          Math.max(0, kids.length - 1) * (s.gap ?? 0))
+    );
+  }
+  assert.equal(
+    frames.size,
+    Object.keys(geometry).length + Object.keys(overlays).length,
+  );
+  for (const [id, root] of frames) {
+    if (overlays[id]) {
+      const [w, h] = overlays[id];
+      assert.ok(h > 0 && h <= 844);
+      assert.equal(styles[root.style].width, w, String(id));
+      continue;
+    }
+    const [width, height, status, expected] = geometry[id];
+    const viewport = root.children.find((n) => n.type === "scroll");
+    if (!status) {
+      assert.equal(styles[viewport.children[0].style].width, width, String(id));
+      continue;
+    }
+    assert.equal(styles[viewport.style].width, width, String(id));
+    assert.equal(styles[viewport.style].flex, 1, String(id));
+    const pinned = root.children
+      .filter((n) => n !== viewport)
+      .reduce((sum, n) => sum + fixedHeight(n), 0);
+    assert.equal(height - status - 34 - pinned, expected, String(id));
+  }
+});
+test("Layouts use valid tokens, bundled assets and existing screens", () => {
+  const images = new Set();
+  for (const [id, root] of frames) {
+    const all = [...nodes(root)];
+    assert.ok(
+      all.some((n) => n.text),
+      String(id),
+    );
+    for (const n of all) {
+      assert.ok(styles[n.style]);
+      if (n.asset) {
+        assert.ok(fs.statSync("assets/design/" + n.asset).size > 0, n.asset);
+        images.add(n.asset);
+      }
+      if (n.action) {
+        const target = destination(id, n.action);
+        if (target && target !== -1)
+          assert.ok(frames.has(target), id + " -> " + target);
+      }
+    }
+  }
+  assert.ok(images.size > 100);
+});
+test("A04 starts registration, while Skip and Login open A05", () => {
+  const actions = [...nodes(frames.get(55))]
+    .map((n) => n.action)
+    .filter(Boolean);
+  for (const [label, target] of [
+    ["Bắt đầu ngay", 89],
+    ["Bỏ qua", 75],
+    ["Đã có tài khoản? Đăng nhập", 75],
+  ]) {
+    const action = actions.find((a) => a.label === label);
+    assert.ok(action, label);
+    assert.equal(destination(55, action), target, label);
+  }
+});
+test("Main navigation and onboarding", () => {
+  for (const [id, ...expected] of [
+    [19, 36, 75],
+    [36, 55],
+    [55, 75],
+    [75, 1683, 89, 107],
+    [89, 121],
+    [150, 244, 166, 184, 222],
+    [244, 1683],
+    [1790, 1926],
+    [1683, 1914, 1860, 1941],
+    [2172, 2336, 2351],
+    [2336, 2242, 2351],
+    [2927, 5393, 4174, 4821],
+    [11567, 13367],
+    [1683, 9734, 2927, 11196, 26480, 2172, 1790, 17915],
+    [2172, 11567, 2192],
+    [2927, 4913],
+    [4913, 5502],
+    [5502, 4950],
+    [11196, 11567],
+    [26480, 13720, 28460],
+  ]) {
+    const targets = [...nodes(frames.get(id))]
+      .filter((n) => n.action)
+      .map((n) => destination(id, n.action));
+    for (const target of expected)
+      assert.ok(targets.includes(target), id + " -> " + target);
+  }
+});
+test("Every frame has a vertically scrollable region", () => {
+  for (const [id, root] of frames)
+    assert.ok(
+      root.type === "scroll" || root.children.some((n) => n.type === "scroll"),
+      String(id),
+    );
+});
+test("Notification filters remove empty date groups and preserve all source rows", () => {
+  const { filterRail } = require("../src/railFilters.ts");
+  for (const id of [17915, 18101]) {
+    const items = [...nodes(frames.get(id))].find((n) =>
+      n.children?.some((c) => c.type === "rail"),
+    ).children;
+    const counts = ["message", "favorite", "listing", "security", "system"].map(
+      (key) => {
+        const result = filterRail(items, key);
+        const count = result.rows
+          .filter((n) => n.style === 575)
+          .reduce((sum, n) => sum + n.children.length - 1, 0);
+        assert.equal(result.empty, count === 0);
+        return count;
+      },
+    );
+    assert.deepEqual(counts, id === 17915 ? [2, 2, 2, 1, 3] : [2, 1, 1, 0, 0]);
+    assert.equal(filterRail(items, "").rows, items);
+  }
+});
+test("Admin filters match each sample listing and report status", () => {
+  const { filterRail } = require("../src/railFilters.ts");
+  for (const [id, keys, expected] of [
+    [31878, ["Đang bán", "Đã bán", "Đã ẩn", "Có báo cáo"], [4, 1, 1, 1]],
+    [
+      32807,
+      ["Chờ xử lý", "Đang xem xét", "Đã xử lý", "Không vi phạm"],
+      [2, 1, 1, 1],
+    ],
+  ]) {
+    const items = [...nodes(frames.get(id))].find((n) =>
+      n.children?.some((c) => c.type === "rail"),
+    ).children;
+    assert.deepEqual(
+      keys.map(
+        (k) =>
+          filterRail(items, k).rows.filter((row) =>
+            row.action?.name.startsWith("Management Card"),
+          ).length,
+      ),
+      expected,
+    );
+  }
+});
+test("Listing dialog secondary actions only close the top overlay", () => {
+  for (const [id, label] of [
+    [5477, "Giữ ảnh"],
+    [5483, "Tiếp tục chỉnh sửa"],
+    [5496, "Tiếp tục chỉnh sửa"],
+    [5502, "Kiểm tra lại"],
+  ]) {
+    const button = [...nodes(frames.get(id))].find(
+      (n) => n.action?.label === label,
+    );
+    assert.ok(button, label);
+    assert.equal(destination(id, button.action), -1);
+  }
+  assert.equal(destination(5502, { name: "", label: "Đăng bán" }), 4950);
+});
+test("Team review starts on Home without changing auth links or Figma comparison", () => {
+  const { prototypeMode, authMenu } = require("../src/prototypeMode.ts");
+  assert.deepEqual(prototypeMode(null, null, false), {
+    teamReview: true,
+    initial: 1683,
+  });
+  assert.deepEqual(prototypeMode(null, "0", false), {
+    teamReview: false,
+    initial: 4,
+  });
+  for (const id of [0, 75, 121, 1933, 2411, 11063, 28460])
+    assert.deepEqual(prototypeMode(String(id), null, false), {
+      teamReview: false,
+      initial: id,
+    });
+  assert.equal(prototypeMode("26480", null, true).teamReview, false);
+  assert.equal(prototypeMode("30596", "1", false).initial, 30596);
+  assert.equal(authMenu(26480, "Đăng xuất ›"), true);
+  assert.equal(authMenu(27879, "Đổi mật khẩu ›"), true);
+  assert.equal(authMenu(26480, "Quản lý tin đăng ›"), false);
+  assert.equal(
+    destination(34853, { name: "", label: "Mở tổng quan quản trị" }),
+    30596,
+  );
+});

@@ -1,0 +1,276 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 468,
+     "text": "Trao đổi về sản phẩm"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 427,
+     "children": [
+      {
+       "type": "box",
+       "style": 510,
+       "children": [
+        {
+         "type": "box",
+         "style": 433,
+         "children": [
+          {
+           "type": "box",
+           "style": 432,
+           "children": [
+            {
+             "type": "image",
+             "style": 314,
+             "asset": "e7f8bb915f4c0ea5.png",
+             "fit": "contain"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 509,
+         "children": [
+          {
+           "type": "text",
+           "style": 507,
+           "text": "Máy tính Casio FX-570VN Plus"
+          },
+          {
+           "type": "text",
+           "style": 508,
+           "text": "250.000đ"
+          },
+          {
+           "type": "box",
+           "style": 492,
+           "children": [
+            {
+             "type": "box",
+             "style": 491,
+             "children": [
+              {
+               "type": "text",
+               "style": 228,
+               "text": "Đang bán",
+               "singleLine": true
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 514,
+       "action": {
+        "name": "Conversation / Trần Khánh Linh",
+        "label": "Trần Khánh Linh Máy vẫn hoạt động bình thường chứ bạn? 09:48"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 513,
+         "children": [
+          {
+           "type": "text",
+           "style": 304,
+           "text": "Trần Khánh Linh"
+          },
+          {
+           "type": "text",
+           "style": 511,
+           "text": "Máy vẫn hoạt động bình thường chứ bạn?"
+          },
+          {
+           "type": "text",
+           "style": 512,
+           "text": "09:48"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 514,
+       "action": {
+        "name": "Conversation / Lê Minh Khang",
+        "label": "Lê Minh Khang Đã gửi một hình ảnh Hôm qua"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 513,
+         "children": [
+          {
+           "type": "text",
+           "style": 304,
+           "text": "Lê Minh Khang"
+          },
+          {
+           "type": "text",
+           "style": 511,
+           "text": "Đã gửi một hình ảnh"
+          },
+          {
+           "type": "text",
+           "style": 512,
+           "text": "Hôm qua"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 514,
+       "action": {
+        "name": "Conversation / Phạm Hoài Thu",
+        "label": "Phạm Hoài Thu Chiều mai gặp ở cổng VKU nha. Thứ Ba"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 236,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "530b981b054566b0.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 513,
+         "children": [
+          {
+           "type": "text",
+           "style": 304,
+           "text": "Phạm Hoài Thu"
+          },
+          {
+           "type": "text",
+           "style": 511,
+           "text": "Chiều mai gặp ở cổng VKU nha."
+          },
+          {
+           "type": "text",
+           "style": 512,
+           "text": "Thứ Ba"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

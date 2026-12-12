@@ -1,0 +1,75 @@
+{
+ "type": "scroll",
+ "style": 806,
+ "children": [
+  {
+   "type": "box",
+   "style": 94,
+   "children": [
+    {
+     "type": "box",
+     "style": 90,
+     "children": [
+      {
+       "type": "image",
+       "style": 5,
+       "asset": "cccfa04349b5b26d.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "style": 801,
+   "text": "Rời biểu mẫu?"
+  },
+  {
+   "type": "text",
+   "style": 802,
+   "text": "Các thay đổi chưa lưu sẽ không được giữ nếu bạn rời đi."
+  },
+  {
+   "type": "box",
+   "style": 804,
+   "action": {
+    "name": "Dialog / Actions",
+    "label": "Ở lại Rời biểu mẫu"
+   },
+   "children": [
+    {
+     "type": "box",
+     "style": 103,
+     "action": {
+      "name": "Action/Button",
+      "label": "Ở lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Ở lại",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 807,
+     "action": {
+      "name": "Action/Button",
+      "label": "Rời biểu mẫu"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Rời biểu mẫu",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

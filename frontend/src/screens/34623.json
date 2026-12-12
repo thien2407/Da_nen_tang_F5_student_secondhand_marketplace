@@ -1,0 +1,55 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 880,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 877,
+     "text": "Xác nhận tạm khóa tài khoản?"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Nguyễn Minh Anh · 7 ngày · Vi phạm quy định cộng đồng."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Xác nhận tạm khóa"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Xác nhận tạm khóa",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 242,
+     "action": {
+      "name": "",
+      "label": "Hủy"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 67,
+       "text": "Hủy",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

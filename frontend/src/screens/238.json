@@ -1,0 +1,66 @@
+{
+ "type": "scroll",
+ "style": 884,
+ "children": [
+  {
+   "type": "box",
+   "style": 7,
+   "children": [
+    {
+     "type": "box",
+     "style": 6,
+     "children": [
+      {
+       "type": "image",
+       "style": 5,
+       "asset": "30bdd89ebef04646.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "style": 801,
+   "text": "Cho phép dùng camera?"
+  },
+  {
+   "type": "text",
+   "style": 802,
+   "text": "Chợ Sinh Viên cần camera để chụp ảnh đại diện."
+  },
+  {
+   "type": "box",
+   "style": 881,
+   "action": {
+    "name": "Button / Allow permission",
+    "label": "Cho phép",
+    "link": 272
+   },
+   "children": [
+    {
+     "type": "text",
+     "style": 43,
+     "text": "Cho phép",
+     "singleLine": true
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 882,
+   "action": {
+    "name": "Button / Deny permission",
+    "label": "Để sau"
+   },
+   "children": [
+    {
+     "type": "text",
+     "style": 15,
+     "text": "Để sau",
+     "singleLine": true
+    }
+   ]
+  }
+ ]
+}

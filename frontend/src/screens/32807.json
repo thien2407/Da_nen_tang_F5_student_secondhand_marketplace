@@ -1,0 +1,693 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 746,
+   "children": [
+    {
+     "type": "text",
+     "style": 745,
+     "text": "Quản lý báo cáo"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 738,
+   "children": [
+    {
+     "type": "box",
+     "style": 737,
+     "children": [
+      {
+       "type": "box",
+       "style": 749,
+       "children": [
+        {
+         "type": "text",
+         "style": 747,
+         "text": "Tổng quan"
+        },
+        {
+         "type": "text",
+         "style": 748,
+         "text": "5 chờ xử lý · 3 đang xem xét · 8 đã xử lý · 2 không vi phạm"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 150,
+       "action": {
+        "name": "Search Bar → K06e",
+        "label": "Tìm mã báo cáo hoặc tên tin đăng"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Search",
+          "label": ""
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "a1106c635ad1ed04.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 87,
+         "text": "Tìm mã báo cáo hoặc tên tin đăng"
+        },
+        {
+         "type": "box",
+         "style": 95,
+         "action": {
+          "name": "Action / Clear",
+          "label": "",
+          "link": 1860
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 120,
+       "action": {
+        "name": "List Actions",
+        "label": "Bộ lọc Sắp xếp"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 750,
+         "action": {
+          "name": "List Action → K-O17",
+          "label": "Bộ lọc"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "1a8953f6c8a85ace.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 707,
+           "text": "Bộ lọc",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 750,
+         "action": {
+          "name": "List Action → K-O18",
+          "label": "Sắp xếp"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "f2ecb498b2fd1506.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 707,
+           "text": "Sắp xếp",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "rail",
+       "style": 45,
+       "children": [
+        {
+         "type": "box",
+         "style": 783,
+         "children": [
+          {
+           "type": "box",
+           "style": 752,
+           "children": [
+            {
+             "type": "text",
+             "style": 751,
+             "text": "Tất cả",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 754,
+           "action": {
+            "name": "Filter Chip → K06a",
+            "label": "Chờ xử lý"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 753,
+             "text": "Chờ xử lý",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 781,
+           "action": {
+            "name": "Filter Chip → K06b",
+            "label": "Đang xem xét"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 753,
+             "text": "Đang xem xét",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 755,
+           "action": {
+            "name": "Filter Chip → K06c",
+            "label": "Đã xử lý"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 753,
+             "text": "Đã xử lý",
+             "singleLine": true
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 782,
+           "action": {
+            "name": "Filter Chip → K06d",
+            "label": "Không vi phạm"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 753,
+             "text": "Không vi phạm",
+             "singleLine": true
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K07",
+        "label": "R001 · Tin đăng mẫu P14 Thông tin sai lệch · 11/12/2026 Chờ xử lý",
+        "link": 33229
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "R001 · Tin đăng mẫu P14"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Thông tin sai lệch · 11/12/2026"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 734,
+         "children": [
+          {
+           "type": "text",
+           "style": 733,
+           "text": "Chờ xử lý",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K07r2",
+        "label": "R002 · Tin đăng mẫu P15 Nghi ngờ lừa đảo · 10/12/2026 Đang xem xét"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "R002 · Tin đăng mẫu P15"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Nghi ngờ lừa đảo · 10/12/2026"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 736,
+         "children": [
+          {
+           "type": "text",
+           "style": 735,
+           "text": "Đang xem xét",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K07r3",
+        "label": "R003 · Tin đăng mẫu P16 Nội dung không phù hợp · 09/12/2026 Đã xử lý"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "R003 · Tin đăng mẫu P16"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Nội dung không phù hợp · 09/12/2026"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 760,
+         "children": [
+          {
+           "type": "text",
+           "style": 759,
+           "text": "Đã xử lý",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K07r4",
+        "label": "R004 · Tin đăng mẫu P17 Đăng tin trùng lặp · 08/12/2026 Chờ xử lý"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "R004 · Tin đăng mẫu P17"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Đăng tin trùng lặp · 08/12/2026"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 734,
+         "children": [
+          {
+           "type": "text",
+           "style": 733,
+           "text": "Chờ xử lý",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 720,
+       "action": {
+        "name": "Management Card → K07r5",
+        "label": "R005 · Tin đăng mẫu P18 Không đúng danh mục · 07/12/2026 Không vi phạm"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 729,
+         "children": [
+          {
+           "type": "box",
+           "style": 732,
+           "children": [
+            {
+             "type": "text",
+             "style": 727,
+             "text": "R005 · Tin đăng mẫu P18"
+            },
+            {
+             "type": "text",
+             "style": 731,
+             "text": "Không đúng danh mục · 07/12/2026"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 775,
+         "children": [
+          {
+           "type": "text",
+           "style": 753,
+           "text": "Không vi phạm",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 743,
+     "children": [
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "63ed913640a40bcc.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Tổng quan",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "dbe07274acc42e9e.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Người dùng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "58c1a1cbaa1e9029.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Tin đăng",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 784,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3317b17df44349ea.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 707,
+           "text": "5",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 707,
+         "text": "Báo cáo",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 740,
+       "children": [
+        {
+         "type": "box",
+         "style": 741,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "524f09dcf121f3f9.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 709,
+         "text": "Danh mục",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

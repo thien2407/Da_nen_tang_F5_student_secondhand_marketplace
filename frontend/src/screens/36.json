@@ -1,0 +1,304 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 17,
+   "children": [
+    {
+     "type": "box",
+     "style": 16,
+     "action": {
+      "name": "",
+      "label": "Bỏ qua"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Bỏ qua",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 42,
+   "children": [
+    {
+     "type": "box",
+     "style": 36,
+     "children": [
+      {
+       "type": "box",
+       "style": 35,
+       "children": [
+        {
+         "type": "box",
+         "style": 47,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "81627f3bf5aafbc0.svg"
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 49,
+         "children": [
+          {
+           "type": "box",
+           "style": 48,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "b6f080925636a8ce.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 51,
+         "children": [
+          {
+           "type": "box",
+           "style": 50,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "0a2dd84e0333a191.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 53,
+         "children": [
+          {
+           "type": "box",
+           "style": 52,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "6db66dca2921e9ca.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 55,
+         "children": [
+          {
+           "type": "box",
+           "style": 54,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "a268b8a8f249f9a1.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 58,
+         "children": [
+          {
+           "type": "box",
+           "style": 57,
+           "children": [
+            {
+             "type": "box",
+             "style": 18,
+             "children": [
+              {
+               "type": "box",
+               "style": 56,
+               "children": [
+                {
+                 "type": "image",
+                 "style": 18,
+                 "asset": "5344a806e019d6ff.svg"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 60,
+         "children": [
+          {
+           "type": "box",
+           "style": 59,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "9d76860878ff3266.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 62,
+         "children": [
+          {
+           "type": "box",
+           "style": 61,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "f5450227a864ea66.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 64,
+         "children": [
+          {
+           "type": "box",
+           "style": 63,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "0d24dd4b3e6fe78d.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 66,
+         "children": [
+          {
+           "type": "box",
+           "style": 65,
+           "children": [
+            {
+             "type": "image",
+             "style": 18,
+             "asset": "7d84fb0f859e8815.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 37,
+     "text": "Biến đồ cũ thành giá trị mới."
+    },
+    {
+     "type": "text",
+     "style": 38,
+     "text": "Đăng bán những món đồ bạn không còn sử dụng chỉ với vài thao tác đơn giản."
+    },
+    {
+     "type": "box",
+     "style": 41,
+     "children": [
+      {
+       "type": "box",
+       "style": 40
+      },
+      {
+       "type": "box",
+       "style": 39
+      },
+      {
+       "type": "box",
+       "style": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 46,
+   "children": [
+    {
+     "type": "box",
+     "style": 70,
+     "action": {
+      "name": "Actions / Back and next",
+      "label": "Quay lại Tiếp tục"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 68,
+       "action": {
+        "name": "Button / Back",
+        "label": "Quay lại",
+        "link": 19
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Quay lại",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 69,
+       "action": {
+        "name": "Button / Next",
+        "label": "Tiếp tục",
+        "link": 55
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Tiếp tục",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 45
+    }
+   ]
+  }
+ ]
+}

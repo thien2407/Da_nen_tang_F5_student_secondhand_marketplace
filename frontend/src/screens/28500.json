@@ -1,0 +1,273 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 428,
+     "action": {
+      "name": "Back",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 315,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "e0165a76a9d15e75.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 586,
+     "text": "Xóa tài khoản"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "box",
+       "style": 656,
+       "children": [
+        {
+         "type": "box",
+         "style": 614,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "0813bbb31fee9b51.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 613,
+           "text": "Bạn muốn xóa tài khoản?"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 300,
+         "text": "Yêu cầu có thể ảnh hưởng đến quyền truy cập và dữ liệu liên quan."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 658,
+       "children": [
+        {
+         "type": "text",
+         "style": 657,
+         "text": "Dữ liệu bị ảnh hưởng"
+        },
+        {
+         "type": "text",
+         "style": 293,
+         "text": "Hồ sơ cá nhân và cài đặt"
+        },
+        {
+         "type": "text",
+         "style": 293,
+         "text": "Tin đăng, yêu thích và lịch sử xem"
+        },
+        {
+         "type": "text",
+         "style": 293,
+         "text": "Thông báo và dữ liệu đã lưu trên thiết bị"
+        },
+        {
+         "type": "text",
+         "style": 293,
+         "text": "Tin nhắn đã gửi được xử lý theo chính sách lưu trữ"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Chính sách bảo mật",
+        "label": "Chính sách bảo mật ›",
+        "link": 28417
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 603,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "799c82da9236ffd1.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Chính sách bảo mật"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 602,
+       "action": {
+        "name": "Menu / Lý do xóa tài khoản",
+        "label": "Lý do xóa tài khoản Không muốn cung cấp ›"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 94,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "972dca3c6f59d0a8.svg"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 600,
+         "children": [
+          {
+           "type": "text",
+           "style": 598,
+           "text": "Lý do xóa tài khoản"
+          },
+          {
+           "type": "text",
+           "style": 599,
+           "text": "Không muốn cung cấp"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 601,
+         "text": "›"
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 660,
+       "action": {
+        "name": "Deletion acknowledgement",
+        "label": "Tôi hiểu những ảnh hưởng của việc xóa tài khoản."
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 331,
+         "children": [
+          {
+           "type": "box",
+           "style": 393,
+           "children": [
+            {
+             "type": "box",
+             "style": 99
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 659,
+         "text": "Tôi hiểu những ảnh hưởng của việc xóa tài khoản."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 313,
+   "children": [
+    {
+     "type": "box",
+     "style": 620,
+     "children": [
+      {
+       "type": "box",
+       "style": 619,
+       "children": [
+        {
+         "type": "text",
+         "style": 287,
+         "text": "Tiếp tục",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

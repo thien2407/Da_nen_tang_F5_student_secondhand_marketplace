@@ -1,0 +1,198 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 337,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 329
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 528,
+       "text": "Sắp xếp tin đăng"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 862,
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 651,
+         "children": [
+          {
+           "type": "box",
+           "style": 650
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 581,
+       "text": "Mới đăng nhất"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Sort / Cũ nhất",
+      "label": "Cũ nhất"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 581,
+       "text": "Cũ nhất"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Sort / Cập nhật gần đây",
+      "label": "Cập nhật gần đây"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 581,
+       "text": "Cập nhật gần đây"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Sort / Giá thấp đến cao",
+      "label": "Giá thấp đến cao"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 581,
+       "text": "Giá thấp đến cao"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 859,
+     "action": {
+      "name": "Sort / Giá cao đến thấp",
+      "label": "Giá cao đến thấp"
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 645,
+       "children": [
+        {
+         "type": "box",
+         "style": 276
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "style": 581,
+       "text": "Giá cao đến thấp"
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Áp dụng"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Áp dụng",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

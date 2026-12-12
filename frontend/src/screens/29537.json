@@ -1,0 +1,784 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "text",
+     "style": 661,
+     "text": "Yêu thích"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 671,
+     "children": [
+      {
+       "type": "box",
+       "style": 656,
+       "children": [
+        {
+         "type": "box",
+         "style": 662,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 111,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "614ec72dacaf9e1d.svg"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 613,
+           "text": "Đang ngoại tuyến"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 300,
+         "text": "Dữ liệu đã lưu có thể chưa phản ánh giá hoặc tình trạng mới nhất."
+        },
+        {
+         "type": "box",
+         "style": 663,
+         "action": {
+          "name": "",
+          "label": "Dữ liệu ngoại tuyến"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 15,
+           "text": "Dữ liệu ngoại tuyến",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 628,
+       "children": [
+        {
+         "type": "text",
+         "style": 139,
+         "text": "Lưu lúc 09:30 hôm nay"
+        },
+        {
+         "type": "text",
+         "style": 264,
+         "text": "Yêu thích đã lưu"
+        },
+        {
+         "type": "box",
+         "style": 670,
+         "action": {
+          "name": "Cached product / P01",
+          "label": "Giáo trình tiếng Anh B1 85.000đ Đã lưu trên thiết bị"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 664,
+           "action": {
+            "name": "Cached thumbnail",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 167,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 668,
+           "action": {
+            "name": "Product text",
+            "label": "Giáo trình tiếng Anh B1 85.000đ Đã lưu trên thiết bị"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 665,
+             "text": "Giáo trình tiếng Anh B1"
+            },
+            {
+             "type": "text",
+             "style": 666,
+             "text": "85.000đ"
+            },
+            {
+             "type": "text",
+             "style": 667,
+             "text": "Đã lưu trên thiết bị"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 331,
+           "action": {
+            "name": "Favorite toggle",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "7ec20c3836d632f7.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "6250e6eb874ce231.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 670,
+         "action": {
+          "name": "Cached product / P02",
+          "label": "Máy tính Casio FX-580VN X 350.000đ Đã lưu trên thiết bị"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 664,
+           "action": {
+            "name": "Cached thumbnail",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 178,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 668,
+           "action": {
+            "name": "Product text",
+            "label": "Máy tính Casio FX-580VN X 350.000đ Đã lưu trên thiết bị"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 665,
+             "text": "Máy tính Casio FX-580VN X"
+            },
+            {
+             "type": "text",
+             "style": 666,
+             "text": "350.000đ"
+            },
+            {
+             "type": "text",
+             "style": 667,
+             "text": "Đã lưu trên thiết bị"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 331,
+           "action": {
+            "name": "Favorite toggle",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "7ec20c3836d632f7.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "6250e6eb874ce231.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 670,
+         "action": {
+          "name": "Cached product / P03",
+          "label": "Laptop Dell Inspiron 15 4.500.000đ Đã lưu trên thiết bị"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 664,
+           "action": {
+            "name": "Cached thumbnail",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 179,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 668,
+           "action": {
+            "name": "Product text",
+            "label": "Laptop Dell Inspiron 15 4.500.000đ Đã lưu trên thiết bị"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 665,
+             "text": "Laptop Dell Inspiron 15"
+            },
+            {
+             "type": "text",
+             "style": 666,
+             "text": "4.500.000đ"
+            },
+            {
+             "type": "text",
+             "style": 667,
+             "text": "Đã lưu trên thiết bị"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 331,
+           "action": {
+            "name": "Favorite toggle",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "7ec20c3836d632f7.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "6250e6eb874ce231.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 670,
+         "action": {
+          "name": "Cached product / P06",
+          "label": "Tai nghe Bluetooth 180.000đ Đã lưu trên thiết bị"
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 664,
+           "action": {
+            "name": "Cached thumbnail",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 425,
+             "children": [
+              {
+               "type": "image",
+               "style": 182,
+               "asset": "20e5639ece4cc98f.png"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 668,
+           "action": {
+            "name": "Product text",
+            "label": "Tai nghe Bluetooth 180.000đ Đã lưu trên thiết bị"
+           },
+           "children": [
+            {
+             "type": "text",
+             "style": 665,
+             "text": "Tai nghe Bluetooth"
+            },
+            {
+             "type": "text",
+             "style": 666,
+             "text": "180.000đ"
+            },
+            {
+             "type": "text",
+             "style": 667,
+             "text": "Đã lưu trên thiết bị"
+            }
+           ]
+          },
+          {
+           "type": "box",
+           "style": 331,
+           "action": {
+            "name": "Favorite toggle",
+            "label": ""
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "7ec20c3836d632f7.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 669,
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "6250e6eb874ce231.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 322,
+       "action": {
+        "name": "",
+        "label": "Kiểm tra kết nối"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 15,
+         "text": "Kiểm tra kết nối",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 198,
+     "children": [
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Home",
+        "label": "Trang chủ",
+        "link": 1683
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e39efabdd8b32f59.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Trang chủ",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Favorites",
+        "label": "Yêu thích"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 193,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "6250e6eb874ce231.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 194,
+         "text": "Yêu thích",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Create Listing",
+        "label": "Đăng bán"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 197,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e129c1e3aa1e3b75.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Đăng bán",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Messages",
+        "label": "Tin nhắn 3"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3db9c3bdbc5d0968.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Tin nhắn",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 387,
+         "children": [
+          {
+           "type": "text",
+           "style": 386,
+           "text": "3",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Profile",
+        "label": "Cá nhân"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9ed25a66d2bfb814.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Cá nhân",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

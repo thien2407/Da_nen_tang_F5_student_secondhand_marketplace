@@ -1,0 +1,75 @@
+{
+ "type": "scroll",
+ "style": 806,
+ "children": [
+  {
+   "type": "box",
+   "style": 94,
+   "children": [
+    {
+     "type": "box",
+     "style": 90,
+     "children": [
+      {
+       "type": "image",
+       "style": 5,
+       "asset": "242483ed8e262b9c.svg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "style": 801,
+   "text": "Không có kết nối Internet"
+  },
+  {
+   "type": "text",
+   "style": 802,
+   "text": "Thông tin đã nhập vẫn được giữ. Kiểm tra mạng rồi thử lại."
+  },
+  {
+   "type": "box",
+   "style": 804,
+   "action": {
+    "name": "Dialog / Actions",
+    "label": "Đóng Thử lại"
+   },
+   "children": [
+    {
+     "type": "box",
+     "style": 103,
+     "action": {
+      "name": "Action/Button",
+      "label": "Đóng"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Đóng",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 803,
+     "action": {
+      "name": "Action/Button",
+      "label": "Thử lại"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Thử lại",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

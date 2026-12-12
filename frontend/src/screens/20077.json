@@ -1,0 +1,141 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 337,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 329
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 528,
+       "text": "Tùy chọn thông báo"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 864,
+     "children": [
+      {
+       "type": "box",
+       "style": 619,
+       "children": [
+        {
+         "type": "text",
+         "style": 287,
+         "text": "Đánh dấu tất cả đã đọc",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 863,
+       "action": {
+        "name": "Button / Đánh dấu tất cả đã đọc",
+        "label": "Đánh dấu tất cả đã đọc",
+        "link": 20111
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 15,
+         "text": "Đánh dấu tất cả đã đọc",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 864,
+     "children": [
+      {
+       "type": "box",
+       "style": 619,
+       "children": [
+        {
+         "type": "text",
+         "style": 287,
+         "text": "Xóa thông báo đã đọc",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 863,
+       "action": {
+        "name": "Button / Xóa thông báo đã đọc",
+        "label": "Xóa thông báo đã đọc",
+        "link": 20129
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 15,
+         "text": "Xóa thông báo đã đọc",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 322,
+     "action": {
+      "name": "",
+      "label": "Cài đặt thông báo"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Cài đặt thông báo",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

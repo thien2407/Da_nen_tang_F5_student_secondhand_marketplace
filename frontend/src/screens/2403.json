@@ -1,0 +1,62 @@
+{
+ "type": "scroll",
+ "style": 848,
+ "children": [
+  {
+   "type": "box",
+   "style": 805,
+   "children": [
+    {
+     "type": "box",
+     "style": 94,
+     "children": [
+      {
+       "type": "box",
+       "style": 90,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "69a29e07d292e12d.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 801,
+     "text": "Đã gửi báo cáo"
+    },
+    {
+     "type": "text",
+     "style": 802,
+     "text": "Cảm ơn bạn đã giúp xây dựng cộng đồng mua bán an toàn. Báo cáo của bạn sẽ được xem xét."
+    },
+    {
+     "type": "box",
+     "style": 804,
+     "children": [
+      {
+       "type": "box",
+       "style": 803,
+       "action": {
+        "name": "Action/Button",
+        "label": "Hoàn tất",
+        "link": 2172
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Hoàn tất",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 531,
+     "children": [
+      {
+       "type": "text",
+       "style": 857,
+       "text": "Quyền truy cập ảnh"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 293,
+     "text": "Chỉ yêu cầu quyền nếu bộ chọn ảnh của thiết bị cần quyền này."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Tiếp tục"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Tiếp tục",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "",
+      "label": "Từ chối"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Từ chối",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

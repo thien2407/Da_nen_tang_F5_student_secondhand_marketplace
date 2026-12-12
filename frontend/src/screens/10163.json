@@ -1,0 +1,321 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 362,
+   "children": [
+    {
+     "type": "box",
+     "style": 359,
+     "children": [
+      {
+       "type": "box",
+       "style": 111,
+       "children": [
+        {
+         "type": "image",
+         "style": 5,
+         "asset": "33272561e5ccc973.svg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 360,
+     "text": "Yêu thích"
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 310,
+   "children": [
+    {
+     "type": "box",
+     "style": 309,
+     "children": [
+      {
+       "type": "box",
+       "style": 391,
+       "children": [
+        {
+         "type": "box",
+         "style": 388,
+         "children": [
+          {
+           "type": "box",
+           "style": 7,
+           "children": [
+            {
+             "type": "box",
+             "style": 6,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "8a9e60bdfac24113.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 389,
+         "text": "Chưa có sản phẩm yêu thích"
+        },
+        {
+         "type": "text",
+         "style": 390,
+         "text": "Chạm vào trái tim trên sản phẩm bạn quan tâm để lưu và xem sau."
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 44,
+       "action": {
+        "name": "",
+        "label": "Khám phá sản phẩm"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 43,
+         "text": "Khám phá sản phẩm",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 199,
+   "children": [
+    {
+     "type": "box",
+     "style": 198,
+     "children": [
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Home",
+        "label": "Trang chủ",
+        "link": 1683
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e39efabdd8b32f59.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Trang chủ",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Favorites",
+        "label": "Yêu thích"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 193,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "6250e6eb874ce231.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 194,
+         "text": "Yêu thích",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Create Listing",
+        "label": "Đăng bán"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 197,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "e129c1e3aa1e3b75.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Đăng bán",
+         "singleLine": true
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Messages",
+        "label": "Tin nhắn 3"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "3db9c3bdbc5d0968.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Tin nhắn",
+         "singleLine": true
+        },
+        {
+         "type": "box",
+         "style": 387,
+         "children": [
+          {
+           "type": "text",
+           "style": 386,
+           "text": "3",
+           "singleLine": true
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 195,
+       "action": {
+        "name": "Nav / Profile",
+        "label": "Cá nhân"
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 196,
+         "children": [
+          {
+           "type": "box",
+           "style": 94,
+           "children": [
+            {
+             "type": "box",
+             "style": 90,
+             "children": [
+              {
+               "type": "image",
+               "style": 5,
+               "asset": "9ed25a66d2bfb814.svg"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 148,
+         "text": "Cá nhân",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "type": "scroll",
+ "style": 851,
+ "children": [
+  {
+   "type": "box",
+   "style": 850,
+   "order": 0,
+   "children": [
+    {
+     "type": "text",
+     "style": 344,
+     "text": "Xóa bản nháp chưa đăng?"
+    },
+    {
+     "type": "text",
+     "style": 191,
+     "text": "Thao tác này sẽ xóa dữ liệu đã nhập trong bản nháp."
+    },
+    {
+     "type": "box",
+     "style": 536,
+     "action": {
+      "name": "",
+      "label": "Xóa bản nháp"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Xóa bản nháp",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 537,
+     "action": {
+      "name": "Close overlay",
+      "label": "Tiếp tục chỉnh sửa"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Tiếp tục chỉnh sửa",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

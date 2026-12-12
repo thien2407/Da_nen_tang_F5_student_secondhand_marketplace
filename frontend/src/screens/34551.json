@@ -1,0 +1,81 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 874,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 873,
+     "children": [
+      {
+       "type": "box",
+       "style": 792
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 745,
+     "text": "Tài khoản quản trị"
+    },
+    {
+     "type": "text",
+     "style": 84,
+     "text": "Admin demo · Phiên làm việc mẫu"
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Nhật ký quản trị"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Nhật ký quản trị",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 44,
+     "action": {
+      "name": "",
+      "label": "Đăng xuất"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 43,
+       "text": "Đăng xuất",
+       "singleLine": true
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 285,
+     "action": {
+      "name": "",
+      "label": "Đóng"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 67,
+       "text": "Đóng",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

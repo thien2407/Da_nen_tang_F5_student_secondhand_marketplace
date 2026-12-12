@@ -1,0 +1,200 @@
+{
+ "type": "scroll",
+ "style": 826,
+ "children": [
+  {
+   "type": "box",
+   "style": 843,
+   "children": [
+    {
+     "type": "box",
+     "style": 792
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 120,
+   "children": [
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Ảnh minh chứng mẫu"
+    },
+    {
+     "type": "box",
+     "style": 144,
+     "action": {
+      "name": "btn_Close",
+      "label": ""
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "5a864b70593f183e.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "box",
+   "style": 900,
+   "children": [
+    {
+     "type": "box",
+     "style": 899,
+     "children": [
+      {
+       "type": "box",
+       "style": 897,
+       "children": [
+        {
+         "type": "box",
+         "style": 896,
+         "children": [
+          {
+           "type": "box",
+           "style": 214,
+           "children": [
+            {
+             "type": "image",
+             "style": 179,
+             "asset": "20e5639ece4cc98f.png"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 898,
+       "action": {
+        "name": "Button / Ảnh 1",
+        "label": "Ảnh 1"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Ảnh 1",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 899,
+     "children": [
+      {
+       "type": "box",
+       "style": 897,
+       "children": [
+        {
+         "type": "box",
+         "style": 896,
+         "children": [
+          {
+           "type": "box",
+           "style": 214,
+           "children": [
+            {
+             "type": "image",
+             "style": 223,
+             "asset": "20e5639ece4cc98f.png"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 898,
+       "action": {
+        "name": "Button / Ảnh 2",
+        "label": "Ảnh 2"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Ảnh 2",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 899,
+     "children": [
+      {
+       "type": "box",
+       "style": 897,
+       "children": [
+        {
+         "type": "box",
+         "style": 896,
+         "children": [
+          {
+           "type": "box",
+           "style": 214,
+           "children": [
+            {
+             "type": "image",
+             "style": 224,
+             "asset": "20e5639ece4cc98f.png"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 898,
+       "action": {
+        "name": "Button / Ảnh 3",
+        "label": "Ảnh 3"
+       },
+       "children": [
+        {
+         "type": "text",
+         "style": 67,
+         "text": "Ảnh 3",
+         "singleLine": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "style": 286,
+   "text": "Chọn từng ảnh để thêm vào báo cáo. Tối đa 3 ảnh."
+  }
+ ]
+}

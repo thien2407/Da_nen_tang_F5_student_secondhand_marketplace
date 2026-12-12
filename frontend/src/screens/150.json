@@ -1,0 +1,407 @@
+{
+ "type": "box",
+ "style": 14,
+ "children": [
+  {
+   "type": "box",
+   "style": 107,
+   "children": [
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Leading / Tap target",
+      "label": "",
+      "link": 1790
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "action": {
+        "name": "Icon / arrow_back",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 90,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "4f8c9e7d7d34a0d2.svg"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 106,
+     "text": "Hoàn thiện hồ sơ"
+    },
+    {
+     "type": "box",
+     "style": 95,
+     "action": {
+      "name": "Trailing / Tap target",
+      "label": "",
+      "link": 1790
+     }
+    }
+   ]
+  },
+  {
+   "type": "scroll",
+   "style": 13,
+   "children": [
+    {
+     "type": "box",
+     "style": 12,
+     "children": [
+      {
+       "type": "text",
+       "style": 124,
+       "text": "Hoàn thiện hồ sơ",
+       "singleLine": true
+      },
+      {
+       "type": "text",
+       "style": 84,
+       "text": "Hãy giới thiệu một chút về bản thân để kết nối với cộng đồng sinh viên."
+      },
+      {
+       "type": "box",
+       "style": 105,
+       "children": [
+        {
+         "type": "box",
+         "style": 136,
+         "children": [
+          {
+           "type": "box",
+           "style": 135,
+           "action": {
+            "name": "Avatar / Edit",
+            "label": "",
+            "link": 166
+           },
+           "children": [
+            {
+             "type": "box",
+             "style": 133,
+             "children": [
+              {
+               "type": "box",
+               "style": 7,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 6,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "bf30c5ad4927885e.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "box",
+             "style": 134,
+             "action": {
+              "name": "Action / Change avatar",
+              "label": ""
+             },
+             "children": [
+              {
+               "type": "box",
+               "style": 94,
+               "children": [
+                {
+                 "type": "box",
+                 "style": 90,
+                 "children": [
+                  {
+                   "type": "image",
+                   "style": 5,
+                   "asset": "6991ea163dedb8c9.svg"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 89,
+         "action": {
+          "name": "Field / Full Name",
+          "label": "Họ và tên * Nguyễn Minh Anh"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 86,
+           "text": "Họ và tên *",
+           "singleLine": true
+          },
+          {
+           "type": "box",
+           "style": 108,
+           "children": [
+            {
+             "type": "text",
+             "style": 93,
+             "text": "Nguyễn Minh Anh"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 11,
+           "text": "",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 89,
+         "children": [
+          {
+           "type": "text",
+           "style": 137,
+           "text": "Email đã xác thực",
+           "singleLine": true
+          },
+          {
+           "type": "box",
+           "style": 138,
+           "children": [
+            {
+             "type": "text",
+             "style": 87,
+             "text": "minhanh@vku.udn.vn"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 11,
+           "text": "Chỉ hiển thị cho bạn",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 92,
+         "action": {
+          "name": "Selector / School",
+          "label": "Trường học * Chọn trường học",
+          "link": 184
+         },
+         "children": [
+          {
+           "type": "box",
+           "style": 89,
+           "children": [
+            {
+             "type": "text",
+             "style": 86,
+             "text": "Trường học *",
+             "singleLine": true
+            },
+            {
+             "type": "box",
+             "style": 108,
+             "children": [
+              {
+               "type": "text",
+               "style": 87,
+               "text": "Chọn trường học"
+              }
+             ]
+            },
+            {
+             "type": "text",
+             "style": 11,
+             "text": "",
+             "singleLine": true
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 89,
+         "children": [
+          {
+           "type": "text",
+           "style": 86,
+           "text": "Khoa / Ngành học",
+           "singleLine": true
+          },
+          {
+           "type": "box",
+           "style": 108,
+           "children": [
+            {
+             "type": "text",
+             "style": 93,
+             "text": "Công nghệ thông tin"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 11,
+           "text": "Không bắt buộc",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 89,
+         "action": {
+          "name": "Field / Phone Number",
+          "label": "Số điện thoại Nhập số điện thoại (không bắt buộc) Không công khai mặc định"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 86,
+           "text": "Số điện thoại",
+           "singleLine": true
+          },
+          {
+           "type": "box",
+           "style": 108,
+           "children": [
+            {
+             "type": "text",
+             "style": 87,
+             "text": "Nhập số điện thoại (không bắt buộc)"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 11,
+           "text": "Không công khai mặc định",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 89,
+         "action": {
+          "name": "Selector / Region",
+          "label": "Khu vực Chọn khu vực Không bắt buộc",
+          "link": 222
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 86,
+           "text": "Khu vực",
+           "singleLine": true
+          },
+          {
+           "type": "box",
+           "style": 108,
+           "children": [
+            {
+             "type": "text",
+             "style": 87,
+             "text": "Chọn khu vực"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 11,
+           "text": "Không bắt buộc",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "box",
+         "style": 89,
+         "children": [
+          {
+           "type": "text",
+           "style": 86,
+           "text": "Giới thiệu bản thân",
+           "singleLine": true
+          },
+          {
+           "type": "box",
+           "style": 108,
+           "children": [
+            {
+             "type": "text",
+             "style": 87,
+             "text": "Giới thiệu ngắn về bạn"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "style": 11,
+           "text": "Không bắt buộc · 0/300",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 139,
+         "text": "Email và số điện thoại không được công khai theo mặc định."
+        },
+        {
+         "type": "box",
+         "style": 44,
+         "action": {
+          "name": "Button / Save profile",
+          "label": "Hoàn tất"
+         },
+         "children": [
+          {
+           "type": "text",
+           "style": 43,
+           "text": "Hoàn tất",
+           "singleLine": true
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "style": 139,
+         "text": "Bạn có thể cập nhật thông tin cá nhân bất cứ lúc nào."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

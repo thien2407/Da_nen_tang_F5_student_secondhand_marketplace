@@ -1,0 +1,164 @@
+{
+ "type": "scroll",
+ "style": 849,
+ "children": [
+  {
+   "type": "box",
+   "style": 337,
+   "order": 0,
+   "children": [
+    {
+     "type": "box",
+     "style": 329
+    },
+    {
+     "type": "box",
+     "style": 149,
+     "children": [
+      {
+       "type": "text",
+       "style": 330,
+       "text": "Thêm hình ảnh"
+      },
+      {
+       "type": "box",
+       "style": 331,
+       "action": {
+        "name": "Close overlay",
+        "label": ""
+       },
+       "children": [
+        {
+         "type": "box",
+         "style": 315,
+         "children": [
+          {
+           "type": "box",
+           "style": 111,
+           "children": [
+            {
+             "type": "image",
+             "style": 5,
+             "asset": "526e538258a7087e.svg"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "style": 286,
+     "text": "Tối đa 6 ảnh cho mỗi sản phẩm."
+    },
+    {
+     "type": "box",
+     "style": 303,
+     "action": {
+      "name": "Option / Chụp ảnh",
+      "label": "Chụp ảnh Chụp ảnh sản phẩm bằng camera.",
+      "link": 5412
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "51c515914c3d27e8.svg"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 353,
+       "children": [
+        {
+         "type": "text",
+         "style": 351,
+         "text": "Chụp ảnh"
+        },
+        {
+         "type": "text",
+         "style": 352,
+         "text": "Chụp ảnh sản phẩm bằng camera."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 303,
+     "action": {
+      "name": "Option / Chọn từ thư viện",
+      "label": "Chọn từ thư viện Chọn hình ảnh có sẵn trên thiết bị.",
+      "link": 5418
+     },
+     "children": [
+      {
+       "type": "box",
+       "style": 94,
+       "children": [
+        {
+         "type": "box",
+         "style": 111,
+         "children": [
+          {
+           "type": "image",
+           "style": 5,
+           "asset": "d8be2f0529e060ba.svg"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "box",
+       "style": 353,
+       "children": [
+        {
+         "type": "text",
+         "style": 351,
+         "text": "Chọn từ thư viện"
+        },
+        {
+         "type": "text",
+         "style": 352,
+         "text": "Chọn hình ảnh có sẵn trên thiết bị."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "box",
+     "style": 81,
+     "action": {
+      "name": "",
+      "label": "Hủy"
+     },
+     "children": [
+      {
+       "type": "text",
+       "style": 15,
+       "text": "Hủy",
+       "singleLine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
