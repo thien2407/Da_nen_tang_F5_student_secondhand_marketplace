@@ -1832,6 +1832,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Phiên bản lúc xác nhận xóa",
+            "required": true
           }
         ],
         "responses": {
@@ -1840,7 +1850,119 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ListingReceipt"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "status": "DELETED",
+                    "version": 2
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VERSION_CONFLICT",
+                  "message": "VERSION_CONFLICT",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1860,10 +1982,16 @@
         "tags": [
           "Product & Listing"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "delete_listings_id",
         "x-task-ids": [
           "T025.04"
+        ],
+        "description": "Chủ tin xóa mềm khi đúng version và trạng thái cho phép. Giữ lịch sử chat và báo cáo.",
+        "x-review-task": "T024.03",
+        "x-acceptance": [
+          "FR-003",
+          "SC-021"
         ]
       }
     },
@@ -1888,7 +2016,119 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ListingReceipt"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "status": "SOLD",
+                    "version": 2
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VERSION_CONFLICT",
+                  "message": "VERSION_CONFLICT",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -1910,19 +2150,29 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACTIVE",
+                      "SOLD",
+                      "HIDDEN"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
                 "required": [
                   "status",
                   "version"
                 ],
-                "properties": {
-                  "status": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "version": {
-                    "type": "integer"
-                  }
-                }
+                "additionalProperties": false
+              },
+              "example": {
+                "status": "SOLD",
+                "version": 1
               }
             }
           }
@@ -1937,6 +2187,14 @@
           "T025.06",
           "T025.07",
           "T025.08"
+        ],
+        "description": "Chủ tin chỉ chuyển theo x-listing-policy.owner. Không tự khôi phục REMOVED. Lỗi version cũ trả 409.",
+        "x-review-task": "T024.03",
+        "x-acceptance": [
+          "FR-003",
+          "BR-03",
+          "BR-04",
+          "SC-021"
         ]
       }
     },

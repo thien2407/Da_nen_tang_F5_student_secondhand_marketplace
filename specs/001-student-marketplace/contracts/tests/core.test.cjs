@@ -87,3 +87,13 @@ test('T024.02 define typed media upload and retrieval permissions', () => {
   assert.deepEqual(upload.requestBody.content['multipart/form-data'].schema.required,['file','purpose'])
   assert.deepEqual(Object.keys(paths['/media/images/{id}'].get.responses[200].content),['image/jpeg','image/png','image/webp'])
 })
+
+
+test('T024.03 specify owner state changes and versioned deletion', () => {
+  const patch=paths['/listings/{id}/status'].patch
+  assert.deepEqual(body(patch).properties.status.enum,['ACTIVE','SOLD','HIDDEN'])
+  assert.ok(patch.responses[409])
+  const del=paths['/listings/{id}'].delete
+  assert.ok(del.parameters.some(p=>p.name==='version'&&p.required))
+  assert.equal(success(del).example.data.status,'DELETED')
+})
