@@ -17,3 +17,7 @@ Migration initial chứa FK và index Prisma. Migration constraints bổ sung ki
 ## T011.04 · enforce transaction scoped RLS for application reads
 
 Cấp `GRANT vku_runtime TO <login_backend>` bằng tài khoản quản trị. Login không sở hữu bảng và không có quyền vượt RLS. Dùng `withActor` với ID từ phiên đã xác thực hoặc null cho khách. Chỉ cấp đọc theo chính sách, các thao tác ghi và bảng nhạy cảm mặc định bị chặn cho đến khi có nghiệp vụ tương ứng. `npm run test:rls` cần TEST_DATABASE_URL của DB thử có quyền tạo fixture và SET ROLE.
+
+## T011.05 · replay migration history on a clean PostgreSQL cluster
+
+Trên cụm thử mới chưa có role `vku_runtime`, đặt DATABASE_URL và TEST_DATABASE_URL cùng trỏ tới DB riêng. Chạy `npm run db:deploy` hai lần rồi `npm run test:rls` với hai tài khoản và hai thông báo tạm. `npm run test:schema` độc lập chạy SQL đã commit trên PGlite, kiểm tra 19 bảng bật RLS và 53 ca dữ liệu. Role có phạm vi toàn cụm, không dùng chung cụm giữa các lần tạo DB mới.
