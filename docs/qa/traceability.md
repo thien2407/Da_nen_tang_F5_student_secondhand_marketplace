@@ -228,3 +228,5 @@ Với PL-25A, giữ phân loại cục bộ và hoãn Gemini. Các mã PL-26–2
 | Yêu thích | 9734 | Chờ TV2 |
 
 Dùng screens.json để so nhãn và trạng thái khi review. Đây là bản xuất cục bộ, chưa xác minh giao diện với phiên bản Figma trực tuyến.
+
+Phần chưa nghiệm thu gồm chat và yêu thích của TV2, quản trị của TV3, đo FPS, ML Kit trên Android thật, staging, ký và cài APK. T058 và T061 tiếp tục HOLD. Production cần duyệt riêng.
