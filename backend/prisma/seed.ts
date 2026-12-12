@@ -50,7 +50,12 @@ async function seed() {
       );
 
       await tx.category.createMany({
-        data: [{ id: id(6), name: "Sách mẫu" }],
+        data: [
+          { id: id(6), name: "Sách mẫu" },
+          { id: id(3001), name: "Nội thất" },
+          { id: id(3002), name: "Điện tử" },
+          { id: id(3003), name: "Thời trang" },
+        ],
         skipDuplicates: true,
       });
       await tx.area.createMany({

@@ -2,17 +2,25 @@ const fs = require("fs"),
   crypto = require("crypto"),
   assert = require("assert/strict");
 function candidates() {
-  return fs
-    .readdirSync("backend/uploads")
-    .filter((file) => /^demo-.*\.jpg$/.test(file))
+  return ["backend/uploads", "docs/qa/fixtures"]
+    .flatMap((dir) =>
+      fs
+        .readdirSync(dir)
+        .filter(
+          (name) =>
+            name.endsWith(".jpg") &&
+            (dir !== "backend/uploads" || name.startsWith("demo-")),
+        )
+        .map((name) => dir + "/" + name),
+    )
     .map((file) => ({
       file,
       sha256: crypto
         .createHash("sha256")
-        .update(fs.readFileSync("backend/uploads/" + file))
+        .update(fs.readFileSync(file))
         .digest("hex"),
       expected: /book/.test(file)
-        ? "Sách"
+        ? "Sách mẫu"
         : /jacket|backpack/.test(file)
           ? "Thời trang"
           : /lamp/.test(file)
@@ -25,6 +33,13 @@ if (!process.argv[2]) console.log(JSON.stringify(candidates(), null, 2));
 
 function verify(rows) {
   assert.equal(rows.length, 30);
+  const manifest = new Map(candidates().map((r) => [r.sha256, r.expected]));
+  for (const row of rows)
+    assert.equal(
+      row.expected,
+      manifest.get(row.sha256),
+      "Unknown image or inconsistent label",
+    );
   assert.equal(new Set(rows.map((r) => r.sha256)).size, 30);
   assert(new Set(rows.map((r) => r.expected)).size >= 3);
   for (const r of rows) {
@@ -36,7 +51,7 @@ function verify(rows) {
         r.expected &&
         /^[a-f0-9]{64}$/.test(r.sha256) &&
         Number.isFinite(r.ms) &&
-        r.ms >= 0 &&
+        r.ms > 0 &&
         "predicted" in r,
     );
   }

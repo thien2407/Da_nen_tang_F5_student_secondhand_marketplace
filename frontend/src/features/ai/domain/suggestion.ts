@@ -9,10 +9,10 @@ const groups: [RegExp, RegExp][] = [
     /điện tử|công nghệ|máy tính/i,
   ],
   [
-    /^(clothing|jeans|shirt|t-shirt|dress|footwear|shoe|fashion|jacket)$/i,
+    /^(clothing|jeans|shirt|t-shirt|dress|footwear|shoe|fashion|jacket|backpack|bag)$/i,
     /quần áo|thời trang|trang phục/i,
   ],
-  [/^(chair|desk|table|furniture|sofa)$/i, /nội thất|bàn ghế/i],
+  [/^(lamp|lighting|chair|desk|table|furniture|sofa)$/i, /nội thất|bàn ghế/i],
 ];
 export function suggest(
   labels: readonly { text: string; confidence: number }[],
