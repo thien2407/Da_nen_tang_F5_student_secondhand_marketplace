@@ -52,3 +52,20 @@ function score(rows) {
     meanMs: rows.reduce((a, r) => a + r.ms, 0) / rows.length,
   };
 }
+
+if (process.argv[2]) {
+  const data = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+  assert(data.length);
+  for (const [device, rows] of Object.entries(
+    Object.groupBy(data, (r) => r.device),
+  )) {
+    verify(rows);
+    const result = score(rows);
+    console.log(device, result);
+    for (const [name, subset] of Object.entries(
+      Object.groupBy(rows, (r) => r.expected),
+    ))
+      console.log(name, score(subset));
+    if (result.correct < 24 || result.fast < 27) process.exitCode = 1;
+  }
+}
