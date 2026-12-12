@@ -167,6 +167,14 @@ export function Home({
         .map((item) => [item.id, item] as const),
     ).values(),
   );
+  const refreshFeed = feed.refetch;
+  useEffect(
+    () =>
+      navigation.addListener("focus", () => {
+        void refreshFeed();
+      }),
+    [navigation, refreshFeed],
+  );
   const cats = useQuery({
     queryKey: ["categories"],
     queryFn: () => catalog.categories(),
@@ -390,14 +398,6 @@ export function Detail({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
   });
-  const refreshFeed = feed.refetch;
-  useEffect(
-    () =>
-      navigation.addListener("focus", () => {
-        void refreshFeed();
-      }),
-    [navigation, refreshFeed],
-  );
   const categories = useQuery({
     queryKey: ["categories"],
     queryFn: () => browseCatalog.categories(),
