@@ -20,3 +20,5 @@ Workflow chỉ lưu artifact nội bộ. Không tự deploy hoặc gắn tag.
 Chạy workflow Verify Android release thủ công trên main sau duyệt. Xác nhận commit, SHA256SUMS và tải APK đã qua kiểm tra chứng chỉ. Chạy lại trên môi trường thử riêng với test lỗi, build lỗi và thiếu khóa. Cả ba trường hợp phải không có artifact.
 
 Xác minh apksigner verify --verbose --print-certs app-release.apk. Đối chiếu fingerprint với bản tin cậy. Chỉ cài lên thiết bị thử sau khi khớp, dùng adb install -r app-release.apk. Kiểm tra mở app không cần Metro.
+
+Ghi versionName, versionCode, commit, URL artifact và SHA-256 vào biên bản. Sau nghiệm thu và phê duyệt phát hành, gắn tag có chú thích đúng commit đã dựng. Không dùng lại tag của bản khác.
