@@ -8,11 +8,24 @@ const Stack = createNativeStackNavigator<RootStackParams>();
 export function RootNavigator() {
   return (
     <Stack.Navigator initialRouteName="Launch">
-      <Stack.Screen name="Launch" options={{headerShown:false,title:"Chợ Sinh Viên"}}>
-        {({navigation})=><LaunchScreen onGuest={()=>navigation.navigate("Home")} />}
+      <Stack.Screen
+        name="Launch"
+        options={{ headerShown: false, title: "Chợ Sinh Viên" }}
+      >
+        {({ navigation }) => (
+          <LaunchScreen onGuest={() => navigation.navigate("Home")} />
+        )}
       </Stack.Screen>
-      <Stack.Screen name="Home" component={Home} options={{title:"Chợ Sinh Viên"}}/>
-      <Stack.Screen name="Detail" component={Detail} options={{title:"Chi tiết tin"}}/>
+      <Stack.Screen
+        name="Home"
+        component={Home}
+        options={{ title: "Chợ Sinh Viên" }}
+      />
+      <Stack.Screen
+        name="Detail"
+        component={Detail}
+        options={{ title: "Chi tiết tin" }}
+      />
     </Stack.Navigator>
   );
 }

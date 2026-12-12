@@ -2,8 +2,14 @@ import { create, isAxiosError, isCancel } from "axios";
 
 export function createApiClient(origin: string, token?: () => string | null) {
   const url = new URL(origin);
-  if (!["https:", "http:"].includes(url.protocol) || url.pathname !== "/" ||
-      url.username || url.password || url.search || url.hash) {
+  if (
+    !["https:", "http:"].includes(url.protocol) ||
+    url.pathname !== "/" ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
     throw new Error("Expected an HTTP origin without path");
   }
   const api = create({
@@ -13,7 +19,7 @@ export function createApiClient(origin: string, token?: () => string | null) {
     headers: { Accept: "application/json" },
   });
 
-  api.interceptors.request.use(config => {
+  api.interceptors.request.use((config) => {
     if (token) {
       const current = token();
       if (current) config.headers.set("Authorization", "Bearer " + current);
@@ -26,12 +32,16 @@ export function createApiClient(origin: string, token?: () => string | null) {
     if (!isAxiosError(err) || isCancel(err)) throw err;
     const data = err.response?.data;
     const fallback = err.response ? "HTTP_ERROR" : "NETWORK";
-    throw Object.assign(new Error(typeof data?.message === "string" ? data.message : fallback), {
-      code: typeof data?.code === "string" ? data.code : fallback,
-      requestId: typeof data?.requestId === "string" ? data.requestId : undefined,
-      status: err.response?.status,
-      fields: data?.fields,
-    });
+    throw Object.assign(
+      new Error(typeof data?.message === "string" ? data.message : fallback),
+      {
+        code: typeof data?.code === "string" ? data.code : fallback,
+        requestId:
+          typeof data?.requestId === "string" ? data.requestId : undefined,
+        status: err.response?.status,
+        fields: data?.fields,
+      },
+    );
   });
   return api;
 }

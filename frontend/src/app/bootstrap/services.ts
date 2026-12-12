@@ -12,20 +12,25 @@ import { createAppState } from "../providers/state";
 
 export function createServices() {
   const state = createAppState();
-  const api = createApiClient(appConfig.apiOrigin,state.token);
+  const api = createApiClient(appConfig.apiOrigin, state.token);
   let opening: ReturnType<typeof initialize> | undefined;
   return {
-    ...state, api, browse:browse(api,appConfig.source), catalog:categories(api,appConfig.source),
+    ...state,
+    api,
+    browse: browse(api, appConfig.source),
+    catalog: categories(api, appConfig.source),
     initialize() {
-      return opening ??= initialize(nativeStorage,draftSchema).catch(error=>{
-        opening=undefined;
-        throw error;
-      });
+      return (opening ??= initialize(nativeStorage, draftSchema).catch(
+        (error) => {
+          opening = undefined;
+          throw error;
+        },
+      ));
     },
     observe() {
-      return monitor(Network,online=>{
-        state.network.setState({online});
-        onlineManager.setOnline(online!==false);
+      return monitor(Network, (online) => {
+        state.network.setState({ online });
+        onlineManager.setOnline(online !== false);
       });
     },
   };

@@ -7,11 +7,23 @@ export const colors = {
   white: "#fff",
 } as const;
 
-const light = {...colors, card:colors.white, onPrimary:colors.white, dark:false};
+const light = {
+  ...colors,
+  card: colors.white,
+  onPrimary: colors.white,
+  dark: false,
+};
 const dark = {
-  ...colors, primary:"#68dfc2", ink:"#effaf8", muted:"#b0c8c6", paper:"#101c20",
-  card:"#192d31", tint:"#23433f", onPrimary:"#08332b", dark:true,
+  ...colors,
+  primary: "#68dfc2",
+  ink: "#effaf8",
+  muted: "#b0c8c6",
+  paper: "#101c20",
+  card: "#192d31",
+  tint: "#23433f",
+  onPrimary: "#08332b",
+  dark: true,
 };
 export function palette(scheme?: string | null) {
-  return scheme==="dark" ? dark : light;
+  return scheme === "dark" ? dark : light;
 }

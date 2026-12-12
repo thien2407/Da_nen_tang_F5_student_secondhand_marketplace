@@ -1,9 +1,19 @@
 import { Router, type RequestHandler } from "express";
 
-export type Modules = Partial<Record<
-  "auth" | "catalog" | "listings" | "availability" | "favorites" |
-  "chat" | "notifications" | "moderation" | "media", RequestHandler
->>;
+export type Modules = Partial<
+  Record<
+    | "auth"
+    | "catalog"
+    | "listings"
+    | "availability"
+    | "favorites"
+    | "chat"
+    | "notifications"
+    | "moderation"
+    | "media",
+    RequestHandler
+  >
+>;
 
 // Controllers declare their own contract paths, including nested resources.
 export function moduleRouter(modules: Modules) {

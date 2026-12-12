@@ -13,25 +13,28 @@ export function createApp(log = logger, modules: Modules = {}) {
     res.setHeader("X-Request-Id", res.locals.requestId);
     const start = performance.now();
     res.once("finish", () => {
-      log.info({
-        module: "http",
-        requestId: res.locals.requestId,
-        status: res.statusCode,
-        code: res.locals.errorCode,
-        durationMs: Math.round(performance.now() - start),
-      }, "response");
+      log.info(
+        {
+          module: "http",
+          requestId: res.locals.requestId,
+          status: res.statusCode,
+          code: res.locals.errorCode,
+          durationMs: Math.round(performance.now() - start),
+        },
+        "response",
+      );
     });
     next();
   });
 
-  app.use("/api/v1", express.json({limit:"1mb"}), moduleRouter(modules));
+  app.use("/api/v1", express.json({ limit: "1mb" }), moduleRouter(modules));
 
   // Process health only. No database or external service is required.
   app.get("/api/health", (_req, res) => {
-    success(res, {status:"ok"});
+    success(res, { status: "ok" });
   });
   app.use((_req, res) => {
-    failure(res,404,"NOT_FOUND","Không tìm thấy đường dẫn.");
+    failure(res, 404, "NOT_FOUND", "Không tìm thấy đường dẫn.");
   });
   app.use(handleError);
   return app;

@@ -1,7 +1,7 @@
-type Database = {execAsync(sql:string): Promise<void>};
-type Storage = {openDatabase():Promise<Database>};
+type Database = { execAsync(sql: string): Promise<void> };
+type Storage = { openDatabase(): Promise<Database> };
 
-export async function initialize(storage:Storage|null, schema:string) {
+export async function initialize(storage: Storage | null, schema: string) {
   if (!storage) return null;
   const db = await storage.openDatabase();
   await db.execAsync("PRAGMA foreign_keys=ON;");

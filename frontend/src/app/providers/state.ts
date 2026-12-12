@@ -6,7 +6,10 @@ export function createAppState() {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const session = createStore(() => ({ accountId: null as string | null }));
-  const filters = createStore(() => ({ search: "", categoryId: null as string | null }));
+  const filters = createStore(() => ({
+    search: "",
+    categoryId: null as string | null,
+  }));
   const selection = createStore(() => ({ listingId: null as string | null }));
 
   const network = createStore(() => ({ online: null as boolean | null }));
@@ -24,5 +27,14 @@ export function createAppState() {
     selection.setState(selection.getInitialState(), true);
     session.setState({ accountId });
   }
-  return { network, token: () => access, setSession, session, filters, selection, queryClient, changeAccount };
+  return {
+    network,
+    token: () => access,
+    setSession,
+    session,
+    filters,
+    selection,
+    queryClient,
+    changeAccount,
+  };
 }
