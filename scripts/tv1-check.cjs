@@ -17,3 +17,5 @@ if (integration) {
 run("backend/scripts/check-routes.cjs");
 
 if (integration) run("backend/scripts/db-check.cjs");
+
+if (integration) run("backend/scripts/test-rls.cjs");
