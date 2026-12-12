@@ -2376,12 +2376,12 @@
         "frontend/package.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình Zustand và TanStack Query — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T004.01] Cấu hình Zustand và TanStack Query",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "frontend tests/state.test.cjs · đổi phiên và xóa cache, lint + typecheck",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
