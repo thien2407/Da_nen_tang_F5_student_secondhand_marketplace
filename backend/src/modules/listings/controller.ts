@@ -152,6 +152,55 @@ export function listingRouter(db: PrismaClient, secret: string) {
       });
     }),
   );
+  router.get(
+    "/me/listings",
+    route(async (req) => {
+      const { accountId: sellerId } = await actor(db, secret, req);
+      const status = z
+        .enum(["ACTIVE", "SOLD", "HIDDEN", "REMOVED"])
+        .optional()
+        .parse(req.query.status);
+      const cursor = uuid.optional().parse(req.query.cursor);
+      const rows = await db.listing.findMany({
+        where: { sellerId, status: status ?? { not: "DELETED" } },
+        include,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      });
+      return { items: rows.map(view) };
+    }),
+  );
+  router.get(
+    "/me/listings/:id",
+    route(async (req) =>
+      view(
+        await owned(
+          db,
+          req.params.id,
+          (await actor(db, secret, req)).accountId,
+        ),
+      ),
+    ),
+  );
+  router.get(
+    "/categories",
+    route(async () => ({
+      items: await db.category.findMany({
+        where: { status: "ACTIVE" },
+        select: { id: true, name: true },
+      }),
+    })),
+  );
+  router.get(
+    "/areas",
+    route(async () => ({
+      items: await db.area.findMany({
+        where: { active: true },
+        select: { id: true, name: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+    })),
+  );
   // endpoints
   return router;
 }
