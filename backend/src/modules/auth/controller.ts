@@ -393,6 +393,30 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       }),
     })),
   );
+  router.patch(
+    "/me",
+    route(async (req) => {
+      const { accountId } = await actor(db, secret, req);
+      const data = z
+        .strictObject({
+          publicName: name.optional(),
+          schoolId: z.uuid().nullable().optional(),
+        })
+        .parse(req.body);
+      check(Object.keys(data).length);
+      if (data.schoolId)
+        check(
+          await db.school.findFirst({
+            where: { id: data.schoolId, active: true },
+          }),
+        );
+      return db.account.update({
+        where: { id: accountId },
+        data,
+        select: profile,
+      });
+    }),
+  );
   // routes
   return router;
 }
