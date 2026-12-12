@@ -50,7 +50,14 @@ async function smoke() {
         "market visible ms",
         Math.round(performance.now() - start),
       );
-      // checks
+      const field = page.getByPlaceholder("Tìm sản phẩm");
+      await field.fill("Giáo trình 100");
+      await page
+        .getByText("Giáo trình 100", { exact: true })
+        .first()
+        .waitFor({ timeout: 10000 });
+      await page.reload();
+      await field.waitFor(); // checks
       assert.deepEqual(errors, []);
       await page.close();
     }
