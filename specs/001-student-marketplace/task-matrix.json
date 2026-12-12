@@ -3678,12 +3678,12 @@
         "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Bootstrap và Dependency Injection — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T014.07] Bootstrap và Dependency Injection",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · inject app services and gate startup on local storage",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

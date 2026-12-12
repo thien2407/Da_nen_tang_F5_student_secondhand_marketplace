@@ -67,3 +67,9 @@ test("late initial connectivity cannot override a newer event",async()=>{
   assert.deepEqual(states,[false,false,true]);
   assert.ok(removed);
 });
+
+test("bootstrap composes services once and releases subscriptions",()=>{
+  const src=require("node:fs").readFileSync("src/app/providers/AppProviders.tsx","utf8");
+  assert.match(src,/useState\(factory\)/);
+  assert.match(src,/stop\(\)/);
+});

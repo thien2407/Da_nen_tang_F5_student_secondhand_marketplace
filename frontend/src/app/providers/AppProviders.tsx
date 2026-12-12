@@ -1,10 +1,11 @@
-import { createContext, useContext, useState, type PropsWithChildren } from "react";
+import { useEffect, createContext, useContext, useState, type PropsWithChildren } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createAppState } from "./state";
+import { createServices } from "../bootstrap/services";
+import { Text, Button, View } from "react-native";
 
-const StateContext = createContext<ReturnType<typeof createAppState> | null>(null);
+const StateContext = createContext<ReturnType<typeof createServices> | null>(null);
 
 export function useAppState() {
   const state = useContext(StateContext);
@@ -12,8 +13,19 @@ export function useAppState() {
   return state;
 }
 
-export function AppProviders({ children }: PropsWithChildren) {
-  const [state] = useState(createAppState);
+export function AppProviders({ children, factory=createServices }: PropsWithChildren<{factory?:typeof createServices}>) {
+  const [state] = useState(factory);
+  const [status,setStatus]=useState<"loading"|"ready"|"error">("loading");
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    let live=true;
+    const stop=state.observe();
+    state.initialize().then(()=>{ if(live) setStatus("ready"); })
+      .catch(()=>{ if(live) setStatus("error"); });
+    return ()=>{live=false;stop();};
+  },[state,attempt]);
+  if(status==="loading") return <Text>Đang khởi động…</Text>;
+  if(status==="error") return <View><Button title="Thử lại" onPress={()=>{setStatus("loading");retry(n=>n+1);}} /></View>;
   return (
     <SafeAreaProvider>
       <StateContext.Provider value={state}>
