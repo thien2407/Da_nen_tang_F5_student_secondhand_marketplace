@@ -11431,12 +11431,12 @@
         "frontend/src/features/drafts/domain/DraftRepository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Quy định vòng đời nháp — đối chiếu tài liệu với minh chứng",
       "commit": "docs(doc): [T053.04] Quy định vòng đời nháp",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "drafts/README.md · 9 tình huống, SC-007 và SC-018 còn cần máy thật",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Soạn riêng theo module ngay. TV1 duyệt và hợp nhất trước khi code. Không sửa đồng thời file hợp đồng chung."
