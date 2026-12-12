@@ -66,3 +66,13 @@ test("retry after failure keeps the same key and deletes only on success", async
   expect(remove).toHaveBeenCalledTimes(1);
   await ui.unmount();
 });
+
+test("reconnect does not publish restored draft", async () => {
+  const { post, ui } = await setup();
+  await act(async () => {
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+  });
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
