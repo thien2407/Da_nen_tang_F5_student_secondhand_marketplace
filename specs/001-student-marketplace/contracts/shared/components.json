@@ -232,6 +232,103 @@
         "name"
       ],
       "additionalProperties": false
+    },
+    "SellerSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "publicName": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "publicName"
+      ],
+      "additionalProperties": false
+    },
+    "ListingDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priceVnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "area": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "photoIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "seller": {
+          "$ref": "#/components/schemas/SellerSummary"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "priceVnd",
+        "condition",
+        "categoryId",
+        "area",
+        "coverId",
+        "createdAt",
+        "status",
+        "version",
+        "description",
+        "photoIds",
+        "seller"
+      ],
+      "additionalProperties": false
     }
   }
 }

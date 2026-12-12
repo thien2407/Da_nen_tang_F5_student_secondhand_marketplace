@@ -347,7 +347,89 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "$ref": "#/components/schemas/ListingDetail"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                  "title": "Bàn học",
+                  "priceVnd": 150000,
+                  "condition": "GOOD",
+                  "categoryId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                  "area": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                  "coverId": "41ac1606-e4ad-4a8c-9ba1-2184ded68baf",
+                  "createdAt": "2026-12-12T01:00:00Z",
+                  "status": "ACTIVE",
+                  "version": 1,
+                  "description": "Bàn gỗ",
+                  "photoIds": [
+                    "41ac1606-e4ad-4a8c-9ba1-2184ded68baf"
+                  ],
+                  "seller": {
+                    "id": "ee425832-b0cd-49c5-a9c7-68675316d0b3",
+                    "publicName": "Sinh viên A"
+                  }
+                },
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
               }
             }
           }
@@ -367,11 +449,18 @@
       "tags": [
         "Product & Listing"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_listings_id",
       "security": [],
       "x-task-ids": [
         "T031.11"
+      ],
+      "description": "Khách và người dùng chỉ nhận tin công khai. photoIds theo thứ tự, coverId phải thuộc tập ảnh. Trả 404 khi không còn hiển thị. Không lộ email người bán.",
+      "x-review-task": "T030.04",
+      "x-acceptance": [
+        "FR-005",
+        "SC-008",
+        "SC-018"
       ]
     },
     "patch": {

@@ -6188,12 +6188,12 @@
         "specs/001-student-marketplace/contracts/openapi.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Hợp đồng chi tiết công khai, dùng chung với T024.01 — đối chiếu tài liệu với minh chứng",
       "commit": "docs(doc): [T030.04] Hợp đồng chi tiết công khai, dùng chung với T024.01",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "contracts/tests/core.test.cjs · T030.04 · draft, cần review",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Soạn riêng theo module ngay. TV1 duyệt và hợp nhất trước khi code. Không sửa đồng thời file hợp đồng chung."

@@ -46,3 +46,12 @@ test('T030.03 describe active category school and area lists', () => {
     assert.ok(success(op).example.data.items[0].name)
   }
 })
+
+
+test('T030.04 describe public product detail and photo order', () => {
+  const op = paths['/listings/{id}'].get
+  const data = success(op).example.data
+  assert.ok(data.photoIds.includes(data.coverId))
+  assert.ok(op.responses[404])
+  assert.equal(models.ListingDetail.properties.photoIds.maxItems,5)
+})
