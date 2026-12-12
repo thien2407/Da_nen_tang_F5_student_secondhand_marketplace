@@ -168,10 +168,15 @@ function Editor() {
     const body = JSON.stringify(payload);
     if (pending.current?.body !== body)
       pending.current = { key: randomUUID(), body };
-    // save
-    await api.post("/listings", payload, {
-      headers: { "Idempotency-Key": pending.current.key },
-    });
+    if (editing)
+      await api.patch("/listings/" + editing.id, {
+        ...payload,
+        version: editing.version,
+      });
+    else
+      await api.post("/listings", payload, {
+        headers: { "Idempotency-Key": pending.current.key },
+      });
     pending.current = null;
     begin(null);
     await mine.refetch();
