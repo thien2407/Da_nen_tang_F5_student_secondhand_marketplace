@@ -306,12 +306,16 @@ export function Home({
 export function Detail({
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
-  const { browse } = useAppState(),
+  const { browse, catalog: browseCatalog } = useAppState(),
     c = usePalette(),
     { id } = route.params;
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
+  });
+  const categories = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => browseCatalog.categories(),
   });
   if (!query.data)
     return (
@@ -331,6 +335,12 @@ export function Detail({
         {money(product.priceVnd)}
       </Text>
       <Text style={{ color: c.ink }}>{product.description}</Text>
+      <Text style={{ color: c.muted }}>
+        Đang bán ·{" "}
+        {categories.data?.find((x) => x.id === product.categoryId)?.name ??
+          "Sản phẩm"}{" "}
+        · {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
+      </Text>
       {/* details */}
     </ScrollView>
   );
