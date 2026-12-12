@@ -13,3 +13,7 @@ Dùng `npm run db:deploy` rồi `npm run db:status`. Không dùng `db push` vì 
 ## T011.03 · install indexes and relational constraints
 
 Migration initial chứa FK và index Prisma. Migration constraints bổ sung kiểm tra dữ liệu, unique có điều kiện và trigger. `npm run test:schema` chạy các ca hợp lệ và ca bị từ chối trên PGlite.
+
+## T011.04 · enforce transaction scoped RLS for application reads
+
+Cấp `GRANT vku_runtime TO <login_backend>` bằng tài khoản quản trị. Login không sở hữu bảng và không có quyền vượt RLS. Dùng `withActor` với ID từ phiên đã xác thực hoặc null cho khách. Chỉ cấp đọc theo chính sách, các thao tác ghi và bảng nhạy cảm mặc định bị chặn cho đến khi có nghiệp vụ tương ứng. `npm run test:rls` cần TEST_DATABASE_URL của DB thử có quyền tạo fixture và SET ROLE.
