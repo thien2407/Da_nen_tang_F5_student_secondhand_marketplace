@@ -153,6 +153,18 @@ export function catalog(db: PrismaClient) {
         orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       }),
     })),
+    detail: route(async (req) => {
+      const row = await db.listing.findFirst({
+        where: {
+          id: z.uuid().parse(req.params.id),
+          status: "ACTIVE",
+          seller: { status: "ACTIVE" },
+        },
+        select: { ...card, description: true, seller: { select: seller } },
+      });
+      check(row, 404, "NOT_FOUND", "Tin không còn khả dụng.");
+      return { ...present(row), photoIds: row.photos.map((p) => p.assetId) };
+    }),
     // handlers
   };
 }
