@@ -143,6 +143,38 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return accepted;
     }),
   );
+  async function consume(tx: Tx, token: string, purpose: VerificationPurpose) {
+    const tokenHash = digest(token),
+      now = new Date();
+    const { count } = await tx.accountVerification.updateMany({
+      where: {
+        tokenHash,
+        purpose,
+        expiresAt: { gt: now },
+        revokedAt: null,
+        usedAt: null,
+      },
+      data: { usedAt: now },
+    });
+    check(count === 1);
+    return (
+      await tx.accountVerification.findUniqueOrThrow({ where: { tokenHash } })
+    ).accountId;
+  }
+  router.post(
+    "/auth/verify-email",
+    route(async (req) => {
+      const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
+      await db.$transaction(async (tx) => {
+        const id = await consume(tx, token, "EMAIL_VERIFICATION");
+        await tx.account.update({
+          where: { id, status: "ACTIVE" },
+          data: { verifiedAt: new Date() },
+        });
+      });
+      return accepted;
+    }),
+  );
   // routes
   return router;
 }
