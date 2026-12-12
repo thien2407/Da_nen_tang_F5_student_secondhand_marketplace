@@ -8,6 +8,7 @@ const schema = z.strictObject({
   categoryId: z.uuid().optional(),
   minPrice: z.coerce.number().int().nonnegative().optional(),
   maxPrice: z.coerce.number().int().nonnegative().optional(),
+  condition: z.nativeEnum(ProductCondition).optional(),
   // filters
 });
 const card = {
@@ -55,6 +56,7 @@ export function catalog(db: PrismaClient) {
     );
     if (minPrice !== undefined || maxPrice !== undefined)
       where.priceVnd = { gte: minPrice, lte: maxPrice };
+    where.condition = input.condition;
     // conditions
     const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
       { createdAt: "desc" },
