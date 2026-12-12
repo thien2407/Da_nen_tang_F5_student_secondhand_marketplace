@@ -230,10 +230,11 @@ function Editor({ owner }: { owner: string }) {
   }
   const [uris, remember] = useState<Record<string, string>>({});
   const [ignored, ignore] = useState("");
-  const { categories: available, option } = useSuggestion(
-    uris[form.coverId] ?? form.coverId,
-    categories.data,
-  );
+  const {
+    categories: available,
+    option,
+    durationMs,
+  } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
     async function local() {
@@ -386,6 +387,15 @@ function Editor({ owner }: { owner: string }) {
           onChange={(description) => change({ description })}
         />
         {text("Danh mục")}
+        {__DEV__ &&
+          durationMs !== null &&
+          !form.categoryId && ignored !== form.coverId && form.coverId.startsWith("file:") &&
+          text(
+            "Đo nhận diện · " +
+              durationMs.toFixed(1) +
+              " ms · " +
+              (option?.name ?? "Không gợi ý"),
+          )}
         {option && !form.categoryId && ignored !== form.coverId && (
           <View>
             {text("Gợi ý từ ảnh bìa: " + option.name)}
