@@ -11368,12 +11368,12 @@
         "frontend/src/features/drafts/domain/DraftRepository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Định nghĩa thực thể Draft — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T053.01] Định nghĩa thực thể Draft",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "frontend/tests/drafts.test.cjs · partial draft, UUID, photo and cover bounds",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Soạn riêng theo module ngay. TV1 duyệt và hợp nhất trước khi code. Không sửa đồng thời file hợp đồng chung."
