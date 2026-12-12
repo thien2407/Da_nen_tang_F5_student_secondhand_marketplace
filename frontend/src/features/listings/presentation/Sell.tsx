@@ -1,5 +1,7 @@
 import { useLocalDraft } from "../../drafts/useLocalDraft";
-import { upload } from "../../../core/api/photo";
+import { draftFiles } from "../../drafts/data/draftFiles";
+import type { DraftInput } from "../../drafts/domain/DraftRepository";
+import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
 import { Alert, Text, View, Image } from "react-native";
@@ -62,7 +64,22 @@ function Editor({ owner }: { owner: string }) {
   const [preview, show] = useState(false);
   const [editing, edit] = useState<Row | null>(null);
   const change = (patch: Partial<Form>) => {
-    set((old) => ({ ...old, ...patch }));
+    const next = { ...form, ...patch };
+    set(next);
+    if (!editing)
+      draft.persist({
+        title: next.title,
+        description: next.description,
+        priceVnd:
+          /^\d+$/.test(next.price) && Number.isSafeInteger(Number(next.price))
+            ? Number(next.price)
+            : undefined,
+        condition: next.condition as DraftInput["condition"],
+        area: next.area,
+        categoryId: next.categoryId,
+        photoPaths: next.photoIds,
+        coverIndex: next.coverId ? next.photoIds.indexOf(next.coverId) : null,
+      });
     show(false);
   };
   async function restore(key: string) {
@@ -162,6 +179,7 @@ function Editor({ owner }: { owner: string }) {
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
   });
   function begin(row: Row | null) {
+    if (row) draft.reset();
     edit(row);
     show(false);
     if (!row) {
@@ -205,7 +223,16 @@ function Editor({ owner }: { owner: string }) {
   const [uris, remember] = useState<Record<string, string>>({});
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
-    const result = await upload(api, camera, "LISTING");
+    async function local() {
+      const uri = await preparePhoto(camera);
+      if (!uri || !draftFiles) return;
+      const id = draftFiles.copy(owner, draft.id, uri);
+      return { id, uri: id };
+    }
+    const result =
+      !editing && draftFiles
+        ? await local()
+        : await upload(api, camera, "LISTING");
     if (!result) return;
     const { id, uri } = result;
     remember((old) => ({ ...old, [id]: uri }));
@@ -342,14 +369,16 @@ function Editor({ owner }: { owner: string }) {
         <View key={id} style={{ gap: 8 }}>
           <Image
             source={
-              uris[id]
-                ? { uri: uris[id] }
-                : {
-                    uri: api.getUri({ url: "/media/images/" + id }),
-                    headers: {
-                      Authorization: "Bearer " + token(),
-                    },
-                  }
+              id.startsWith("file:")
+                ? { uri: id }
+                : uris[id]
+                  ? { uri: uris[id] }
+                  : {
+                      uri: api.getUri({ url: "/media/images/" + id }),
+                      headers: {
+                        Authorization: "Bearer " + token(),
+                      },
+                    }
             }
             style={{ width: "100%", height: 160, borderRadius: 12 }}
           />
