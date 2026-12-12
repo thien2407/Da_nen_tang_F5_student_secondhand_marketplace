@@ -78,6 +78,10 @@ function Editor() {
       ))}
     </View>
   );
+  const areas = useQuery({
+    queryKey: ["areas"],
+    queryFn: async () => (await api.get("/areas")).data.data.items,
+  });
   // setup
   return (
     <Panel>
@@ -114,6 +118,11 @@ function Editor() {
           FAIR: "Đã qua sử dụng",
           POOR: "Cần sửa chữa",
         }).map(([id, name]) => ({ id, name })),
+      )}
+      {text("Khu vực giao dịch")}
+      {select("area", areas.data ?? [])}
+      {areas.isError && (
+        <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
       )}
       {/* controls */}
       {/* photos */}
