@@ -24,3 +24,7 @@ if (integration) {
   run("backend/scripts/test-catalog.cjs");
   run("backend/scripts/test-market.cjs");
 }
+
+run("scripts/check-architecture.cjs");
+run("specs/001-student-marketplace/assignments/check.cjs");
+run("specs/001-student-marketplace/contracts/build.cjs", "--validate");
