@@ -250,6 +250,7 @@ function Editor({ owner }: { owner: string }) {
       coverId: !form.coverId || form.coverId === replace ? id : form.coverId,
     });
   }
+  const [uploaded] = useState(() => new Map<string, string>());
   const [pending, setPending] = useState<{ key: string; body: string } | null>(
     null,
   );
@@ -271,7 +272,20 @@ function Editor({ owner }: { owner: string }) {
   }
   async function saveListing() {
     const payload = validated();
-    const body = JSON.stringify(payload);
+    if (!editing && draftFiles) {
+      const ids: string[] = [];
+      for (const path of payload.photoIds) {
+        if (!draftFiles.exists(owner, draft.id, path))
+          throw Error("Thiếu ảnh. Vui lòng chọn lại.");
+        const id =
+          uploaded.get(path) ?? (await uploadUri(api, path, "LISTING")).id;
+        uploaded.set(path, id);
+        ids.push(id);
+      }
+      payload.coverId = ids[payload.photoIds.indexOf(payload.coverId)];
+      payload.photoIds = ids;
+    }
+    const body = JSON.stringify([draft.id, payload]);
     const attempt =
       pending?.body === body ? pending : { key: randomUUID(), body };
     setPending(attempt);
