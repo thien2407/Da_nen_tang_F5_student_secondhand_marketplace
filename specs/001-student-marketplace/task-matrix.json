@@ -3876,12 +3876,12 @@
         ".github/workflows/ci.yml"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "BLOCKED",
       "acceptance": "Kiểm tra Clean Architecture và lỗi hồi quy — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T016.03] Kiểm tra Clean Architecture và lỗi hồi quy",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Local CI checks only, pending T013.08 · guard architecture and run database regressions",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
