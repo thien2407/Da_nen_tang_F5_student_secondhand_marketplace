@@ -2442,12 +2442,12 @@
         "frontend/package.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình SQLite, AsyncStorage và SecureStore — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T004.04] Cấu hình SQLite, AsyncStorage và SecureStore",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "7 frontend tests · kiểm tra web và khóa tài khoản, chưa chạy native",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."

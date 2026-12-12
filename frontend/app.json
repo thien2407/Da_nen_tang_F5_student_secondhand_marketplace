@@ -23,7 +23,9 @@
     },
     "plugins": [
       "expo-font",
-      "expo-image"
+      "expo-image",
+      "expo-sqlite",
+      "expo-secure-store"
     ],
     "description": "Chợ đồ cũ dành cho sinh viên VKU"
   }
