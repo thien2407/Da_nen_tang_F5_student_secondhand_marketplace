@@ -31,3 +31,5 @@ Ghi model, OS, SHA, bản dựng và kết quả từng bước. Kiểm tra adb 
 Người bán nhập nháp ngoại tuyến, đổi bìa và mở lại. Kết nối mạng không được tự đăng. Xem trước, gửi đúng một lần, người mua tìm theo giá và từ khóa, kiểm tra ảnh, trạng thái bán và ẩn.
 
 Người mua báo cáo. TV3 kiểm tra hàng đợi và duyệt. Quản trị viên gỡ tin, người bán không tự khôi phục, người mua không mở chat mới. Chưa có dịch vụ kiểm duyệt hoàn chỉnh.
+
+Yêu cầu xóa có xác thực lại. Kiểm tra xóa nháp cục bộ và chặn phiên cũ. Thử khôi phục trước hạn và từ chối sau hạn trên hai tài khoản tách biệt. Không chỉnh đồng hồ hệ thống thật.
