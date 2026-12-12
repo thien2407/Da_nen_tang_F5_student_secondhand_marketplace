@@ -60,6 +60,24 @@ function Editor() {
   const text = (s: string) => (
     <Text style={{ color: c.ink, fontSize: 16 }}>{s}</Text>
   );
+  const categories = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => catalog.categories(),
+  });
+  const select = (
+    key: "condition" | "categoryId" | "area",
+    items: readonly { id: string; name: string }[],
+  ) => (
+    <View style={{ gap: 8 }}>
+      {items.map(({ id, name }) => (
+        <Action
+          key={id}
+          label={(form[key] === id ? "✓ " : "") + name}
+          onPress={() => change({ [key]: id })}
+        />
+      ))}
+    </View>
+  );
   // setup
   return (
     <Panel>
@@ -81,6 +99,22 @@ function Editor() {
         value={form.description}
         onChange={(description) => change({ description })}
       />
+      {text("Danh mục")}
+      {select("categoryId", categories.data ?? [])}
+      {categories.isError && (
+        <Action label="Tải lại danh mục" onPress={() => categories.refetch()} />
+      )}
+      {text("Tình trạng")}
+      {select(
+        "condition",
+        Object.entries({
+          NEW: "Mới",
+          LIKE_NEW: "Như mới",
+          GOOD: "Tốt",
+          FAIR: "Đã qua sử dụng",
+          POOR: "Cần sửa chữa",
+        }).map(([id, name]) => ({ id, name })),
+      )}
       {/* controls */}
       {/* photos */}
       {/* preview */}
