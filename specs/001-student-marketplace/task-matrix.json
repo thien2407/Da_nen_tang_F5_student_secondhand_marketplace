@@ -2151,12 +2151,12 @@
         "docs/baseline.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu 67 thao tác API v1 theo module — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T001.02] Đối chiếu 67 thao tác API v1 theo module",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "contracts/build.cjs · 67 operationId đối chiếu docs/baseline.md",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
