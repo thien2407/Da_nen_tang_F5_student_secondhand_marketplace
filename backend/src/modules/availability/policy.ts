@@ -32,3 +32,7 @@ export function editable(status: ListingStatus) {
 export function currentVersion(actual: number, expected: number) {
   return expected > 0 && Number.isInteger(expected) && actual === expected;
 }
+
+export function accountCanWrite(status: AccountStatus, restricted: boolean) {
+  return status === "ACTIVE" && !restricted;
+}
