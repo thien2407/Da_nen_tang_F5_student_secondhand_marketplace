@@ -18,6 +18,29 @@ async function verify() {
     (await get("/listings").query({ q: "%" })).body.data.items,
     [],
   );
+  const filters = {
+    school: id(1),
+    area: id(7),
+    categoryId: id(6),
+    condition: "GOOD",
+    minPrice: 100000,
+    maxPrice: 102000,
+    sort: "price_desc",
+  };
+  const items = (await get("/listings").query(filters).expect(200)).body.data
+    .items;
+  assert.deepEqual(
+    items.map((row) => row.priceVnd),
+    [102000, 101000, 100000],
+  );
+  await get("/listings")
+    .query({ ...filters, minPrice: 110000 })
+    .expect(400);
+  assert.deepEqual(
+    (await get("/listings").query({ ...filters, school: id(7) })).body.data
+      .items,
+    [],
+  );
   // checks
 }
 verify()
