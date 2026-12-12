@@ -1,3 +1,4 @@
+import { upload } from "../../../core/api/photo";
 import { useState } from "react";
 import { Text } from "react-native";
 import { useStore } from "zustand";
@@ -176,7 +177,12 @@ export function Account({
             await api.delete("/me/avatar");
             return "Đã gỡ ảnh.";
           })}
-          {/* avatar */}
+          {submit("Đổi ảnh đại diện", async () => {
+            const result = await upload(api, false, "AVATAR");
+            if (!result) return;
+            await api.put("/me/avatar", { assetId: result.id });
+            return "Đã đổi ảnh đại diện.";
+          })}
         </>
       )}
       {signed && <Action label="Đổi mật khẩu" onPress={() => go("change")} />}
