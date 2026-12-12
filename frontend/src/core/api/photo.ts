@@ -9,3 +9,11 @@ export async function capture() {
   });
   return result.assets?.[0];
 }
+
+export async function library() {
+  const result = await Picker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    quality: 1,
+  });
+  return result.assets?.[0];
+}
