@@ -138,12 +138,18 @@ async function test() {
   const path = "/listings/" + original.id;
   const mine = await call("get", "/me" + path, null, owner).expect(200);
   assert.deepEqual(mine.body.data.photoIds, listing.photoIds);
-  await call("patch", path, { version: 1, title: "Updated" }, owner).expect(
-    200,
+  const race = await Promise.all(
+    ["Updated", "Second"].map((title) =>
+      call("patch", path, { version: 1, title }, owner),
+    ),
   );
+  assert.deepEqual(race.map((x) => x.status).sort(), [200, 409]);
   await call("patch", path, { version: 1, title: "Stale" }, owner).expect(409);
   const latest = await call("get", "/me" + path, null, owner).expect(200);
-  assert.equal(latest.body.data.title, "Updated");
+  assert.equal(
+    latest.body.data.title,
+    race[0].status === 200 ? "Updated" : "Second",
+  );
   const stranger = { ...credentials, email: randomUUID() + "@example.test" };
   await post("register", { ...stranger, publicName: "Other" }).expect(200);
   await post("verify-email", { token: sent.at(-1).token }).expect(200);
