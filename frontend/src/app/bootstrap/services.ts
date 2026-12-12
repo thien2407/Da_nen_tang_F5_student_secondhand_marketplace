@@ -41,14 +41,7 @@ export function createServices() {
     initialize() {
       return (opening ??= initialize(nativeStorage, draftSchema)
         .then(async (db) => {
-          if (!nativeStorage || (await nativeStorage.readRefresh())) {
-            try {
-              await auth.renew();
-            } catch (error) {
-              if ((error as { status?: number }).status === 401)
-                await auth.clear();
-            }
-          }
+          await auth.restore();
           return db;
         })
         .catch((error) => {
@@ -60,6 +53,8 @@ export function createServices() {
       return monitor(Network, (online) => {
         state.network.setState({ online });
         onlineManager.setOnline(online !== false);
+        if (online && state.session.getState().localOwner)
+          void auth.restore().catch(() => {});
       });
     },
   };

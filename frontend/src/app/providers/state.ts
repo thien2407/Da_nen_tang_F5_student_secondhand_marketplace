@@ -5,7 +5,10 @@ export function createAppState() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  const session = createStore(() => ({ accountId: null as string | null }));
+  const session = createStore(() => ({
+    accountId: null as string | null,
+    localOwner: null as string | null,
+  }));
   const filters = createStore(() => ({
     search: "",
     sort: "newest",
@@ -34,14 +37,18 @@ export function createAppState() {
   }
 
   function changeAccount(accountId: string | null) {
-    if (session.getState().accountId === accountId) return;
+    if (
+      session.getState().accountId === accountId &&
+      !session.getState().localOwner
+    )
+      return;
     access = null;
     queryClient.clear();
     filters.setState(filters.getInitialState(), true);
     scroll.key = "";
     scroll.offset = 0;
     selection.setState(selection.getInitialState(), true);
-    session.setState({ accountId });
+    session.setState({ accountId, localOwner: null });
   }
   return {
     network,

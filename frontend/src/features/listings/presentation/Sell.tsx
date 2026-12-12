@@ -48,7 +48,7 @@ const empty: Form = {
 };
 export function Sell() {
   const { session } = useAppState();
-  const owner = useStore(session, (s) => s.accountId);
+  const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
   return owner ? (
     <Editor key={owner} owner={owner} />
   ) : (
@@ -59,8 +59,9 @@ export function Sell() {
 }
 function Editor({ owner }: { owner: string }) {
   const draft = useLocalDraft(owner);
-  const { api, catalog, token } = useAppState(),
+  const { api, catalog, token, session, auth } = useAppState(),
     c = usePalette();
+  const localOnly = useStore(session, (s) => !!s.localOwner);
   const { busy, run, notice } = useAction();
   const [form, set] = useState(empty);
   const [preview, show] = useState(false);
@@ -183,7 +184,8 @@ function Editor({ owner }: { owner: string }) {
     ]);
   }
   const mine = useQuery<Row[]>({
-    queryKey: ["my-listings"],
+    queryKey: ["my-listings", owner],
+    enabled: !localOnly,
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
   });
   function begin(row: Row | null) {
@@ -278,6 +280,8 @@ function Editor({ owner }: { owner: string }) {
     }
   }
   async function saveListing() {
+    if (localOnly || !token())
+      throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
     const payload = validated();
     if (!editing && draftFiles) {
       const ids: string[] = [];
@@ -326,6 +330,13 @@ function Editor({ owner }: { owner: string }) {
   return (
     <Panel>
       {text(editing ? "Chỉnh sửa tin" : "Đăng tin")}
+      {localOnly && (
+        <View>
+          {text("Ngoại tuyến · chỉ soạn nháp trên máy")}
+          {action("Xác thực lại", () => auth.restore())}
+          {action("Đăng xuất trên máy", () => auth.clear())}
+        </View>
+      )}
       {!editing && draft.enabled && (
         <View>
           {text("Bản nháp trên máy")}
@@ -389,7 +400,9 @@ function Editor({ owner }: { owner: string }) {
         {text("Danh mục")}
         {__DEV__ &&
           durationMs !== null &&
-          !form.categoryId && ignored !== form.coverId && form.coverId.startsWith("file:") &&
+          !form.categoryId &&
+          ignored !== form.coverId &&
+          form.coverId.startsWith("file:") &&
           text(
             "Đo nhận diện · " +
               durationMs.toFixed(1) +

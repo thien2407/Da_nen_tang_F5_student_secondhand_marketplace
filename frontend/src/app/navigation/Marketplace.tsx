@@ -135,6 +135,7 @@ export function Home({
   const { api, browse, filters, session, catalog, scroll } = useAppState(),
     c = usePalette();
   const account = useStore(session, (s) => s.accountId);
+  const localOwner = useStore(session, (s) => s.localOwner);
   const values = useStore(filters);
   const [expanded, toggle] = useState(false);
   const [term, setTerm] = useState(values.search);
@@ -207,7 +208,7 @@ export function Home({
           label="Đăng tin và quản lý"
           active
           press={() =>
-            account
+            account || localOwner
               ? navigation.navigate("Sell")
               : navigation.navigate("Account")
           }
