@@ -17690,12 +17690,12 @@
         "docs/qa/traceability.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu 25 SC — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T071.05] Đối chiếu 25 SC",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/traceability.md · 25 SC · mapping only",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu ngay, rà lại sau khi tích hợp."

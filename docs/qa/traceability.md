@@ -103,3 +103,35 @@ Kiểm tra riêng quyền, độ bền, hiệu năng, riêng tư, nhật ký và
 | BR-07 | T042, T047, T049 |
 | BR-08 | T064, T070 |
 | BR-09 | T021, T023 |
+
+## T071.05 · SC
+
+Bản đồ nghiệm thu. Chạy trên đúng nền tảng, có dữ liệu lưu thật. SC-020 vẫn thử lọc thủ công dù xếp hạng qua Gemini tạm hoãn.
+
+| Mã | Task đối chiếu |
+|---|---|
+| SC-001 | T047, T073 |
+| SC-002 | T023, T029, T040, T047 |
+| SC-003 | T034 |
+| SC-004 | T040 |
+| SC-005 | T062 |
+| SC-006 | T073 |
+| SC-007 | T057 |
+| SC-008 | T052 |
+| SC-009 | T029, T040 |
+| SC-010 | T058 (HOLD) |
+| SC-011 | T061 (HOLD) |
+| SC-012 | T070 |
+| SC-013 | T070 |
+| SC-014 | T023, T034 |
+| SC-015 | T023 |
+| SC-016 | T034, T047 |
+| SC-016a | T047, T070 |
+| SC-017 | T070 |
+| SC-018 | T029, T057 |
+| SC-019 | T075, T076 |
+| SC-020 | T034, T058 (HOLD) |
+| SC-021 | T029, T052 |
+| SC-022 | T047, T052 |
+| SC-023 | T070 |
+| SC-024 | T023 |
