@@ -155,6 +155,65 @@
         "CONFLICT",
         "FAILED"
       ]
+    },
+    "ListingCard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priceVnd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "area": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "coverId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACTIVE"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "priceVnd",
+        "condition",
+        "categoryId",
+        "area",
+        "coverId",
+        "createdAt",
+        "status",
+        "version"
+      ],
+      "additionalProperties": false
     }
   }
 }
