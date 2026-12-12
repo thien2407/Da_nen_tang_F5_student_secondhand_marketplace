@@ -11,6 +11,7 @@ const schema = z.strictObject({
   condition: z.nativeEnum(ProductCondition).optional(),
   school: z.uuid().optional(),
   area: z.uuid().optional(),
+  sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
   // filters
 });
 const card = {
@@ -67,6 +68,10 @@ export function catalog(db: PrismaClient) {
       { createdAt: "desc" },
       { id: "desc" },
     ];
+    if (input.sort !== "newest")
+      orderBy.unshift({
+        priceVnd: input.sort === "price_asc" ? "asc" : "desc",
+      });
     // paging
     const rows = await db.listing.findMany({
       where,
