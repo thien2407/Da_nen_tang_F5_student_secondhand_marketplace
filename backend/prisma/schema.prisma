@@ -31,6 +31,7 @@ model School {
 }
 
 model Account {
+  purchases        Chat[]
   operations       Operation[]
   favorites        Favorite[]
   favoriteRevision BigInt                @default(0)
@@ -138,6 +139,7 @@ model Area {
 }
 
 model Listing {
+  chats          Chat[]
   operations     Operation[]
   favorites      Favorite[]
   photos         Photo[]
@@ -228,4 +230,16 @@ model Operation {
   @@id([accountId, operationId])
   @@unique([accountId, deviceId, sequence])
   @@unique([accountId, revision])
+}
+
+model Chat {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String   @db.Uuid
+  sellerId  String   @db.Uuid
+  listing   Listing  @relation(fields: [listingId, sellerId], references: [id, sellerId])
+  buyerId   String   @db.Uuid
+  buyer     Account  @relation(fields: [buyerId], references: [id])
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([listingId, buyerId, sellerId])
 }
