@@ -22,3 +22,6 @@ Chạy workflow Verify Android release thủ công trên main sau duyệt. Xác 
 Xác minh apksigner verify --verbose --print-certs app-release.apk. Đối chiếu fingerprint với bản tin cậy. Chỉ cài lên thiết bị thử sau khi khớp, dùng adb install -r app-release.apk. Kiểm tra mở app không cần Metro.
 
 Ghi versionName, versionCode, commit, URL artifact và SHA-256 vào biên bản. Sau nghiệm thu và phê duyệt phát hành, gắn tag có chú thích đúng commit đã dựng. Không dùng lại tag của bản khác.
+
+## Bảng chạy thử
+Ghi model, OS, SHA, bản dựng và kết quả từng bước. Kiểm tra adb devices trước khi cài. Mở app lần đầu, từ chối rồi cấp quyền camera, khởi động lại. Phân biệt bản dev cần Metro với APK độc lập.
