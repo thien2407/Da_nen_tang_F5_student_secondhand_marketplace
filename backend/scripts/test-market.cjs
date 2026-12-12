@@ -17,7 +17,16 @@ const mail = async (email, purpose, token) => {
   sent.push({ email, purpose, token });
   return randomUUID();
 };
-const app = createApp({ info() {} }, { auth: authRouter(db, mail, secret) });
+const { listingRouter } = require("../dist/modules/listings/controller");
+const { mediaRouter } = require("../dist/modules/listings/media");
+const app = createApp(
+  { info() {} },
+  {
+    auth: authRouter(db, mail, secret),
+    listings: listingRouter(db, secret),
+    media: mediaRouter(db, secret),
+  },
+);
 const email = randomUUID() + "@example.test",
   password = randomUUID();
 const credentials = { email, password };
@@ -87,6 +96,43 @@ async function test() {
     web.body.data.accessToken,
   ).expect(400);
   await call("get", "/me", null, randomUUID()).expect(401);
+  const owner = web.body.data.accessToken;
+  const scope = { ownerId: accountId, purpose: "LISTING" };
+  const ids = Array.from({ length: 6 }, () => randomUUID());
+  await db.mediaAsset.createMany({
+    data: ids.map((id) => ({
+      ...scope,
+      id,
+      providerAssetId: randomUUID(),
+      mimeType: "image/png",
+      sizeBytes: 20,
+      width: 2,
+      height: 2,
+      status: "READY",
+    })),
+  });
+  const category = await db.category.create({ data: { name: randomUUID() } });
+  const area = await db.area.create({
+    data: { name: randomUUID(), city: "Demo" },
+  });
+  const listing = {
+    title: "Demo",
+    description: "Book",
+    priceVnd: 1000,
+    condition: "GOOD",
+    categoryId: category.id,
+    area: area.id,
+    photoIds: ids.slice(0, 5),
+    coverId: ids[0],
+  };
+  const create = (input, key = randomUUID()) =>
+    call("post", "/listings", input, owner).set("Idempotency-Key", key);
+  for (const photoIds of [[], ids, [ids[0], ids[0]], [ids[1]]])
+    await create({ ...listing, photoIds }).expect(400);
+  await call("post", "/media/images", null, owner)
+    .field("purpose", "LISTING")
+    .attach("file", Buffer.from("bad"), "a.png")
+    .expect(400);
   // listings
   await call(
     "post",
