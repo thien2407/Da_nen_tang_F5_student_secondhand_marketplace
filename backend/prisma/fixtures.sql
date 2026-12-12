@@ -6,3 +6,8 @@ INSERT INTO "Account"(id,email,"passwordHash","publicName","schoolId") VALUES
 UPDATE "Account" SET email='A@example.test' WHERE id='00000000-0000-4000-8000-000000000003';
 -- case T006.01 reject 23503 unknown school
 UPDATE "Account" SET "schoolId"='00000000-0000-4000-8000-000000000099' WHERE id='00000000-0000-4000-8000-000000000002';
+-- case T006.02 independent sessions
+INSERT INTO "Session"(id,"accountId","refreshHash","expiresAt") VALUES
+('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000002','a',now()+interval '1 day'),('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000003','b',now()+interval '1 day'),('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000002','c',now()+interval '1 day');
+-- case T006.02 reject 23514 invalid lifetime
+UPDATE "Session" SET "expiresAt"="createdAt";

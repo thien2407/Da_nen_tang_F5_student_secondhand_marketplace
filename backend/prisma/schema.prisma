@@ -27,6 +27,7 @@ model School {
 }
 
 model Account {
+  sessions      Session[]
   id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email         String        @unique
   passwordHash  String
@@ -39,4 +40,17 @@ model Account {
   status        AccountStatus @default(ACTIVE)
   deleteAt      DateTime?     @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+}
+
+model Session {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId   String    @db.Uuid
+  account     Account   @relation(fields: [accountId], references: [id])
+  refreshHash String    @unique
+  expiresAt   DateTime  @db.Timestamptz(3)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([id, accountId])
+  @@index([accountId, revokedAt])
 }
