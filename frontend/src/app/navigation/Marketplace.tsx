@@ -121,7 +121,7 @@ const imageUrl = (id: string) =>
 export function Home({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Home">) {
-  const { api, browse, filters, session, catalog } = useAppState(),
+  const { api, browse, filters, session, catalog, scroll } = useAppState(),
     c = usePalette();
   const account = useStore(session, (s) => s.accountId);
   const values = useStore(filters);
@@ -162,6 +162,7 @@ export function Home({
         ),
       ),
   });
+  const filterKey = JSON.stringify(params);
   // hooks
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
@@ -267,7 +268,17 @@ export function Home({
         </ScrollView>
       )}
       <FlatList
+        key={filterKey}
         data={items}
+        contentOffset={{
+          x: 0,
+          y: scroll.key === filterKey ? scroll.offset : 0,
+        }}
+        onScroll={(event) => {
+          scroll.key = filterKey;
+          scroll.offset = event.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={100}
         refreshing={feed.isRefetching}
         onRefresh={() => feed.refetch()}
         onEndReachedThreshold={0.4}

@@ -16,6 +16,7 @@ export function createAppState() {
     condition: "",
     categoryId: null as string | null,
   }));
+  const scroll = { key: "", offset: 0 };
   const selection = createStore(() => ({ listingId: null as string | null }));
 
   const network = createStore(() => ({ online: null as boolean | null }));
@@ -30,6 +31,8 @@ export function createAppState() {
     access = null;
     queryClient.clear();
     filters.setState(filters.getInitialState(), true);
+    scroll.key = "";
+    scroll.offset = 0;
     selection.setState(selection.getInitialState(), true);
     session.setState({ accountId });
   }
@@ -40,6 +43,7 @@ export function createAppState() {
     session,
     filters,
     selection,
+    scroll,
     queryClient,
     changeAccount,
   };
