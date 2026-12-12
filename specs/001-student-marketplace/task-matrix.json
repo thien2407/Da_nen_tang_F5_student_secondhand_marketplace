@@ -2469,12 +2469,12 @@
         "frontend/package.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra tương thích Expo và thư viện — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T004.05] Kiểm tra tương thích Expo và thư viện",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo SDK 58 dependency check, Android + Web export, 7 Node + 1 RNTL test. Chưa kiểm tra máy thật.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
