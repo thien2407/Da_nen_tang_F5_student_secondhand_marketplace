@@ -9,3 +9,18 @@ const next: Record<ListingStatus, ListingStatus[]> = {
 export function ownerCanChange(from: ListingStatus, to: ListingStatus) {
   return next[from].includes(to);
 }
+
+export function chatAllowed(
+  status: ListingStatus,
+  operation: "create" | "send" | "read",
+  participant: boolean,
+  restricted: boolean,
+) {
+  return (
+    participant &&
+    (operation === "read" ||
+      (!restricted &&
+        (status === "ACTIVE" ||
+          (operation === "send" && ["HIDDEN", "SOLD"].includes(status)))))
+  );
+}
