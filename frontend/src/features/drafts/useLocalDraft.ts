@@ -1,3 +1,4 @@
+import { storageMessage } from "./data/sqliteDrafts";
 import { useState, useRef } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAppState } from "../../app/providers/AppProviders";
@@ -21,9 +22,9 @@ export function useLocalDraft(accountId: string) {
       },
       () => {},
     );
-    const tail = (queue.current = current.catch(() =>
-      message("Chưa lưu được nháp"),
-    ));
+    const tail = (queue.current = current.catch((err) => {
+      if (queue.current === tail) message(storageMessage(err));
+    }));
   }
   return { status, persist, id, select, enabled: !!drafts };
 }
