@@ -3834,12 +3834,12 @@
         ".github/workflows/ci.yml"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "BLOCKED",
       "acceptance": "Tự động lint, typecheck và test — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T016.02] Tự động lint, typecheck và test",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Local CI checks only, pending T013.08 · test backend and frontend independently on clean installs",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

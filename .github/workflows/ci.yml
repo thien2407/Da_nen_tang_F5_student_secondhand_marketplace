@@ -27,3 +27,31 @@ jobs:
           node-version: '24'
       - run: node specs/001-student-marketplace/assignments/check.cjs
       - run: node specs/001-student-marketplace/contracts/build.cjs --validate
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - if: matrix.project == 'backend'
+        run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - if: matrix.project == 'backend'
+        run: npm run test:schema
+      - if: matrix.project == 'frontend'
+        run: npm run check:expo && npm run build:web
