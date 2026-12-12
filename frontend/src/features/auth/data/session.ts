@@ -14,6 +14,7 @@ export function sessionManager(
     api.defaults.headers.common["X-Platform"] = "web";
   }
   async function accept(data: Tokens) {
+    if (state.session.getState().accountId !== data.accountId) generation++;
     if (storage) {
       if (!data.refreshToken) throw Error("Thiếu phiên đăng nhập.");
       await storage.writeRefresh(data.refreshToken);

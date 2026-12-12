@@ -1,3 +1,4 @@
+import { sessionManager } from "../../features/auth/data/session";
 import * as Network from "expo-network";
 import { onlineManager } from "@tanstack/react-query";
 import { appConfig } from "../../core/config/environment";
@@ -13,19 +14,31 @@ import { createAppState } from "../providers/state";
 export function createServices() {
   const state = createAppState();
   const api = createApiClient(appConfig.apiOrigin, state.token);
+  const auth = sessionManager(api, state, nativeStorage);
   let opening: ReturnType<typeof initialize> | undefined;
   return {
     ...state,
+    auth,
     api,
     browse: browse(api, appConfig.source),
     catalog: categories(api, appConfig.source),
     initialize() {
-      return (opening ??= initialize(nativeStorage, draftSchema).catch(
-        (error) => {
+      return (opening ??= initialize(nativeStorage, draftSchema)
+        .then(async (db) => {
+          if (!nativeStorage || (await nativeStorage.readRefresh())) {
+            try {
+              await auth.renew();
+            } catch (error) {
+              if ((error as { status?: number }).status === 401)
+                await auth.clear();
+            }
+          }
+          return db;
+        })
+        .catch((error) => {
           opening = undefined;
           throw error;
-        },
-      ));
+        }));
     },
     observe() {
       return monitor(Network, (online) => {
