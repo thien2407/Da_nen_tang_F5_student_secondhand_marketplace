@@ -1,4 +1,5 @@
 import type { Layout } from "./types";
+import type { SampleNotification } from "./railFilters";
 
 export function findLayout(
   root: Layout,
@@ -23,6 +24,28 @@ export function mapLayout(
       }
     : node;
 }
+export function notificationDetail(
+  root: Layout,
+  notification: SampleNotification,
+) {
+  // The original H03 frame is the full text for this specific notification.
+  if (notification.id === "N08") return root;
+
+  return mapLayout(root, (node) => {
+    if (node.style === 581) return { ...node, text: notification.category };
+    if (node.style === 582) return { ...node, text: notification.time };
+    if (node.style === 83) return { ...node, text: notification.title };
+    const firstParagraph = node.children?.[0];
+    if (node.style === 350 && firstParagraph?.style === 585) {
+      return {
+        ...node,
+        children: [{ ...firstParagraph, text: notification.message }],
+      };
+    }
+    return node;
+  });
+}
+
 function productId(actionName?: string) {
   return actionName?.match(/^(?:Product \/|Manage item \/) (P\d+)$/)?.[1] ?? "";
 }
