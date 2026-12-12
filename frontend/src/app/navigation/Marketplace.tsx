@@ -265,6 +265,24 @@ export function Home({
       )}
       <FlatList
         data={items}
+        refreshing={feed.isRefetching}
+        onRefresh={() => feed.refetch()}
+        onEndReachedThreshold={0.4}
+        onEndReached={() => {
+          if (
+            feed.hasNextPage &&
+            !feed.isFetching &&
+            !feed.isFetchNextPageError
+          )
+            void feed.fetchNextPage();
+        }}
+        ListFooterComponent={
+          feed.isFetchNextPageError ? (
+            <Chip label="Thử tải thêm" press={() => feed.fetchNextPage()} />
+          ) : feed.isFetchingNextPage ? (
+            <Feedback status="loading" />
+          ) : null
+        }
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ flexGrow: 1 }}
         ListEmptyComponent={
