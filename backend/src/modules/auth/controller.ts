@@ -352,6 +352,19 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return accepted;
     }),
   );
+  router.put(
+    "/me/password",
+    route(async (req) => {
+      const { account } = await actor(db, secret, req);
+      const input = z
+        .object({ currentPassword: password, newPassword: password })
+        .parse(req.body);
+      if (!(await matches(account, input.currentPassword))) throw invalid();
+      const hashed = await hash(input.newPassword);
+      await db.$transaction((tx) => replacePassword(tx, account.id, hashed));
+      return { changed: true };
+    }),
+  );
   // routes
   return router;
 }
