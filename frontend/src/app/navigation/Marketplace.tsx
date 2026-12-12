@@ -343,7 +343,7 @@ export function Home({
           y: scroll.key === filterKey ? scroll.offset : 0,
         }}
         onScroll={(event) => {
-          scroll.save(filterKey,event.nativeEvent.contentOffset.y);
+          scroll.save(filterKey, event.nativeEvent.contentOffset.y);
         }}
         scrollEventThrottle={100}
         refreshing={feed.isRefetching}
@@ -390,6 +390,14 @@ export function Detail({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
   });
+  const refreshFeed = feed.refetch;
+  useEffect(
+    () =>
+      navigation.addListener("focus", () => {
+        void refreshFeed();
+      }),
+    [navigation, refreshFeed],
+  );
   const categories = useQuery({
     queryKey: ["categories"],
     queryFn: () => browseCatalog.categories(),
