@@ -1,4 +1,6 @@
 export interface Item {
+  historyOnly?: boolean;
+  photoCell?: number;
   id: string;
   title: string;
   price: number;
@@ -21,6 +23,7 @@ export const categories = [
   "Nội thất phòng trọ",
   "Đồ gia dụng",
   "Phương tiện đi lại",
+  "Thể thao và giải trí",
   "Khác",
 ];
 export const statusNames: Record<string, string> = {

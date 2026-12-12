@@ -1,4 +1,12 @@
-import { ProductPhoto, Summary, MenuRow, AdminTabs } from "./MarketVisuals";
+import { MarketDashboard, listingStats } from "./MarketDashboard";
+import {
+  Glyph,
+  CategoryIcon,
+  ProductPhoto,
+  Summary,
+  MenuRow,
+  AdminTabs,
+} from "./MarketVisuals";
 import { MarketTabs } from "./MarketTabs";
 import React, { useState } from "react";
 import {
@@ -12,7 +20,14 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { assets } from "./layouts";
-import { useMarket, samplePhotos, notice, seed, fresh } from "./MarketStore";
+import {
+  useMarket,
+  samplePhotos,
+  sampleMembers,
+  notice,
+  seed,
+  fresh,
+} from "./MarketStore";
 import {
   blank,
   validate,
@@ -46,7 +61,7 @@ const css = StyleSheet.create({
     gap: 14,
   },
   heading: { fontFamily: "SemiBold", fontSize: 18, flex: 1 },
-  body: { padding: 16, gap: 14, paddingBottom: 40 },
+  body: { padding: 16, gap: 12, paddingBottom: 40 },
   block: { borderRadius: 18, padding: 16, gap: 10 },
   label: { fontFamily: "SemiBold", fontSize: 16, lineHeight: 23 },
   text: { fontFamily: "Regular", fontSize: 14, lineHeight: 21 },
@@ -84,9 +99,14 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
   const [error, warn] = useState(""),
     [q, query] = useState(id === 27167 ? s.name : ""),
     [note, write] = useState(""),
-    [choice, choose] = useState(""),
+    [choice, choose] = useState(
+      id === 31008 && s.restrictedOnly ? "Hạn chế" : "",
+    ),
     [phase, step] = useState(""),
     [photo, show] = useState(id === 2192 ? s.photo : 0);
+  React.useEffect(() => {
+    if (id === 31008 && s.restrictedOnly) set({ restrictedOnly: false });
+  }, [id, s.restrictedOnly, set]);
   const [cat, category] = useState(
       id === 1757 && !s.disabled.includes(s.categories[s.filter])
         ? s.filter
@@ -120,7 +140,13 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
     <Text style={[css.label, { color: ink }]}>{v}</Text>
   );
   const menu = (label: string, press: () => void, detail?: string) => (
-    <MenuRow key={label} label={label} press={press} detail={detail} />
+    <MenuRow
+      key={label}
+      label={label}
+      press={press}
+      detail={detail}
+      icon={id === 31008 || id === 11196 ? "530b981b054566b0" : undefined}
+    />
   );
   const btn = (
     label: string,
@@ -212,15 +238,41 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
     return (
       <View style={{ flex: 1, backgroundColor: bg }}>
         <View style={[css.header, { backgroundColor: paper }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Quay lại"
-            onPress={back}
-            hitSlop={10}
-          >
-            <Text style={{ color: accent, fontSize: 30 }}>‹</Text>
-          </Pressable>
+          {id !== 30596 && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Quay lại"
+              onPress={back}
+              hitSlop={10}
+            >
+              <Glyph name="4f8c9e7d7d34a0d2" color={ink} />
+            </Pressable>
+          )}
           <Text style={[css.heading, { color: ink }]}>{heading}</Text>
+          {id === 30596 && (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Thông báo"
+                hitSlop={6}
+                onPress={() => go(17915)}
+              >
+                <Glyph name="9b919a2634d31758" color={ink} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cá nhân"
+                onPress={() => go(26480)}
+                style={{
+                  padding: 10,
+                  borderRadius: 22,
+                  backgroundColor: "#cff5e8",
+                }}
+              >
+                <Glyph name="530b981b054566b0" color="#007560" />
+              </Pressable>
+            </>
+          )}
           {s.offline ? btn("Kết nối lại", sync) : null}
         </View>
         {error || storageError ? (
@@ -467,6 +519,7 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
         ...s.items
           .filter(
             (i) =>
+              !i.historyOnly &&
               i.id !== pid &&
               i.category === p.category &&
               i.status === "ACTIVE",
@@ -912,23 +965,33 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
               accessibilityRole="button"
               accessibilityLabel={c}
               style={{
-                width: "31%",
+                width: "31.5%",
+                borderWidth: 1,
+                borderColor: dark ? paper : "#d7e6e2",
                 backgroundColor: paper,
                 borderRadius: 14,
                 alignItems: "center",
                 padding: 10,
                 gap: 10,
-                minHeight: 110,
+                minHeight: 122,
               }}
               onPress={() => {
                 set({ filter: n });
                 go(1757);
               }}
             >
-              <Text style={{ fontSize: 26, color: accent }}>
-                {["", "▤", "▣", "✎", "♧", "▥", "◉", "◎", "◇"][n] ?? "◇"}
+              <CategoryIcon index={c === "Khác" ? 8 : n - 1} />
+              <Text
+                style={{
+                  textAlign: "center",
+                  fontFamily: "Medium",
+                  fontSize: 12,
+                  lineHeight: 17,
+                  color: ink,
+                }}
+              >
+                {c}
               </Text>
-              {line(c)}
             </Pressable>
           ) : null,
         ),
@@ -936,7 +999,9 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
     );
   if ([1734, 1757, 1790, 1805, 1860, 1914, 35518588, 35518630].includes(id)) {
     const ai = id === 35518588 || id === 35518630;
-    const available = s.items.filter((i) => !s.suspended.includes(i.seller));
+    const available = s.items.filter(
+      (i) => !i.historyOnly && !s.suspended.includes(i.seller),
+    );
     const rows = search(
       ai ? matchRequest(available, q, max) : available,
       ai ? "" : q,
@@ -1183,9 +1248,12 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
       id === 5069 ? "Đăng bán thành công!" : "Quản lý tin đăng",
       <Summary
         heading="Tổng quan tin đăng"
-        stats={["ACTIVE", "SOLD", "HIDDEN"].map((v) => [
-          statusNames[v],
-          s.items.filter((i) => i.mine && i.status === v).length,
+        stats={["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((v) => [
+          v === "ALL" ? "Tổng số" : statusNames[v],
+          s.items.filter(
+            (i) =>
+              i.mine && (v === "ALL" ? i.status !== "DELETED" : i.status === v),
+          ).length,
         ])}
       />,
       field("Tìm kiếm tin đăng của bạn", q, query),
@@ -1563,52 +1631,149 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
     return page(
       "Chi tiết thông báo",
       title(n?.text ?? "Thông báo"),
+      n?.detail && line(n.detail),
       line(s.items.find((i) => i.id === n?.item)?.title ?? "Chợ Sinh Viên"),
       line("Nếu cần hỗ trợ, bạn có thể xem hướng dẫn trong mục Trợ giúp."),
       btn("Trợ giúp và hỗ trợ", () => go(28229)),
     );
   }
   if ([17915, 18101, 18852].includes(id)) {
-    const unread = choice ? choice === "Chưa đọc" : id === 18101;
+    const mode = choice || (id === 18101 ? "Chưa đọc" : "Tất cả");
+    const unread = s.notices.filter((n) => !n.read).length;
+    const visible = s.notices
+      .map((n, j) => ({ n, j }))
+      .filter(
+        ({ n }) => mode === "Tất cả" || (mode === "Đã đọc" ? n.read : !n.read),
+      );
     return page(
       "Thông báo",
-      <Summary
-        heading="Hoạt động"
-        detail={s.notices.filter((n) => !n.read).length + " chưa đọc"}
-      />,
-      options(
-        ["Tất cả", "Chưa đọc", "Đã đọc"],
-        choice || (unread ? "Chưa đọc" : "Tất cả"),
-        choose,
-      ),
-      btn("Đọc tất cả", () =>
-        set({ notices: s.notices.map((n) => ({ ...n, read: true })) }),
-      ),
-      ...s.notices.map((n, j) =>
-        (unread && n.read) || (choice === "Đã đọc" && !n.read)
-          ? null
-          : box(
-              title(n.text),
-              btn(n.read ? "Xem lại" : "Mở thông báo", () => {
-                set({
-                  notices: s.notices.map((x, k) =>
-                    j === k ? { ...x, read: true } : x,
-                  ),
-                });
-                if (n.item) open(n.item);
-                if (n.target === 18852) {
-                  set({ notification: j });
-                  go(18852);
-                } else go(n.target);
-              }),
-              phase === String(j) &&
-                line(
-                  n.text +
-                    " · " +
-                    (s.items.find((i) => i.id === n.item)?.title || s.name),
+      <View
+        style={{
+          padding: 12,
+          borderRadius: 14,
+          backgroundColor: dark ? paper : "#dff5ef",
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Text
+          style={{ flex: 1, color: ink, fontFamily: "Medium", lineHeight: 20 }}
+        >
+          Bạn có {unread} thông báo chưa đọc.
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() =>
+            set({ notices: s.notices.map((n) => ({ ...n, read: true })) })
+          }
+        >
+          <Text style={{ color: accent, fontFamily: "SemiBold", fontSize: 12 }}>
+            Đọc tất cả
+          </Text>
+        </Pressable>
+      </View>,
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        {["Tất cả", "Chưa đọc", "Đã đọc"].map((v, i) => (
+          <Pressable
+            key={v}
+            accessibilityRole="button"
+            accessibilityLabel={v}
+            accessibilityState={{ selected: mode === v }}
+            onPress={() => choose(v)}
+            style={{
+              backgroundColor:
+                mode === v ? (dark ? "#25484a" : "#dff5ef") : paper,
+              paddingVertical: 11,
+              flex: 1,
+              borderRadius: 20,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 12,
+                textAlign: "center",
+                fontFamily: "SemiBold",
+                color: mode === v ? accent : ink,
+              }}
+            >
+              {v} ({[s.notices.length, unread, s.notices.length - unread][i]})
+            </Text>
+          </Pressable>
+        ))}
+      </View>,
+      !visible.length && line("Không có thông báo."),
+      ...visible.map(({ n, j }, i) => (
+        <View key={j} style={{ gap: 8 }}>
+          {(!i ||
+            (visible[i - 1].n.group ?? "Hôm nay") !== (n.group ?? "Hôm nay")) &&
+            title(n.group ?? "Hôm nay")}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              (n.read ? "Xem lại" : "Mở thông báo") + " · " + n.text
+            }
+            onPress={() => {
+              set({
+                notices: s.notices.map((x, k) =>
+                  j === k ? { ...x, read: true } : x,
                 ),
-            ),
-      ),
+                notification: j,
+              });
+              if (n.item) open(n.item);
+              go(n.target);
+            }}
+            style={{
+              backgroundColor: n.read ? paper : dark ? "#25484a" : "#dff5ef",
+              flexDirection: "row",
+              padding: 14,
+              borderRadius: 16,
+              gap: 12,
+              minHeight: 112,
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: paper,
+                borderRadius: 22,
+                padding: 10,
+                alignSelf: "flex-start",
+              }}
+            >
+              <Glyph name={n.icon ?? "3a10ea241ab717a2"} color={accent} />
+            </View>
+            <View style={{ flex: 1, gap: 5 }}>
+              {title(n.text)}
+              {n.detail && (
+                <Text
+                  style={{
+                    fontFamily: "Regular",
+                    fontSize: 12,
+                    lineHeight: 18,
+                    color: muted,
+                  }}
+                >
+                  {n.detail}
+                </Text>
+              )}
+              <Text style={{ color: muted, fontSize: 12 }}>
+                {n.time ?? "Vừa xong"}
+              </Text>
+            </View>
+            {!n.read && (
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: accent,
+                }}
+              />
+            )}
+          </Pressable>
+        </View>
+      )),
       btn(s.push ? "Tắt thông báo đẩy mẫu" : "Bật thông báo đẩy mẫu", () =>
         set({ push: !s.push }),
       ),
@@ -1617,76 +1782,104 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
   if (id === 30596)
     return page(
       "Quản trị hệ thống",
-      <Summary
-        heading="Tổng quan hệ thống"
-        detail="Theo dõi tình trạng của chợ và các báo cáo mới."
-        stats={[
-          ["Người dùng", new Set(s.items.map((i) => i.seller)).size],
-          ["Tin đăng", s.items.length],
-          [
-            "Hạn chế",
-            Object.values(s.restrictions).filter((v) => v > Date.now()).length,
-          ],
-        ]}
-      />,
-      title("Hoạt động quản trị"),
-      box(
-        ...["PENDING", "IN_REVIEW", "RESOLVED", "REJECTED"].map((v, n) => (
-          <View key={v}>
-            {line(
-              ["Chờ xử lý", "Đang xem xét", "Đã xử lý", "Bác bỏ"][n] +
-                " · " +
-                s.tickets.filter((t) => t.status === v).length,
-            )}
-            <View
-              style={{
-                backgroundColor: "#007560",
-                borderRadius: 4,
-                height: 8,
-                width: ((100 * s.tickets.filter((t) => t.status === v).length) /
-                  Math.max(s.tickets.length, 1) +
-                  "%") as `${number}%`,
-              }}
-            />
-          </View>
-        )),
-      ),
-      line(
-        s.tickets.filter((t) => t.status === "PENDING").length +
-          " báo cáo chờ xử lý",
-      ),
-      btn("Người dùng", () => go(31008)),
-      btn("Tin đăng", () => go(31878)),
-      btn("Báo cáo", () => go(32807), true),
-      btn("Danh mục", () => go(33641)),
+      <MarketDashboard go={go} />,
+      btn("Xem tất cả báo cáo", () => go(32807)),
       btn("Nhật ký quản trị", () => go(34200)),
       btn("Về trang chủ", () => go(1683)),
     );
-  if (id === 31008)
+
+  const filters = (names: string[]) => (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 6 }}
+    >
+      {["Tất cả", ...names].map((name) => (
+        <Pressable
+          accessibilityRole="button"
+          key={name}
+          accessibilityState={{ selected: name === (choice || "Tất cả") }}
+          onPress={() => choose(name)}
+          style={{
+            backgroundColor:
+              name === (choice || "Tất cả")
+                ? dark
+                  ? "#25484a"
+                  : "#dff5ef"
+                : paper,
+            borderRadius: 20,
+            paddingHorizontal: 12,
+            paddingVertical: 11,
+          }}
+        >
+          <Text style={{ fontSize: 12, color: ink, fontFamily: "Medium" }}>
+            {name}
+          </Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+  if (id === 31008) {
+    const sellers = new Set(
+      s.items.filter((i) => !i.mine).map((i) => i.seller),
+    );
+    const members = Array.from(
+      new Set([
+        ...sampleMembers.filter((name) => sellers.has(name)),
+        ...sellers,
+      ]),
+    );
+    const stateOf = (name: string) =>
+      s.suspended.includes(name)
+        ? "Vô hiệu hóa"
+        : s.restrictions[name] > Date.now()
+          ? "Hạn chế"
+          : "Hoạt động";
+    const people = members.map((name, i) => ({
+      name,
+      code: "U" + String(i + 1).padStart(3, "0"),
+      school: ["VKU", "ĐH Bách khoa", "ĐH Kinh tế", "ĐH Duy Tân"][i % 4],
+      status: stateOf(name),
+    }));
+    const matched = people.filter(
+      (x) =>
+        (!choice || choice === "Tất cả" || x.status === choice) &&
+        (x.name + " " + x.code).toLowerCase().includes(q.toLowerCase()),
+    );
+
     return page(
       "Quản lý người dùng",
       <Summary
         heading="Tổng quan"
         detail={
-          s.suspended.length +
-          " vô hiệu hóa · " +
-          Object.values(s.restrictions).filter((v) => v > Date.now()).length +
-          " hạn chế"
+          members.length +
+          " tổng cộng · " +
+          people.filter((x) => x.status === "Hoạt động").length +
+          " hoạt động · " +
+          people.filter((x) => x.status === "Hạn chế").length +
+          " bị hạn chế" +
+          (s.suspended.length
+            ? " · " + s.suspended.length + " vô hiệu hóa"
+            : "")
         }
       />,
-      field("Tìm tên người dùng", q, query),
-      ...Array.from(
-        new Set(s.items.filter((i) => !i.mine).map((i) => i.seller)),
-      )
-        .filter((v) => v.toLowerCase().includes(q.toLowerCase()))
-        .map((v) =>
-          menu(v, () => {
-            set({ restrictedName: v });
+      field("Tìm tên hoặc mã người dùng", q, query),
+      filters(["Hoạt động", "Hạn chế", "Vô hiệu hóa"]),
+      ...matched.slice(0, limit).map((x) =>
+        menu(
+          x.name,
+          () => {
+            set({ restrictedName: x.name });
             go(31334);
-          }),
+          },
+          x.code + " · " + x.school + " · " + x.status,
         ),
+      ),
+      !matched.length && line("Không có người dùng phù hợp."),
+      matched.length > limit && btn("Xem thêm", () => more(limit + 16)),
       btn("Báo cáo", () => go(32807)),
     );
+  }
   if (id === 34200)
     return page(
       "Nhật ký quản trị",
@@ -1759,29 +1952,40 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
       ),
     );
   }
-  if (id === 31878)
+  if (id === 31878) {
+    const results = s.items.filter(
+      (i) =>
+        i.status !== "DELETED" &&
+        (!choice ||
+          choice === "Tất cả" ||
+          statusNames[i.status] === choice ||
+          (choice === "Có báo cáo" &&
+            s.tickets.some((t) => t.item === i.id))) &&
+        (i.id + " " + i.title).toLowerCase().includes(q.toLowerCase()),
+    );
     return page(
       "Quản lý tin đăng",
       <Summary
         heading="Tổng quan"
-        detail={
-          s.items.filter((i) => i.status === "ACTIVE").length +
-          " đang bán · " +
-          s.items.filter((i) => i.status === "REMOVED").length +
-          " bị gỡ"
-        }
+        detail={listingStats(s).total + " tin · " + listingStats(s).summary}
       />,
       field("Tìm tin đăng", q, query),
-      btn("Quản lý danh mục", () => go(33641)),
-      ...s.items
-        .filter((i) => i.title.toLowerCase().includes(q.toLowerCase()))
-        .map((i) =>
-          menu(i.id + " · " + i.title, () => {
+      filters(["Đang bán", "Đã bán", "Đã ẩn", "Có báo cáo", "Bị gỡ"]),
+      !results.length && line("Không có tin phù hợp."),
+      ...results.slice(0, limit).map((i) =>
+        menu(
+          i.id + " · " + i.title,
+          () => {
             open(i.id);
             go(32343);
-          }),
+          },
+          statusNames[i.status] + " · " + money(i.price),
         ),
+      ),
+      results.length > limit && btn("Xem thêm", () => more(limit + 16)),
+      btn("Quản lý danh mục", () => go(33641)),
     );
+  }
   if (id === 32343) {
     const removed = p.status === "REMOVED";
     return page(
@@ -1834,6 +2038,12 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
       ),
     );
   }
+  const reportLabels: Record<string, string> = {
+    PENDING: "Chờ xử lý",
+    IN_REVIEW: "Đang xem xét",
+    RESOLVED: "Đã xử lý",
+    REJECTED: "Bác bỏ",
+  };
   if (id === 32807)
     return page(
       "Quản lý báo cáo",
@@ -1843,11 +2053,20 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
           s.tickets.filter((t) => t.status === "PENDING").length +
           " chờ xử lý · " +
           s.tickets.filter((t) => t.status === "IN_REVIEW").length +
-          " đang xem xét"
+          " đang xem xét · " +
+          s.tickets.filter((t) => t.status === "RESOLVED").length +
+          " đã xử lý · " +
+          s.tickets.filter((t) => t.status === "REJECTED").length +
+          " bác bỏ"
         }
       />,
       field("Tìm mã báo cáo", q, query),
+      filters(Object.values(reportLabels)),
       ...s.tickets
+        .filter(
+          (t) =>
+            !choice || choice === "Tất cả" || reportLabels[t.status] === choice,
+        )
         .filter((t) =>
           [t.id, t.item, t.reason]
             .join(" ")
@@ -1857,7 +2076,7 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
         .map((t) =>
           box(
             title(t.id + " · " + s.items.find((i) => i.id === t.item)?.title),
-            line(t.reason + " · " + t.status),
+            line(t.reason + " · " + reportLabels[t.status]),
             btn("Xem báo cáo", () => {
               set({ ticket: t.id, selected: t.item });
               go(33229);
@@ -1901,9 +2120,9 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
       id === 33521 ? "Xử lý báo cáo" : "Chi tiết báo cáo",
       <Summary
         heading={t.id + " · " + item.title}
-        detail={t.reason + " · " + t.status}
+        detail={t.reason + " · " + reportLabels[t.status]}
       />,
-      line(t.reason + " · " + t.status),
+      line(t.reason + " · " + reportLabels[t.status]),
       line("Người gửi · " + (t.reporter ?? "Sinh viên mẫu")),
       line("Chủ tin · " + item.seller),
       line(t.note),
@@ -1939,15 +2158,41 @@ export function MarketScreen({ id, go }: { id: number; go: Go }) {
   if (id === 26480)
     return page(
       "Cá nhân",
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Chỉnh sửa hồ sơ"
+        onPress={() => go(27167)}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          padding: 16,
+          gap: 12,
+          borderRadius: 18,
+          backgroundColor: dark ? "#25484a" : "#dff5ef",
+        }}
+      >
+        <View
+          style={{
+            padding: 14,
+            backgroundColor: dark ? paper : "#c7f1e5",
+            borderRadius: 30,
+          }}
+        >
+          <Glyph name="bf30c5ad4927885e" color={accent} size={28} />
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          {title(s.name)}
+          {line(s.school + " · Đà Nẵng")}
+          <Text style={{ color: muted, fontSize: 12 }}>
+            {restricted
+              ? "Hạn chế đến " + new Date(activeUntil).toLocaleString("vi-VN")
+              : "Tham gia tháng 9/2026"}
+          </Text>
+        </View>
+        <Glyph name="5e7f29f662d7ccc0" color={accent} />
+      </Pressable>,
       <Summary
-        heading={s.name}
-        detail={
-          s.school +
-          " · " +
-          (restricted
-            ? "Hạn chế đến " + new Date(activeUntil).toLocaleString("vi-VN")
-            : "Đang hoạt động")
-        }
+        heading=""
         stats={[
           [
             "Đang bán",

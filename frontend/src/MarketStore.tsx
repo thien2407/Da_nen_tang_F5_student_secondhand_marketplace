@@ -60,6 +60,10 @@ function enter(state: State, initial: number): State {
   return state;
 }
 export type Notice = {
+  detail?: string;
+  time?: string;
+  group?: string;
+  icon?: string;
   text: string;
   target: number;
   item: string;
@@ -71,10 +75,92 @@ export const notice = (text: string, target: number, item = ""): Notice => ({
   item,
   read: false,
 });
+
+export const sampleMembers = [
+  "Nguyễn Minh Anh",
+  "Trần Quốc Bảo",
+  "Lê Hoàng Nam",
+  "Phạm Thanh Hà",
+  "Nguyễn Đức Minh",
+  "Trần Gia Huy",
+];
+const members = [
+  ...sampleMembers.slice(1),
+  ...Array.from(
+    { length: 128 },
+    (_, i) =>
+      ["Nguyễn", "Trần", "Lê", "Phạm", "Hồ", "Đặng", "Võ", "Đỗ"][i % 8] +
+      " " +
+      ["Gia", "Thanh", "Hải", "Bảo"][Math.floor(i / 8) % 4] +
+      " " +
+      ["An", "Hà", "Nam", "Tú"][Math.floor(i / 32)],
+  )
+    .filter((name) => !sampleMembers.includes(name))
+    .slice(0, 119),
+];
+// Historical listings are searchable in moderation without flooding the buyer feed.
+function historyItems(): Item[] {
+  return Array.from({ length: 235 }, (_, i) => {
+    const cell = i % products.length;
+    return {
+      ...products[cell],
+      historyOnly: true,
+      photoCell: cell,
+      id: "P" + (15 + i),
+      title: i < 17 ? "Tin đăng mẫu P" + (15 + i) : products[cell].title,
+      seller: members[i % members.length],
+      status: i < 163 ? "ACTIVE" : i < 217 ? "SOLD" : "HIDDEN",
+    };
+  });
+}
+function reports(): Ticket[] {
+  return [
+    "PENDING",
+    "IN_REVIEW",
+    "RESOLVED",
+    "PENDING",
+    "REJECTED",
+    "PENDING",
+    "IN_REVIEW",
+    "IN_REVIEW",
+    "PENDING",
+    "PENDING",
+    "REJECTED",
+    ...Array(7).fill("RESOLVED"),
+  ].map((status, i) => ({
+    id: "R" + String(i + 1).padStart(3, "0"),
+    item: "P" + (14 + i),
+    reason: [
+      "Thông tin sai lệch",
+      "Nghi ngờ lừa đảo",
+      "Nội dung không phù hợp",
+      "Đăng tin trùng lặp",
+      "Không đúng danh mục",
+    ][i % 5],
+    note: "",
+    proof: "",
+    status,
+    resolution:
+      status === "RESOLVED"
+        ? "Đã cảnh báo người bán"
+        : status === "REJECTED"
+          ? "Chưa đủ bằng chứng"
+          : "",
+  }));
+}
 export function fresh() {
   return {
     items: [
       ...seed,
+      ...[2, 5, 3].map((i) => ({
+        ...products[i],
+        mine: true,
+        seller: "Bạn",
+        id: "M" + i,
+        photoCell: i,
+        title: i === 3 ? "Balo vải đi học" : products[i].title,
+      })),
+      ...historyItems(),
       ...[3, 11, 8, 4].map((i, j) => ({
         ...products[i],
         seller: "Bạn",
@@ -82,7 +168,7 @@ export function fresh() {
         id: "S" + (i + 1),
         status: j < 2 ? "SOLD" : "HIDDEN",
       })),
-    ],
+    ] as Item[],
     draft: blank(),
     drafts: [] as Item[],
     suspended: [] as string[],
@@ -96,7 +182,9 @@ export function fresh() {
     bio: "",
     phone: "",
     email: "minhanh@example.org",
-    restrictions: {} as Record<string, number>,
+    restrictions: Object.fromEntries(
+      members.slice(3, 11).map((name) => [name, Date.now() + 604800000]),
+    ) as Record<string, number>,
     account: "Minh Anh",
     school: "VKU",
     name: "Nguyễn Minh Anh",
@@ -111,36 +199,126 @@ export function fresh() {
     chats: {
       P03: ["Bạn ơi, laptop còn không ạ?", "Người bán · Laptop vẫn còn nha."],
       P06: ["Người bán · Bạn có thể xem tai nghe ở VKU."],
+      P13: ["Trần Khánh Linh · Máy tính Casio còn không bạn?"],
+      P01: ["Người bán · Mình giao ở thư viện nhé."],
       P08: ["Bạn còn bán xe đạp không?"],
       P12: ["Người bán · Bàn phím vẫn còn nhé."],
     } as Record<string, string[]>,
     hidden: [] as string[],
     notices: [
-      notice("Tin nhắn từ Nguyễn Minh Anh", 11567, "P03"),
-      notice("Báo cáo R001 đang chờ xử lý", 18852, "P14"),
-      notice("Tin đã đăng thành công", 13720),
-      notice("Cập nhật chính sách cộng đồng", 28229),
-    ],
+      {
+        text: "Bạn có tin nhắn mới",
+        detail: "Nguyễn Minh Anh: Bạn ơi, laptop vẫn còn nha.",
+        time: "5 phút trước",
+        group: "Hôm nay",
+        read: false,
+        target: 11567,
+        item: "P03",
+        icon: "e4154838f98fcdc8",
+      },
+      {
+        text: "Sản phẩm yêu thích giảm giá",
+        detail: "Tai nghe Bluetooth giảm từ 220.000đ còn 180.000đ.",
+        time: "20 phút trước",
+        group: "Hôm nay",
+        read: false,
+        target: 2172,
+        item: "P06",
+        icon: "33272561e5ccc973",
+      },
+      {
+        text: "Tin đăng đang được kiểm tra",
+        detail: "P14 · Xem nội dung báo cáo.",
+        time: "1 giờ trước",
+        group: "Hôm nay",
+        read: false,
+        target: 18852,
+        item: "P14",
+        icon: "ece3c0c1d1fdbfe2",
+      },
+      {
+        text: "Có người liên hệ về sản phẩm",
+        detail: "Trần Khánh Linh hỏi về máy tính Casio FX-570VN Plus.",
+        time: "2 giờ trước",
+        group: "Hôm nay",
+        read: false,
+        target: 11567,
+        item: "P13",
+        icon: "e4154838f98fcdc8",
+      },
+      {
+        text: "Đã tiếp nhận báo cáo",
+        detail: "R001 · Chờ xử lý tin P14.",
+        time: "3 giờ trước",
+        group: "Hôm nay",
+        read: true,
+        target: 18852,
+        item: "P14",
+        icon: "ece3c0c1d1fdbfe2",
+      },
+      {
+        text: "Sản phẩm yêu thích còn bán",
+        detail: "Bàn phím cơ vẫn còn hàng.",
+        time: "Hôm qua",
+        group: "Hôm qua",
+        read: true,
+        target: 2172,
+        item: "P12",
+        icon: "33272561e5ccc973",
+      },
+      {
+        text: "Tài khoản bị hạn chế",
+        detail: "Xem lý do và thời hạn áp dụng.",
+        time: "Hôm qua",
+        group: "Hôm qua",
+        read: true,
+        target: 18852,
+        item: "",
+        icon: "799c82da9236ffd1",
+      },
+      {
+        text: "Đã khôi phục quyền",
+        detail: "Bạn có thể đăng bán và nhắn tin.",
+        time: "Hôm qua",
+        group: "Hôm qua",
+        read: true,
+        target: 18852,
+        item: "",
+        icon: "972dca3c6f59d0a8",
+      },
+      {
+        text: "Thông báo bảo trì hệ thống",
+        detail: "Ứng dụng có thể gián đoạn ngắn trong đợt bảo trì định kỳ.",
+        time: "3 ngày trước",
+        group: "Trước đó",
+        read: true,
+        target: 18852,
+        item: "",
+        icon: "972dca3c6f59d0a8",
+      },
+      {
+        text: "Chào mừng đến Chợ Sinh Viên",
+        detail:
+          "Khám phá, lưu và trao đổi đồ dùng học tập với sinh viên quanh bạn.",
+        time: "5 ngày trước",
+        group: "Trước đó",
+        read: true,
+        target: 1683,
+        item: "",
+        icon: "972dca3c6f59d0a8",
+      },
+    ] as Notice[],
     push: false,
     deletedAt: 0,
     until: 0,
     categories,
     disabled: [] as string[],
     log: ["12/12/2026 · Admin mẫu · Tiếp nhận R001 · P14"],
-    tickets: [
-      {
-        id: "R001",
-        item: "P14",
-        reason: "R03 · Thông tin sai sự thật",
-        note: "",
-        proof: "",
-        status: "PENDING",
-        resolution: "",
-      },
-    ] as Ticket[],
+    tickets: reports(),
     ticket: "R001",
     filter: 0,
     restrictedName: "Nguyễn Minh Anh",
+    restrictedOnly: false,
   };
 }
 export type State = ReturnType<typeof fresh>;
