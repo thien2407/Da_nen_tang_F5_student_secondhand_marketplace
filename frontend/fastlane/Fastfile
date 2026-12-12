@@ -1,0 +1,7 @@
+default_platform(:android)
+platform :android do
+  desc "Assemble the generated Android project"
+  lane :package_release do
+    gradle(task: "assemble", build_type: "Release", project_dir: "./android", print_command: false)
+  end
+end
