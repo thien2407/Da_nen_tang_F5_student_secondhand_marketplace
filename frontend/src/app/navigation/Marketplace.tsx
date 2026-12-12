@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { useState, useEffect, memo } from "react";
 import {
   FlatList,
@@ -114,6 +115,8 @@ const conditions: Record<string, string> = {
 };
 const choices = (options: Record<string, string>) =>
   Object.entries(options).map(([id, name]) => ({ id, name }));
+const imageUrl = (id: string) =>
+  appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id);
 // helpers
 export function Home({
   navigation,
@@ -327,7 +330,17 @@ export function Detail({
   const product = query.data;
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      {/* gallery */}
+      <ScrollView horizontal pagingEnabled>
+        {product.photoIds?.map((photo) => (
+          <Image
+            key={photo}
+            source={imageUrl(photo)}
+            contentFit="contain"
+            style={{ width: 310, height: 280 }}
+            accessibilityLabel={product.title}
+          />
+        ))}
+      </ScrollView>
       <Text style={{ fontWeight: "700", fontSize: 23, color: c.ink }}>
         {product.title}
       </Text>
