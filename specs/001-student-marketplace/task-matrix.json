@@ -2420,12 +2420,12 @@
         "frontend/package.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình React Hook Form và Zod — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T004.03] Cấu hình React Hook Form và Zod",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "frontend/tests/form.test.cjs · field errors and transformation",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
