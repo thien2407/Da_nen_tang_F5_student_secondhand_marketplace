@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: vku-market-staging
+    runtime: node
+    rootDir: backend
+    autoDeployTrigger: "off"
+    buildCommand: npm ci && npm run db:generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_ENV
+        value: staging
+      - key: SEED_DEMO
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
