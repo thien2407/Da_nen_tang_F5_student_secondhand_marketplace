@@ -19,6 +19,12 @@ export function suggest(
   categories: readonly Category[],
 ) {
   for (const label of [...labels].sort((a, b) => b.confidence - a.confidence)) {
+    if (
+      !Number.isFinite(label.confidence) ||
+      label.confidence < 0.75 ||
+      label.confidence > 1
+    )
+      continue;
     const rule = groups.find(([test]) => test.test(label.text));
     if (rule) {
       const category = categories.find((c) => rule[1].test(c.name));
