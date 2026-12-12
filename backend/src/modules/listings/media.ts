@@ -98,6 +98,76 @@ export function mediaRouter(
         .send(Buffer.from(await response.arrayBuffer()));
     }),
   );
-  // remove
+  router.delete(
+    "/media/images/:id",
+    route(async (req) => {
+      const { accountId: ownerId } = await actor(db, secret, req);
+      const id = z.uuid().parse(req.params.id);
+      const row = await db.mediaAsset.findFirst({
+        where: { id, ownerId, deletedAt: null },
+      });
+      check(row, 404, "NOT_FOUND", "Không tìm thấy ảnh.");
+      const claimed = await db.mediaAsset.updateMany({
+        where: {
+          id,
+          ownerId,
+          photos: { none: {} },
+          avatars: { none: {} },
+          messages: { none: {} },
+          reports: { none: {} },
+        },
+        data: { status: "PENDING_DELETE" },
+      });
+      check(claimed.count, 409, "CONFLICT", "Ảnh đang được sử dụng.");
+      await provider.remove(row, asset(row));
+      await db.mediaAsset.update({
+        where: { id },
+        data: { deletedAt: new Date(), status: "DELETED" },
+      });
+      return { assetId: id };
+    }),
+  );
   return router;
+}
+
+export async function purgeMedia(db: PrismaClient, provider = mediaService()) {
+  const rows = await db.mediaAsset.findMany({
+    where: {
+      deletedAt: null,
+      OR: [
+        { status: "PENDING_DELETE" },
+        {
+          createdAt: { lt: new Date(Date.now() - 86400000) },
+          photos: { none: {} },
+          avatars: { none: {} },
+          messages: { none: {} },
+          reports: { none: {} },
+        },
+      ],
+    },
+    take: 100,
+  });
+  for (const row of rows) {
+    const claimed = await db.mediaAsset.updateMany({
+      where: {
+        id: row.id,
+        deletedAt: null,
+        ...(row.status === "PENDING_DELETE"
+          ? {}
+          : {
+              photos: { none: {} },
+              avatars: { none: {} },
+              messages: { none: {} },
+              reports: { none: {} },
+            }),
+      },
+      data: { status: "PENDING_DELETE" },
+    });
+    if (!claimed.count) continue;
+    await provider.remove(row, asset(row));
+    await db.mediaAsset.update({
+      where: { id: row.id },
+      data: { status: "DELETED", deletedAt: new Date() },
+    });
+  }
 }

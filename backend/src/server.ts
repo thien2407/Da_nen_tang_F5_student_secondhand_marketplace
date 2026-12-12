@@ -1,4 +1,4 @@
-import { mediaRouter } from "./modules/listings/media";
+import { mediaRouter, purgeMedia } from "./modules/listings/media";
 import { listingRouter } from "./modules/listings/controller";
 import { logger } from "./infrastructure/logger";
 import { createApp } from "./app";
@@ -24,7 +24,9 @@ const app = createApp(logger, {
   media: mediaRouter(db, secret),
 });
 const expire = () =>
-  expireAccounts(db).catch(() => logger.error("Account expiry failed"));
+  expireAccounts(db)
+    .then(() => purgeMedia(db))
+    .catch(() => logger.error("Account expiry failed"));
 void expire();
 setInterval(expire, 3600000).unref();
 app.listen(port, () =>
