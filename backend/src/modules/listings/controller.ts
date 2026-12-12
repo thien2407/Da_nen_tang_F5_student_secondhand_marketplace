@@ -141,7 +141,12 @@ export function listingRouter(db: PrismaClient, secret: string) {
       coverId: photos.find((p) => p.isCover)?.assetId,
     };
   }
-  async function owned(tx: Tx, id: string, sellerId: string, version?: number) {
+  async function owned(
+    tx: Tx,
+    id: string | undefined,
+    sellerId: string,
+    version?: number,
+  ) {
     if (version !== undefined)
       await tx.$queryRaw`SELECT id FROM "Listing" WHERE id=${uuid.parse(id)}::uuid AND "sellerId"=${sellerId}::uuid FOR UPDATE`;
     const row = await tx.listing.findUnique({
@@ -242,7 +247,7 @@ export function listingRouter(db: PrismaClient, secret: string) {
   );
   async function transition(
     tx: Tx,
-    id: string,
+    id: string | undefined,
     sellerId: string,
     version: number,
     status: ListingStatus,
@@ -261,7 +266,7 @@ export function listingRouter(db: PrismaClient, secret: string) {
     );
     if (status === "ACTIVE") await allowed(tx, sellerId);
     return tx.listing.update({
-      where: { id, version, sellerId },
+      where: { id: row.id, version, sellerId },
       data: { status, version: { increment: 1 } },
       select: receipt,
     });

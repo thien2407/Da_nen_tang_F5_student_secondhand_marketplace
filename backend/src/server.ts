@@ -1,3 +1,4 @@
+import { mediaRouter } from "./modules/listings/media";
 import { listingRouter } from "./modules/listings/controller";
 import { logger } from "./infrastructure/logger";
 import { createApp } from "./app";
@@ -20,6 +21,7 @@ const mail = resendEmail(
 const app = createApp(logger, {
   auth: authRouter(db, mail, secret),
   listings: listingRouter(db, secret),
+  media: mediaRouter(db, secret),
 });
 const expire = () =>
   expireAccounts(db).catch(() => logger.error("Account expiry failed"));
