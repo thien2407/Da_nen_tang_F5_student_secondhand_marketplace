@@ -30,8 +30,23 @@ const post = (path, body, token) => call("post", "/auth/" + path, body, token);
 async function test() {
   await post("register", { ...credentials, publicName: "Demo" }).expect(200);
   await post("login", credentials).expect(403);
-  const verify = sent.at(-1).token;
-  // verify
+  let verify = sent.at(-1).token;
+  await post("reset-password", {
+    token: verify,
+    newPassword: randomUUID(),
+  }).expect(400);
+  const { createHash } = require("node:crypto");
+  const where = {
+    tokenHash: createHash("sha256").update(verify).digest("hex"),
+  };
+  const boundary = new Date();
+  await db.accountVerification.update({
+    where,
+    data: { createdAt: new Date(+boundary - 86400000), expiresAt: boundary },
+  });
+  await post("verify-email", { token: verify }).expect(400);
+  await post("resend-verification", { email }).expect(200);
+  verify = sent.at(-1).token;
   await post("verify-email", { token: verify }).expect(200);
   await post("verify-email", { token: verify }).expect(400);
   const { accessToken, refreshToken, accountId } = (
@@ -52,6 +67,17 @@ async function test() {
   assert.match(web.headers["set-cookie"][0], /HttpOnly/);
   assert.equal(web.body.data.refreshToken, undefined);
   await post("login", { email, password: randomUUID() }).expect(401);
+  await post("forgot-password", { email }).expect(200);
+  const reset = sent.at(-1).token;
+  const limit = new Date();
+  await db.accountVerification.update({
+    where: { tokenHash: createHash("sha256").update(reset).digest("hex") },
+    data: { createdAt: new Date(+limit - 900000), expiresAt: limit },
+  });
+  await post("reset-password", {
+    token: reset,
+    newPassword: randomUUID(),
+  }).expect(400);
   // checks
   console.log("PASS authentication integration");
 }
