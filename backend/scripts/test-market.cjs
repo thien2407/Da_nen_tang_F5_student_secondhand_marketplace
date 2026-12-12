@@ -87,7 +87,32 @@ async function test() {
     web.body.data.accessToken,
   ).expect(400);
   await call("get", "/me", null, randomUUID()).expect(401);
-  // checks
+  // listings
+  await call(
+    "post",
+    "/me/deletion",
+    { password },
+    web.body.data.accessToken,
+  ).expect(200);
+  await post("login", credentials).expect(403);
+  await post("restore-account", credentials).expect(200);
+  const login = (await post("login", credentials).expect(200)).body.data;
+  const removal = (
+    await call("post", "/me/deletion", { password }, login.accessToken).expect(
+      200,
+    )
+  ).body.data;
+  await expireAccounts(db, new Date(Date.parse(removal.deleteAt) - 1));
+  assert.equal(
+    (await db.account.findUnique({ where: { id: accountId } })).status,
+    "PENDING_DELETE",
+  );
+  await expireAccounts(db, new Date(removal.deleteAt));
+  assert.equal(
+    (await db.account.findUnique({ where: { id: accountId } })).status,
+    "DELETED",
+  );
+  await post("restore-account", credentials).expect(401);
   console.log("PASS authentication integration");
 }
 test()
