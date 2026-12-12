@@ -29,6 +29,8 @@ Dùng npm start cho Metro hoặc npm run android nếu đã thiết lập giả 
 
 ## Kiểm tra trước PR
 
+Sau khi cài cả hai thư mục, dùng PowerShell 7 trên Windows chạy `.\docs\qa\check-bootstrap.ps1` từ gốc repo. [Kết quả và giới hạn](docs/qa/bootstrap.md).
+
 Trong từng thư mục frontend và backend chạy npm run typecheck, npm run lint và npm test. Từ gốc repo chạy các lệnh sau.
 
 ```powershell

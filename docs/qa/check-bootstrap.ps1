@@ -10,7 +10,7 @@ function Invoke-BootstrapCheck([string]$Program, [string[]]$Options) {
 }
 Push-Location (Resolve-Path (Join-Path $PSScriptRoot '../..'))
 try {
-    Invoke-BootstrapCheck 'powershell' @('-NoProfile','-File','.specify/scripts/powershell/check-prerequisites.ps1','-Json','-RequireSpec','-RequireTasks','-IncludeTasks')
+    Invoke-BootstrapCheck (Join-Path $PSHOME 'pwsh.exe') @('-NoProfile','-File','.specify/scripts/powershell/check-prerequisites.ps1','-Json','-RequireSpec','-RequireTasks','-IncludeTasks')
     Invoke-BootstrapCheck 'node' @('specs/001-student-marketplace/assignments/check.cjs')
     Invoke-BootstrapCheck 'node' @('specs/001-student-marketplace/contracts/build.cjs')
     Invoke-BootstrapCheck 'node' @('--test','docs/team/mock/repository.test.mjs')
