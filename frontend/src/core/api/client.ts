@@ -1,4 +1,4 @@
-import axios from "axios";
+import { create, isAxiosError, isCancel } from "axios";
 
 export function createApiClient(origin: string) {
   const url = new URL(origin);
@@ -6,7 +6,7 @@ export function createApiClient(origin: string) {
       url.username || url.password || url.search || url.hash) {
     throw new Error("Expected an HTTP origin without path");
   }
-  const api = axios.create({
+  const api = create({
     baseURL: url.origin + "/api/v1",
     timeout: 15000,
     allowAbsoluteUrls: false,
@@ -14,7 +14,7 @@ export function createApiClient(origin: string) {
   });
 
   api.interceptors.response.use(undefined, (err: unknown) => {
-    if (!axios.isAxiosError(err) || axios.isCancel(err)) throw err;
+    if (!isAxiosError(err) || isCancel(err)) throw err;
     const data = err.response?.data;
     const fallback = err.response ? "HTTP_ERROR" : "NETWORK";
     throw Object.assign(new Error(typeof data?.message === "string" ? data.message : fallback), {
