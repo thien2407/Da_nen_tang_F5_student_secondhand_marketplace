@@ -501,3 +501,20 @@ Kiểm tra tĩnh tại caf083d. RootNavigator chỉ khai báo Launch, nên bốn
 | 16 | K07 → K05a | Truyền listingId của P14, không mở P01 mặc định |
 
 C01 → F02 nhận listingId, dùng conversationId khi đã có hội thoại. Từ thông báo kiểm tra lại người nhận và trạng thái trước khi mở. Đổi tài khoản phải bỏ back stack riêng tư. Khách đăng nhập xong chỉ trở lại đích còn được phép. Khi hủy giữ bộ lọc và dữ liệu đang nhập. FE17 chạy ML Kit trên ảnh bìa, không tự chọn thay người bán.
+
+
+### T002.03 · Điểm thay kho giả
+
+Chọn adapter trong src/app/bootstrap/AppRoot.tsx và truyền qua src/app/providers. Interface đặt tại src/features/<feature>/domain, adapter ở data của cùng feature. Các điểm dưới đây là đích triển khai. Dùng cùng test case cho mock và adapter thật, bao gồm rỗng, lỗi và thiếu quyền.
+
+| Mã | Feature | Nguồn khi tích hợp | Mốc |
+|---|---|---|---|
+| FE01–07 | auth | /auth, /me, /schools, SecureStore native | T022 |
+| FE08–11 | catalog | /listings, /categories, /areas, /users | T033 |
+| FE12–13 | favorites | SQLite Viewed và FavoriteCache, /favorites, Outbox | T039 |
+| FE14, FE22 | chat | /conversations và sự kiện Socket.IO | T046 |
+| FE15, FE24–27 | moderation | /reports, /me/reports, /admin | T069 |
+| FE16–21 | listings, drafts, ai | /media/images, /listings, SQLite, ML Kit offline | T028, T056, T062 |
+| FE23 | notifications | /notifications, /devices và push thật | T046 |
+
+Không tự rơi về mock khi API lỗi. Dùng nhãn dữ liệu mẫu trong dev/test. Không dùng mock ở staging hoặc production.
