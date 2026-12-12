@@ -386,7 +386,7 @@ function Editor({ owner }: { owner: string }) {
           onChange={(description) => change({ description })}
         />
         {text("Danh mục")}
-        {option && ignored !== form.coverId && (
+        {option && !form.categoryId && ignored !== form.coverId && (
           <View>
             {text("Gợi ý từ ảnh bìa: " + option.name)}
             <Action
