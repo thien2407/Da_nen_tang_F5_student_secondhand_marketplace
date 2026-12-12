@@ -66,7 +66,10 @@ async function verify() {
   const detail = (await get("/listings/" + id(10)).expect(200)).body.data;
   assert.equal(detail.seller.id, publicUser.id);
   assert.equal(detail.photoIds[0], detail.coverId);
-  // checks
+  console.log(
+    "PASS catalog, 101 listings per sort. Total local HTTP time (ms), not device FPS:",
+    times,
+  );
 }
 verify()
   .catch((e) => {
