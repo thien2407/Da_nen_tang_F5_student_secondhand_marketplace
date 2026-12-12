@@ -315,6 +315,7 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return sessionResponse(req, res, s.accountId, s.id, refresh);
     }),
   );
+  router.post("/auth/forgot-password", resend("PASSWORD_RESET"));
   // routes
   return router;
 }
