@@ -50,3 +50,14 @@ test("admin access depends on verified role",async()=>{
   await request(app).get("/api/v1/admin").set("Authorization","Bearer user").expect(403);
   await request(app).get("/api/v1/admin").set("Authorization","Bearer admin").expect(204);
 });
+
+const {validate}=require("../dist/middleware/validate");
+test("controllers receive only parsed fields", async()=>{
+  const check=validate(({body})=>body?.name ? {data:{name:body.name}} : {fields:{name:"required"}});
+  const auth=Router().post("/form",check,(_req,res)=>success(res,res.locals.input));
+  const app=createApp(undefined,{auth});
+  const invalid=await request(app).post("/api/v1/form").send({}).expect(400);
+  expect(invalid.body.fields).toEqual({name:"required"});
+  const valid=await request(app).post("/api/v1/form").send({name:"A",extra:true}).expect(200);
+  expect(valid.body.data).toEqual({name:"A"});
+});
