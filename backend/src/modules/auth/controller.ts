@@ -118,6 +118,36 @@ async function issue(tx: Tx, accountId: string, purpose: VerificationPurpose) {
   });
   return token;
 }
+export async function actor(db: PrismaClient, secret: string, req: Request) {
+  let payload;
+  try {
+    payload = jwt.verify(
+      req.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1] ?? "",
+      secret,
+      { algorithms: ["HS256"] },
+    );
+  } catch {
+    throw invalid();
+  }
+  if (
+    typeof payload === "string" ||
+    typeof payload.sid !== "string" ||
+    !payload.sub
+  )
+    throw invalid();
+  const s = await db.session.findFirst({
+    where: {
+      id: payload.sid,
+      accountId: payload.sub,
+      revokedAt: null,
+      expiresAt: { gt: new Date() },
+      account: { status: "ACTIVE", verifiedAt: { not: null } },
+    },
+    include: { account: true },
+  });
+  if (!s) throw invalid();
+  return s;
+}
 export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
   const router = Router();
   router.post(
@@ -241,6 +271,23 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
         },
       });
       return sessionResponse(req, res, a.id, s.id, refresh);
+    }),
+  );
+  router.post(
+    "/auth/logout",
+    route(async (req, res) => {
+      const s = await actor(db, secret, req);
+      await db.session.update({
+        where: { id: s.id },
+        data: { revokedAt: new Date() },
+      });
+      res.clearCookie("vku_refresh", {
+        path: "/api/v1/auth",
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict",
+      });
+      return accepted;
     }),
   );
   // routes
