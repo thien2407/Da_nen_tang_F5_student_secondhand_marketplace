@@ -155,6 +155,18 @@ async function test() {
   await call("post", "/listings", listing, other)
     .set("Idempotency-Key", randomUUID())
     .expect(403);
+  assert.equal(
+    (await create(listing, key).expect(201)).body.data.id,
+    original.id,
+  );
+  await create({ ...listing, title: "Different" }, key).expect(409);
+  const parallel = randomUUID();
+  const pair = await Promise.all([
+    create(listing, parallel).expect(201),
+    create(listing, parallel).expect(201),
+  ]);
+  assert.equal(pair[0].body.data.id, pair[1].body.data.id);
+  assert.equal(await db.listing.count({ where: { sellerId: accountId } }), 2);
   // listings
   await call(
     "post",
