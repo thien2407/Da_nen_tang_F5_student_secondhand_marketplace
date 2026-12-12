@@ -758,6 +758,11 @@
       {
        "type": "box",
        "style": 740,
+       "action": {
+        "name": "Nav / Reports",
+        "label": "Báo cáo",
+        "link": 32807
+       },
        "children": [
         {
          "type": "box",
