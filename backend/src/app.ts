@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { logger } from "./infrastructure/logger";
 import { moduleRouter, type Modules } from "./modules";
+import { success, failure } from "./shared/http";
 import express from "express";
 
 export function createApp(log = logger, modules: Modules = {}) {
@@ -26,15 +27,10 @@ export function createApp(log = logger, modules: Modules = {}) {
 
   // Process health only. No database or external service is required.
   app.get("/api/health", (_req, res) => {
-    res.json({ data: { status: "ok" }, requestId: res.locals.requestId });
+    success(res, {status:"ok"});
   });
   app.use((_req, res) => {
-    res.locals.errorCode = "NOT_FOUND";
-    res.status(404).json({
-      code: "NOT_FOUND",
-      message: "Không tìm thấy đường dẫn.",
-      requestId: res.locals.requestId,
-    });
+    failure(res,404,"NOT_FOUND","Không tìm thấy đường dẫn.");
   });
   return app;
 }
