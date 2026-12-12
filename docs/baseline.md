@@ -106,3 +106,14 @@ Mốc main caf083d. [27 hành trình](../specs/001-student-marketplace/user-stor
 | Admin | DELETE | /admin/categories/{id} | delete_admin_categories_id | catalog | T067.16 |
 | Admin | GET | /admin/audit-logs | get_admin_audit_logs | catalog | T068.06 |
 | Admin | GET | /admin/audit-logs/{id} | get_admin_audit_logs_id | catalog | T068.08 |
+
+
+## H04 · Giới hạn v1
+
+Sinh mới theo [Specification](../specs/001-student-marketplace/spec.md) và [Plan](../specs/001-student-marketplace/plan.md). Chín hành trình gồm tài khoản, đăng và quản lý tin, tìm kiếm, yêu thích ngoại tuyến, chat và thông báo, ML Kit trên thiết bị, nháp, xử lý tin đổi trạng thái và kiểm duyệt. Dùng Expo Android để nghiệm thu chính, Expo Web cho phần trực tuyến, Express TypeScript phục vụ REST và sự kiện. Còn chờ giảng viên xác nhận React Native thay Flutter.
+
+Loại Orders, Offers và Reviews khỏi v1. Không đặt hàng, giữ chỗ, thương lượng giá qua API riêng, đánh giá giao dịch hay thanh toán trong ứng dụng. Người mua và người bán trao đổi qua chat, tự giao nhận và thanh toán. T058 và T061 (Gemini) giữ HOLD. Bản prototype là nguồn đối chiếu thiết kế.
+
+### Dữ liệu và minh chứng
+
+Seed dùng tài khoản thử. Mock chỉ trong dev/test, phải ghi nhãn dữ liệu mẫu. Cache theo tài khoản hiển thị trạng thái đồng bộ. API lỗi không chuyển sang kho giả. Không coi ảnh demo, điều hướng tĩnh hoặc log mock là giao dịch thật. Cần kiểm tra quyền và trạng thái trên máy chủ trước khi nghiệm thu.

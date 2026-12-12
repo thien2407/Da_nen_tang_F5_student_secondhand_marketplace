@@ -2172,12 +2172,12 @@
         "docs/baseline.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Ghi phạm vi theo H04, loại Orders, Offers và Reviews khỏi v1 — đối chiếu tài liệu với minh chứng",
       "commit": "docs(doc): [T001.03] Ghi phạm vi theo H04, loại Orders, Offers và Reviews khỏi v1",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "H04 · đối chiếu path v1 không chứa Orders, Offers, Reviews",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
