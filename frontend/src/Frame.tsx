@@ -15,7 +15,16 @@ import { assets, screens } from "./layouts";
 import { colors, makeStyles } from "./theme";
 import { destination } from "./routes";
 import type { Layout } from "./types";
-import { Favorites, Selection, type Choices } from "./selection";
+import { Favorites, Moderation, Selection, type Choices } from "./selection";
+import {
+  createFavorites,
+  firstSampleReport,
+  reportDetails,
+  reportedListing,
+  sampleReport,
+  updateReportRows,
+  type SampleReport,
+} from "./prototypeData";
 import { arrange } from "./catalog";
 import { filterRail } from "./railFilters";
 import { authMenu } from "./prototypeMode";
@@ -25,10 +34,14 @@ import { PreviewBar } from "./Preview";
 type Props = {
   id: number;
   width: number;
-  go: (id: number) => void;
+  go: (id: number, report?: SampleReport) => void;
   teamReview: boolean;
+  report?: SampleReport;
 };
 const pressedStyle = { opacity: 0.7 };
+const { favoriteGrid, favoriteIds, isFavorite, managedFavorites } =
+  createFavorites(screens[1683](), screens[9734](), screens[10216]());
+const defaultReport = firstSampleReport(screens[32807]());
 const styles = StyleSheet.create({
   input: { padding: 0, margin: 0, color: colors.ink, minWidth: 0 },
   scroll: { flexGrow: 1 },
@@ -108,16 +121,38 @@ function Search({
     />
   );
 }
-export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
+export const Frame = memo(function Frame({
+  id,
+  width,
+  go,
+  teamReview,
+  report,
+}: Props) {
   const { values, change, commit } = React.useContext(Selection);
   const { changes, update } = React.useContext(Favorites);
+  const { reviewing, startReview } = React.useContext(Moderation);
+  const currentReport = report ?? defaultReport;
   const picked = (values.picked || "").split(",").filter(Boolean);
   const [pending, setPending] = useState<Choices>({});
   const [removed, setRemoved] = useState<string[]>([]);
   const [schoolQuery, setSchoolQuery] = useState("");
   const staged = { ...values, ...pending };
   const sheet = useMemo(() => makeStyles(width), [width]);
-  const root = screens[id]?.();
+  const root = useMemo(() => {
+    const layout = screens[id]?.();
+    if (!layout) return;
+    if (id === 33229)
+      return reportDetails(
+        layout,
+        defaultReport,
+        currentReport,
+        reviewing[currentReport.id],
+      );
+    if (id === 32343 && report) return reportedListing(layout, report);
+    if (id === 30596 || id === 32807)
+      return updateReportRows(layout, reviewing);
+    return layout;
+  }, [id, currentReport, report, reviewing]);
   const [visible, setVisible] = useState(false);
   const [messages, setMessages] = useState<string[]>([]);
   const [photo, setPhoto] = useState(0);
@@ -150,10 +185,7 @@ export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
     let text = n.text ?? "";
     if (id === 10216 && text === "0 đã chọn") text = picked.length + " đã chọn";
     if (id === 9734 && text === "6 sản phẩm")
-      text =
-        ["P01", "P02", "P03", "P06", "P12", "P09"].filter(
-          (x) => changes[x] !== false,
-        ).length + " sản phẩm";
+      text = favoriteIds(changes).length + " sản phẩm";
     if (id === 2242 && text === "0/500") text = reportText.length + "/500";
     if (id === 2242 && text.startsWith("Hãy mô tả"))
       return (
@@ -329,19 +361,13 @@ export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
       action?.name.match(/^Product \/ (P\d+)$/)?.[1] ??
       n.children?.[0]?.action?.name.match(/^Product \/ (P\d+)$/)?.[1];
     if (product) owner = product;
-    if (owner && id === 9734 && changes[owner] === false) return null;
-    if (
-      id === 10216 &&
-      action?.name.startsWith("Manage item /") &&
-      changes[action.name.slice(-3)] === false
-    )
-      return null;
+
     if (
       owner &&
       (/^Action \/ Save product$/.test(action?.name ?? "") ||
         (id === 9734 && action?.name === "" && !action.label))
     ) {
-      const saved = changes[owner] ?? id === 9734;
+      const saved = isFavorite(changes, owner);
       return (
         <Pressable
           key={index}
@@ -513,21 +539,7 @@ export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
         child.children?.[0]?.action?.name.match(/^Product \/ P\d/),
       )
     ) {
-      items = items.filter(
-        (child) =>
-          changes[child.children?.[0]?.action?.name.slice(-3) ?? ""] !== false,
-      );
-      const price = (item: Layout) =>
-        Number(
-          JSON.stringify(item)
-            .match(/([\d.]+)đ/)?.[1]
-            .replaceAll(".", "") ?? 0,
-        );
-      if (values.sort === "1") items.reverse();
-      if (values.sort === "2" || values.sort === "3")
-        items.sort((a, b) =>
-          values.sort === "2" ? price(a) - price(b) : price(b) - price(a),
-        );
+      items = favoriteGrid(changes, values.sort);
       if (!items.length)
         return (
           <Text key={index} style={styles.empty}>
@@ -535,11 +547,19 @@ export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
           </Text>
         );
     }
+    if (
+      id === 10216 &&
+      items?.some((child) => child.action?.name.startsWith("Manage item /"))
+    ) {
+      items = managedFavorites(changes);
+    }
     const children = items?.map((child, j) => render(child, j, owner));
     if (emptyRail)
       children?.push(
         <Text key="no-results" style={styles.empty}>
-          Không có thông báo phù hợp.
+          {id === 32807
+            ? "Không có báo cáo phù hợp."
+            : "Không có thông báo phù hợp."}
         </Text>,
       );
     if (id === 1860 && n === root && Platform.OS === "web") {
@@ -680,13 +700,7 @@ export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
               go(-1);
             }
           : id === 10216 && name === "Select all"
-            ? () =>
-                change(
-                  "picked",
-                  ["P01", "P02", "P03", "P06", "P12", "P09"]
-                    .filter((k) => changes[k] !== false)
-                    .join(","),
-                )
+            ? () => change("picked", favoriteIds(changes).join(","))
             : id === 10216 && label === "Bỏ chọn"
               ? () => change("picked", "")
               : id === 10216 && label === "Bỏ yêu thích"
@@ -819,14 +833,25 @@ export const Frame = memo(function Frame({ id, width, go, teamReview }: Props) {
           </Toggle>
         );
       const to = action ? destination(id, action) : undefined;
+      const open = to
+        ? () => {
+            if (to === 33229) go(to, sampleReport(label));
+            else if (to === 32343 && id === 33229) go(to, currentReport);
+            else if (to === 32343 && id === 31878 && label.includes("P14"))
+              go(to, defaultReport);
+            else go(to);
+          }
+        : undefined;
       const activate =
-        local ??
+        (id === 33229 && label === "Bắt đầu xem xét"
+          ? () => startReview(currentReport.id)
+          : local) ??
         (sendButton
           ? send
           : /Toggle visibility/i.test(name)
             ? () => setVisible((x) => !x)
-            : to
-              ? () => go(to)
+            : open
+              ? open
               : panels[id] && !n.children?.some((c) => c.action)
                 ? () => go(-1)
                 : undefined);
