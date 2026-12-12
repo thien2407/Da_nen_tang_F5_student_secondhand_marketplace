@@ -29,7 +29,8 @@ function candidates() {
       reviewed: false,
     }));
 }
-if (!process.argv[2]) console.log(JSON.stringify(candidates(), null, 2));
+if (require.main === module && !process.argv[2])
+  console.log(JSON.stringify(candidates(), null, 2));
 
 function verify(rows) {
   assert.equal(rows.length, 30);
@@ -68,7 +69,11 @@ function score(rows) {
   };
 }
 
-if (process.argv[2]) {
+function meetsTarget(result) {
+  return result.total === 30 && result.correct >= 24 && result.fast >= 27;
+}
+module.exports = { candidates, verify, score, meetsTarget };
+if (require.main === module && process.argv[2]) {
   const data = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
   assert(data.length);
   for (const [device, rows] of Object.entries(
@@ -81,6 +86,6 @@ if (process.argv[2]) {
       Object.groupBy(rows, (r) => r.expected),
     ))
       console.log(name, score(subset));
-    if (result.correct < 24 || result.fast < 27) process.exitCode = 1;
+    if (!meetsTarget(result)) process.exitCode = 1;
   }
 }

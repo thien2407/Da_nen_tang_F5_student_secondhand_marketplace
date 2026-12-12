@@ -57,3 +57,21 @@ for (const stage of ["staging", "production"]) {
 }
 test("workflow signing checks run before artifact upload", () =>
   assert.equal(run("scripts/check-release.cjs", "", {}).status, 0));
+
+test("fixture identities are unique and the scoring boundary requires both targets", () => {
+  const { candidates, score, meetsTarget } = require("./label-benchmark.cjs");
+  const fixtures = candidates();
+  assert.equal(new Set(fixtures.map((x) => x.sha256)).size, 30);
+  assert(new Set(fixtures.map((x) => x.expected)).size >= 3);
+  const simulated = fixtures.map((f, i) => ({
+    expected: f.expected,
+    predicted: i < 24 ? f.expected : null,
+    ms: i < 27 ? 3000 : 3001,
+  }));
+  assert.equal(meetsTarget(score(simulated)), true);
+  simulated[0].predicted = null;
+  assert.equal(meetsTarget(score(simulated)), false);
+  simulated[0].predicted = simulated[0].expected;
+  simulated[0].ms = 3001;
+  assert.equal(meetsTarget(score(simulated)), false);
+});
