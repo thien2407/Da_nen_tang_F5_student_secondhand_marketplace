@@ -229,6 +229,7 @@ function Editor({ owner }: { owner: string }) {
     await refresh();
   }
   const [uris, remember] = useState<Record<string, string>>({});
+  const [ignored, ignore] = useState("");
   const { categories: available, option } = useSuggestion(
     uris[form.coverId] ?? form.coverId,
     categories.data,
@@ -385,7 +386,16 @@ function Editor({ owner }: { owner: string }) {
           onChange={(description) => change({ description })}
         />
         {text("Danh mục")}
-        {option && text("Gợi ý từ ảnh bìa: " + option.name)}
+        {option && ignored !== form.coverId && (
+          <View>
+            {text("Gợi ý từ ảnh bìa: " + option.name)}
+            <Action
+              label="Dùng gợi ý"
+              onPress={() => change({ categoryId: option.id })}
+            />
+            <Action label="Bỏ qua" onPress={() => ignore(form.coverId)} />
+          </View>
+        )}
         {select("categoryId", available)}
         {categories.isError && (
           <Action
