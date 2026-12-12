@@ -144,6 +144,17 @@ async function test() {
   await call("patch", path, { version: 1, title: "Stale" }, owner).expect(409);
   const latest = await call("get", "/me" + path, null, owner).expect(200);
   assert.equal(latest.body.data.title, "Updated");
+  const stranger = { ...credentials, email: randomUUID() + "@example.test" };
+  await post("register", { ...stranger, publicName: "Other" }).expect(200);
+  await post("verify-email", { token: sent.at(-1).token }).expect(200);
+  const other = (await post("login", stranger).expect(200)).body.data
+    .accessToken;
+  await call("patch", path, { version: 2, title: "Other" }, other).expect(403);
+  await call("get", "/me" + path, null, other).expect(403);
+  await call("delete", path + "?version=2", null, other).expect(403);
+  await call("post", "/listings", listing, other)
+    .set("Idempotency-Key", randomUUID())
+    .expect(403);
   // listings
   await call(
     "post",
