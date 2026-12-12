@@ -3563,12 +3563,12 @@
         "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Domain và Repository Interface — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T014.02] Domain và Repository Interface",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · separate category repository from mock and HTTP adapters",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
