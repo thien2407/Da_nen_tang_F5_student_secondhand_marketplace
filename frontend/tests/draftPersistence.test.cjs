@@ -95,3 +95,20 @@ test("full SQLite keeps the last committed version", async () => {
   assert.equal((await repo.find(input.accountId, input.id)).title, input.title);
   db.close();
 });
+
+test("independent editing and deletion scoped by account", async () => {
+  const { db, repo, cleaned } = setup();
+  const other = randomUUID(),
+    id = randomUUID();
+  await repo.save(input);
+  await repo.save({ ...input, id });
+  await repo.save({ ...input, accountId: other });
+  await repo.save({ ...input, id, title: "new" });
+  await repo.remove(input.accountId, input.id);
+  assert.deepEqual(cleaned, [[input.accountId, input.id]]);
+  assert.equal((await repo.find(input.accountId, id)).title, "new");
+  await repo.clearForDeletion(input.accountId);
+  assert.equal((await repo.list(input.accountId)).length, 0);
+  assert.equal((await repo.list(other)).length, 1);
+  db.close();
+});
