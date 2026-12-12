@@ -31,6 +31,13 @@ export function useLocalDraft(accountId: string) {
       if (queue.current === tail) message(storageMessage(err));
     }));
   }
+  async function discard(key: string) {
+    if (!drafts) return;
+    await queue.current;
+    await (await drafts()).remove(accountId, key);
+    if (key === id) reset();
+    await reload();
+  }
   async function open(key: string) {
     await queue.current;
     if (!drafts) return;
@@ -45,6 +52,7 @@ export function useLocalDraft(accountId: string) {
     message("");
   }
   return {
+    discard,
     open,
     reset,
     items,

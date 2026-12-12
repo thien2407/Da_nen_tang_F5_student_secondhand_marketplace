@@ -2,7 +2,7 @@ import { useLocalDraft } from "../../drafts/useLocalDraft";
 import { upload } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { Text, View, Image } from "react-native";
+import { Alert, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
@@ -269,6 +269,24 @@ function Editor({ owner }: { owner: string }) {
           {draft.items.map((item) => (
             <View key={item.id}>
               {action("Mở nháp", () => restore(item.id))}
+              <Action
+                label="Xóa nháp"
+                disabled={busy}
+                onPress={() =>
+                  Alert.alert("Xóa nháp và ảnh trên máy?", item.title, [
+                    { text: "Giữ lại", style: "cancel" },
+                    {
+                      text: "Xóa",
+                      style: "destructive",
+                      onPress: () =>
+                        run(async () => {
+                          await draft.discard(item.id);
+                          if (item.id === draft.id) begin(null);
+                        }),
+                    },
+                  ])
+                }
+              />
               {text(
                 (item.title || "Chưa đặt tên") +
                   " · " +
