@@ -133,6 +133,17 @@ async function test() {
     .field("purpose", "LISTING")
     .attach("file", Buffer.from("bad"), "a.png")
     .expect(400);
+  const key = randomUUID();
+  const original = (await create(listing, key).expect(201)).body.data;
+  const path = "/listings/" + original.id;
+  const mine = await call("get", "/me" + path, null, owner).expect(200);
+  assert.deepEqual(mine.body.data.photoIds, listing.photoIds);
+  await call("patch", path, { version: 1, title: "Updated" }, owner).expect(
+    200,
+  );
+  await call("patch", path, { version: 1, title: "Stale" }, owner).expect(409);
+  const latest = await call("get", "/me" + path, null, owner).expect(200);
+  assert.equal(latest.body.data.title, "Updated");
   // listings
   await call(
     "post",
