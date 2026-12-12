@@ -4,6 +4,7 @@ import { check, route } from "../auth/service";
 import type { Request, Response } from "express";
 
 const schema = z.strictObject({
+  q: z.string().trim().max(160).optional(),
   // filters
 });
 const card = {
@@ -39,6 +40,11 @@ export function catalog(db: PrismaClient) {
       sellerId,
       seller: { status: "ACTIVE" },
     };
+    if (input.q)
+      where.title = {
+        contains: input.q.replace(/[\\%_]/g, "\\$&"),
+        mode: "insensitive",
+      };
     // conditions
     const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
       { createdAt: "desc" },
