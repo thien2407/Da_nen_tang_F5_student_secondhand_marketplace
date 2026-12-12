@@ -37,7 +37,7 @@ model Account {
   reports          Report[]              @relation("Filed")
   reviews          Report[]              @relation("Reviewed")
   memberships      Membership[]
-  purchases        Chat[]
+  buyerChats       Chat[]
   operations       Operation[]
   favorites        Favorite[]
   favoriteRevision BigInt                @default(0)
@@ -216,7 +216,7 @@ model Favorite {
   listing   Listing   @relation(fields: [listingId], references: [id])
   present   Boolean
   version   Int       @default(1)
-  revision  BigInt
+  revision  BigInt    @default(0)
   deletedAt DateTime? @db.Timestamptz(3)
 
   @@id([accountId, listingId])
