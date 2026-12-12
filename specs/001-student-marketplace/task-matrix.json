@@ -3494,12 +3494,12 @@
         "delete /media/images/{id}",
         "get /media/images/{id}"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cloudinary Service, tải lên, đọc và xóa ảnh theo chủ và mục đích — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T013.09] Cloudinary Service, tải lên, đọc và xóa ảnh theo chủ và mục đích",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Jest + lint, local doubles · scope Cloudinary uploads signed reads and deletion",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

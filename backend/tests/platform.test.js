@@ -61,3 +61,17 @@ test("controllers receive only parsed fields", async()=>{
   const valid=await request(app).post("/api/v1/form").send({name:"A",extra:true}).expect(200);
   expect(valid.body.data).toEqual({name:"A"});
 });
+
+test("media service scopes provider operations to owner and purpose", async()=>{
+  const {mediaService}=require("../dist/infrastructure/media");
+  const storage={upload:async (_,key)=>({providerAssetId:key,format:"png"}),read:()=>"signed",remove:jest.fn()};
+  const media=mediaService(storage);
+  const scope={ownerId:"a",purpose:"AVATAR"};
+  const asset=await media.upload(scope,Buffer.from("demo"));
+  expect(media.read(scope,asset)).toBe("signed");
+  expect(()=>media.read({...scope,ownerId:"b"},asset)).toThrow();
+  await expect(media.remove({...scope,purpose:"CHAT"},asset)).rejects.toThrow();
+  expect(storage.remove).not.toHaveBeenCalled();
+  await media.remove(scope,asset);
+  expect(storage.remove).toHaveBeenCalledTimes(1);
+});
