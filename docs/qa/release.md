@@ -16,3 +16,5 @@ flowchart LR
   E --> F[APK and checksum by SHA]
 ```
 Workflow chỉ lưu artifact nội bộ. Không tự deploy hoặc gắn tag.
+
+Chạy workflow Verify Android release thủ công trên main sau duyệt. Xác nhận commit, SHA256SUMS và tải APK đã qua kiểm tra chứng chỉ. Chạy lại trên môi trường thử riêng với test lỗi, build lỗi và thiếu khóa. Cả ba trường hợp phải không có artifact.
