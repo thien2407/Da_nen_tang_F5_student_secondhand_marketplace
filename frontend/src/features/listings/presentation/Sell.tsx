@@ -145,6 +145,25 @@ function Editor() {
       )}
       {/* controls */}
       {/* photos */}
+      {action("Xem trước", async () => {
+        validated();
+        show(true);
+      })}
+      {preview && (
+        <View
+          style={{
+            padding: 16,
+            gap: 10,
+            backgroundColor: c.card,
+            borderRadius: 16,
+          }}
+        >
+          {text(form.title)}
+          {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
+          {text(form.description)}
+          {/* submit */}
+        </View>
+      )}
       {/* preview */}
       {/* mine */}
     </Panel>
