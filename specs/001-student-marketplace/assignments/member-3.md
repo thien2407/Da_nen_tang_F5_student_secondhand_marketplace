@@ -141,4 +141,3 @@
 - T070.16 [QA] Nhật ký chỉ đọc
 - T070.17 [QA] Thông báo sau kiểm duyệt
 - T070.18 [QA] Hai Admin xử lý đồng thời
-

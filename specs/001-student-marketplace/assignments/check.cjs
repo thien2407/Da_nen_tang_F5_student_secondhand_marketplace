@@ -23,7 +23,7 @@ function visit(id){
 }
 rows.forEach(r=>visit(r.id))
 function save(name,lines){
-  const file=path.join(__dirname,name+'.md'),body=lines.join('\n')+'\n'
+  const file=path.join(__dirname,name+'.md'),body=lines.join('\n').trimEnd()+'\n'
   if(process.argv.includes('--write')) fs.writeFileSync(file,body)
   else assert.equal(fs.readFileSync(file,'utf8').replace(/\r/g,''),body,'Regenerate '+name)
 }

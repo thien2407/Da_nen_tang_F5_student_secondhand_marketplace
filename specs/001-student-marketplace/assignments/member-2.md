@@ -138,4 +138,3 @@
 - T073.11 [QA] Nhiều kích thước Android
 - T076.04 [QA] Yêu thích và offline
 - T076.05 [QA] Chat và thông báo
-
