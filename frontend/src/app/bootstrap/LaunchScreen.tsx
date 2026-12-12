@@ -4,7 +4,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
 import { usePalette } from "../../shared/theme/usePalette";
 
-export function LaunchScreen({ onGuest }: { onGuest?: () => void }) {
+export function LaunchScreen({
+  onGuest,
+  onAccount,
+}: {
+  onGuest?: () => void;
+  onAccount?: () => void;
+}) {
   const styles = makeStyles(usePalette());
   const [expanded, toggle] = useState(false);
   return (
@@ -20,6 +26,15 @@ export function LaunchScreen({ onGuest }: { onGuest?: () => void }) {
         <Text style={styles.body}>
           Khám phá sách, đồ dùng và thiết bị do sinh viên đăng bán.
         </Text>
+        {onAccount && (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.button}
+            onPress={onAccount}
+          >
+            <Text style={styles.label}>Tài khoản</Text>
+          </Pressable>
+        )}
         {onGuest && (
           <Pressable
             accessibilityRole="button"

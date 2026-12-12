@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Account } from "../../features/auth/presentation/Account";
 import { LaunchScreen } from "../bootstrap/LaunchScreen";
 import { Home, Detail } from "./Marketplace";
 import type { RootStackParams } from "./routes";
@@ -13,9 +14,17 @@ export function RootNavigator() {
         options={{ headerShown: false, title: "Chợ Sinh Viên" }}
       >
         {({ navigation }) => (
-          <LaunchScreen onGuest={() => navigation.navigate("Home")} />
+          <LaunchScreen
+            onAccount={() => navigation.navigate("Account")}
+            onGuest={() => navigation.navigate("Home")}
+          />
         )}
       </Stack.Screen>
+      <Stack.Screen
+        name="Account"
+        component={Account}
+        options={{ title: "Tài khoản" }}
+      />
       <Stack.Screen
         name="Home"
         component={Home}

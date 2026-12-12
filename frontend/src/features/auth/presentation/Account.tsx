@@ -1,0 +1,103 @@
+import { useState } from "react";
+import { Text } from "react-native";
+import { useStore } from "zustand";
+import { useAppState } from "../../../app/providers/AppProviders";
+import { Action, Panel, Field, useAction } from "../../../shared/ui/Controls";
+import { usePalette } from "../../../shared/theme/usePalette";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { RootStackParams } from "../../../app/navigation/routes";
+
+export function Account({
+  route,
+  navigation,
+}: NativeStackScreenProps<RootStackParams, "Account">) {
+  const services = useAppState(),
+    { api } = services;
+  const signed = useStore(services.session, (s) => !!s.accountId);
+  const c = usePalette(),
+    { busy, notice, run } = useAction();
+  const [mode, change] = useState(route.params?.mode ?? "login");
+  const [values, update] = useState<Record<string, string>>({
+    token: route.params?.token ?? "",
+  });
+  const field = (key: string, label: string, secure = false) => (
+    <Field
+      label={label}
+      secure={secure}
+      value={values[key] ?? ""}
+      onChange={(v) => update((prev) => ({ ...prev, [key]: v }))}
+    />
+  );
+  const go = (screen: string) => {
+    change(screen);
+    update({ email: values.email });
+  };
+  const submit = (label: string, fn: () => Promise<string | void>) => (
+    <Action label={label} disabled={busy} onPress={() => run(fn)} />
+  );
+  const credentials = { email: values.email, password: values.password };
+  const loginFields = (
+    <>
+      {field("email", "Email")}
+      {field("password", "Mật khẩu (ít nhất 8 ký tự)", true)}
+    </>
+  );
+  // hooks
+  return (
+    <Panel>
+      <Text
+        accessibilityRole="header"
+        style={{ fontSize: 26, fontWeight: "700", color: c.ink }}
+      >
+        {signed ? "Tài khoản" : "Chợ Sinh Viên"}
+      </Text>
+      {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
+      {!!notice && (
+        <Text accessibilityRole="alert" style={{ color: c.ink }}>
+          {notice}
+        </Text>
+      )}
+      {!signed && mode === "login" && (
+        <>
+          {loginFields}
+          <Action label="Đăng ký" onPress={() => go("register")} />
+        </>
+      )}
+      {!signed && mode === "register" && (
+        <>
+          {loginFields}
+          {field("publicName", "Tên hiển thị")}
+          {submit("Tạo tài khoản", async () => {
+            await api.post("/auth/register", {
+              ...credentials,
+              publicName: values.publicName,
+            });
+            go("verify");
+            return "Kiểm tra email để xác minh tài khoản.";
+          })}
+        </>
+      )}
+      {!signed && mode === "verify" && (
+        <>
+          {field("email", "Email")}
+          {field("token", "Mã xác minh")}
+          {submit("Xác minh email", async () => {
+            await api.post("/auth/verify-email", { token: values.token });
+            go("login");
+            return "Đã xác minh email.";
+          })}
+          {submit("Gửi lại liên kết", async () => {
+            await api.post("/auth/resend-verification", {
+              email: values.email,
+            });
+            return "Hãy kiểm tra email.";
+          })}
+        </>
+      )}
+      {!signed && mode !== "login" && (
+        <Action label="Quay lại đăng nhập" onPress={() => go("login")} />
+      )}
+      {/* actions */}
+    </Panel>
+  );
+}

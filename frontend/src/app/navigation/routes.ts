@@ -1,4 +1,5 @@
 export type RootStackParams = {
+  Account: { mode?: string; token?: string } | undefined;
   Launch: undefined;
   Home: undefined;
   Detail: { id: string };
@@ -8,6 +9,11 @@ export const linking = {
   prefixes: ["vkumarket://"],
   config: {
     initialRouteName: "Home" as const,
-    screens: { Launch: "", Home: "market", Detail: "listings/:id" },
+    screens: {
+      Account: "account/:mode?",
+      Launch: "",
+      Home: "market",
+      Detail: "listings/:id",
+    },
   },
 };
