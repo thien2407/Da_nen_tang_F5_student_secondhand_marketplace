@@ -135,3 +135,27 @@ Bản đồ nghiệm thu. Chạy trên đúng nền tảng, có dữ liệu lưu
 | SC-022 | T047, T052 |
 | SC-023 | T070 |
 | SC-024 | T023 |
+
+## T071.06 · Constitution
+
+Nguyên tắc XVI và XVII áp dụng cho mọi mã. Kiểm commit, SHA, PR, minh chứng và review trước khi đóng. T071 và T076 là điểm tổng hợp.
+
+| Mã | Task đối chiếu |
+|---|---|
+| I | T001, T002 |
+| II | T013, T066 |
+| III | T013, T035, T041 |
+| IV | T012, T014 |
+| V | T073, T076 |
+| VI | T014, T016 |
+| VII | T059, T062 |
+| VIII | T038, T040 |
+| IX | T073 |
+| X | T016, T075 |
+| XI | T054, T057 |
+| XII | T049, T052 |
+| XIII | T027, T060 |
+| XIV | T015, T073 |
+| XV | T058 (HOLD), T061 (HOLD) |
+| XVI | T071, T076 |
+| XVII | T071, T072, T076 |

@@ -17711,12 +17711,12 @@
         "docs/qa/traceability.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu 17 nguyên tắc Constitution — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T071.06] Đối chiếu 17 nguyên tắc Constitution",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/traceability.md · 17 Constitution · mapping only",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu ngay, rà lại sau khi tích hợp."
