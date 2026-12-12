@@ -112,3 +112,13 @@ test("independent editing and deletion scoped by account", async () => {
   assert.equal((await repo.list(other)).length, 1);
   db.close();
 });
+
+test("duplicate photo paths cannot replace saved content", async () => {
+  const { db, repo } = setup();
+  await repo.save(input);
+  await assert.rejects(
+    repo.save({ ...input, photoPaths: ["a", "a"], coverIndex: 0 }),
+  );
+  assert.deepEqual((await repo.find(input.accountId, input.id)).photoPaths, []);
+  db.close();
+});
