@@ -65,3 +65,21 @@ test("process exits without closing SQLite after save", async () => {
     fs.rmSync(file, { force: true });
   }
 });
+
+test("restore photo order, cover and missing image fallback", async () => {
+  const { db, repo } = setup();
+  const d = await repo.save({
+    ...input,
+    photoPaths: ["b", "a"],
+    coverIndex: 1,
+  });
+  assert.deepEqual(
+    recoverPhotos(d, () => true),
+    { paths: ["b", "a"], cover: "a", missing: false },
+  );
+  assert.deepEqual(
+    recoverPhotos(d, (p) => p !== "a"),
+    { paths: ["b"], cover: "b", missing: true },
+  );
+  db.close();
+});
