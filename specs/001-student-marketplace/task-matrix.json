@@ -3609,12 +3609,12 @@
         "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Global State Management — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T014.04] Global State Management",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · coordinate session token rotation and network state",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

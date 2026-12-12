@@ -23,3 +23,15 @@ test("API reads current session for each request",async()=>{
   token=null;
   assert.equal((await api.get("/me")).data,undefined);
 });
+
+test("rotation preserves filters and logout forgets credentials",async()=>{
+  const {createAppState}=await import("../src/app/providers/state.ts");
+  const state=createAppState();
+  state.setSession("a","one");
+  state.filters.setState({search:"sách"});
+  state.setSession("a","two");
+  assert.equal(state.filters.getState().search,"sách");
+  assert.equal(state.token(),"two");
+  state.changeAccount(null);
+  assert.equal(state.token(),null);
+});

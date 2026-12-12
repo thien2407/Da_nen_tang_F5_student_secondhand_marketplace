@@ -9,12 +9,20 @@ export function createAppState() {
   const filters = createStore(() => ({ search: "", categoryId: null as string | null }));
   const selection = createStore(() => ({ listingId: null as string | null }));
 
+  const network = createStore(() => ({ online: null as boolean | null }));
+  let access: string | null = null;
+  function setSession(accountId: string, token: string) {
+    changeAccount(accountId);
+    access = token;
+  }
+
   function changeAccount(accountId: string | null) {
     if (session.getState().accountId === accountId) return;
+    access = null;
     queryClient.clear();
     filters.setState(filters.getInitialState(), true);
     selection.setState(selection.getInitialState(), true);
     session.setState({ accountId });
   }
-  return { session, filters, selection, queryClient, changeAccount };
+  return { network, token: () => access, setSession, session, filters, selection, queryClient, changeAccount };
 }
