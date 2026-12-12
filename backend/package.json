@@ -2,23 +2,26 @@
   "name": "cho-sinh-vien-backend",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
-    "test": "node --test reviews.test.js web-startup.test.js ai-sync.test.js browser-offline.test.js",
-    "migrate:supabase": "node --env-file-if-exists=.env migrate-supabase.js --confirm-empty-target",
-    "preview:flutter": "node preview-flutter.js",
-    "seed:demo": "node seed-demo.js",
-    "start": "node --env-file-if-exists=.env server.js",
-    "dev": "node --env-file-if-exists=.env --watch server.js"
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/server.ts",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "lint": "eslint src tests",
+    "test": "npm run build && jest --runInBand"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "multer": "^2.0.2",
-    "pg": "^8.23.1",
-    "socket.io": "^4.8.1"
+    "express": "^4.21.2"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.16"
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.50.0",
+    "typescript": "~5.9.3",
+    "tsx": "^4.20.0",
+    "jest": "^30.2.0",
+    "supertest": "^7.1.4"
   }
 }

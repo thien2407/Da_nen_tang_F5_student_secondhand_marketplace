@@ -31,9 +31,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "node --test test/layout.test.cjs test/market.test.cjs",
+    "test": "node --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
-    "review": "node tools/review.cjs"
+    "build:web": "expo export --platform web"
   },
   "private": true
 }
