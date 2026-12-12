@@ -25,9 +25,20 @@ export function Home({
       {appConfig.source === "mock" && (
         <Text style={{ color: colors.muted }}>Dữ liệu mẫu</Text>
       )}
-      <Text style={{ color: colors.muted }}>
-        Bạn có thể xem tin trước khi đăng nhập.
-      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate("Account")}
+      >
+        <Text
+          style={{
+            color: colors.primary,
+            fontWeight: "700",
+            paddingVertical: 10,
+          }}
+        >
+          Tài khoản
+        </Text>
+      </Pressable>
       <TextInput
         value={search}
         accessibilityLabel="Tìm sản phẩm"

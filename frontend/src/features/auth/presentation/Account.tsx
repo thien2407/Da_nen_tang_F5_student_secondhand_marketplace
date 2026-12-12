@@ -97,6 +97,23 @@ export function Account({
       {!signed && mode !== "login" && (
         <Action label="Quay lại đăng nhập" onPress={() => go("login")} />
       )}
+      {!signed &&
+        mode === "login" &&
+        submit("Đăng nhập", async () => {
+          const response = await api.post("/auth/login", credentials);
+          await services.auth.accept(response.data.data);
+          update({});
+          navigation.replace("Home");
+        })}
+      {signed &&
+        submit("Đăng xuất", async () => {
+          try {
+            await api.post("/auth/logout");
+          } finally {
+            await services.auth.clear();
+            go("login");
+          }
+        })}
       {/* actions */}
     </Panel>
   );
