@@ -28,3 +28,7 @@ export function chatAllowed(
 export function editable(status: ListingStatus) {
   return status === "ACTIVE" || status === "HIDDEN";
 }
+
+export function currentVersion(actual: number, expected: number) {
+  return expected > 0 && Number.isInteger(expected) && actual === expected;
+}
