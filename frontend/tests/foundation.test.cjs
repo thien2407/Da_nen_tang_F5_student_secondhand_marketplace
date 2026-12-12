@@ -13,3 +13,13 @@ test("mock is offline and invalid live responses never fall back to mock",async(
   assert.equal((await categories(api,"mock").categories())[0].name,"Sách");
   await assert.rejects(categories(api,"http").categories());
 });
+
+test("API reads current session for each request",async()=>{
+  const {createApiClient}=await import("../src/core/api/client.ts");
+  let token="fixture";
+  const api=createApiClient("https://example.test",()=>token);
+  api.defaults.adapter=async config=>({data:config.headers.get("Authorization")});
+  assert.equal((await api.get("/me")).data,"Bearer fixture");
+  token=null;
+  assert.equal((await api.get("/me")).data,undefined);
+});

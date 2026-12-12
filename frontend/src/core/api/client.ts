@@ -1,6 +1,6 @@
 import { create, isAxiosError, isCancel } from "axios";
 
-export function createApiClient(origin: string) {
+export function createApiClient(origin: string, token?: () => string | null) {
   const url = new URL(origin);
   if (!["https:", "http:"].includes(url.protocol) || url.pathname !== "/" ||
       url.username || url.password || url.search || url.hash) {
@@ -11,6 +11,15 @@ export function createApiClient(origin: string) {
     timeout: 15000,
     allowAbsoluteUrls: false,
     headers: { Accept: "application/json" },
+  });
+
+  api.interceptors.request.use(config => {
+    if (token) {
+      const current = token();
+      if (current) config.headers.set("Authorization", "Bearer " + current);
+      else config.headers.delete("Authorization");
+    }
+    return config;
   });
 
   api.interceptors.response.use(undefined, (err: unknown) => {

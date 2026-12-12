@@ -3586,12 +3586,12 @@
         "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "API Client và Interceptor — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T014.03] API Client và Interceptor",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Expo tests + lint + typecheck · resolve access token at dispatch and clear stale headers",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
