@@ -1,6 +1,6 @@
 # Chợ Sinh Viên · Spec Kit
 
-- Đọc docs/team/README.md. Trong PowerShell đặt $env:SPECIFY_FEATURE='001-student-marketplace' trước khi dùng script Spec Kit trên nhánh codex/.
+- Đọc docs/team/README.md. Trong PowerShell đặt $env:SPECIFY_FEATURE='001-student-marketplace' và $env:SPECIFY_FEATURE_DIRECTORY='specs/001-student-marketplace' trước khi dùng script Spec Kit trên nhánh codex/.
 - Dùng .specify/memory/constitution.md và specs/001-student-marketplace/ làm cơ sở sinh mã. Giữ prototype làm tham chiếu. Đọc thêm frontend/AGENTS.md khi làm FE.
 - Xác định TV1, TV2 hoặc TV3 theo yêu cầu người dùng. Kiểm tra assignee trong task-matrix.json, assignments/shared-ownership.md và assignments/integration.md trước khi sửa. Không chạy toàn bộ 589 task trong một phiên. Giữ T058 và T061 HOLD.
 - Soạn riêng theo contracts/README.md. TV1 ghép OpenAPI. Mỗi subtask một commit có mã. Ghi minh chứng thật và phân biệt kết quả mock. Không chứa bí mật, .env cá nhân, khóa ký hay dữ liệu thực trong Git.

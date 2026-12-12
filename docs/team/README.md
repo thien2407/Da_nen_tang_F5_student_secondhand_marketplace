@@ -10,13 +10,14 @@ Cần Git, PowerShell và Node 22.18+ hỗ trợ chạy ví dụ TypeScript. Cá
 git clone --branch codex/team-bootstrap https://github.com/thien2407/Da_nen_tang_F5_student_secondhand_marketplace.git
 Set-Location Da_nen_tang_F5_student_secondhand_marketplace
 $env:SPECIFY_FEATURE='001-student-marketplace'
+$env:SPECIFY_FEATURE_DIRECTORY='specs/001-student-marketplace'
 .\.specify\scripts\powershell\check-prerequisites.ps1 -Json -RequireSpec -RequireTasks -IncludeTasks
 node specs/001-student-marketplace/assignments/check.cjs
 node specs/001-student-marketplace/contracts/build.cjs
 node --test docs/team/mock/repository.test.mjs
 ```
 
-Nếu đã clone, giữ lại công việc dở trên nhánh riêng, fetch origin và tạo nhánh công việc từ origin/codex/team-bootstrap trước khi merge hoặc origin/main sau merge. Đặt lại biến SPECIFY_FEATURE trong mỗi phiên PowerShell. feature.json là trạng thái cục bộ.
+Nếu đã clone, giữ lại công việc dở trên nhánh riêng, fetch origin và tạo nhánh công việc từ origin/codex/team-bootstrap trước khi merge hoặc origin/main sau merge. Đặt lại hai biến SPECIFY_FEATURE và SPECIFY_FEATURE_DIRECTORY trong mỗi phiên PowerShell. feature.json là trạng thái cục bộ.
 
 ## Chọn đúng một nhánh mới cho máy của mình
 
