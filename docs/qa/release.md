@@ -35,3 +35,6 @@ Người mua báo cáo. TV3 kiểm tra hàng đợi và duyệt. Quản trị vi
 Yêu cầu xóa có xác thực lại. Kiểm tra xóa nháp cục bộ và chặn phiên cũ. Thử khôi phục trước hạn và từ chối sau hạn trên hai tài khoản tách biệt. Không chỉnh đồng hồ hệ thống thật.
 
 Website cần kiểm thử Preview trên HTTPS. Tại local đã kiểm tra hai viewport, lọc theo từ khóa và tải lại /market. Chưa có link Vercel xác nhận.
+
+## Tồn đọng
+Chưa đủ dữ liệu để duyệt phát hành. Chờ TV2 cho chat và thông báo, TV3 cho kiểm duyệt, đo thiết bị thật, staging, tài khoản dịch vụ và quy trình ký. T058 và T061 giữ nguyên.
