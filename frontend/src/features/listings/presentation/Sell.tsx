@@ -105,6 +105,34 @@ function Editor() {
     queryKey: ["my-listings"],
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
   });
+  function begin(row: Row | null) {
+    edit(row);
+    show(false);
+    if (!row) {
+      set(empty);
+      return;
+    }
+    const {
+      title,
+      description,
+      condition,
+      categoryId,
+      area,
+      coverId,
+      photoIds,
+      priceVnd,
+    } = row;
+    set({
+      title,
+      description,
+      condition,
+      categoryId,
+      area,
+      coverId,
+      photoIds,
+      price: String(priceVnd),
+    });
+  }
   // setup
   return (
     <Panel>
@@ -184,6 +212,12 @@ function Editor() {
           }}
         >
           {text(row.title + " · " + row.status)}
+          {["ACTIVE", "HIDDEN"].includes(row.status) && (
+            <Action label="Sửa tin" onPress={() => begin(row)} />
+          )}
+          {editing?.id === row.id && (
+            <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
+          )}
           {/* manage */}
         </View>
       ))}
