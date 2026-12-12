@@ -195,6 +195,17 @@ export function Account({
           })}
         </>
       )}
+      <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      {mode === "help" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Thay đổi trong
+            cài đặt thiết bị. Để lấy lại tài khoản, chọn Quên mật khẩu và kiểm
+            tra cả thư rác.
+          </Text>
+          <Action label="Quay lại" onPress={() => go("login")} />
+        </>
+      )}
       {/* actions */}
     </Panel>
   );
