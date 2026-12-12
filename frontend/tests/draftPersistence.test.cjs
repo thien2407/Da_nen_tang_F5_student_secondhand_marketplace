@@ -39,3 +39,29 @@ test("offline partial form", async () => {
   assert.equal((await repo.list(input.accountId))[0].priceVnd, 0);
   db.close();
 });
+
+test("process exits without closing SQLite after save", async () => {
+  const fs = require("node:fs"),
+    file = require("node:path").join(
+      require("node:os").tmpdir(),
+      randomUUID() + ".sqlite",
+    );
+  try {
+    require("node:child_process").execFileSync(
+      process.execPath,
+      [
+        "-e",
+        `const {DatabaseSync}=require('node:sqlite'),{draftSchema}=require('../src/features/drafts/data/draftSchema.ts'),{sqliteDrafts}=require('../src/features/drafts/data/sqliteDrafts.ts'),{checkDraft}=require('../src/features/drafts/domain/DraftRepository.ts');(${setup})(${JSON.stringify(file)}).repo.save(${JSON.stringify(input)}).then(()=>process.exit(0))`,
+      ],
+      { cwd: __dirname },
+    );
+    const { repo, db } = setup(file);
+    assert.equal(
+      (await repo.find(input.accountId, input.id)).title,
+      input.title,
+    );
+    db.close();
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+});
