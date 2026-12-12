@@ -158,6 +158,52 @@
     ],
     "description": "Đăng hợp lệ sau xác nhận. Kiểm tra chủ, quyền, trạng thái và version trong cùng giao dịch. Admin gỡ lưu trạng thái trước và chỉ trả về đúng trạng thái đó. DELETED giữ lịch sử chat và báo cáo. DISABLED ẩn tin theo chủ, không sửa trạng thái tin."
   },
+  "x-chat-policy": {
+    "stage": "draft",
+    "rules": [
+      "BR-07",
+      "SC-017",
+      "SC-022"
+    ],
+    "byStatus": {
+      "ACTIVE": {
+        "create": true,
+        "send": true,
+        "read": true
+      },
+      "SOLD": {
+        "create": false,
+        "send": true,
+        "read": true
+      },
+      "HIDDEN": {
+        "create": false,
+        "send": true,
+        "read": true
+      },
+      "REMOVED": {
+        "create": false,
+        "send": false,
+        "read": true
+      },
+      "DELETED": {
+        "create": false,
+        "send": false,
+        "read": true
+      }
+    },
+    "restricted": {
+      "create": false,
+      "send": false,
+      "read": true
+    },
+    "disabled": {
+      "create": false,
+      "send": false,
+      "read": false
+    },
+    "description": "Cần phiên hợp lệ. Chỉ thành viên được đọc và gửi. Không tự nhắn. Lấy giao quyền theo trạng thái tin và tài khoản, áp dụng cho chữ và ảnh. Kiểm tra lại khi gửi. Mỗi bộ listingId, buyerId, sellerId dùng một conversationId. Ẩn một phía không xóa lịch sử của phía kia."
+  },
   "components": {
     "securitySchemes": {
       "jwt": {
