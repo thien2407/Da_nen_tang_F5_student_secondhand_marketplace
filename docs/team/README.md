@@ -1,13 +1,13 @@
 # Bắt đầu làm việc trên ba máy
 
-Nhánh bàn giao là codex/team-bootstrap. Sau khi PR được duyệt và merge, dùng main làm gốc. Không tạo nhánh mới từ bản main cũ thiếu Spec Kit.
+Nhánh bàn giao là codex/clean-architecture. Sau khi PR được duyệt và merge, dùng main làm gốc. Không tạo nhánh mới từ bản main cũ thiếu Spec Kit.
 
 ## Cài bản bàn giao trên máy mới
 
 Cần Git, PowerShell và Node 22.18+ hỗ trợ chạy ví dụ TypeScript. Các kiểm tra bàn giao dưới đây dùng thư viện chuẩn. Chúng chưa cài hay chạy ứng dụng Expo và Express.
 
 ```powershell
-git clone --branch codex/team-bootstrap https://github.com/thien2407/Da_nen_tang_F5_student_secondhand_marketplace.git
+git clone --branch codex/clean-architecture https://github.com/thien2407/Da_nen_tang_F5_student_secondhand_marketplace.git
 Set-Location Da_nen_tang_F5_student_secondhand_marketplace
 $env:SPECIFY_FEATURE='001-student-marketplace'
 $env:SPECIFY_FEATURE_DIRECTORY='specs/001-student-marketplace'
@@ -17,7 +17,9 @@ node specs/001-student-marketplace/contracts/build.cjs
 node --test docs/team/mock/repository.test.mjs
 ```
 
-Nếu đã clone, giữ lại công việc dở trên nhánh riêng, fetch origin và tạo nhánh công việc từ origin/codex/team-bootstrap trước khi merge hoặc origin/main sau merge. Đặt lại hai biến SPECIFY_FEATURE và SPECIFY_FEATURE_DIRECTORY trong mỗi phiên PowerShell. feature.json là trạng thái cục bộ.
+Nếu đã clone, giữ lại công việc dở trên nhánh riêng, fetch origin và tạo nhánh công việc từ origin/codex/clean-architecture trước khi merge hoặc origin/main sau merge. Đặt lại hai biến SPECIFY_FEATURE và SPECIFY_FEATURE_DIRECTORY trong mỗi phiên PowerShell. feature.json là trạng thái cục bộ.
+
+Xem [chạy FE và BE](../../README.md) để kiểm tra hai ứng dụng sau khi cài.
 
 ## Chọn đúng một nhánh mới cho máy của mình
 
