@@ -76,7 +76,7 @@ Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm th
   - [ ] T013.08 [BE] H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác.
   - [ ] T013.09 [BE] Cloudinary Service, tải lên, đọc và xóa ảnh theo chủ và mục đích
   - [ ] T013.10 [BE] Resend Email Service
-- [ ] T014 [P] Lắp các kho giả và thật trong frontend/src/bootstrap/index.ts. Cô lập Domain, chuẩn hóa Axios, SecureStore, Zustand, Query cache theo tài khoản và SQLite theo PL-12–17, 22.
+- [ ] T014 [P] Lắp các kho giả và thật trong frontend/src/app/bootstrap/AppRoot.tsx. Cô lập Domain, chuẩn hóa Axios, SecureStore, Zustand, Query cache theo tài khoản và SQLite theo PL-12–17, 22.
   - [ ] T014.01 [FE] Cấu trúc Frontend theo feature
   - [ ] T014.02 [FE] Domain và Repository Interface
   - [ ] T014.03 [FE] API Client và Interceptor
@@ -84,7 +84,7 @@ Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm th
   - [ ] T014.05 [FE] Local Database Initialization
   - [ ] T014.06 [FE] Network Status Monitoring
   - [ ] T014.07 [FE] Bootstrap và Dependency Injection
-- [ ] T015 [P] Chuẩn hóa frontend/src/theme.ts và frontend/src/AppRoot.tsx cho Material 3, sáng/tối, vùng an toàn, bàn phím, bottom navigation, trạng thái tải, trống, lỗi và thử lại.
+- [ ] T015 [P] Chuẩn hóa frontend/src/shared/theme/colors.ts và frontend/src/app/navigation/RootNavigator.tsx cho Material 3, sáng/tối, vùng an toàn, bàn phím, bottom navigation, trạng thái tải, trống, lỗi và thử lại.
   - [ ] T015.01 [FE] Tích hợp Design Tokens và theme hiện có, bỏ khóa sáng trong frontend/app.json, kiểm tra sáng và tối
   - [ ] T015.02 [FE] Kết nối Navigation với luồng nghiệp vụ
   - [ ] T015.03 [FE] Chuẩn hóa trạng thái Loading, Empty, Error

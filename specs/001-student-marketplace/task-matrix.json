@@ -186,26 +186,26 @@
       "phase": 2,
       "us": null,
       "priority": "shared",
-      "title": "[P] Lắp các kho giả và thật trong frontend/src/bootstrap/index.ts. Cô lập Domain, chuẩn hóa Axios, SecureStore, Zustand, Query cache theo tài khoản và SQLite theo PL-12–17, 22.",
+      "title": "[P] Lắp các kho giả và thật trong frontend/src/app/bootstrap/AppRoot.tsx. Cô lập Domain, chuẩn hóa Axios, SecureStore, Zustand, Query cache theo tài khoản và SQLite theo PL-12–17, 22.",
       "status": "TODO",
       "trace": [
         "PL-12",
         "PL-22"
       ],
       "files": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ]
     },
     "T015": {
       "phase": 2,
       "us": null,
       "priority": "shared",
-      "title": "[P] Chuẩn hóa frontend/src/theme.ts và frontend/src/AppRoot.tsx cho Material 3, sáng/tối, vùng an toàn, bàn phím, bottom navigation, trạng thái tải, trống, lỗi và thử lại.",
+      "title": "[P] Chuẩn hóa frontend/src/shared/theme/colors.ts và frontend/src/app/navigation/RootNavigator.tsx cho Material 3, sáng/tối, vùng an toàn, bàn phím, bottom navigation, trạng thái tải, trống, lỗi và thử lại.",
       "status": "TODO",
       "trace": [],
       "files": [
-        "frontend/src/theme.ts",
-        "frontend/src/AppRoot.tsx"
+        "frontend/src/shared/theme/colors.ts",
+        "frontend/src/app/navigation/RootNavigator.tsx"
       ]
     },
     "T016": {
@@ -3537,7 +3537,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3560,7 +3560,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3583,7 +3583,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3606,7 +3606,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3629,7 +3629,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3652,7 +3652,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3675,7 +3675,7 @@
         "T004.05"
       ],
       "targetFiles": [
-        "frontend/src/bootstrap/index.ts"
+        "frontend/src/app/bootstrap/AppRoot.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3698,8 +3698,8 @@
         "T014.01"
       ],
       "targetFiles": [
-        "frontend/src/theme.ts",
-        "frontend/src/AppRoot.tsx"
+        "frontend/src/shared/theme/colors.ts",
+        "frontend/src/app/navigation/RootNavigator.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3722,8 +3722,8 @@
         "T014.01"
       ],
       "targetFiles": [
-        "frontend/src/theme.ts",
-        "frontend/src/AppRoot.tsx"
+        "frontend/src/shared/theme/colors.ts",
+        "frontend/src/app/navigation/RootNavigator.tsx"
       ],
       "api": [],
       "status": "TODO",
@@ -3746,8 +3746,8 @@
         "T014.01"
       ],
       "targetFiles": [
-        "frontend/src/theme.ts",
-        "frontend/src/AppRoot.tsx"
+        "frontend/src/shared/theme/colors.ts",
+        "frontend/src/app/navigation/RootNavigator.tsx"
       ],
       "api": [],
       "status": "TODO",
