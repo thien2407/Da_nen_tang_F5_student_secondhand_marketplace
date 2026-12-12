@@ -212,7 +212,7 @@ export function listingRouter(db: PrismaClient, secret: string) {
     const transitions: Partial<Record<ListingStatus, ListingStatus[]>> = {
       ACTIVE: ["HIDDEN", "DELETED", "SOLD"],
       HIDDEN: ["ACTIVE", "DELETED"],
-      SOLD: ["DELETED"],
+      SOLD: ["ACTIVE", "DELETED"],
     };
     check(
       transitions[row.status]?.includes(status),
