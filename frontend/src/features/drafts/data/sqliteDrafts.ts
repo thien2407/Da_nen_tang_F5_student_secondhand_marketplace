@@ -89,5 +89,19 @@ export function sqliteDrafts(
     await db.runAsync("DELETE FROM drafts WHERE account_id=?", account);
     clean(account);
   }
-  return { save, find, remove, clearForDeletion };
+  async function list(account: string) {
+    return (
+      await db.getAllAsync<Row>(
+        "SELECT * FROM drafts WHERE account_id=? ORDER BY updated_at DESC,id",
+        account,
+      )
+    ).map(decode);
+  }
+  return {
+    save,
+    find,
+    remove,
+    clearForDeletion,
+    list,
+  } satisfies DraftRepository;
 }
