@@ -87,3 +87,14 @@ model AccountVerification {
   revokedAt DateTime?           @db.Timestamptz(3)
   createdAt DateTime            @default(now()) @db.Timestamptz(3)
 }
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Category {
+  id     String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name   String         @unique
+  status CategoryStatus @default(ACTIVE)
+}

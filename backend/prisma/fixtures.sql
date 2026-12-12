@@ -30,3 +30,7 @@ UPDATE "AccountVerification" SET "usedAt"=now() WHERE purpose='EMAIL_VERIFICATIO
 UPDATE "AccountVerification" SET "usedAt"=now() WHERE purpose='EMAIL_VERIFICATION';
 -- case T006.04 reject 23514 expired
 UPDATE "AccountVerification" SET "usedAt"="expiresAt" WHERE "tokenHash"='again';
+-- case T007.01 category
+INSERT INTO "Category"(id,name) VALUES ('00000000-0000-4000-8000-000000000008','Books');
+-- case T007.01 reject 23505 duplicate category
+INSERT INTO "Category"(name) VALUES ('Books');
