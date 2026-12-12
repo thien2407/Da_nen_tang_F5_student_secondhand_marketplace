@@ -24,3 +24,18 @@ function origin(raw) {
   }
 }
 check(origin(env.APP_ORIGIN), "APP_ORIGIN");
+
+function pg(raw) {
+  try {
+    const u = new URL(raw);
+    return (
+      ["postgres:", "postgresql:"].includes(u.protocol) &&
+      ["require", "verify-full"].includes(u.searchParams.get("sslmode")) &&
+      !!u.password &&
+      !!u.hostname
+    );
+  } catch {
+    return false;
+  }
+}
+check(pg(env.DATABASE_URL), "DATABASE_URL TLS");
