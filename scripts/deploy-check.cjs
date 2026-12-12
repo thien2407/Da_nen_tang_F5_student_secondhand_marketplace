@@ -39,3 +39,8 @@ function pg(raw) {
   }
 }
 check(pg(env.DATABASE_URL), "DATABASE_URL TLS");
+
+check(
+  /^cloudinary:\/\/[^:]+:[^@]+@[^/]+/.test(env.CLOUDINARY_URL ?? ""),
+  "CLOUDINARY_URL",
+);
