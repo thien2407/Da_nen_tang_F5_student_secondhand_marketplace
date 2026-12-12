@@ -26,3 +26,5 @@ Chạy node scripts/health.cjs <origin> từ gốc. Health chỉ xác nhận pro
 Chọn root frontend và Node 24. Đặt EXPO_PUBLIC_APP_ENV=staging, EXPO_PUBLIC_DATA_SOURCE=http, EXPO_PUBLIC_API_ORIGIN bằng origin Render. Chỉ tạo Preview. Dùng domain staging cố định và cùng site với API cho cookie. Cập nhật APP_ORIGIN phía Render, xác nhận CORS và cookie với phiên mới.
 
 Mở trực tiếp /market, /sell, /account/verify, /account/reset, /users/<id>, /listings/<id>. Reload từng trang và kiểm tra JS, font, ảnh không bị trả về index.html. Link sai hoặc hết hạn phải có thông báo an toàn.
+
+Tạo tin trên Android Preview, tìm cùng id trên web bằng tài khoản khác, sửa giá rồi làm mới. Kiểm tra khi chủ tin ẩn hoặc xóa. Không dùng dữ liệu thật.
