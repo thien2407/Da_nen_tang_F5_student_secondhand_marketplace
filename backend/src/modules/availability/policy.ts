@@ -36,3 +36,8 @@ export function currentVersion(actual: number, expected: number) {
 export function accountCanWrite(status: AccountStatus, restricted: boolean) {
   return status === "ACTIVE" && !restricted;
 }
+
+import type { Tx } from "../auth/service";
+export async function lockListing(tx: Tx, id: string) {
+  await tx.$queryRaw`SELECT id FROM "Listing" WHERE id=${id}::uuid FOR UPDATE`;
+}
