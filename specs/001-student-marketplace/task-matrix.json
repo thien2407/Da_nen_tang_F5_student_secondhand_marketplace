@@ -2282,12 +2282,12 @@
         "backend/tsconfig.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình Backend TypeScript — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T003.01] Cấu hình Backend TypeScript",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "npm run typecheck, build, lint · backend",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Đối chiếu tài liệu và môi trường hiện có. TV1 xác nhận bản chung."
