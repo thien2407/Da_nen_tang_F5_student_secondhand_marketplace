@@ -13,7 +13,8 @@ const money = (price: number) => price.toLocaleString("vi-VN") + " ₫";
 export function Home({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Home">) {
-  const { filters, browse } = useAppState();
+  const { filters, browse, session } = useAppState();
+  const account = useStore(session, (s) => s.accountId);
   const search = useStore(filters, (s) => s.search);
   const colors = usePalette();
   const query = useQuery({
@@ -37,6 +38,16 @@ export function Home({
           }}
         >
           Tài khoản
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          account ? navigation.navigate("Sell") : navigation.navigate("Account")
+        }
+      >
+        <Text style={{ color: colors.primary, padding: 8, fontWeight: "700" }}>
+          Đăng tin và quản lý
         </Text>
       </Pressable>
       <TextInput

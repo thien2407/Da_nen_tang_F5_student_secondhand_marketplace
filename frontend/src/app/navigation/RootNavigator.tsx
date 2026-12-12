@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Sell } from "../../features/listings/presentation/Sell";
 import { Account } from "../../features/auth/presentation/Account";
 import { LaunchScreen } from "../bootstrap/LaunchScreen";
 import { Home, Detail } from "./Marketplace";
@@ -9,6 +10,11 @@ const Stack = createNativeStackNavigator<RootStackParams>();
 export function RootNavigator() {
   return (
     <Stack.Navigator initialRouteName="Launch">
+      <Stack.Screen
+        name="Sell"
+        component={Sell}
+        options={{ title: "Quản lý tin" }}
+      />
       <Stack.Screen
         name="Launch"
         options={{ headerShown: false, title: "Chợ Sinh Viên" }}

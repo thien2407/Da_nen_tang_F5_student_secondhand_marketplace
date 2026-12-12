@@ -2,6 +2,7 @@ export type RootStackParams = {
   Account: { mode?: string; token?: string } | undefined;
   Launch: undefined;
   Home: undefined;
+  Sell: undefined;
   Detail: { id: string };
 };
 
@@ -13,6 +14,7 @@ export const linking = {
       Account: "account/:mode?",
       Launch: "",
       Home: "market",
+      Sell: "sell",
       Detail: "listings/:id",
     },
   },
