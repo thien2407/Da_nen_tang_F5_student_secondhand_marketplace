@@ -203,5 +203,31 @@
       "read": false
     },
     "description": "Cần phiên hợp lệ. Chỉ thành viên được đọc và gửi. Không tự nhắn. Lấy giao quyền theo trạng thái tin và tài khoản, áp dụng cho chữ và ảnh. Kiểm tra lại khi gửi. Mỗi bộ listingId, buyerId, sellerId dùng một conversationId. Ẩn một phía không xóa lịch sử của phía kia."
+  },
+  "x-stale-screen-errors": {
+    "VERSION_CONFLICT": {
+      "status": 409,
+      "action": "Đọc phiên bản mới. Giữ dữ liệu nhập để so sánh. Chỉ ghi lại khi xác nhận.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    },
+    "LISTING_UNAVAILABLE": {
+      "status": 409,
+      "action": "Không tạo hội thoại từ màn cũ. Làm mới tin và chỉ hiện hành động theo quyền mới.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    },
+    "NOT_FOUND": {
+      "status": 404,
+      "action": "Ẩn nội dung không còn công khai, quay lại kết quả tìm kiếm.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    },
+    "FORBIDDEN": {
+      "status": 403,
+      "action": "Chặn thao tác thiếu quyền. Hiện lý do được phép công bố.",
+      "retryAutomatically": false,
+      "keepFilters": true
+    }
   }
 }

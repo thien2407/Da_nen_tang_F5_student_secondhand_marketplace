@@ -28,3 +28,17 @@ test('BR-07: sync chat decisions with the table in spec.md', () => {
   assert.deepEqual(policy.restricted,{create:false,send:false,read:true})
   assert.deepEqual(policy.disabled,{create:false,send:false,read:false})
 })
+
+
+test('SC-008: stale clients preserve search state and never replay a stale write', () => {
+  const errors = api['x-stale-screen-errors']
+  assert.equal(errors.VERSION_CONFLICT.status, 409)
+  assert.equal(errors.LISTING_UNAVAILABLE.status, 409)
+  assert.equal(errors.NOT_FOUND.status, 404)
+  assert.equal(errors.FORBIDDEN.status, 403)
+  for (const err of Object.values(errors)) {
+    assert.equal(err.retryAutomatically,false)
+    assert.equal(err.keepFilters,true)
+    assert.ok(err.action.length)
+  }
+})
