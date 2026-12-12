@@ -365,6 +365,34 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
       return { changed: true };
     }),
   );
+  const profile = {
+    id: true,
+    email: true,
+    publicName: true,
+    schoolId: true,
+    avatarAssetId: true,
+    role: true,
+    status: true,
+  } as const;
+  router.get(
+    "/me",
+    route(async (req) =>
+      db.account.findUniqueOrThrow({
+        where: { id: (await actor(db, secret, req)).accountId },
+        select: profile,
+      }),
+    ),
+  );
+  router.get(
+    "/schools",
+    route(async () => ({
+      items: await db.school.findMany({
+        where: { active: true },
+        select: { id: true, name: true },
+        orderBy: { name: "asc" },
+      }),
+    })),
+  );
   // routes
   return router;
 }
