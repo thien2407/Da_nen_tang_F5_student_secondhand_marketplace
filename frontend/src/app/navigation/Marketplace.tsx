@@ -65,7 +65,15 @@ function Tile({ item, open }: { item: Card; open: (id: string) => void }) {
         gap: 16,
       }}
     >
-      {/* thumb */}
+      {item.coverId && (
+        <Image
+          source={imageUrl(item.coverId)}
+          cachePolicy="memory-disk"
+          recyclingKey={item.coverId}
+          style={{ height: 88, width: 88, borderRadius: 10 }}
+          contentFit="cover"
+        />
+      )}
       <View style={{ flex: 1, justifyContent: "center", gap: 6 }}>
         <Text
           style={{ color: c.ink, fontWeight: "600", fontSize: 17 }}

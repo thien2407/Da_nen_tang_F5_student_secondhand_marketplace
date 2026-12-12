@@ -87,6 +87,17 @@ export function mediaRouter(
         const s = await actor(db, secret, req);
         check(row.ownerId === s.accountId, 403, "FORBIDDEN", "Ảnh riêng tư.");
       }
+      if (
+        process.env.APP_ENV === "development" &&
+        process.env.SEED_DEMO === "true" &&
+        row.providerAssetId.startsWith("data:image/svg+xml;base64,")
+      ) {
+        res
+          .set("Content-Security-Policy", "default-src 'none'; sandbox")
+          .type("image/svg+xml")
+          .send(Buffer.from(row.providerAssetId.slice(26), "base64"));
+        return;
+      }
       const link = provider.read(row, asset(row));
       const response = await fetch(link, {
         signal: AbortSignal.timeout(15000),
