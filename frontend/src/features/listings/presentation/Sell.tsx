@@ -10,6 +10,7 @@ import { usePalette } from "../../../shared/theme/usePalette";
 
 const labels: Record<string, string> = {
   REMOVED: "Đã bị gỡ · liên hệ quản trị viên",
+  DELETED: "Đã xóa",
   ACTIVE: "Đang bán",
   HIDDEN: "Đang ẩn",
   SOLD: "Đã bán",
@@ -344,7 +345,7 @@ function Editor() {
             action("Ẩn tin", () => transition(row, "HIDDEN"))}
           {["HIDDEN", "SOLD"].includes(row.status) &&
             action("Đăng lại", () => transition(row, "ACTIVE"))}
-          {row.status !== "REMOVED" &&
+          {!["REMOVED", "DELETED"].includes(row.status) &&
             action("Xóa tin", () => transition(row, "DELETED"))}
           {/* manage */}
         </View>
