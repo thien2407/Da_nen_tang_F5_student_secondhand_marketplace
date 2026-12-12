@@ -105,3 +105,18 @@ export function sqliteDrafts(
     list,
   } satisfies DraftRepository;
 }
+
+export function storageMessage(error: unknown) {
+  return /SQLITE_FULL|no space|disk is full|ENOSPC/i.test(String(error))
+    ? "Bộ nhớ đầy. Giải phóng dung lượng và thử lại."
+    : "Chưa lưu được nháp. Vui lòng thử lại.";
+}
+export function recoverPhotos(d: Draft, exists: (path: string) => boolean) {
+  const paths = d.photoPaths.filter(exists);
+  const cover = d.coverIndex === null ? undefined : d.photoPaths[d.coverIndex];
+  return {
+    paths,
+    cover: cover && paths.includes(cover) ? cover : (paths[0] ?? ""),
+    missing: paths.length !== d.photoPaths.length,
+  };
+}
