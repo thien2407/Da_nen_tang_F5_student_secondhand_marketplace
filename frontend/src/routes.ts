@@ -97,6 +97,8 @@ export function destination(id: number, { name, label, link }: Action) {
   if (id === 4913 && label === "Đăng bán") return 5502;
   if (id === 4913 && label === "Chỉnh sửa") return -1;
   if (id === 5069 && label.includes("Đăng sản phẩm")) return 2927;
+  if (id === 5118 && label === "Thử lại") return 4950;
+  if (id === 5118 && label === "Chỉnh sửa thông tin") return 2927;
   if (id === 2927 && /Danh mục \*/.test(label)) return 4174;
   if (id === 2927 && /Tình trạng sản phẩm \*/.test(label)) return 4821;
   if (id === 4122 && label.includes("Chọn danh mục khác")) return 4174;

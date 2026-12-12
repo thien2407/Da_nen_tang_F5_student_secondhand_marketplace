@@ -25,10 +25,11 @@ import { colors, designWidth } from "./theme";
 import { PreviewBar } from "./Preview";
 import { panels, entry } from "./dialogs";
 import offsets from "./overlayOffsets.json";
-import { Favorites, Selection, type Choices } from "./selection";
+import { Favorites, Moderation, Selection, type Choices } from "./selection";
+import type { SampleReport } from "./prototypeData";
 import { prototypeMode } from "./prototypeMode";
 
-type Routes = { Prototype: { id: number } };
+type Routes = { Prototype: { id: number; report?: SampleReport } };
 const Stack = createNativeStackNavigator<Routes>();
 const ids = Object.keys(screens).map(Number);
 const tabs = [1683, 9734, 2927, 11196, 26480];
@@ -107,7 +108,7 @@ function Prototype({
   const isolate = reviewing && requested === panel;
   const scale = width / designWidth;
   const go = useCallback(
-    (next: number) => {
+    (next: number, report?: SampleReport) => {
       if (panels[next]) {
         setStack((old) =>
           old.includes(next)
@@ -138,8 +139,8 @@ function Prototype({
         timers[id] ||
         (tabs.includes(id) && tabs.includes(next) && id !== 1683)
       ) {
-        navigation.replace("Prototype", { id: next });
-      } else navigation.push("Prototype", { id: next });
+        navigation.replace("Prototype", { id: next, report });
+      } else navigation.push("Prototype", { id: next, report });
     },
     [id, navigation, panel],
   );
@@ -221,7 +222,13 @@ function Prototype({
                 }
               />
             ) : (
-              <Frame id={id} width={width} go={go} teamReview={teamReview} />
+              <Frame
+                id={id}
+                width={width}
+                go={go}
+                teamReview={teamReview}
+                report={route.params.report}
+              />
             )}
           </KeyboardAvoidingView>
           {preview && !isolate ? (
@@ -313,6 +320,17 @@ export default function App() {
     }),
     [changes],
   );
+  const [reviewingReports, setReviewingReports] = React.useState<
+    Record<string, boolean>
+  >({});
+  const moderation = React.useMemo(
+    () => ({
+      reviewing: reviewingReports,
+      startReview: (reportId: string) =>
+        setReviewingReports((current) => ({ ...current, [reportId]: true })),
+    }),
+    [reviewingReports],
+  );
   const [loaded, error] = useFonts({
     Regular: require("@expo-google-fonts/be-vietnam-pro/400Regular/BeVietnamPro_400Regular.ttf"),
     Medium: require("@expo-google-fonts/be-vietnam-pro/500Medium/BeVietnamPro_500Medium.ttf"),
@@ -326,20 +344,22 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <Favorites.Provider value={favorites}>
-        <NavigationContainer>
-          <Stack.Navigator
-            screenOptions={{
-              headerShown: false,
-              animation: "slide_from_right",
-            }}
-          >
-            <Stack.Screen
-              name="Prototype"
-              component={Prototype}
-              initialParams={{ id: initial }}
-            />
-          </Stack.Navigator>
-        </NavigationContainer>
+        <Moderation.Provider value={moderation}>
+          <NavigationContainer>
+            <Stack.Navigator
+              screenOptions={{
+                headerShown: false,
+                animation: "slide_from_right",
+              }}
+            >
+              <Stack.Screen
+                name="Prototype"
+                component={Prototype}
+                initialParams={{ id: initial }}
+              />
+            </Stack.Navigator>
+          </NavigationContainer>
+        </Moderation.Provider>
       </Favorites.Provider>
     </SafeAreaProvider>
   );
