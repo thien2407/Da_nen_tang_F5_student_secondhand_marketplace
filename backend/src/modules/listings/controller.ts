@@ -84,6 +84,74 @@ export function listingRouter(db: PrismaClient, secret: string) {
       });
     }, 201),
   );
+  const include = {
+    seller: { select: { id: true, publicName: true } },
+    photos: { orderBy: { position: "asc" as const } },
+  };
+  type Row = import("@prisma/client").Prisma.ListingGetPayload<{
+    include: typeof include;
+  }>;
+  function view(row: Row) {
+    const { photos, areaId, priceVnd, sellerId, previousStatus, ...other } =
+      row;
+    void sellerId;
+    void previousStatus;
+    return {
+      ...other,
+      area: areaId,
+      priceVnd: Number(priceVnd),
+      photoIds: photos.map((p) => p.assetId),
+      coverId: photos.find((p) => p.isCover)?.assetId,
+    };
+  }
+  async function owned(tx: Tx, id: string, sellerId: string, version?: number) {
+    const row = await tx.listing.findUnique({
+      where: { id: uuid.parse(id) },
+      include,
+    });
+    check(
+      row && row.status !== "DELETED",
+      404,
+      "NOT_FOUND",
+      "Không tìm thấy tin.",
+    );
+    check(row.sellerId === sellerId, 403, "FORBIDDEN", "Bạn không sở hữu tin.");
+    if (version !== undefined)
+      check(row.version === version, 409, "CONFLICT", "Tin đã thay đổi.");
+    return row;
+  }
+  router.patch(
+    "/listings/:id",
+    route(async (req) => {
+      const { accountId } = await actor(db, secret, req);
+      const { version, ...patch } = fields
+        .partial()
+        .extend({ version: z.number().int().positive() })
+        .parse(req.body);
+      check(Object.keys(patch).length > 0);
+      return db.$transaction(async (tx) => {
+        await allowed(tx, accountId);
+        const row = await owned(tx, req.params.id, accountId, version);
+        check(
+          ["ACTIVE", "HIDDEN"].includes(row.status),
+          409,
+          "CONFLICT",
+          "Không thể sửa tin.",
+        );
+        const input = fields.parse({
+          ...fields.strip().parse(view(row)),
+          ...patch,
+        });
+        const data = await content(tx, accountId, input);
+        await tx.photo.deleteMany({ where: { listingId: row.id } });
+        return tx.listing.update({
+          where: { id: row.id, version },
+          data: { ...data, version: { increment: 1 } },
+          select: receipt,
+        });
+      });
+    }),
+  );
   // endpoints
   return router;
 }
