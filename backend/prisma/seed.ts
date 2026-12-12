@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import assert from "node:assert/strict";
 import { serverConfig } from "../src/config/environment";
 
+const cover = (n:number) => '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="hsl('+n*19%360+',45%,35%)"/><text x="40" y="135" font-size="36" fill="white">VKU '+n+'</text></svg>';
 const db = new PrismaClient();
 const id = (n: number) => "feed0000-0000-4000-8000-" + String(n).padStart(12,"0");
 
@@ -30,8 +31,8 @@ async function seed() {
         previousStatus:status==="REMOVED"?"ACTIVE" as const:null
       })),skipDuplicates:true});
       await tx.mediaAsset.createMany({data:rows.map(({n})=>({
-        id:id(1000+n),ownerId:id(2),purpose:"LISTING" as const,providerAssetId:"demo/book-"+n,
-        mimeType:"image/svg+xml",width:320,height:240,sizeBytes:256,status:"READY"
+        id:id(1000+n),ownerId:id(2),purpose:"LISTING" as const,providerAssetId:"data:image/svg+xml;base64,"+Buffer.from(cover(n)).toString("base64"),
+        mimeType:"image/svg+xml",width:320,height:240,sizeBytes:Buffer.byteLength(cover(n)),status:"READY"
       })),skipDuplicates:true});
       await tx.photo.createMany({data:rows.map(({n})=>({
         listingId:id(n),assetId:id(1000+n),position:0,isCover:true
@@ -49,6 +50,12 @@ async function seed() {
     assert.equal(await tx.message.count({where:{chatId:id(20)}}),1);
     await tx.report.findUniqueOrThrow({where:{id:id(23)}});
     await tx.notification.findUniqueOrThrow({where:{id:id(24)}});
+
+    const feed = Array.from({length:100},(_,i)=>({n:100+i,status:"ACTIVE" as const}));
+    await listings(feed);
+    assert.equal(await tx.listing.count({where:{
+      id:{in:feed.map(row=>id(row.n))},status:"ACTIVE",photos:{some:{isCover:true}}
+    }}),100);
   }, {timeout:30000});
 }
 

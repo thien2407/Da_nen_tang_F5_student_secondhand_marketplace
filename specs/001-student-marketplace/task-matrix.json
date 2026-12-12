@@ -3285,12 +3285,12 @@
         "backend/prisma/seed.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Seed dữ liệu kiểm thử hiệu năng — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T012.04] Seed dữ liệu kiểm thử hiệu năng",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "PostgreSQL 17.12 seed x2 · prepare 100 active listings with local demo covers",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
