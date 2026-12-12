@@ -11389,12 +11389,12 @@
         "frontend/src/features/drafts/domain/DraftRepository.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Định nghĩa giao diện kho nháp — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T053.02] Định nghĩa giao diện kho nháp",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "frontend/tests/drafts.test.cjs · kiểm tra tài khoản truyền vào adapter giả",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "Soạn riêng theo module ngay. TV1 duyệt và hợp nhất trước khi code. Không sửa đồng thời file hợp đồng chung."

@@ -26,3 +26,26 @@ export function checkDraft(input: DraftInput) {
     throw new Error("Invalid cover index");
   }
 }
+
+
+export interface DraftRepository {
+  list(accountId: string): Promise<readonly Draft[]>;
+  find(accountId: string, draftId: string): Promise<Draft | null>;
+  save(input: DraftInput): Promise<Draft>;
+  remove(accountId: string, draftId: string): Promise<void>;
+  clearForDeletion(accountId: string): Promise<void>;
+}
+
+export function draftsFor(accountId: string, repository: DraftRepository) {
+  if (!uuid.test(accountId)) throw new Error("Invalid account");
+  return {
+    list: () => repository.list(accountId),
+    find: (id: string) => repository.find(accountId, id),
+    remove: (id: string) => repository.remove(accountId, id),
+    async save(input: Omit<DraftInput, "accountId">) {
+      const scoped = { ...input, accountId };
+      checkDraft(scoped);
+      return repository.save(scoped);
+    },
+  };
+}

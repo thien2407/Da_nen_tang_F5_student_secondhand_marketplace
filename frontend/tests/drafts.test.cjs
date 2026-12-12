@@ -12,3 +12,19 @@ test("draft permits partial values and checks cover bounds", async () => {
   assert.throws(() => checkDraft({ ...draft, photoPaths: Array(6).fill("img.jpg") }));
   assert.doesNotThrow(() => checkDraft({ ...draft, photoPaths: ["b.jpg","a.jpg"], coverIndex: 1 }));
 });
+
+
+test("a scoped repository cannot read or delete a different account's draft", async () => {
+  const { draftsFor } = await import("../src/features/drafts/domain/DraftRepository.ts");
+  const calls = [];
+  const repo = draftsFor(accountId, {
+    async find(...args) { calls.push(args); return null; },
+    async remove(...args) { calls.push(args); },
+    async save(data) { return data; },
+  });
+  assert.equal(await repo.find(id), null);
+  await repo.remove(id);
+  assert.deepEqual(calls, [[accountId, id], [accountId, id]]);
+  const saved = await repo.save({ id, accountId: id, photoPaths: [], coverIndex: null, schemaVersion: 1 });
+  assert.equal(saved.accountId, accountId);
+});
