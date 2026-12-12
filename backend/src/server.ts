@@ -1,5 +1,6 @@
 import { mediaRouter, purgeMedia } from "./modules/listings/media";
 import { listingRouter } from "./modules/listings/controller";
+import { catalogRouter } from "./modules/catalog/controller";
 import { logger } from "./infrastructure/logger";
 import { createApp } from "./app";
 import { serverConfig } from "./config/environment";
@@ -20,6 +21,7 @@ const mail = resendEmail(
 );
 const app = createApp(logger, {
   auth: authRouter(db, mail, secret),
+  catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
   media: mediaRouter(db, secret),
 });

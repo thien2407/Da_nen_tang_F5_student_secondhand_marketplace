@@ -1,0 +1,9 @@
+import { Router } from "express";
+import { catalog } from "./service";
+export function catalogRouter(...args: Parameters<typeof catalog>) {
+  const router = Router(),
+    service = catalog(...args);
+  router.get("/listings", service.feed);
+  // routes
+  return router;
+}

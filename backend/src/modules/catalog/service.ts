@@ -1,0 +1,64 @@
+import { Prisma, PrismaClient, ProductCondition } from "@prisma/client";
+import { z } from "zod";
+import { check, route } from "../auth/service";
+import type { Request, Response } from "express";
+
+const schema = z.strictObject({
+  // filters
+});
+const card = {
+  id: true,
+  title: true,
+  priceVnd: true,
+  condition: true,
+  categoryId: true,
+  areaId: true,
+  createdAt: true,
+  status: true,
+  version: true,
+  photos: {
+    orderBy: { position: "asc" },
+    select: { assetId: true, isCover: true },
+  },
+} satisfies Prisma.ListingSelect;
+type Item = Prisma.ListingGetPayload<{ select: typeof card }>;
+function present({ photos, areaId, priceVnd, ...fields }: Item) {
+  return {
+    ...fields,
+    priceVnd: Number(priceVnd),
+    area: areaId,
+    coverId: photos.find((p) => p.isCover)?.assetId,
+  };
+}
+const seller = { id: true, publicName: true };
+export function catalog(db: PrismaClient) {
+  async function page(req: Request, res: Response, sellerId?: string) {
+    const input = schema.parse(req.query);
+    const where: Prisma.ListingWhereInput = {
+      status: "ACTIVE",
+      sellerId,
+      seller: { status: "ACTIVE" },
+    };
+    // conditions
+    const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
+      { createdAt: "desc" },
+      { id: "desc" },
+    ];
+    // paging
+    const rows = await db.listing.findMany({
+      where,
+      select: card,
+      orderBy,
+      take: 20,
+    });
+    res.json({
+      data: { items: rows.map(present) },
+      meta: { nextCursor: null },
+      requestId: res.locals.requestId,
+    });
+  }
+  return {
+    feed: route((req, res) => page(req, res)),
+    // handlers
+  };
+}
