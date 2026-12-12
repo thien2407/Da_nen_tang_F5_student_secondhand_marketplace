@@ -16,7 +16,7 @@ export function createAppState() {
     condition: "",
     categoryId: null as string | null,
   }));
-  const scroll = { key: "", offset: 0 };
+  const scroll = { key: "", offset: 0, save(key:string,offset:number){this.key=key;this.offset=offset} };
   const selection = createStore(() => ({ listingId: null as string | null }));
 
   const network = createStore(() => ({ online: null as boolean | null }));

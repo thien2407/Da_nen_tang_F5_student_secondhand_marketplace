@@ -50,7 +50,7 @@ export function catalog(db: PrismaClient) {
     };
     if (input.q)
       where.title = {
-        contains: input.q.replace(/[\\%_]/g, "\\$&"),
+        contains: input.q.normalize("NFC").toLocaleLowerCase("vi").replace(/[\\%_]/g, "\\$&"),
         mode: "insensitive",
       };
     where.categoryId = input.categoryId;

@@ -343,8 +343,7 @@ export function Home({
           y: scroll.key === filterKey ? scroll.offset : 0,
         }}
         onScroll={(event) => {
-          scroll.key = filterKey;
-          scroll.offset = event.nativeEvent.contentOffset.y;
+          scroll.save(filterKey,event.nativeEvent.contentOffset.y);
         }}
         scrollEventThrottle={100}
         refreshing={feed.isRefetching}
@@ -363,7 +362,7 @@ export function Home({
             <Chip label="Thử tải thêm" press={() => feed.fetchNextPage()} />
           ) : feed.isFetchingNextPage ? (
             <Feedback status="loading" />
-          ) : null
+          ) : undefined
         }
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ flexGrow: 1 }}
