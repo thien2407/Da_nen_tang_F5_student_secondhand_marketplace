@@ -395,6 +395,20 @@ export function Detail({
     queryKey: ["categories"],
     queryFn: () => browseCatalog.categories(),
   });
+  if ((query.error as { status?: number } | null)?.status === 404)
+    return (
+      <View style={{ padding: 24, gap: 16 }}>
+        <Text style={{ color: c.ink }}>Tin không còn khả dụng.</Text>
+        <Chip
+          label="Quay lại"
+          press={() =>
+            navigation.canGoBack()
+              ? navigation.goBack()
+              : navigation.navigate("Home")
+          }
+        />
+      </View>
+    );
   if (!query.data)
     return (
       <Feedback
