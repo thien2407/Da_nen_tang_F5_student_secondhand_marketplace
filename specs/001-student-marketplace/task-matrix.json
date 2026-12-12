@@ -3308,12 +3308,12 @@
         "backend/src/app.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu trúc module Backend — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T013.01] Cấu trúc module Backend",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Jest + lint, local doubles · compose feature routers through a typed module registry",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
