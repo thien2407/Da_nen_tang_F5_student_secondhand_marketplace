@@ -51,3 +51,13 @@ Bốn tài khoản seed gồm người bán, người mua, quản trị và ngư
 - [Triển khai](../deployment.md)
 
 Chưa có URL public đã nghiệm thu, video hoặc tag release.
+
+## Android development · 13/12/2026
+
+[EAS build 0909de65](https://expo.dev/accounts/trongnd1695/projects/cho-sinh-vien/builds/0909de65-52d0-4507-807f-eb33031fb344) đã FINISHED. [Tải development APK](https://expo.dev/artifacts/eas/rRl_D7kHPj2fsGyjsWp7n0a0d1FksdfwEPpXBGULP84.apk). Tên gói vn.edu.vku.chosinhvien 1.0.0 (1). Dùng frontend ở mốc 26e75e0 làm nguồn native với EAS_NO_VCS, không gửi backend. Các chỉnh sửa JS sau đó dùng Metro trên nhánh hiện tại.
+
+Cài trên máy Android thử rồi chạy npx expo start --dev-client từ frontend, thiết bị kết nối được máy chạy Metro. Khi kiểm tra không mạng, tách thử ngắt mạng sau lúc nạp JS khỏi thử khởi động nguội hoàn toàn offline. Cần bản Preview đóng gói JS cho phép thử thứ hai. Chưa nghiệm thu chữ ký phát hành, camera hay lượt chạy thật.
+
+Lần prebuild Windows trong thư mục TEMP bị kẹt và đã dừng. Build EAS độc lập đã biên dịch vku-labeler bằng Gradle. Không chỉnh tay mã Android do Expo sinh.
+
+Kiểm tra trực tiếp APK tải từ EAS, 264.735.771 byte. SHA-256 `D81EC329C284CD001DE7294A6F85ABB030C437D4B2BB961E01E2AD943B20AF8E`. Kho APK chứa assets/mlkit_label_default_model/mobile_ica_8bit_with_metadata_tflite (3.042.638 byte). Chuỗi trong AndroidManifest.xml có vn.edu.vku.chosinhvien và android.permission.CAMERA, không có android.permission.RECORD_AUDIO. SHA-256 tệp dùng để đối chiếu bản tải về, chưa kiểm tra chứng chỉ release.
