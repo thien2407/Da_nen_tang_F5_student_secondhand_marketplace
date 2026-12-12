@@ -3229,12 +3229,12 @@
         "backend/prisma/seed.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Seed sản phẩm theo trạng thái — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T012.02] Seed sản phẩm theo trạng thái",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "PostgreSQL 17.12 seed x2 · cover all five listing states and photos",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."

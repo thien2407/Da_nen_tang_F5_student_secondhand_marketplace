@@ -19,6 +19,27 @@ async function seed() {
     })), skipDuplicates:true });
     assert.equal(await tx.account.count({where:{id:{in:[2,3,4,5].map(id)}}}),4);
     assert.equal((await tx.account.findUniqueOrThrow({where:{id:id(4)}})).role,"ADMIN");
+
+    await tx.category.createMany({data:[{id:id(6),name:"Sách mẫu"}],skipDuplicates:true});
+    await tx.area.createMany({data:[{id:id(7),name:"Khu mẫu",city:"Đà Nẵng"}],skipDuplicates:true});
+    const states = ["ACTIVE","SOLD","HIDDEN","REMOVED","DELETED"] as const;
+    async function listings(rows: {n:number; status:typeof states[number]}[]) {
+      await tx.listing.createMany({data:rows.map(({n,status})=>({
+        id:id(n),sellerId:id(2),categoryId:id(6),areaId:id(7),condition:"GOOD" as const,
+        title:"Giáo trình "+n,description:"Dữ liệu thử",priceVnd:n*1000,status,
+        previousStatus:status==="REMOVED"?"ACTIVE" as const:null
+      })),skipDuplicates:true});
+      await tx.mediaAsset.createMany({data:rows.map(({n})=>({
+        id:id(1000+n),ownerId:id(2),purpose:"LISTING" as const,providerAssetId:"demo/book-"+n,
+        mimeType:"image/svg+xml",width:320,height:240,sizeBytes:256,status:"READY"
+      })),skipDuplicates:true});
+      await tx.photo.createMany({data:rows.map(({n})=>({
+        listingId:id(n),assetId:id(1000+n),position:0,isCover:true
+      })),skipDuplicates:true});
+    }
+    await listings(states.map((status,i)=>({n:10+i,status})));
+    for(const [i,status] of states.entries())
+      assert.equal((await tx.listing.findUniqueOrThrow({where:{id:id(10+i)}})).status,status);
   }, {timeout:30000});
 }
 
