@@ -4,9 +4,11 @@
 
 ## Review giao diện với dữ liệu mẫu
 
-Xem [ghi chú cho team và các lỗi điều hướng còn mở](FIGMA_REVIEW.md#ghi-chú-cho-team-review-fe).
+[Xem kết quả chạy 27 user story, 60 màn Figma và 32 yêu cầu chức năng](REVIEW_RESULTS.md).
 
-Mặc định ứng dụng mở trang chủ sinh viên và ẩn các mục đăng xuất, bảo mật tài khoản, đổi mật khẩu. Để khôi phục luồng gốc cho cả web và mobile, đặt `teamReviewDefault` thành `false` trong `src/prototypeMode.ts` rồi chạy lại ứng dụng.
+Xem [hướng dẫn chạy 27 user story và kết quả kiểm tra](FE_SPEC_AUDIT.md).
+
+Mặc định ứng dụng mở trang chủ sinh viên với dữ liệu mẫu. Đăng xuất và đổi mật khẩu nằm trong Cá nhân → Cài đặt. Để khôi phục luồng gốc cho cả web và mobile, đặt `teamReviewDefault` thành `false` trong `src/prototypeMode.ts` rồi chạy lại ứng dụng.
 
 | Đường dẫn web | Mục đích |
 | --- | --- |

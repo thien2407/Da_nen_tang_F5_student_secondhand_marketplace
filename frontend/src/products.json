@@ -1,0 +1,182 @@
+[
+  {
+    "id": "P01",
+    "title": "Giáo trình tiếng Anh B1",
+    "price": 85000,
+    "school": "VKU",
+    "area": "Đà Nẵng",
+    "condition": "Còn như mới",
+    "category": 1,
+    "seller": "Phạm Hoài Thu",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Giáo trình tiếng Anh B1 · Còn như mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P02",
+    "title": "Máy tính Casio FX-580VN X",
+    "price": 350000,
+    "school": "VKU",
+    "area": "Đà Nẵng",
+    "condition": "Còn như mới",
+    "category": 3,
+    "seller": "Trần Khánh Linh",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Máy tính Casio FX-580VN X · Còn như mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P03",
+    "title": "Laptop Dell Inspiron 15",
+    "price": 4500000,
+    "school": "ĐH Bách khoa",
+    "area": "Đà Nẵng",
+    "condition": "Đã qua sử dụng",
+    "category": 2,
+    "seller": "Nguyễn Minh Anh",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Laptop Dell Inspiron 15 · Đã qua sử dụng. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P04",
+    "title": "Balo sinh viên",
+    "price": 120000,
+    "school": "ĐH Kinh tế",
+    "area": "Đà Nẵng",
+    "condition": "Còn như mới",
+    "category": 4,
+    "seller": "Lê Minh Khang",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Balo sinh viên · Còn như mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P05",
+    "title": "Đèn học để bàn",
+    "price": 90000,
+    "school": "ĐH Duy Tân",
+    "area": "Đà Nẵng",
+    "condition": "Đã qua sử dụng",
+    "category": 3,
+    "seller": "Phạm Hoài Thu",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Đèn học để bàn · Đã qua sử dụng. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P06",
+    "title": "Tai nghe Bluetooth",
+    "price": 180000,
+    "school": "VKU",
+    "area": "Đà Nẵng",
+    "condition": "Mới",
+    "category": 2,
+    "seller": "Trần Khánh Linh",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Tai nghe Bluetooth · Mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P07",
+    "title": "Bàn học gấp gọn",
+    "price": 150000,
+    "school": "ĐH Kinh tế",
+    "area": "Đà Nẵng",
+    "condition": "Còn như mới",
+    "category": 5,
+    "seller": "Nguyễn Minh Anh",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Bàn học gấp gọn · Còn như mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P08",
+    "title": "Xe đạp thể thao",
+    "price": 850000,
+    "school": "ĐH Bách khoa",
+    "area": "Đà Nẵng",
+    "condition": "Đã qua sử dụng",
+    "category": 7,
+    "seller": "Lê Minh Khang",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Xe đạp thể thao · Đã qua sử dụng. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P09",
+    "title": "Nồi cơm điện mini",
+    "price": 200000,
+    "school": "ĐH Duy Tân",
+    "area": "Đà Nẵng",
+    "condition": "Còn như mới",
+    "category": 6,
+    "seller": "Phạm Hoài Thu",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Nồi cơm điện mini · Còn như mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P10",
+    "title": "Vợt cầu lông",
+    "price": 250000,
+    "school": "VKU",
+    "area": "Đà Nẵng",
+    "condition": "Đã qua sử dụng",
+    "category": 8,
+    "seller": "Trần Khánh Linh",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Vợt cầu lông · Đã qua sử dụng. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P11",
+    "title": "Giáo trình lập trình Java",
+    "price": 110000,
+    "school": "VKU",
+    "area": "Đà Nẵng",
+    "condition": "Còn như mới",
+    "category": 1,
+    "seller": "Nguyễn Minh Anh",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Giáo trình lập trình Java · Còn như mới. Có thể kiểm tra trước khi mua."
+  },
+  {
+    "id": "P12",
+    "title": "Bàn phím cơ",
+    "price": 320000,
+    "school": "ĐH Bách khoa",
+    "area": "Đà Nẵng",
+    "condition": "Mới",
+    "category": 2,
+    "seller": "Lê Minh Khang",
+    "photos": [
+      "20e5639ece4cc98f.png"
+    ],
+    "status": "ACTIVE",
+    "description": "Bàn phím cơ · Mới. Có thể kiểm tra trước khi mua."
+  }
+]

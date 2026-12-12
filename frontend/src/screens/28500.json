@@ -215,7 +215,7 @@
        "style": 660,
        "action": {
         "name": "Deletion acknowledgement",
-        "label": "Tôi hiểu những ảnh hưởng của việc xóa tài khoản."
+        "label": "Tôi hiểu mình có 30 ngày để khôi phục."
        },
        "children": [
         {
@@ -237,7 +237,7 @@
         {
          "type": "text",
          "style": 659,
-         "text": "Tôi hiểu những ảnh hưởng của việc xóa tài khoản."
+         "text": "Tôi hiểu mình có 30 ngày để khôi phục."
         }
        ]
       }

@@ -41,6 +41,24 @@ for (const [template, target, marker] of [
   ["audit.html", "audit.html", "__FRAMES__"],
 ]) {
   const html = fs.readFileSync(path.join(__dirname, template), "utf8");
-  fs.writeFileSync(path.join(out, target), html.replace(marker, () => data));
+  fs.writeFileSync(
+    path.join(out, target),
+    html.replace(marker, () => data),
+  );
 }
 console.log(Object.keys(items).length, "reference frames");
+
+const refs = path.join(root, ".expo", "storyRefs.json");
+if (fs.existsSync(refs)) {
+  for (const [id, png] of JSON.parse(fs.readFileSync(refs, "utf8"))) {
+    if (Number.isInteger(id) && Object.hasOwn(names, id))
+      fs.writeFileSync(
+        path.join(out, "latest-" + id + ".png"),
+        Buffer.from(png, "base64"),
+      );
+  }
+}
+fs.copyFileSync(
+  path.join(__dirname, "story-review.html"),
+  path.join(out, "stories.html"),
+);

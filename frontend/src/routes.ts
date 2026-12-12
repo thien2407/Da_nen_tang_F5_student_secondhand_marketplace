@@ -82,6 +82,23 @@ const patterns: [RegExp, number][] = [
   [/Nav \/ Profile/i, 26480],
 ];
 export function destination(id: number, { name, label, link }: Action) {
+  if (id === 5118) {
+    if (label === "Thử lại") return 4950;
+    if (label === "Chỉnh sửa thông tin") return 3237;
+    if (label === "Lưu bản nháp") return 5530;
+  }
+  if (id === 33229 && label === "Bắt đầu xem xét") return 33267;
+  if (name === "Management Card → K05a") return 32379;
+  if (name === "Management Card → K-O19") return 34717;
+  if (name === "Admin tab") return label === "Tin đăng" ? 31878 : labels[label];
+  if (id === 30226 && label === "Thử lại tất cả") return 30023;
+  if (
+    (id === 30226 && label === "Về hàng đợi") ||
+    (id === 30078 && label === "Xem hàng đợi")
+  )
+    return 29725;
+  if (id === 30078 && label === "Xem yêu thích") return 9734;
+  if (id === 30596 && label === "Xem tất cả báo cáo") return 32807;
   if (id === 34853 && label === "Mở tổng quan quản trị") return 30596;
   const panel = panelDestination(id, name, label);
   if (panel) return panel;
@@ -212,10 +229,10 @@ export function panelDestination(id: number, name: string, label: string) {
   if (id === 13367 && label === "Chọn từ thư viện") return 13388;
   if ([13378, 13388].includes(id) && /Tiếp tục|Chọn ảnh/.test(label))
     return 12260;
-  if (id === 13639 && label === "Xóa cuộc trò chuyện") return 11196;
+  if (id === 13639 && label === "Ẩn cuộc trò chuyện") return 11196;
   if (id === 12607 && /Báo cáo người dùng/.test(name)) return 13418;
   if (id === 12607 && /Chặn người dùng/.test(name)) return 13621;
-  if (id === 12607 && /Xóa cuộc trò chuyện/.test(name)) return 13639;
+  if (id === 12607 && /Ẩn cuộc trò chuyện/.test(name)) return 13639;
   if (id === 12607 && /Hình ảnh/.test(name)) return 12490;
   if (id === 12607 && /Tắt thông báo/.test(label)) return 13408;
   if (id === 10216 && label === "Bỏ yêu thích") return 11057;

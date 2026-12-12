@@ -116,7 +116,7 @@ test("Layouts use valid tokens, bundled assets and existing screens", () => {
       if (n.action) {
         const target = destination(id, n.action);
         if (target && target !== -1)
-          assert.ok(frames.has(target), id + " -> " + target);
+          assert.ok(frames.has(target) || states[target], id + " -> " + target);
       }
     }
   }
@@ -256,4 +256,58 @@ test("Team review starts on Home without changing auth links or Figma comparison
     destination(34853, { name: "", label: "Mở tổng quan quản trị" }),
     30596,
   );
+});
+const { registry, shortcuts } = require("../src/scenarios.ts");
+const { ids: codes, states } = registry(require("../src/additions.json"));
+test("Current Figma routes retain exact report and listing destinations", () => {
+  for (const [id, label, expected] of [
+    [5118, "Thử lại", 4950],
+    [5118, "Chỉnh sửa thông tin", 3237],
+    [33229, "Bắt đầu xem xét", 33267],
+    [33229, "Xem chi tiết tin đăng", 32379],
+  ]) {
+    const n = [...nodes(frames.get(id))].find((n) =>
+      n.action?.label.startsWith(label),
+    );
+    assert.equal(destination(id, n.action), expected);
+  }
+  assert.equal(
+    destination(31008, { name: "Admin tab", label: "Báo cáo" }),
+    32807,
+  );
+  assert.equal(codes.K05a, 32379);
+});
+test("Imported layers, assets and prototype links resolve to bundled screens", () => {
+  const extra = require("../src/prototypeFrames.json"),
+    pool = require("../src/prototypeLayers.json");
+  const known = (target) =>
+    target === -1 || frames.has(target) || states[target];
+  assert.equal(Object.keys(states).length, 621);
+  assert.equal(Object.keys(extra).length, 621);
+  for (const [id, [, scroll, indices, links]] of Object.entries(extra)) {
+    assert.ok(states[id], id);
+    for (const i of indices) {
+      const layer = pool[i];
+      assert.ok(layer && layer[0] <= scroll.length, id);
+      if (["v", "i"].includes(layer[5]))
+        assert.ok(fs.existsSync("assets/design/" + layer[6]), layer[6]);
+    }
+    for (const action of links)
+      assert.ok(known(action[5]), id + " -> " + action[5]);
+  }
+  for (const list of Object.values(shortcuts))
+    for (const [, key] of list) assert.ok(codes[key], key);
+  for (const list of Object.values(require("../src/prototypeLinks.json")))
+    for (const target of Object.values(list)) assert.ok(known(target));
+  assert.ok(extra[32379][2].some((i) => pool[i][6] === "Tin đăng mẫu P14"));
+  assert.ok(extra[33267][3].some((a) => a[5] === 33521));
+});
+
+test("Prototype delays lead to available screens or close the overlay", () => {
+  const delays = require("../src/prototypeTimers.json");
+  for (const [id, [ms, target]] of Object.entries(delays)) {
+    assert.ok(states[id] && ms > 0);
+    assert.ok(target === -1 || states[target] || frames.has(target));
+    assert.notEqual(+id, target);
+  }
 });

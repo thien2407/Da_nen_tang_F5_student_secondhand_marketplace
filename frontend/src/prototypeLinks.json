@@ -1,0 +1,392 @@
+{
+  "75": {
+    "|Tiếp tục với tư cách khách": 2158
+  },
+  "244": {
+    "Action/Button|Tiếp tục": 2148
+  },
+  "1683": {
+    "btn_Notifications|4": 1992,
+    "Product / P01|Giáo trình tiếng Anh B1 85.000đ VKU · Đà Nẵng Còn như mới Vừa xong": 1992,
+    "Product / Image placeholder|": 1992,
+    "|Giáo trình tiếng Anh B1": 1992,
+    "Product / P02|Máy tính Casio FX-580VN X 350.000đ VKU · Đà Nẵng Còn như mới 30 phút trước": 1992,
+    "|Máy tính Casio FX-580VN X": 1992,
+    "Product / P04|Balo sinh viên 120.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 1 ngày trước": 1992,
+    "|Balo sinh viên": 1992,
+    "Product / P05|Đèn học để bàn 90.000đ ĐH Duy Tân · Đà Nẵng Đã qua sử dụng Vừa xong": 1992,
+    "|Đèn học để bàn": 1992,
+    "Product / P07|Bàn học gấp gọn 150.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 2 giờ trước": 1992,
+    "|Bàn học gấp gọn": 1992,
+    "Product / P08|Xe đạp thể thao 850.000đ ĐH Bách khoa · Đà Nẵng Đã qua sử dụng 1 ngày trước": 1992,
+    "|Xe đạp thể thao": 1992,
+    "Product / P09|Nồi cơm điện mini 200.000đ ĐH Duy Tân · Đà Nẵng Còn như mới Vừa xong": 1992,
+    "|Nồi cơm điện mini": 1992,
+    "Product / P10|Vợt cầu lông 250.000đ VKU · Đà Nẵng Đã qua sử dụng 30 phút trước": 1992,
+    "|Vợt cầu lông": 1992,
+    "Product / P11|Giáo trình lập trình Java 110.000đ VKU · Đà Nẵng Còn như mới 2 giờ trước": 1992,
+    "|Giáo trình lập trình Java": 1992
+  },
+  "1757": {
+    "Product / P01|Giáo trình tiếng Anh B1 85.000đ VKU · Đà Nẵng Còn như mới Vừa xong": 1992,
+    "Product / Image placeholder|": 1992,
+    "|Giáo trình tiếng Anh B1": 1992,
+    "Product / P02|Máy tính Casio FX-580VN X 350.000đ VKU · Đà Nẵng Còn như mới 30 phút trước": 1992,
+    "|Máy tính Casio FX-580VN X": 1992,
+    "Product / P04|Balo sinh viên 120.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 1 ngày trước": 1992,
+    "|Balo sinh viên": 1992,
+    "Product / P05|Đèn học để bàn 90.000đ ĐH Duy Tân · Đà Nẵng Đã qua sử dụng Vừa xong": 1992,
+    "|Đèn học để bàn": 1992,
+    "Product / P07|Bàn học gấp gọn 150.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 2 giờ trước": 1992,
+    "|Bàn học gấp gọn": 1992,
+    "Product / P08|Xe đạp thể thao 850.000đ ĐH Bách khoa · Đà Nẵng Đã qua sử dụng 1 ngày trước": 1992,
+    "|Xe đạp thể thao": 1992,
+    "Product / P09|Nồi cơm điện mini 200.000đ ĐH Duy Tân · Đà Nẵng Còn như mới Vừa xong": 1992,
+    "|Nồi cơm điện mini": 1992,
+    "Product / P10|Vợt cầu lông 250.000đ VKU · Đà Nẵng Đã qua sử dụng 30 phút trước": 1992,
+    "|Vợt cầu lông": 1992,
+    "Product / P11|Giáo trình lập trình Java 110.000đ VKU · Đà Nẵng Còn như mới 2 giờ trước": 1992,
+    "|Giáo trình lập trình Java": 1992
+  },
+  "1805": {
+    "Product / P01|Giáo trình tiếng Anh B1 85.000đ VKU · Đà Nẵng Còn như mới Vừa xong": 1992,
+    "Product / Image placeholder|": 1992,
+    "|Giáo trình tiếng Anh B1": 1992,
+    "Product / P02|Máy tính Casio FX-580VN X 350.000đ VKU · Đà Nẵng Còn như mới 30 phút trước": 1992,
+    "|Máy tính Casio FX-580VN X": 1992,
+    "Product / P04|Balo sinh viên 120.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 1 ngày trước": 1992,
+    "|Balo sinh viên": 1992,
+    "Product / P05|Đèn học để bàn 90.000đ ĐH Duy Tân · Đà Nẵng Đã qua sử dụng Vừa xong": 1992,
+    "|Đèn học để bàn": 1992,
+    "Product / P07|Bàn học gấp gọn 150.000đ ĐH Kinh tế · Đà Nẵng Còn như mới 2 giờ trước": 1992,
+    "|Bàn học gấp gọn": 1992,
+    "Product / P08|Xe đạp thể thao 850.000đ ĐH Bách khoa · Đà Nẵng Đã qua sử dụng 1 ngày trước": 1992,
+    "|Xe đạp thể thao": 1992,
+    "Product / P09|Nồi cơm điện mini 200.000đ ĐH Duy Tân · Đà Nẵng Còn như mới Vừa xong": 1992,
+    "|Nồi cơm điện mini": 1992,
+    "Product / P10|Vợt cầu lông 250.000đ VKU · Đà Nẵng Đã qua sử dụng 30 phút trước": 1992,
+    "|Vợt cầu lông": 1992,
+    "Product / P11|Giáo trình lập trình Java 110.000đ VKU · Đà Nẵng Còn như mới 2 giờ trước": 1992,
+    "|Giáo trình lập trình Java": 1992
+  },
+  "2172": {
+    "Product / P06|Tai nghe Bluetooth 180.000đ VKU · Đà Nẵng Mới 30 phút trước": 2484,
+    "Product / Image placeholder|": 1992,
+    "|Tai nghe Bluetooth": 2484,
+    "Product / P12|Bàn phím cơ 320.000đ ĐH Bách khoa · Đà Nẵng Mới 1 ngày trước": 2484,
+    "|Bàn phím cơ": 2484
+  },
+  "2209": {
+    "Product / Image placeholder|": 1992
+  },
+  "2300": {
+    "Product / P06|Tai nghe Bluetooth 180.000đ VKU · Đà Nẵng Mới 30 phút trước": 2484,
+    "Product / Image placeholder|": 1992,
+    "|Tai nghe Bluetooth": 2484,
+    "Product / P12|Bàn phím cơ 320.000đ ĐH Bách khoa · Đà Nẵng Mới 1 ngày trước": 2484,
+    "|Bàn phím cơ": 2484
+  },
+  "2351": {
+    "Button / Sao chép liên kết|Sao chép liên kết": 2416
+  },
+  "2927": {
+    "|Lưu nháp": 29969,
+    "|Quy định đăng bán": 5513,
+    "|Xem trước": 3300
+  },
+  "3717": {
+    "|Đặt làm ảnh bìa": 3756,
+    "|Thêm ảnh": 40219040,
+    "|Thay đổi thứ tự": 3800
+  },
+  "4020": {
+    "|Hủy nhận diện": 4103
+  },
+  "4122": {
+    "|Về biểu mẫu": 3047,
+    "|Sử dụng danh mục này": 3111,
+    "|Chọn danh mục khác": 4230
+  },
+  "4174": {
+    "Option / Sách và giáo trình|Sách và giáo trình": 4317,
+    "Option / Đồ điện tử|Đồ điện tử": 4373,
+    "Option / Đồ dùng học tập|Đồ dùng học tập": 4429,
+    "Option / Thời trang|Thời trang": 4485,
+    "Option / Nội thất phòng trọ|Nội thất phòng trọ": 4541,
+    "Option / Đồ gia dụng|Đồ gia dụng": 4597,
+    "Option / Phương tiện đi lại|Phương tiện đi lại": 4653,
+    "Option / Thể thao và giải trí|Thể thao và giải trí": 4709,
+    "Option / Khác|Khác": 4765
+  },
+  "4821": {
+    "Option / Mới|Mới Sản phẩm chưa qua sử dụng.": 4844,
+    "Option / Còn như mới|Còn như mới Sản phẩm hoạt động tốt, ít dấu hiệu hao mòn.": 4867,
+    "Option / Đã qua sử dụng|Đã qua sử dụng Sản phẩm có thể có dấu hiệu hao mòn.": 4890
+  },
+  "4913": {
+    "P13 / Front|": 5439,
+    "P13 / Back|": 5447,
+    "P13 / Keypad detail|": 5455,
+    "P13 / Protective cover|": 5463,
+    "|Chỉnh sửa": 3237
+  },
+  "5069": {
+    "|Xem tin đăng": 5093
+  },
+  "5118": {
+    "|Chỉnh sửa thông tin": 3237
+  },
+  "5412": {
+    "|Cho phép": 3676
+  },
+  "5418": {
+    "|Cho phép": 3694
+  },
+  "5477": {
+    "|Xóa ảnh": 3844
+  },
+  "5483": {
+    "|Lưu và thoát": 5544
+  },
+  "5490": {
+    "|Tiếp tục chỉnh sửa": 5233,
+    "|Tạo tin đăng mới": 5524
+  },
+  "5496": {
+    "|Xóa bản nháp": 29969
+  },
+  "9734": {
+    "Product / Image placeholder|": 1992
+  },
+  "11057": {
+    "|Bỏ yêu thích": 10462
+  },
+  "11088": {
+    "Sort option / Lưu lâu nhất|Lưu lâu nhất": 11108,
+    "Sort option / Giá thấp đến cao|Giá thấp đến cao": 11128,
+    "Sort option / Giá cao đến thấp|Giá cao đến thấp": 11148
+  },
+  "11196": {
+    "Refresh inbox|": 13104,
+    "Input/Search Bar|Tìm kiếm cuộc trò chuyện": 11418
+  },
+  "11567": {
+    "Draft field|Nhập tin nhắn…": 11822
+  },
+  "12490": {
+    "Image / 1|": 12546
+  },
+  "12607": {
+    "Option / Hình ảnh đã trao đổi|Hình ảnh đã trao đổi Xem các ảnh trong cuộc trò chuyện.": 12667
+  },
+  "12894": {
+    "Refresh inbox|": 13104
+  },
+  "13378": {
+    "|Từ chối": 12433
+  },
+  "13388": {
+    "|Từ chối": 12433
+  },
+  "13397": {
+    "|Chỉnh sửa": 11872
+  },
+  "13418": {
+    "Reason / Có dấu hiệu lừa đảo|Có dấu hiệu lừa đảo": 13447,
+    "Reason / Tin nhắn spam|Tin nhắn spam": 13476,
+    "Reason / Nội dung không phù hợp|Nội dung không phù hợp": 13505,
+    "Reason / Quấy rối hoặc xúc phạm|Quấy rối hoặc xúc phạm": 13534,
+    "Reason / Yêu cầu chuyển tiền đáng ngờ|Yêu cầu chuyển tiền đáng ngờ": 13563,
+    "Reason / Lý do khác|Lý do khác": 13592
+  },
+  "13621": {
+    "|Chặn": 12834
+  },
+  "13720": {
+    "Input/Search Bar|Tìm kiếm tin đăng của bạn": 14672,
+    "Open owner detail|Máy tính Casio FX-570VN Plus 250.000đ Đang bán": 16011,
+    "Open owner detail|Laptop Dell Inspiron 15 4.500.000đ Đang bán": 16011,
+    "Open owner detail|Tai nghe Bluetooth 180.000đ Đang bán": 16011,
+    "Open owner detail|Balo vải đi học 120.000đ Đang bán": 16011,
+    "Open owner detail|Bàn phím cơ 320.000đ Đã bán": 16011,
+    "|Xem tin đăng": 16011,
+    "Open owner detail|Sách Java căn bản 110.000đ Đã bán": 16011,
+    "Open owner detail|Đèn bàn học 90.000đ Đã ẩn": 16011,
+    "Open owner detail|Bàn gấp học tập 150.000đ Đã ẩn": 16011
+  },
+  "13958": {
+    "Input/Search Bar|Tìm kiếm tin đăng của bạn": 14672,
+    "Open owner detail|Máy tính Casio FX-570VN Plus 250.000đ Đang bán": 16011,
+    "Open owner detail|Laptop Dell Inspiron 15 4.500.000đ Đang bán": 16011,
+    "Open owner detail|Tai nghe Bluetooth 180.000đ Đang bán": 16011,
+    "Open owner detail|Balo vải đi học 120.000đ Đang bán": 16011
+  },
+  "14196": {
+    "Input/Search Bar|Tìm kiếm tin đăng của bạn": 14672,
+    "Open owner detail|Bàn phím cơ 320.000đ Đã bán": 16011,
+    "|Xem tin đăng": 16011,
+    "Open owner detail|Sách Java căn bản 110.000đ Đã bán": 16011
+  },
+  "14434": {
+    "Input/Search Bar|Tìm kiếm tin đăng của bạn": 14672,
+    "Open owner detail|Đèn bàn học 90.000đ Đã ẩn": 16011,
+    "Open owner detail|Bàn gấp học tập 150.000đ Đã ẩn": 16011
+  },
+  "16117": {
+    "Selected product media|": 16481,
+    "Additional sample image|": 16481,
+    "|Quản lý ảnh": 16481
+  },
+  "16651": {
+    "|Xem tin đăng": 16011,
+    "|Chia sẻ tin đăng": 17725
+  },
+  "17768": {
+    "Sort / Cũ nhất|Cũ nhất": 17791,
+    "Sort / Cập nhật gần đây|Cập nhật gần đây": 17814,
+    "Sort / Giá thấp đến cao|Giá thấp đến cao": 17837,
+    "Sort / Giá cao đến thấp|Giá cao đến thấp": 17860
+  },
+  "20077": {
+    "|Cài đặt thông báo": 18974
+  },
+  "20111": {
+    "|Đọc tất cả": 18285
+  },
+  "26480": {
+    "Menu / Cài đặt thông báo|Cài đặt thông báo ›": 18974
+  },
+  "27167": {
+    "Biography field|Giới thiệu bản thân Mình là sinh viên VKU, thường xuyên trao đổi giáo trình và đồ dùn": 27359
+  },
+  "27448": {
+    "|Từ chối": 27503
+  },
+  "27458": {
+    "|Từ chối": 27503
+  },
+  "27468": {
+    "|Dùng ảnh này": 27488
+  },
+  "27525": {
+    "|Dùng thông tin mẫu": 27562
+  },
+  "27746": {
+    "History options|": 27861,
+    "Product / Image placeholder|": 1992
+  },
+  "27879": {
+    "Menu / Cài đặt thông báo|Cài đặt thông báo ›": 18974
+  },
+  "28073": {
+    "Theme choice / Chế độ sáng|Chế độ sáng Giao diện sáng, rõ ràng và dễ đọc.": 28177,
+    "Theme choice / Chế độ tối|Chế độ tối Giao diện tối cho môi trường thiếu sáng.": 28125
+  },
+  "28229": {
+    "Input/Search Bar|Bạn cần hỗ trợ vấn đề gì?": 28273,
+    "|Xem hướng dẫn mua bán an toàn": 28361
+  },
+  "28460": {
+    "|Đăng xuất": 28488
+  },
+  "28500": {
+    "Menu / Lý do xóa tài khoản|Lý do xóa tài khoản Không muốn cung cấp ›": 28547
+  },
+  "29725": {
+    "|Kết nối lại": 29446,
+    "|Bản nháp cục bộ": 29969,
+    "|Quản lý bộ nhớ đệm": 29992
+  },
+  "30078": {
+    "|Xem hàng đợi": 29847
+  },
+  "30226": {
+    "|Về hàng đợi": 29847
+  },
+  "30434": {
+    "|Kiểm tra lại": 29446
+  },
+  "30490": {
+    "|Xóa bộ nhớ đệm": 30545
+  },
+  "30596": {
+    "Statistic Card → K06a|5 Báo cáo chờ xử lý": 32879,
+    "Statistic Card → K02r|8 Tài khoản bị hạn chế": 31285,
+    "Management Card → K07r2|R002 · Tin đăng mẫu P15 Nghi ngờ lừa đảo · 10/12/2026 Đang xem xét": 33375,
+    "Management Card → K07r4|R004 · Tin đăng mẫu P17 Đăng tin trùng lặp · 08/12/2026 Chờ xử lý": 33448
+  },
+  "31008": {
+    "Search Bar → K02a|Tìm tên hoặc mã người dùng": 31089,
+    "Management Card → K03u2|Trần Quốc Bảo U002 · ĐH Bách khoa Hoạt động": 31660,
+    "Management Card → K03u3|Lê Hoàng Nam U003 · ĐH Kinh tế Hoạt động": 31687,
+    "Management Card → K03u4|Phạm Thanh Hà U004 · ĐH Duy Tân Hoạt động": 31714,
+    "Management Card → K03u5|Nguyễn Đức Minh U005 · VKU Tạm khóa": 31741,
+    "Management Card → K03b|Trần Gia Huy U006 · ĐH Bách khoa Vô hiệu hóa": 31441
+  },
+  "31334": {
+    "|Vô hiệu hóa tài khoản": 34635,
+    "Management Card → K05p2|Máy tính Casio FX-580VN X P02 · 350.000đ Đang bán": 32555
+  },
+  "31878": {
+    "Search Bar → K04a|Tìm sản phẩm hoặc mã tin đăng": 31965,
+    "List Action → K-O11|Bộ lọc": 34643,
+    "List Action → K-O12|Sắp xếp": 34654,
+    "Management Card → K05p2|Máy tính Casio FX-580VN X P02 · 350.000đ Đang bán": 32555,
+    "Management Card → K05p3|Laptop Dell Inspiron 15 P03 · 4.500.000đ Đang bán": 32591,
+    "Management Card → K05d|Balo sinh viên P04 · 120.000đ Đã bán": 32489,
+    "Management Card → K05owner|Đèn học để bàn P05 · 90.000đ Người bán đã ẩn": 32522,
+    "Management Card → K05p6|Tai nghe Bluetooth P06 · 180.000đ Đang bán": 32627,
+    "Management Card → K05a|Tin đăng mẫu P14 P14 · Dữ liệu minh họa Có báo cáo": 32379,
+    "|Tùy chọn tin đăng mẫu": 34663
+  },
+  "32343": {
+    "|Gỡ bỏ tin đăng": 34682
+  },
+  "32807": {
+    "Search Bar → K06e|Tìm mã báo cáo hoặc tên tin đăng": 33062,
+    "List Action → K-O17|Bộ lọc": 34696,
+    "List Action → K-O18|Sắp xếp": 34707,
+    "Management Card → K07r2|R002 · Tin đăng mẫu P15 Nghi ngờ lừa đảo · 10/12/2026 Đang xem xét": 33375,
+    "Management Card → K07r3|R003 · Tin đăng mẫu P16 Nội dung không phù hợp · 09/12/2026 Đã xử lý": 33413,
+    "Management Card → K07r4|R004 · Tin đăng mẫu P17 Đăng tin trùng lặp · 08/12/2026 Chờ xử lý": 33448,
+    "Management Card → K07r5|R005 · Tin đăng mẫu P18 Không đúng danh mục · 07/12/2026 Không vi phạm": 33486
+  },
+  "33229": {
+    "|Bắt đầu xem xét": 33267,
+    "Management Card → K05a|Xem chi tiết tin đăng Mở hồ sơ tin đăng bị báo cáo": 32379,
+    "Management Card → K-O19|Bằng chứng Tệp đính kèm minh họa": 34717
+  },
+  "33641": {
+    "|Thêm danh mục": 34735,
+    "Search Bar → K08search|Tìm danh mục": 34020,
+    "Management Card → K-O25|Sách và giáo trình CAT01 Đang sử dụng": 34776,
+    "Management Card → K-O25|Đồ điện tử CAT02 Đang sử dụng": 34776,
+    "Management Card → K-O25|Đồ dùng học tập CAT03 Đang sử dụng": 34776,
+    "Management Card → K-O25|Thời trang CAT04 Đang sử dụng": 34776,
+    "Management Card → K-O25|Nội thất phòng trọ CAT05 Đang sử dụng": 34776,
+    "Management Card → K-O25|Đồ gia dụng CAT06 Đang sử dụng": 34776,
+    "Management Card → K-O25|Phương tiện đi lại CAT07 Đang sử dụng": 34776,
+    "Management Card → K-O25|Thể thao và giải trí CAT08 Đang sử dụng": 34776,
+    "Management Card → K-O25|Khác CAT09 Đang sử dụng": 34776
+  },
+  "34551": {
+    "|Đăng xuất": 34829
+  },
+  "34560": {
+    "|Hôm nay": 30723,
+    "|30 ngày qua": 30818,
+    "|Tất cả thời gian": 30913
+  },
+  "34579": {
+    "|Chỉ tài khoản bị hạn chế": 31285
+  },
+  "34601": {
+    "|Gửi cảnh báo": 31824
+  },
+  "34853": {
+    "|Thử truy cập khi thiếu quyền": 34517,
+    "|Thử phiên đăng nhập hết hạn": 34534,
+    "|Thử trạng thái ngoại tuyến": 34500,
+    "|Thử lỗi xử lý báo cáo": 34449
+  }
+}
