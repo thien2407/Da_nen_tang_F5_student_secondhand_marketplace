@@ -135,8 +135,8 @@ test("email links encode tokens, distinguish purposes and surface delivery failu
   const mail = emailService("app@example.test", "https://example.test", send);
   for (const purpose of ["EMAIL_VERIFICATION", "PASSWORD_RESET"])
     expect(await mail("demo@example.test", purpose, "a&b")).toBe("sent");
-  expect(send.mock.calls[0][0].text).toContain("verify-email?token=a%26b");
-  expect(send.mock.calls[1][0].text).toContain("reset-password?token=a%26b");
+  expect(send.mock.calls[0][0].text).toContain("account/verify?token=a%26b");
+  expect(send.mock.calls[1][0].text).toContain("account/reset?token=a%26b");
   send.mockResolvedValue({ error: true });
   await expect(
     mail("demo@example.test", "PASSWORD_RESET", "demo"),

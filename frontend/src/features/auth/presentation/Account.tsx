@@ -114,6 +114,33 @@ export function Account({
             go("login");
           }
         })}
+      {!signed && mode === "login" && (
+        <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
+      )}
+      {!signed && mode === "forgot" && (
+        <>
+          {field("email", "Email")}
+          {submit("Gửi liên kết", async () => {
+            await api.post("/auth/forgot-password", { email: values.email });
+            go("reset");
+            return "Hãy kiểm tra email.";
+          })}
+        </>
+      )}
+      {!signed && mode === "reset" && (
+        <>
+          {field("token", "Mã khôi phục")}
+          {field("newPassword", "Mật khẩu mới", true)}
+          {submit("Đặt lại mật khẩu", async () => {
+            await api.post("/auth/reset-password", {
+              token: values.token,
+              newPassword: values.newPassword,
+            });
+            go("login");
+            return "Đã đặt lại mật khẩu.";
+          })}
+        </>
+      )}
       {/* actions */}
     </Panel>
   );

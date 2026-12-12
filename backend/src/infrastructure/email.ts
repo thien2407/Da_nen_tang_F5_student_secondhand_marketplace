@@ -13,7 +13,7 @@ export function emailService(from: string, origin: string, send: Send) {
   return async (to: string, purpose: VerificationPurpose, token: string) => {
     if (!token) throw new Error("Missing link token");
     const reset = purpose === "PASSWORD_RESET";
-    const link = new URL(reset ? "/reset-password" : "/verify-email", base);
+    const link = new URL(reset ? "/account/reset" : "/account/verify", base);
     link.searchParams.set("token", token);
     const subject = reset ? "Đặt lại mật khẩu" : "Xác minh email";
     const { data, error } = await send({
