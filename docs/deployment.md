@@ -14,3 +14,5 @@ Trước khi chuyển lưu lượng, sao lưu và thử phục hồi trên bản
 Đối soát npm run db:status sau migration, kiểm tra các migration không có finished_at hoặc bị rollback trong _prisma_migrations. So số lượng Account, Listing, Photo trước và sau theo kế hoạch dữ liệu. Chạy kiểm tra runtime TLS/RLS. Dừng nếu có chênh lệch bất ngờ.
 
 Cloudinary dùng CLOUDINARY_URL chỉ trên server. Tách cloud theo môi trường, tắt upload không ký, thử ảnh authenticated qua API, kiểm tra xóa ảnh và đối chiếu dung lượng.
+
+Resend cần tên miền gửi đã xác minh, MAIL_FROM và RESEND_API_KEY riêng. Dùng hộp thư thử kiểm tra /account/verify và /account/reset. Không ghi token trong log hay ảnh chụp.

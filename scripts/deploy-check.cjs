@@ -44,3 +44,10 @@ check(
   /^cloudinary:\/\/[^:]+:[^@]+@[^/]+/.test(env.CLOUDINARY_URL ?? ""),
   "CLOUDINARY_URL",
 );
+
+check(
+  env.RESEND_API_KEY?.startsWith("re_") &&
+    /^[^@\s]+@[^@\s]+$/.test(env.MAIL_FROM ?? ""),
+  "Resend",
+);
+console.log("Configuration shape checked. No remote resources changed.");
