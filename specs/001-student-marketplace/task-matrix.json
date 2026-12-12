@@ -3021,12 +3021,12 @@
         "docs/migration.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Thiết lập Prisma Migration — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T011.02] Thiết lập Prisma Migration",
       "sha": null,
       "pr": null,
-      "evidence": null,
+      "evidence": "Prisma deploy + status, PostgreSQL 17.12 local",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
