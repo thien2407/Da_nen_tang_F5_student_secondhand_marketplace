@@ -8,6 +8,11 @@ export function createAppState() {
   const session = createStore(() => ({ accountId: null as string | null }));
   const filters = createStore(() => ({
     search: "",
+    school: "",
+    area: "",
+    minPrice: "",
+    maxPrice: "",
+    condition: "",
     categoryId: null as string | null,
   }));
   const selection = createStore(() => ({ listingId: null as string | null }));

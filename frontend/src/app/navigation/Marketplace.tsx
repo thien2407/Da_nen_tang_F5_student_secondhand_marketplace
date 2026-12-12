@@ -105,6 +105,15 @@ function Options({
     </View>
   );
 }
+const conditions: Record<string, string> = {
+  NEW: "Mới",
+  LIKE_NEW: "Như mới",
+  GOOD: "Tốt",
+  FAIR: "Đã qua sử dụng",
+  POOR: "Cần sửa chữa",
+};
+const choices = (options: Record<string, string>) =>
+  Object.entries(options).map(([id, name]) => ({ id, name }));
 // helpers
 export function Home({
   navigation,
@@ -122,6 +131,11 @@ export function Home({
   const params = {
     q: term.trim() || undefined,
     categoryId: values.categoryId || undefined,
+    school: values.school || undefined,
+    area: values.area || undefined,
+    minPrice: values.minPrice || undefined,
+    maxPrice: values.maxPrice || undefined,
+    condition: values.condition || undefined,
     // params
   };
   const feed = useInfiniteQuery({
@@ -134,6 +148,15 @@ export function Home({
   const cats = useQuery({
     queryKey: ["categories"],
     queryFn: () => catalog.categories(),
+  });
+  const lookups = useQuery({
+    queryKey: ["public", "lookups"],
+    queryFn: async () =>
+      Promise.all(
+        ["schools", "areas"].map(
+          async (path) => (await api.get("/" + path)).data.data.items,
+        ),
+      ),
   });
   // hooks
   return (
@@ -186,6 +209,42 @@ export function Home({
             value={values.categoryId}
             onSelect={(categoryId) => filters.setState({ categoryId })}
           />
+          <Options
+            title="Tình trạng"
+            items={choices(conditions)}
+            value={values.condition}
+            onSelect={(condition) => filters.setState({ condition })}
+          />
+          {(["school", "area"] as const).map((k, i) => (
+            <Options
+              key={k}
+              title={i ? "Khu vực" : "Trường"}
+              items={lookups.data?.[i] ?? []}
+              value={values[k]}
+              onSelect={(v) => filters.setState({ [k]: v })}
+            />
+          ))}
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            {(["minPrice", "maxPrice"] as const).map((k, i) => (
+              <TextInput
+                key={k}
+                accessibilityLabel={i ? "Giá tối đa" : "Giá tối thiểu"}
+                keyboardType="number-pad"
+                style={{
+                  flex: 1,
+                  padding: 12,
+                  color: c.ink,
+                  backgroundColor: c.card,
+                }}
+                value={values[k]}
+                placeholder={i ? "Đến (₫)" : "Từ (₫)"}
+                placeholderTextColor={c.muted}
+                onChangeText={(v) =>
+                  filters.setState({ [k]: v.replace(/\D/g, "") })
+                }
+              />
+            ))}
+          </View>
           {/* filters */}
           <Chip
             label="Xóa bộ lọc"
