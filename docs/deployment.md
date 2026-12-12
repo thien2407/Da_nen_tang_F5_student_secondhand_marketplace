@@ -33,3 +33,6 @@ Tạo tin trên Android Preview, tìm cùng id trên web bằng tài khoản kh�
 Trước phát hành lưu SHA, artifact, backup, cấu hình theo phiên bản. Trên staging thử chuyển Render và Vercel về cặp bản trước tương thích schema, xác minh health, phiên đăng nhập, tin đăng. Nếu schema không tương thích, dừng ghi và thực hiện migration sửa tiến hoặc phục hồi bản sao đã duyệt. Không tự động rollback DB.
 
 Theo dõi log qua requestId, tỷ lệ 5xx, p95, kết nối DB, bộ nhớ Render, quota Cloudinary và lỗi Resend. Khi lỗi liên tục sau phát hành, dừng rollout và báo người quản lý. Không lưu header Authorization, ảnh riêng, mật khẩu hoặc token.
+
+## Biên bản
+Ghi môi trường, SHA, URL, thời gian, người thực hiện, kết quả health, RLS, web, Android, socket, rollback và log đã che thông tin riêng. Tham khảo [báo cáo nghiệm thu](qa/release.md).
