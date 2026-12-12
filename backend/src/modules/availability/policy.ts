@@ -24,3 +24,7 @@ export function chatAllowed(
           (operation === "send" && ["HIDDEN", "SOLD"].includes(status)))))
   );
 }
+
+export function editable(status: ListingStatus) {
+  return status === "ACTIVE" || status === "HIDDEN";
+}
