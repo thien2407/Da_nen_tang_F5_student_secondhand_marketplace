@@ -12,8 +12,14 @@ test('drafts link criteria, roles, errors and example envelopes', () => {
     assert.ok(op.description.length && op['x-acceptance'].length, op.operationId)
     assert.ok(op.security || api.security)
     const reply = success(op)
-    assert.ok(reply.example.requestId)
-    assert.ok(reply.schema.required.includes('data'))
+    if (op === paths['/media/images/{id}'].get) {
+      const content = op.responses[200].content
+      assert.ok(Object.values(content).every(x=>x.schema.format==='binary'))
+      assert.ok(op.responses[200].headers['X-Request-Id'])
+    } else {
+      assert.ok(reply.example.requestId)
+      assert.ok(reply.schema.required.includes('data'))
+    }
     assert.ok(Object.keys(op.responses).some(k=>/^[45]/.test(k)))
     for (const [code,response] of Object.entries(op.responses)) {
       if (/^[45]/.test(code)) assert.ok(response.content[json].example.code)
@@ -72,4 +78,12 @@ test('T024.01 define owner listing input and optimistic edits', () => {
   assert.deepEqual([photos.minItems,photos.maxItems,photos.uniqueItems],[1,5,true])
   assert.deepEqual(body(paths['/listings/{id}'].patch).required,['version'])
   assert.ok(paths['/me/listings/{id}'].get.responses[403])
+})
+
+
+test('T024.02 define typed media upload and retrieval permissions', () => {
+  const upload=paths['/media/images'].post
+  assert.ok(upload.responses[413])
+  assert.deepEqual(upload.requestBody.content['multipart/form-data'].schema.required,['file','purpose'])
+  assert.deepEqual(Object.keys(paths['/media/images/{id}'].get.responses[200].content),['image/jpeg','image/png','image/webp'])
 })

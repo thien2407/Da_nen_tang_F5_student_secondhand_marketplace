@@ -2481,7 +2481,117 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "assetId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "purpose": {
+                          "$ref": "#/components/schemas/MediaPurpose"
+                        }
+                      },
+                      "required": [
+                        "assetId",
+                        "purpose"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "assetId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60",
+                    "purpose": "LISTING"
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "VALIDATION_ERROR",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "PAYLOAD_TOO_LARGE",
+                  "message": "PAYLOAD_TOO_LARGE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -2501,12 +2611,49 @@
         "tags": [
           "Media"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "post_media_images",
         "x-task-ids": [
           "T013.09",
           "T025.11"
-        ]
+        ],
+        "description": "Phiên hợp lệ, kiểm tra purpose và quyền gắn ảnh. Chấp nhận JPEG, PNG hoặc WebP. Client kiểm tra 5 MB trước khi nén, server kiểm tra tệp nhận được.",
+        "x-review-task": "T024.02",
+        "x-acceptance": [
+          "BR-02",
+          "FR-013",
+          "FR-025",
+          "SC-018"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "purpose": {
+                    "$ref": "#/components/schemas/MediaPurpose"
+                  }
+                },
+                "required": [
+                  "file",
+                  "purpose"
+                ],
+                "additionalProperties": false
+              },
+              "encoding": {
+                "file": {
+                  "contentType": "image/jpeg, image/png, image/webp"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/media/images/{id}": {
@@ -2529,7 +2676,112 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "assetId": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": [
+                        "assetId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "assetId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                  },
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "MEDIA_IN_USE",
+                  "message": "VERSION_CONFLICT",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -2549,10 +2801,16 @@
         "tags": [
           "Media"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "delete_media_images_id",
         "x-task-ids": [
           "T013.09"
+        ],
+        "description": "Chỉ người có quyền xóa ảnh. Từ chối xóa nếu còn tham chiếu cần giữ.",
+        "x-review-task": "T024.02",
+        "x-acceptance": [
+          "SC-002",
+          "BR-02"
         ]
       },
       "get": {
@@ -2572,9 +2830,92 @@
           "200": {
             "description": "Thành công",
             "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Mã tra cứu khi phản hồi là dữ liệu ảnh."
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "UNAUTHENTICATED",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "FORBIDDEN",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "NOT_FOUND",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "SERVICE_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SERVICE_UNAVAILABLE",
+                  "message": "SERVICE_UNAVAILABLE",
+                  "requestId": "b11da9f1-79ba-453d-8417-ccae3a3dfe60"
                 }
               }
             }
@@ -2594,7 +2935,7 @@
         "tags": [
           "Media"
         ],
-        "x-contract-stage": "catalog",
+        "x-contract-stage": "draft",
         "operationId": "get_media_images_id",
         "security": [
           {},
@@ -2602,9 +2943,14 @@
             "jwt": []
           }
         ],
-        "description": "Chỉ ảnh công khai được xem khi chưa đăng nhập. Kiểm tra quyền tương ứng với ảnh riêng.",
+        "description": "Chỉ tài nguyên công khai mới cho khách đọc. Ảnh chat hoặc minh chứng phải kiểm tra quyền riêng theo đối tượng.",
         "x-task-ids": [
           "T013.09"
+        ],
+        "x-review-task": "T024.02",
+        "x-acceptance": [
+          "SC-002",
+          "FR-025"
         ]
       }
     },
