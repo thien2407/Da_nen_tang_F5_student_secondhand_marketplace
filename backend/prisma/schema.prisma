@@ -146,6 +146,9 @@ model Area {
 }
 
 model Listing {
+  requestKey String?
+  requestHash String?
+  @@unique([sellerId, requestKey])
   reports        Report[]
   chats          Chat[]
   operations     Operation[]

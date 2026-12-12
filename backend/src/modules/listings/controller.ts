@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import {
@@ -76,9 +77,35 @@ export function listingRouter(db: PrismaClient, secret: string) {
       const input = fields.parse(req.body);
       return db.$transaction(async (tx) => {
         await allowed(tx, sellerId);
-        // retry
+        const key = z
+          .string()
+          .trim()
+          .min(1)
+          .max(200)
+          .parse(req.get("Idempotency-Key"));
+        const requestHash = createHash("sha256")
+          .update(JSON.stringify(input))
+          .digest("hex");
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${sellerId + key},0))`;
+        const existing = await tx.listing.findFirst({
+          where: { sellerId, requestKey: key },
+        });
+        if (existing) {
+          check(
+            existing.requestHash === requestHash,
+            409,
+            "CONFLICT",
+            "Mã gửi đã được sử dụng.",
+          );
+          return { id: existing.id, status: "ACTIVE", version: 1 };
+        }
         return tx.listing.create({
-          data: { sellerId, ...(await content(tx, sellerId, input)) },
+          data: {
+            sellerId,
+            requestKey: key,
+            requestHash,
+            ...(await content(tx, sellerId, input)),
+          },
           select: receipt,
         });
       });
@@ -92,9 +119,19 @@ export function listingRouter(db: PrismaClient, secret: string) {
     include: typeof include;
   }>;
   function view(row: Row) {
-    const { photos, areaId, priceVnd, sellerId, previousStatus, ...other } =
-      row;
+    const {
+      photos,
+      areaId,
+      priceVnd,
+      sellerId,
+      previousStatus,
+      requestKey,
+      requestHash,
+      ...other
+    } = row;
     void sellerId;
+    void requestKey;
+    void requestHash;
     void previousStatus;
     return {
       ...other,
