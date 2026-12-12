@@ -40,6 +40,15 @@ async function seed() {
     await listings(states.map((status,i)=>({n:10+i,status})));
     for(const [i,status] of states.entries())
       assert.equal((await tx.listing.findUniqueOrThrow({where:{id:id(10+i)}})).status,status);
+
+    await tx.chat.createMany({data:[{id:id(20),listingId:id(10),buyerId:id(3),sellerId:id(2)}],skipDuplicates:true});
+    await tx.membership.createMany({data:[2,3].map(n=>({chatId:id(20),accountId:id(n)})),skipDuplicates:true});
+    await tx.message.createMany({data:[{id:id(21),chatId:id(20),senderId:id(3),clientMessageId:id(22),type:"TEXT",text:"Sách còn không?"}],skipDuplicates:true});
+    await tx.report.createMany({data:[{id:id(23),listingId:id(10),reporterId:id(3),reason:"R01"}],skipDuplicates:true});
+    await tx.notification.createMany({data:[{id:id(24),recipientId:id(2),eventId:id(25),type:"CHAT",targetId:id(20)}],skipDuplicates:true});
+    assert.equal(await tx.message.count({where:{chatId:id(20)}}),1);
+    await tx.report.findUniqueOrThrow({where:{id:id(23)}});
+    await tx.notification.findUniqueOrThrow({where:{id:id(24)}});
   }, {timeout:30000});
 }
 
