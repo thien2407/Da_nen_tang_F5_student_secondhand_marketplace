@@ -190,6 +190,59 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
     });
   }
   router.post("/auth/resend-verification", resend("EMAIL_VERIFICATION"));
+  function sessionResponse(
+    req: Request,
+    res: Response,
+    accountId: string,
+    sessionId: string,
+    refreshToken: string,
+  ) {
+    const accessToken = jwt.sign({ sid: sessionId }, secret, {
+      algorithm: "HS256",
+      subject: accountId,
+      expiresIn: 900,
+    });
+    const result = {
+      accountId,
+      sessionId,
+      accessToken,
+      expiresAt: new Date(Date.now() + 900000),
+    };
+    if (req.get("origin") || req.get("x-platform") === "web") {
+      res.cookie("vku_refresh", refreshToken, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict",
+        path: "/api/v1/auth",
+        maxAge: 30 * day,
+      });
+      return result;
+    }
+    return { ...result, refreshToken };
+  }
+  router.post(
+    "/auth/login",
+    route(async (req, res) => {
+      const input = z.object({ email, password }).parse(req.body);
+      const a = await db.account.findUnique({ where: { email: input.email } });
+      if (!(await matches(a, input.password)) || !a) throw invalid();
+      check(
+        a.status === "ACTIVE" && a.verifiedAt,
+        403,
+        "FORBIDDEN",
+        "Hãy kiểm tra trạng thái và xác minh email.",
+      );
+      const refresh = random();
+      const s = await db.session.create({
+        data: {
+          accountId: a.id,
+          refreshHash: digest(refresh),
+          expiresAt: new Date(Date.now() + 30 * day),
+        },
+      });
+      return sessionResponse(req, res, a.id, s.id, refresh);
+    }),
+  );
   // routes
   return router;
 }
