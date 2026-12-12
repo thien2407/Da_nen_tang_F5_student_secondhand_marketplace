@@ -30,6 +30,7 @@
     "@electric-sql/pglite": "0.5.16",
     "@types/express": "^4.17.25",
     "@types/node": "^22.15.0",
+    "@types/react": "^19.3.3",
     "eslint": "^9.39.0",
     "jest": "^30.2.0",
     "prisma": "6.19.2",

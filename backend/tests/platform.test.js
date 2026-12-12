@@ -75,3 +75,15 @@ test("media service scopes provider operations to owner and purpose", async()=>{
   await media.remove(scope,asset);
   expect(storage.remove).toHaveBeenCalledTimes(1);
 });
+
+test("email links encode tokens, distinguish purposes and surface delivery failures", async()=>{
+  const {emailService}=require("../dist/infrastructure/email");
+  const send=jest.fn().mockResolvedValue({data:{id:"sent"},error:null});
+  const mail=emailService("app@example.test","https://example.test",send);
+  for(const purpose of ["EMAIL_VERIFICATION","PASSWORD_RESET"])
+    expect(await mail("demo@example.test",purpose,"a&b")).toBe("sent");
+  expect(send.mock.calls[0][0].text).toContain("verify-email?token=a%26b");
+  expect(send.mock.calls[1][0].text).toContain("reset-password?token=a%26b");
+  send.mockResolvedValue({error:true});
+  await expect(mail("demo@example.test","PASSWORD_RESET","demo")).rejects.toThrow();
+});
