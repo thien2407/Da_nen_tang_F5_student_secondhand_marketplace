@@ -77,6 +77,34 @@ function Tile({ item, open }: { item: Card; open: (id: string) => void }) {
     </Pressable>
   );
 }
+function Options({
+  title,
+  items,
+  value,
+  onSelect,
+}: {
+  title: string;
+  items: readonly { id: string; name: string }[];
+  value?: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const c = usePalette();
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: c.muted }}>{title}</Text>
+      <ScrollView horizontal contentContainerStyle={{ gap: 6 }}>
+        {items.map((i) => (
+          <Chip
+            key={i.id}
+            label={i.name}
+            active={i.id === value}
+            press={() => onSelect(i.id === value ? "" : i.id)}
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
 // helpers
 export function Home({
   navigation,
@@ -89,6 +117,7 @@ export function Home({
   const term = values.search;
   const params = {
     q: term.trim() || undefined,
+    categoryId: values.categoryId || undefined,
     // params
   };
   const feed = useInfiniteQuery({
@@ -98,6 +127,10 @@ export function Home({
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  const cats = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => catalog.categories(),
+  });
   // hooks
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
@@ -143,6 +176,12 @@ export function Home({
           style={{ maxHeight: 250 }}
           contentContainerStyle={{ gap: 12 }}
         >
+          <Options
+            title="Danh mục"
+            items={cats.data ?? []}
+            value={values.categoryId}
+            onSelect={(categoryId) => filters.setState({ categoryId })}
+          />
           {/* filters */}
           <Chip
             label="Xóa bộ lọc"
