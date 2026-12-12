@@ -316,6 +316,42 @@ export function authRouter(db: PrismaClient, mail: Mail, secret: string) {
     }),
   );
   router.post("/auth/forgot-password", resend("PASSWORD_RESET"));
+  async function replacePassword(tx: Tx, id: string, passwordHash: string) {
+    await tx.account.update({
+      where: { id, status: "ACTIVE" },
+      data: { passwordHash },
+    });
+    await tx.session.updateMany({
+      where: { accountId: id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    await tx.accountVerification.updateMany({
+      where: {
+        accountId: id,
+        purpose: "PASSWORD_RESET",
+        usedAt: null,
+        revokedAt: null,
+      },
+      data: { revokedAt: new Date() },
+    });
+  }
+  router.post(
+    "/auth/reset-password",
+    route(async (req) => {
+      const input = z
+        .object({ token: z.string(), newPassword: password })
+        .parse(req.body);
+      const hashed = await hash(input.newPassword);
+      await db.$transaction(async (tx) =>
+        replacePassword(
+          tx,
+          await consume(tx, input.token, "PASSWORD_RESET"),
+          hashed,
+        ),
+      );
+      return accepted;
+    }),
+  );
   // routes
   return router;
 }
