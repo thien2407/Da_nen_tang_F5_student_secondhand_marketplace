@@ -55,3 +55,11 @@ test('T030.04 describe public product detail and photo order', () => {
   assert.ok(op.responses[404])
   assert.equal(models.ListingDetail.properties.photoIds.maxItems,5)
 })
+
+
+test('T030.05 scope seller profile and visible inventory', () => {
+  assert.deepEqual(Object.keys(models.SellerSummary.properties),['id','publicName'])
+  const op=paths['/users/{id}/listings'].get
+  assert.ok(op.responses[404])
+  assert.deepEqual(op.parameters.map(p=>p.name),['id','cursor'])
+})
