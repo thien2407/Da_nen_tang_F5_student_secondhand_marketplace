@@ -226,7 +226,11 @@ function SessionChat({
           hide={(id) =>
             safe(async () => {
               await api.hide(id, signal);
-              if (!signal.aborted) await inbox.refetch();
+              if (!signal.aborted) {
+                const result = await inbox.refetch();
+                if (!signal.aborted && !result.isError)
+                  setWarning("Đã ẩn hội thoại khỏi hộp thư của bạn.");
+              }
             }, "Chưa ẩn được hội thoại.")
           }
         />
