@@ -30,3 +30,9 @@ test("C05 mock · upload only on submit, preserve selection on cancellation", as
   expect(go).toHaveBeenCalledWith({ page: "H03", id: owner });
   await view.unmount();
 });
+test("K07 mock · open the reported listing, not the report ID", async () => {
+  const { view, go } = await open("K07", "ADMIN", owner);
+  await fireEvent.press(await view.findByText(/Xe P14/));
+  expect(go).toHaveBeenCalledWith({ page: "K05", id });
+  await view.unmount();
+});

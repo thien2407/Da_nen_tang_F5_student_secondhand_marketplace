@@ -641,3 +641,43 @@ const reportStates = {
   RESOLVED: "Đã xử lý",
   REJECTED: "Bác bỏ",
 };
+function Review({ api, go, id }: Props & { id: string }) {
+  const q = useQuery({
+    queryKey: ["moderation", "report", id],
+    queryFn: () => api.report(id),
+    gcTime: 0,
+  });
+  const r = q.data;
+  if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+  if (!r) return <Line>Đang tải…</Line>;
+  return (
+    <>
+      <Box>
+        <Line title>{reasons[r.reason]}</Line>
+        <Line>
+          {labels[r.status]} · {date(r.createdAt)}
+        </Line>
+        <Line>{r.description || "Không có mô tả"}</Line>
+        <Line>Tin · {r.listing.id}</Line>
+        <Action
+          label={r.listing.title + " · " + labels[r.listing.status]}
+          onPress={() => go({ page: "K05", id: r.listing.id })}
+        />
+        <Action
+          label={"Chủ tin · " + r.listing.seller.publicName}
+          onPress={() => go({ page: "K03", id: r.listing.seller.id })}
+        />
+        <Action
+          label={"Người báo cáo · " + r.reporter.publicName}
+          onPress={() => go({ page: "K03", id: r.reporter.id })}
+        />
+      </Box>
+      {r.evidenceId ? (
+        <PrivateImage api={api} id={r.evidenceId} />
+      ) : (
+        <Line>Không có ảnh minh chứng</Line>
+      )}
+      <Decision api={api} row={r} />
+    </>
+  );
+}

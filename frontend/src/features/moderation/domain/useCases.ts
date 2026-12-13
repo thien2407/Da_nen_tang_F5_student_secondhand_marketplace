@@ -93,3 +93,9 @@ export type Detail = Listing & {
   previousStatus?: string;
   photoIds: string[];
 };
+export type Case = Report & {
+  listing: Listing;
+  reporter: Person;
+  description?: string;
+  evidenceId?: string;
+};
