@@ -123,6 +123,15 @@ function nextState(
   conflict(prev && canRestore("ADMIN", row.status, prev, prev));
   return { status: prev, previousStatus: null };
 }
+// Chat reads the locked Listing status. Clients retain their history.
+function listingChanged(ctx: Context, row: { id: string; version: number }) {
+  ctx.events.push({
+    name: "listing.changed",
+    eventId: randomUUID(),
+    targetId: row.id,
+    version: row.version,
+  });
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
