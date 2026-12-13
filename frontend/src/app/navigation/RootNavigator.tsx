@@ -1,3 +1,4 @@
+import { Intro } from "../bootstrap/Intro";
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
 
 import { SearchScreen } from "../../features/catalog/presentation/SearchScreen";
@@ -14,7 +15,7 @@ import { useAppState } from "../providers/AppProviders";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Sell } from "../../features/listings/presentation/Sell";
 import { Account } from "../../features/auth/presentation/Account";
-import { LaunchScreen } from "../bootstrap/LaunchScreen";
+
 import { Home, Detail, Seller } from "./Marketplace";
 import { moderationParams, type RootStackParams } from "./routes";
 
@@ -157,12 +158,13 @@ export function RootNavigator() {
           options={{ headerShown: false, title: "Chợ Sinh Viên" }}
         >
           {({ navigation }) => (
-            <LaunchScreen
+            <Intro
+              signed={!!identity}
               onDrafts={
                 localOwner ? () => navigation.navigate("Sell") : undefined
               }
               onAccount={() => navigation.navigate("Account")}
-              onGuest={() => navigation.navigate("Home")}
+              onGuest={() => navigation.replace("Home")}
             />
           )}
         </Stack.Screen>
