@@ -449,7 +449,15 @@ export function Account({
         <>
           {field("currentPassword", "Mật khẩu hiện tại", true)}
           {field("newPassword", "Mật khẩu mới", true)}
+          {field("confirm", "Nhập lại mật khẩu mới", true)}
           {submit("Xác nhận thay đổi", async () => {
+            if (
+              !values.currentPassword ||
+              !values.newPassword ||
+              values.newPassword.length < 8 ||
+              values.newPassword !== values.confirm
+            )
+              throw Error("Vui lòng kiểm tra mật khẩu và xác nhận.");
             await api.put("/me/password", {
               currentPassword: values.currentPassword,
               newPassword: values.newPassword,
