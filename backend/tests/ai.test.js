@@ -2,6 +2,23 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const { createApp } = require("../dist/app");
 const { aiRouter } = require("../dist/modules/ai/controller");
+test("H10.02 requires all provider settings and a positive integer quota", () => {
+  const env = {
+    AI_ENABLED: "true",
+    GEMINI_MODEL: "gemini-3.1-flash-lite",
+    GEMINI_API_KEY: "x".repeat(30),
+    AI_DAILY_LIMIT: "20",
+    AI_TIMEOUT_MS: "15000",
+    AI_PROVIDER_DAILY_LIMIT: "500",
+  };
+  expect(aiSettings(env)?.AI_PROVIDER_DAILY_LIMIT).toBe(500);
+  for (const key of Object.keys(env))
+    expect(aiSettings({ ...env, [key]: "" })).toBeUndefined();
+  for (const value of ["0", "-1", "2.5"])
+    expect(
+      aiSettings({ ...env, AI_PROVIDER_DAILY_LIMIT: value }),
+    ).toBeUndefined();
+});
 const { aiSettings } = require("../dist/modules/ai/config");
 const { consult } = require("../dist/modules/ai/context");
 const ids = [1, 2, 3].map((n) => "00000000-0000-4000-8000-00000000000" + n);

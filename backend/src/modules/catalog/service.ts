@@ -164,16 +164,23 @@ export function catalog(db: PrismaClient) {
       ),
     })),
     detail: route(async (req) => {
-      const row = await serviceQuery(db, "catalog", (tx) =>
-        tx.listing.findFirst({
+      const id = z.uuid().parse(req.params.id);
+      const row = await serviceQuery(db, "catalog", async (tx) => {
+        const active = await tx.listing.findFirst({
           where: {
-            id: z.uuid().parse(req.params.id),
+            id,
             status: "ACTIVE",
             seller: { status: "ACTIVE" },
           },
           select: { ...card, description: true, seller: { select: seller } },
-        }),
-      );
+        });
+        if (active) return active;
+        const [marker] = await tx.$queryRaw<
+          { sold: boolean }[]
+        >`SELECT public.vku_public_sold(${id}::uuid) AS sold`;
+        check(!marker?.sold, 404, "LISTING_SOLD", "Tin đã bán.");
+        return null;
+      });
       check(row, 404, "NOT_FOUND", "Tin không còn khả dụng.");
       return { ...present(row), photoIds: row.photos.map((p) => p.assetId) };
     }),

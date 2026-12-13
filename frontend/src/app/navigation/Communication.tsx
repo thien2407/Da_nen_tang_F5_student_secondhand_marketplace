@@ -1,6 +1,15 @@
+import { viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
+import {
+  retryFavorite,
+  retryDelay,
+  transientFavoriteError,
+} from "../../features/favorites/data/webRetry";
 import { writeFavorite } from "../../features/favorites/data/writeLock";
-import { savedRows } from "../../features/favorites/data/api";
+import {
+  savedRows,
+  savedAvailability,
+} from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -20,7 +29,12 @@ import type {
 } from "@react-navigation/native-stack";
 import { randomUUID } from "expo-crypto";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  useMutationState,
+  useMutation,
+} from "@tanstack/react-query";
 import { useAppState } from "../providers/AppProviders";
 import type { RootStackParams } from "./routes";
 import { usePalette } from "../../shared/theme/usePalette";
@@ -88,15 +102,40 @@ function useSaved() {
         .filter((r) => r.availability !== "DELETED");
     },
   });
-  const toggle = useMutation({
+  const sid = useStore(session, (s) => s.sessionId);
+  const mutationKey = ["favorite-write", account, sid];
+  type Change = {
+    item: Card;
+    present: boolean;
+    operationId: string;
+    version: number;
+  };
+  const changes = useMutationState({
+    filters: { mutationKey, exact: true },
+    select: (m) => ({
+      input: m.state.variables as Change | undefined,
+      status: m.state.status,
+      paused: m.state.isPaused,
+      retryable: transientFavoriteError(m.state.error),
+      conflict: (m.state.error as { status?: number } | null)?.status === 409,
+    }),
+  });
+  const latest = new Map(changes.map((x) => [x.input?.item.id, x]));
+  const pending = [...latest.values()]
+    .filter((x) => x.status === "pending")
+    .map((x) => ({ id: x.input?.item.id, paused: x.paused }));
+  const current = () => {
+    const s = session.getState();
+    return (s.accountId ?? s.localOwner) === account && s.sessionId === sid;
+  };
+  const mutation = useMutation({
+    mutationKey,
     networkMode: favorites ? "always" : "online",
-    mutationFn: (item: Card) =>
+    retry: (n, e) => !favorites && current() && retryFavorite(n, e),
+    retryDelay,
+    mutationFn: ({ item, present, operationId, version }: Change) =>
       writeFavorite(account, item.id, async () => {
-        const row = cache
-          .getQueryData<typeof list.data>(key)
-          ?.find((r) => r.listingId === item.id);
-        const present = !row?.present;
-        const operationId = randomUUID();
+        if (!current()) throw Error("Phiên đã thay đổi");
         if (favorites) {
           await favorites.store.enqueue(
             account,
@@ -107,28 +146,92 @@ function useSaved() {
           );
           favorites.coordinator.schedule();
         } else {
-          const version = row && "version" in row ? row.version : 0;
-          const url = "/listings/" + item.id + "/favorite";
-          await api.put(url, { operationId, present, version });
+          await api.put("/listings/" + item.id + "/favorite", {
+            operationId,
+            present,
+            version,
+          });
         }
-        await cache.invalidateQueries({ queryKey: key });
+        if (current()) await cache.invalidateQueries({ queryKey: key });
       }),
-    onError: () => cache.invalidateQueries({ queryKey: key }),
+    onError: async (e) => {
+      if (current() && !transientFavoriteError(e))
+        await cache.invalidateQueries({ queryKey: key });
+    },
   });
-  return { account, list, toggle };
+  function failure(id: string) {
+    const x = latest.get(id);
+    if (x?.status !== "error") return;
+    return x.conflict
+      ? "Đã thay đổi trên thiết bị khác · Kiểm tra lại"
+      : "Đồng bộ thất bại · Thử lại";
+  }
+  function mutate(item: Card) {
+    const prev = latest.get(item.id);
+    if (!current() || prev?.status === "pending") return;
+    if (prev?.conflict) {
+      const mutations = cache.getMutationCache();
+      for (const entry of mutations.findAll({
+        mutationKey,
+        exact: true,
+        status: "error",
+      })) {
+        if ((entry.state.variables as Change | undefined)?.item.id === item.id)
+          mutations.remove(entry);
+      }
+      void list.refetch();
+      return;
+    }
+    if (
+      prev?.status === "error" &&
+      prev.retryable &&
+      prev.input &&
+      !favorites
+    ) {
+      mutation.mutate(prev.input);
+      return;
+    }
+    const row = cache
+      .getQueryData<typeof list.data>(key)
+      ?.find((r) => r.listingId === item.id);
+    mutation.mutate({
+      item,
+      operationId: randomUUID(),
+      present: !row?.present,
+      version: row && "version" in row ? row.version : 0,
+    });
+  }
+  return { account, list, toggle: { mutate, failure }, pending };
 }
 export function Heart({
   item,
   viewed = false,
+  savedAt,
 }: {
   item: Card | Product;
   viewed?: boolean;
+  savedAt?: number;
 }) {
-  const { account, list, toggle } = useSaved();
+  const { account, list, toggle, pending } = useSaved();
+  const writing = pending.find((x) => x.id === item.id);
   const { favorites, queryClient } = useAppState();
   const nav = useNavigation<Nav>();
   const colors = usePalette();
   useEffect(() => {
+    if (viewed && account && Platform.OS === "web" && !favorites) {
+      void viewedHistory(account, {
+        id: item.id,
+        title: item.title,
+        priceVnd: item.priceVnd,
+        description: "description" in item ? item.description : undefined,
+        savedAt,
+        at: Date.now(),
+      })
+        .then(() =>
+          queryClient.invalidateQueries({ queryKey: ["webViewed", account] }),
+        )
+        .catch(() => {});
+    }
     if (!viewed || !favorites || !account) return;
     const cover = coverFor(item);
     void cacheCover(favorites.store, account, cover)
@@ -140,14 +243,14 @@ export function Heart({
         queryClient.invalidateQueries({ queryKey: ["tv2", "viewed", account] }),
       )
       .catch(() => {});
-  }, [viewed, favorites, account, item, queryClient]);
+  }, [viewed, favorites, account, item, queryClient, savedAt]);
   if (appConfig.source === "mock") return null;
   const saved = list.data?.find((row) => row.listingId === item.id)?.present;
   return (
     <Pressable
       accessibilityRole="button"
       hitSlop={6}
-      disabled={!!account && (list.isPending || toggle.isPending)}
+      disabled={!!account && (list.isPending || !!writing)}
       onPress={(e) => {
         e.stopPropagation();
         if (!account) nav.navigate("Account");
@@ -156,19 +259,101 @@ export function Heart({
       }}
     >
       <Text style={{ color: colors.primary }}>
-        {toggle.isError || list.isError
-          ? "Thử lại"
-          : saved
-            ? "♥ Đã lưu"
-            : "♡ Lưu tin"}
+        {writing?.paused
+          ? saved
+            ? "Chờ đồng bộ · Bỏ lưu"
+            : "Chờ đồng bộ · Lưu tin"
+          : writing
+            ? "Đang đồng bộ…"
+            : list.isError
+              ? "Thử lại"
+              : (toggle.failure(item.id) ?? (saved ? "♥ Đã lưu" : "♡ Lưu tin"))}
       </Text>
     </Pressable>
+  );
+}
+function Viewed({ account, online }: { account: string; online: boolean }) {
+  const nav = useNavigation<Nav>();
+  const [selected, select] = useState("");
+  const { api, session, queryClient } = useAppState();
+  const focused = useIsFocused();
+  const rows = useQuery({
+    queryKey: ["webViewed", account, online],
+    enabled: focused,
+    queryFn: async ({ signal }) => {
+      const local = await viewedHistory(account);
+      if (
+        !online ||
+        !local.length ||
+        signal.aborted ||
+        session.getState().accountId !== account
+      )
+        return local;
+      const availability = await savedAvailability(
+        api,
+        signal,
+        local.map((row) => row.id),
+      );
+      if (signal.aborted || session.getState().accountId !== account)
+        return local;
+      const updated = await viewedHistory(account, availability);
+      queryClient.setQueryData(["webViewed", account, false], updated);
+      return updated;
+    },
+    networkMode: "always",
+    retry: false,
+  });
+  return (
+    <View>
+      <Text>Đã xem · Bản lưu trên thiết bị</Text>
+      {rows.isError && (
+        <Button
+          title="Không đồng bộ được lịch sử · Thử lại"
+          onPress={() => void rows.refetch()}
+        />
+      )}
+      {rows.data?.map((row) => (
+        <View key={row.id}>
+          <Button
+            title={row.title}
+            disabled={!online && (row.sold || row.priceVnd === undefined)}
+            onPress={() => {
+              if (online) {
+                nav.navigate("Detail", { id: row.id });
+                return;
+              }
+              if (selected === row.id) {
+                select("");
+                return;
+              }
+              void viewedHistory(account, { touch: row.id })
+                .then((next) => {
+                  queryClient.setQueryData(["webViewed", account, false], next);
+                  select(row.id);
+                })
+                .catch(() => void rows.refetch());
+            }}
+          />
+          {!online &&
+            row.priceVnd !== undefined &&
+            !row.sold &&
+            selected === row.id && (
+              <Text>
+                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc{" "}
+                {new Date(row.savedAt ?? row.at).toLocaleString()}
+                {"\n"}
+                {row.description}
+              </Text>
+            )}
+        </View>
+      ))}
+    </View>
   );
 }
 export function Favorites() {
   const { favorites, network } = useAppState();
   const online = useStore(network, (s) => !!s.online);
-  const { account, list, toggle } = useSaved();
+  const { account, list, toggle, pending } = useSaved();
   const nav = useNavigation<Nav>();
   if (!account)
     return <Button title="Đăng nhập" onPress={() => nav.navigate("Account")} />;
@@ -199,6 +384,11 @@ export function Favorites() {
       }
       data={list.data?.filter((r) => r.present) ?? []}
       keyExtractor={(row) => row.listingId}
+      ListFooterComponent={
+        Platform.OS === "web" ? (
+          <Viewed key={account} account={account} online={online} />
+        ) : undefined
+      }
       ListEmptyComponent={
         <Button
           title={list.isError ? "Thử lại" : "Chưa có tin đã lưu · Làm mới"}
@@ -217,10 +407,12 @@ export function Favorites() {
             onPress={() => nav.navigate("Detail", { id: item.listingId })}
           />
           <Button
-            title="Bỏ lưu"
-            disabled={
-              toggle.isPending && toggle.variables?.id === item.listingId
+            title={
+              pending.some((x) => x.id === item.listingId && x.paused)
+                ? "Chờ đồng bộ · Bỏ lưu"
+                : (toggle.failure(item.listingId) ?? "Bỏ lưu")
             }
+            disabled={pending.some((x) => x.id === item.listingId)}
             onPress={() =>
               toggle.mutate(
                 item.snapshot ?? { id: item.listingId, title: "", priceVnd: 0 },
@@ -233,11 +425,22 @@ export function Favorites() {
   );
 }
 export function Contact({ id }: { id: string }) {
-  const { api } = useAppState();
+  const { api, queryClient } = useAppState();
   const { accountId, signal } = useIdentity();
   const nav = useNavigation<Nav>();
   const open = useMutation({
     mutationFn: () => chatApi(api).open(id, signal),
+    onError: async (error) => {
+      if (
+        !signal.aborted &&
+        [404, 409].includes((error as { status?: number }).status ?? 0)
+      ) {
+        await queryClient.invalidateQueries({
+          queryKey: ["public", "listing", id],
+          exact: true,
+        });
+      }
+    },
     onSuccess: (data) => {
       if (!signal.aborted) nav.push("Chat", { id: data.conversationId });
     },

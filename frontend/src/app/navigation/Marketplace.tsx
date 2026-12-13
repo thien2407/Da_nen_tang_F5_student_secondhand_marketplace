@@ -1,3 +1,6 @@
+import { listingState } from "../../features/ai/data/availability";
+import { viewedHistory } from "./viewed";
+import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
 import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
@@ -15,7 +18,8 @@ import {
   Pressable,
 } from "react-native";
 import { useStore } from "zustand";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useIsFocused } from "@react-navigation/native";
+import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAppState } from "../providers/AppProviders";
 import { usePalette } from "../../shared/theme/usePalette";
@@ -145,7 +149,8 @@ export const MemoTile = memo(Tile);
 export function Home({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Home">) {
-  const { api, browse, filters, session, catalog, scroll } = useAppState(),
+  const { api, browse, filters, session, catalog, scroll, queryClient } =
+      useAppState(),
     c = usePalette();
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
@@ -443,12 +448,63 @@ export function Home({
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ flexGrow: 1 }}
         ListEmptyComponent={
-          <Feedback
-            status={
-              feed.isError ? "error" : feed.isPending ? "loading" : "empty"
-            }
-            retry={() => feed.refetch()}
-          />
+          !feed.isError && !feed.isPending ? (
+            <View>
+              <Feedback status="empty" />
+              <Chip
+                label="Bỏ bộ lọc và tìm lại"
+                press={() => {
+                  const current = filters.getState(),
+                    search = current.search;
+                  const defaults = filters.getInitialState();
+                  if (
+                    term === search &&
+                    !preferred &&
+                    Object.keys(defaults).every(
+                      (k) =>
+                        k === "search" ||
+                        current[k as keyof typeof current] ===
+                          defaults[k as keyof typeof defaults],
+                    )
+                  ) {
+                    void feed.refetch();
+                    return;
+                  }
+                  // The unfiltered query can still be fresh from the previous search.
+                  void queryClient.invalidateQueries({
+                    queryKey: [
+                      "public",
+                      "listings",
+                      { q: search.trim() || undefined, sort: defaults.sort },
+                      undefined,
+                    ],
+                    exact: true,
+                    refetchType: "none",
+                  });
+                  rank(undefined);
+                  filters.setState(
+                    { ...filters.getInitialState(), search },
+                    true,
+                  );
+                  setTerm(search);
+                }}
+              />
+              <Chip
+                label="Xem tất cả tin"
+                press={() => {
+                  filters.setState(filters.getInitialState(), true);
+                  setTerm("");
+                }}
+              />
+            </View>
+          ) : (
+            <Feedback
+              status={
+                feed.isError ? "error" : feed.isPending ? "loading" : "empty"
+              }
+              retry={() => feed.refetch()}
+            />
+          )
         }
         renderItem={({ item }) => <MemoTile save item={item} open={open} />}
       />
@@ -459,11 +515,36 @@ export function Detail({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
-  const { session, browse, catalog: browseCatalog } = useAppState(),
+  const {
+      session,
+      browse,
+      queryClient,
+      catalog: browseCatalog,
+    } = useAppState(),
     aiSession = useStore(session, (s) => s.sessionId),
     owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
+  const comparisonKey = ["comparison", aiSession];
+  const focused = useIsFocused();
+  const { data: selected } = useQuery({
+    queryKey: comparisonKey,
+    queryFn: async (): Promise<string[]> => [],
+    initialData: [],
+    enabled: false,
+    staleTime: Infinity,
+  });
+  const details = useQueries({
+    queries: selected.map((listingId) => ({
+      queryKey: ["public", "listing", listingId],
+      queryFn: () => browse.detail(listingId),
+      enabled: focused,
+      staleTime: 0,
+    })),
+  });
+  const chosen = details.flatMap((r) =>
+    r.data && listingState(r.data, r.error) !== "unavailable" ? [r.data] : [],
+  );
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
@@ -472,10 +553,27 @@ export function Detail({
     queryKey: ["categories"],
     queryFn: () => browseCatalog.categories(),
   });
-  if ((query.error as { status?: number } | null)?.status === 404)
+  const sold = (query.error as { code?: string })?.code === "LISTING_SOLD";
+  const unavailable =
+    (query.error as { status?: number } | null)?.status === 404;
+  useEffect(() => {
+    if (!unavailable || !owner) return;
+    queryClient.setQueryData<string[]>(["comparison", aiSession], (rows) =>
+      rows?.filter((x) => x !== id),
+    );
+    if (typeof indexedDB !== "undefined")
+      void viewedHistory(owner, new Map([[id, sold ? "SOLD" : "UNAVAILABLE"]]))
+        .then(() =>
+          queryClient.invalidateQueries({ queryKey: ["webViewed", owner] }),
+        )
+        .catch(() => {});
+  }, [unavailable, sold, owner, aiSession, id, queryClient]);
+  if (unavailable)
     return (
       <View style={{ padding: 24, gap: 16 }}>
-        <Text style={{ color: c.ink }}>Tin không còn khả dụng.</Text>
+        <Text accessibilityRole="alert" style={{ color: c.ink }}>
+          {sold ? "Tin đã bán." : "Tin không còn khả dụng."}
+        </Text>
         <Chip
           label="Quay lại"
           press={() =>
@@ -509,7 +607,104 @@ export function Detail({
           press={() => navigation.push("Assistant", { id })}
         />
       )}
-      <Heart item={product} viewed />
+      {aiSession && (
+        <View>
+          {selected.length < 3 && !selected.includes(id) && (
+            <Chip
+              label="Thêm vào so sánh"
+              press={() =>
+                queryClient.setQueryData(
+                  comparisonKey,
+                  toggleComparison(selected, id),
+                )
+              }
+            />
+          )}
+          {details.map((r, i) => {
+            const unavailable = listingState(r.data, r.error) === "unavailable";
+            if (!unavailable && (r.data || r.isFetching)) return null;
+            return (
+              <View key={selected[i]}>
+                <Text style={{ color: c.ink }}>
+                  Tin {i + 1} ·{" "}
+                  {unavailable
+                    ? (r.error as { code?: string })?.code === "LISTING_SOLD"
+                      ? "Đã bán. Hãy chọn lại."
+                      : "Tin không còn khả dụng. Hãy chọn lại."
+                    : "Chưa kiểm tra được tin."}
+                </Text>
+                {!unavailable && (
+                  <Chip label="Kiểm tra lại" press={() => void r.refetch()} />
+                )}
+                <Chip
+                  label={"Bỏ tin " + (i + 1)}
+                  press={() =>
+                    queryClient.setQueryData(
+                      comparisonKey,
+                      toggleComparison(selected, selected[i]),
+                    )
+                  }
+                />
+              </View>
+            );
+          })}
+          {chosen.length > 0 && (
+            <Text style={{ color: c.ink }}>
+              So sánh ·{" "}
+              {details.some((r) => r.isPaused || r.isError)
+                ? "Bản lưu"
+                : details.some((r) => r.isFetching)
+                  ? "Đang cập nhật"
+                  : "Thông tin mới nhất"}{" "}
+              ({chosen.length}/3)
+            </Text>
+          )}
+          {chosen.map((row) => (
+            <View key={row.id}>
+              <Text style={{ color: c.ink }}>
+                {row.title} · {money(row.priceVnd)} ·{" "}
+                {new Date(
+                  details.find((r) => r.data?.id === row.id)?.dataUpdatedAt ??
+                    0,
+                ).toLocaleString()}{" "}
+                · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"} ·{" "}
+                {categories.data?.find((x) => x.id === row.categoryId)?.name ??
+                  "Chưa rõ danh mục"}
+              </Text>
+              {row.id !== id && (
+                <Chip
+                  label={"Xem tin · " + row.title}
+                  press={() => navigation.push("Detail", { id: row.id })}
+                />
+              )}
+              <Chip
+                label={"Bỏ · " + row.title}
+                press={() =>
+                  queryClient.setQueryData(
+                    comparisonKey,
+                    toggleComparison(selected, row.id),
+                  )
+                }
+              />
+            </View>
+          ))}
+          {chosen.length >= 2 &&
+            chosen.length === selected.length &&
+            details.every(
+              (r) => !r.isError && !r.isFetching && !r.isPaused,
+            ) && (
+              <Chip
+                label="Nhận xét thêm bằng AI"
+                press={() =>
+                  navigation.push("Compare", {
+                    ids: chosen.map((row) => row.id),
+                  })
+                }
+              />
+            )}
+        </View>
+      )}
+      <Heart item={product} viewed savedAt={query.dataUpdatedAt} />
       {owner !== product.seller?.id && <Contact id={id} />}
       <Text style={{ color: c.ink }}>{product.description}</Text>
       <Text style={{ color: c.muted }}>

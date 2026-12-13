@@ -1,6 +1,6 @@
 # Đối chiếu tài liệu TV1 · 12/12/2026
 
-Đọc cùng specs/001-student-marketplace. Đây là bản đồ đầu việc chính, không phải biên bản nghiệm thu. Cần đối chiếu lại với hệ thống thật trước phát hành. SC-005 của ML Kit chưa đo trên máy. SC-010 và SC-011 về Gemini giữ HOLD.
+Đọc cùng specs/001-student-marketplace. Đây là bản đồ đầu việc chính, không phải biên bản nghiệm thu. Cần đối chiếu lại với hệ thống thật trước phát hành. SC-005 của ML Kit chưa đo trên máy. SC-010 và SC-011 về Gemini đang IN_REVIEW.
 
 ## T071.01 · FE
 
@@ -16,7 +16,7 @@ Tra frame tại docs/FIGMA_HANDOFF.md. Bổ sung FR-011 cho FE16, FE18, FE20 và
 | FE06 | T018, T019 |
 | FE07 | T019, T021 |
 | FE08 | T031, T032 |
-| FE09 | T031, T032, T058 (HOLD) |
+| FE09 | T031, T032, T058 (IN_REVIEW) |
 | FE10 | T031, T032 |
 | FE11 | T031, T032 |
 | FE12 | T036, T037, T038 |
@@ -24,7 +24,7 @@ Tra frame tại docs/FIGMA_HANDOFF.md. Bổ sung FR-011 cho FE16, FE18, FE20 và
 | FE14 | T042, T043 |
 | FE15 | T064, T065 |
 | FE16 | T026, T027, T054 |
-| FE17 | T059, T060, T061 (HOLD) |
+| FE17 | T059, T060, T061 (IN_REVIEW) |
 | FE18 | T025, T028 |
 | FE19 | T025, T026 |
 | FE20 | T025, T026 |
@@ -35,6 +35,11 @@ Tra frame tại docs/FIGMA_HANDOFF.md. Bổ sung FR-011 cho FE16, FE18, FE20 và
 | FE25 | T065, T067 |
 | FE26 | T064, T065 |
 | FE27 | T065, T068 |
+| FE28 | T058 (IN_REVIEW) |
+| FE29 | T058 (IN_REVIEW) |
+| FE30 | T061 (IN_REVIEW) |
+
+[Minh chứng và các bước còn lại của F10](F10-web.md)
 
 ## T071.02 · FR
 
@@ -46,15 +51,15 @@ FR-009a và FR-009b thuộc Gemini đang hoãn. FR-009 vẫn yêu cầu ML Kit n
 | FR-002 | T025, T026, T027 |
 | FR-003 | T025, T028 |
 | FR-004 | T031, T032 |
-| FR-004a | T031, T032, T058 (HOLD) |
+| FR-004a | T031, T032, T058 (IN_REVIEW) |
 | FR-005 | T031, T032 |
 | FR-006 | T037, T038 |
 | FR-007 | T036, T038, T039 |
 | FR-008 | T042, T043 |
 | FR-008a | T042, T047 |
 | FR-009 | T059, T060 |
-| FR-009a | T061 (HOLD) |
-| FR-009b | T058 (HOLD) |
+| FR-009a | T061 (IN_REVIEW) |
+| FR-009b | T058 (IN_REVIEW) |
 | FR-010 | T015, T073 |
 | FR-011 | T028, T043, T047 |
 | FR-012 | T054, T056 |
@@ -84,7 +89,7 @@ Kiểm tra riêng quyền, độ bền, hiệu năng, riêng tư, nhật ký và
 | NFR-01 | T013, T023, T047, T070 |
 | NFR-02 | T038, T040, T054, T057 |
 | NFR-03 | T062, T073 |
-| NFR-04 | T058 (HOLD), T061 (HOLD), T068 |
+| NFR-04 | T058 (IN_REVIEW), T061 (IN_REVIEW), T068 |
 | NFR-05 | T068, T070 |
 | NFR-06 | T073, T074, T075, T076 |
 
@@ -99,7 +104,7 @@ Kiểm tra riêng quyền, độ bền, hiệu năng, riêng tư, nhật ký và
 | BR-03 | T025, T042, T049 |
 | BR-04 | T049, T067 |
 | BR-05 | T036, T038, T057 |
-| BR-06 | T060, T061 (HOLD) |
+| BR-06 | T060, T061 (IN_REVIEW) |
 | BR-07 | T042, T047, T049 |
 | BR-08 | T064, T070 |
 | BR-09 | T021, T023 |
@@ -119,8 +124,8 @@ Bản đồ nghiệm thu. Chạy trên đúng nền tảng, có dữ liệu lưu
 | SC-007 | T057 |
 | SC-008 | T052 |
 | SC-009 | T029, T040 |
-| SC-010 | T058 (HOLD) |
-| SC-011 | T061 (HOLD) |
+| SC-010 | T058 (IN_REVIEW) |
+| SC-011 | T061 (IN_REVIEW) |
 | SC-012 | T070 |
 | SC-013 | T070 |
 | SC-014 | T023, T034 |
@@ -130,7 +135,7 @@ Bản đồ nghiệm thu. Chạy trên đúng nền tảng, có dữ liệu lưu
 | SC-017 | T070 |
 | SC-018 | T029, T057 |
 | SC-019 | T075, T076 |
-| SC-020 | T034, T058 (HOLD) |
+| SC-020 | T034, T058 (IN_REVIEW) |
 | SC-021 | T029, T052 |
 | SC-022 | T047, T052 |
 | SC-023 | T070 |
@@ -156,7 +161,7 @@ Nguyên tắc XVI và XVII áp dụng cho mọi mã. Kiểm commit, SHA, PR, min
 | XII | T049, T052 |
 | XIII | T027, T060 |
 | XIV | T015, T073 |
-| XV | T058 (HOLD), T061 (HOLD) |
+| XV | T058 (IN_REVIEW), T061 (IN_REVIEW) |
 | XVI | T071, T076 |
 | XVII | T071, T072, T076 |
 
@@ -190,11 +195,11 @@ Với PL-25A, giữ phân loại cục bộ và hoãn Gemini. Các mã PL-26–2
 | PL-22B | T004, T038, T054 |
 | PL-23B | T032, T037 |
 | PL-24A | T027 |
-| PL-25A | T059, T058 (HOLD) |
-| PL-26A | T058 (HOLD), T061 (HOLD) |
-| PL-27A | T058 (HOLD) |
-| PL-28A | T058 (HOLD) |
-| PL-29A | T058 (HOLD), T032 |
+| PL-25A | T059, T058 (IN_REVIEW) |
+| PL-26A | T058 (IN_REVIEW), T061 (IN_REVIEW) |
+| PL-27A | T058 (IN_REVIEW) |
+| PL-28A | T058 (IN_REVIEW) |
+| PL-29A | T058 (IN_REVIEW), T032 |
 | PL-30B | T072 |
 | PL-31A | T003, T004, T072 |
 | PL-32A | T074 |
@@ -229,4 +234,4 @@ Với PL-25A, giữ phân loại cục bộ và hoãn Gemini. Các mã PL-26–2
 
 Dùng screens.json để so nhãn và trạng thái khi review. Đây là bản xuất cục bộ, chưa xác minh giao diện với phiên bản Figma trực tuyến.
 
-Phần chưa nghiệm thu gồm chat và yêu thích của TV2, quản trị của TV3, đo FPS, ML Kit trên Android thật, staging, ký và cài APK. T058 và T061 tiếp tục HOLD. Production cần duyệt riêng.
+Phần chưa nghiệm thu gồm chat và yêu thích của TV2, quản trị của TV3, đo FPS, ML Kit trên Android thật, staging, ký và cài APK. T058 và T061 đang IN_REVIEW. Production cần duyệt riêng.

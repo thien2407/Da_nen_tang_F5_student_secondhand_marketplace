@@ -7,7 +7,7 @@ import {
 import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { upload } from "../../../core/api/photo";
 import { useState } from "react";
-import { Text } from "react-native";
+import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
 import {
@@ -118,6 +118,20 @@ export function Account({
       {!signed && mode === "verify" && (
         <>
           {field("email", "Email")}
+          <Text>
+            Mở hộp thư của email đã đăng ký, kiểm tra cả thư rác và dùng liên
+            kết xác minh mới nhất.
+          </Text>
+          {Platform.OS === "web" && (
+            <Action
+              label="Mở Gmail"
+              onPress={() =>
+                run(async () => {
+                  await Linking.openURL("https://mail.google.com/");
+                })
+              }
+            />
+          )}
           {field("token", "Mã xác minh")}
           {submit("Xác minh email", async () => {
             await api.post("/auth/verify-email", { token: values.token });
@@ -183,6 +197,14 @@ export function Account({
       )}
       {!signed && mode === "reset" && (
         <>
+          {field("email", "Email nhận lại liên kết")}
+          {submit("Gửi lại liên kết khôi phục", async () => {
+            const email = values.email?.trim();
+            if (!email) return "Nhập email để nhận lại liên kết.";
+            await api.post("/auth/forgot-password", { email });
+            update({ email });
+            return "Hãy kiểm tra email và dùng liên kết mới nhất.";
+          })}
           {field("token", "Mã khôi phục")}
           {field("newPassword", "Mật khẩu mới", true)}
           {submit("Đặt lại mật khẩu", async () => {

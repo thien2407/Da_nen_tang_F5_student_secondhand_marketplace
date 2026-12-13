@@ -20,6 +20,13 @@ export function createApiClient(origin: string, token?: () => string | null) {
   });
 
   api.interceptors.request.use((config) => {
+    if (
+      typeof window !== "undefined" &&
+      window.location?.hostname === "vku-market-web-staging.vercel.app" &&
+      url.origin === "https://da-nen-tang-f5-student-secondhand.onrender.com" &&
+      /^\/?auth\//.test(config.url ?? "")
+    )
+      config.baseURL = window.location.origin + "/api/v1";
     if (token) {
       const current = token();
       if (current) config.headers.set("Authorization", "Bearer " + current);
