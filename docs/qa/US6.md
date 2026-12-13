@@ -32,3 +32,11 @@ Mốc kiểm tra `d651736` trên `tv1-gemini-ai`. Node 26.15.0, PostgreSQL 17 Al
 1. Thay khóa cũ qua AI Studio, xác minh Free Tier, đặt trần theo dự án. Giữ AI tắt trong khi chuẩn bị. Chạy node --env-file=.env scripts/check-ai-ready.cjs từ backend để kiểm tra cấu hình. Script không xác thực khóa hay mức miễn phí với Google.
 2. Review diff và CI của PR trước khi chuyển môi trường. Xác minh đúng Staging, lịch sử migration 001–016, quyền runtime, bản sao lưu và kế hoạch phục hồi. Không chạy test-rollback.sql trên Staging.
 3. Kiểm tra trực tiếp Gemini, migration 017 và bản triển khai theo phạm vi được phép. Ghi riêng các lần gọi Google, lỗi, P95 nóng và cold start trên web và APK. Thử SC-010/011/019/020 và SC-AI-01–12. Nếu lỗi, tắt AI và giữ luồng thủ công. Không lưu khóa, ảnh hoặc nội dung phiên.
+
+## AI-07 · Bổ sung sau lần chạy local với Google thật
+
+Ngày 13/12/2026, mã 4d6db8b, gemini-3.1-flash-lite. Một câu kiểm tra kết nối và 30 câu trong scripts/grade-ai-search.cjs. Dùng interpret và filters trực tiếp với danh mục tham chiếu giả lập VKU và khu vực X. Không đi qua Express, quota DB hoặc Staging.
+
+- SC-AI-01 đạt 29/30 so với ngưỡng 27. Câu 24 “Tìm giáo trình giao dịch tại khu vực X” không khớp đầy đủ. Không lưu phản hồi thô nên chưa xác định trường sai.
+- Không có lỗi API trong 30 câu. P95 phân tích và chuẩn hóa là 4.738 ms. Chưa kết luận SC-AI-11 cho toàn hệ thống.
+- AI_ENABLED vẫn tắt. Cần thay khóa đã chia sẻ trước khi triển khai. Không tính đây là nghiệm thu Staging.
