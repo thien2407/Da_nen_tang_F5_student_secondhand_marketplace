@@ -443,12 +443,36 @@ export function Home({
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ flexGrow: 1 }}
         ListEmptyComponent={
-          <Feedback
-            status={
-              feed.isError ? "error" : feed.isPending ? "loading" : "empty"
-            }
-            retry={() => feed.refetch()}
-          />
+          !feed.isError && !feed.isPending ? (
+            <View>
+              <Feedback status="empty" />
+              <Chip
+                label="Bỏ bộ lọc và tìm lại"
+                press={() => {
+                  const search = filters.getState().search;
+                  filters.setState(
+                    { ...filters.getInitialState(), search },
+                    true,
+                  );
+                  setTerm(search);
+                }}
+              />
+              <Chip
+                label="Xem tất cả tin"
+                press={() => {
+                  filters.setState(filters.getInitialState(), true);
+                  setTerm("");
+                }}
+              />
+            </View>
+          ) : (
+            <Feedback
+              status={
+                feed.isError ? "error" : feed.isPending ? "loading" : "empty"
+              }
+              retry={() => feed.refetch()}
+            />
+          )
         }
         renderItem={({ item }) => <MemoTile save item={item} open={open} />}
       />
