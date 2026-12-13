@@ -61,3 +61,31 @@ test("reject fabricated fields prices and foreign ids",async()=>{
  await expect(consult("compare",{listingIds:ids.slice(0,2)},{refs,find:async()=>cards},async()=>data,signal)).rejects.toMatchObject({status:502});
  }
 });
+const {prices}=require("../dist/modules/ai/price");
+const products=["Laptop","Đèn bàn","Giá sách","Bàn học","Tai nghe"];
+const cases=[
+ ["dưới 7 triệu",{maxPrice:6999999}],["tối đa 6,5 triệu",{maxPrice:6500000}],
+ ["từ 200k đến 500k",{minPrice:200000,maxPrice:500000}],["trên 100 nghìn",{minPrice:100001}],
+ ["không quá 1.000.000 đ",{maxPrice:1000000}],["200k–500k",{minPrice:200000,maxPrice:500000}]
+];
+for(const name of products)for(const [phrase,expected] of cases){
+ const q=name+" "+phrase;
+ test(q,()=>expect(prices(q)).toEqual(expected));
+}
+test("strict ceiling and location independent of school",async()=>{
+ const productRows=cards.map((c,i)=>({...c,area:i===1?"Y":"X",school:i===2?"B":"A"}));
+ const catalog={
+ refs:async()=>({schools:[{id:"A",name:"VKU"}],areas:[{id:"X",name:"X"}],categories:[]}),
+ find:async(f,allowed)=>productRows.filter(c=>(!allowed||allowed.includes(c.id))&&(!f.maxPrice||c.priceVnd<=f.maxPrice)&&(!f.areaId||c.area===f.areaId)&&(!f.schoolId||c.school===f.schoolId))};
+ for(const [intent,expected] of [[{school:"VKU"},[0,1]],[{area:"X"},[0,2]],[{school:"VKU",area:"X"},[0]]]){
+ const result=await consult("search",{question:"Laptop"},catalog,async()=>intent,signal);
+ expect(result.items.map(i=>i.id)).toEqual(expected.map(i=>ids[i]));
+ }
+ const ranking=async input=>input.data.items?{order:input.data.items.map(i=>i.id),priority:"location"}:{area:"X"};
+ const ranked=await consult("advice",{question:"Ưu tiên X"},catalog,ranking,signal);
+ expect(ranked.items.map(i=>i.id)).toEqual([ids[0],ids[2],ids[1]]);
+ for(const mode of ["search","advice"]){
+ const result=await consult(mode,{question:"Laptop dưới 7 triệu"},catalog,ranking,signal);
+ expect(result.items.map(i=>i.id)).toEqual([ids[0]]);
+ }
+});
