@@ -653,7 +653,10 @@ function Users({ api, go, initial }: Props & { initial: Filters }) {
   const [f, set] = useState(initial);
   return (
     <>
-      <UserFilters f={f} set={set} />
+      {(f.q || f.status || f.restricted) && (
+        <Pill label="Xóa bộ lọc tài khoản" run={() => set({})} />
+      )}
+      <UserFilters key={f.q ?? ""} f={f} set={set} />
       <Action label="Báo cáo" onPress={() => go({ page: "K06" })} />
       <List
         key={JSON.stringify(f)}
