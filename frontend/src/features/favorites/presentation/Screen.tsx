@@ -92,6 +92,8 @@ export function FavoritesScreen({
     ),
   );
   const [ask, confirm] = useState<string[]>([]);
+  const [batch, track] = useState<string[]>([]);
+  const outstanding = items.filter((i) => batch.includes(i.listingId));
   const targets = items.filter(
     (i) =>
       ask.includes(i.listingId) &&
@@ -153,6 +155,8 @@ export function FavoritesScreen({
             disabled={!targets.length}
             run={() => {
               confirm([]);
+              track(targets.map((t) => t.listingId));
+              select([]);
               targets.forEach((t) => onToggle(t.listingId, false));
             }}
           />
@@ -209,6 +213,19 @@ export function FavoritesScreen({
                 label={["Thứ tự ban đầu", "Giá tăng dần", "Giá giảm dần"][sort]}
                 run={() => order((sort + 1) % 3)}
               />
+            )}
+            {manage && !!selected.length && (
+              <Pill
+                label={"Bỏ lưu (" + selected.length + ")"}
+                run={() => confirm(selected)}
+              />
+            )}
+            {!!batch.length && (
+              <Text accessibilityLiveRegion="polite" style={textStyle}>
+                Đã bỏ lưu {batch.length - outstanding.length}/{batch.length} ·
+                Chờ {outstanding.filter((i) => i.status === "PENDING").length} ·
+                Lỗi {outstanding.filter((i) => i.error).length}
+              </Text>
             )}
             {conflict && (
               <View style={{ gap: 10 }}>
