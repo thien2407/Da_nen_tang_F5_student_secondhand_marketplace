@@ -2,6 +2,12 @@
 
 Ngày kiểm tra 13/12/2026. Phạm vi TV3 theo mục 5.11 và 5.15.3 của [NOTE ĐNT](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E). Gốc là main tại `3d95390`. Chỉ dùng dữ liệu thử cục bộ.
 
+## H12.12 · Tên danh mục duy nhất
+
+Kiểm tra trên PostgreSQL 17 tạm với 11 migration. Khi hai Admin tạo hoặc đổi tên thành Laptop và LAPTOP cùng hậu tố, mỗi ca có một HTTP 200, một HTTP 409 và một bản ghi K11. Bộ kiểm tra database đạt 23/23, gồm hai ca sự kiện giả lập. Kiểm tra schema bao gồm chữ tiếng Việt dạng Unicode tổ hợp và khoảng trắng.
+
+Migration 20261213001100_category_name_unique khóa ghi bảng Category trong lúc kiểm tra và tạo chỉ mục. Nếu có tên trùng sau chuẩn hóa, giao dịch dừng và giữ nguyên các hàng. Đã thử tình huống này cục bộ và chạy lại SQL thành công sau khi đổi tên dữ liệu thử. Không tự xóa hoặc gộp danh mục. Chưa áp dụng lên staging.
+
 ## H12.10 · Kiểm chứng tích hợp TV1 trên main db2647b
 
 - PostgreSQL 17 trong Docker cục bộ, 10 migration. H12 dùng 00800 cho lịch sử danh mục, 00900 cho lý do xử lý và 01000 cho hai role. Đối chiếu tên đầy đủ trong backend/prisma/migrations trước khi triển khai.

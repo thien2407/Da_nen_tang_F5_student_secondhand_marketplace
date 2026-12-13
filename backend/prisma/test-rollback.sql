@@ -15,7 +15,8 @@ BEGIN
       '20261213000700_expiry_attachment',
       '20261213000800_category_history',
       '20261213000900_moderation_reason',
-      '20261213001000_moderation_roles'
+      '20261213001000_moderation_roles',
+      '20261213001100_category_name_unique'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
@@ -42,7 +43,7 @@ DROP TABLE "School",
   "Audit",
   "Notification",
   "PushDevice";
-DROP FUNCTION remember_category(), vku_actor(), vku_active(uuid), guard_redemption(), check_attachment(),
+DROP FUNCTION vku_category_key(text), remember_category(), vku_actor(), vku_active(uuid), guard_redemption(), check_attachment(),
   check_publication(), advance_favorite(), check_member(), check_report(), bind_session(), detach_session();
 DROP TYPE "UserRole",
   "AccountStatus",

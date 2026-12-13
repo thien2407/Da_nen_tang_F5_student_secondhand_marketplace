@@ -565,6 +565,35 @@ jest.setTimeout(60000);
       );
       await api(admin, "/admin/categories?limit=2").expect(200);
     });
+    test.each(["create", "rename"])("H12.12 concurrent category %s has one winner", async (operation) => {
+      const path = "/admin/categories";
+      const suffix = uuid();
+      const name = "Laptop " + suffix;
+      const names = [name, "  LAPTOP   " + suffix];
+      const users = [admin, other];
+      const originals = operation === "rename"
+        ? await Promise.all(users.map(() => db.category.create({ data: { name: uuid() } })))
+        : [];
+      const replies = await Promise.all(users.map((user, i) => {
+        const row = originals[i];
+        return row
+          ? api(user, path + "/" + row.id, "patch", {
+              expectedName: row.name,
+              expectedStatus: row.status,
+              name: names[i],
+            })
+          : api(user, path, "post", { name: names[i] });
+      }));
+      expect(replies.map((r) => r.status).sort()).toEqual([200, 409]);
+      const matches = await db.category.findMany({
+        where: { name: { equals: name, mode: "insensitive" } },
+      });
+      expect(matches).toHaveLength(1);
+      const ids = originals.length ? originals.map((r) => r.id) : [matches[0].id];
+      const logs = await db.audit.findMany({ where: { targetId: { in: ids } } });
+      expect(logs).toHaveLength(1);
+      expect(logs[0].targetId).toBe(matches[0].id);
+    });
     test("T070.16 read-only and redacted audit", async () => {
       const p = await listing();
       await moderate(
