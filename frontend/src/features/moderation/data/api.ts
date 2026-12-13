@@ -62,6 +62,43 @@ export function moderationApi(api: AxiosInstance) {
         reason,
         version: row.version,
       }),
+    subject: (id: string) => get<{ title: string }>("/listings/" + id),
+    reports: (q: Filters) => list<Report>("/admin/reports", q),
+    report: (id: string) => get<Case>("/admin/reports/" + id),
+    outcome: (id: string) => get<Report>("/me/reports/" + id),
+    submit: (body: {
+      listingId: string;
+      reason: Reason;
+      description?: string;
+      evidenceId?: string;
+    }) => send<Report>("post", "/reports", body),
+    review: (id: string) => send("patch", "/admin/reports/" + id + "/review"),
+    resolve: (
+      id: string,
+      status: "RESOLVED" | "REJECTED",
+      reason: string,
+      moderation?: {
+        action: "WARN" | "REMOVE";
+        version: number;
+        reason: string;
+      },
+    ) =>
+      send("patch", "/admin/reports/" + id + "/resolution", {
+        status,
+        reason,
+        moderation,
+      }),
+    async image(id: string) {
+      const { data } = await api.get<Blob>("/media/images/" + id, {
+        responseType: "blob",
+      });
+      return new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(Error("Không đọc được ảnh."));
+        reader.readAsDataURL(data);
+      });
+    },
   };
 }
 export type Api = ReturnType<typeof moderationApi>;
