@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Banner } from "../../../shared/ui/Flow";
 import {
   FlatList,
   Image,
@@ -63,6 +65,8 @@ type Props = SharedProps &
 
 export function ChatScreen(props: Props) {
   const colors = usePalette();
+  const [query, search] = useState("");
+  const match = query.trim().normalize("NFC").toLocaleLowerCase("vi");
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -109,21 +113,60 @@ export function ChatScreen(props: Props) {
       style={{
         backgroundColor: colors.paper,
         flex: 1,
-        marginHorizontal: 16,
+        alignSelf: "center",
+        width: "100%",
+        maxWidth: 840,
+        paddingHorizontal: 14,
         gap: 10,
       }}
     >
-      <Text accessibilityRole="header" style={ink}>
-        Tin nhắn
-      </Text>
       {props.source === "mock" && <Text style={ink}>Dữ liệu mẫu</Text>}
       {props.mode === "inbox" ? (
         <FlatList
-          data={props.items}
+          ListHeaderComponent={
+            <View style={{ gap: 10, paddingVertical: 12 }}>
+              <Banner
+                title="Tin nhắn"
+                hint={
+                  props.items.reduce((n, i) => n + i.unreadCount, 0) +
+                  " tin chưa đọc trong danh sách"
+                }
+              />
+              <TextInput
+                value={query}
+                onChangeText={search}
+                accessibilityLabel="Tìm hội thoại"
+                placeholder="Tìm người hoặc sản phẩm"
+                placeholderTextColor={colors.muted}
+                style={{
+                  ...ink,
+                  padding: 12,
+                  borderRadius: 22,
+                  backgroundColor: colors.search,
+                }}
+              />
+            </View>
+          }
+          data={props.items.filter((i) =>
+            [i.context?.name, i.context?.title, i.preview]
+              .join(" ")
+              .normalize("NFC")
+              .toLocaleLowerCase("vi")
+              .includes(match),
+          )}
           keyExtractor={(item) => item.conversationId}
           ListEmptyComponent={<Text style={ink}>Chưa có hội thoại.</Text>}
           renderItem={({ item }) => (
-            <View style={{ minHeight: 56, gap: 8, marginBottom: 12 }}>
+            <View
+              style={{
+                padding: 14,
+                backgroundColor: item.unreadCount ? colors.tint : colors.card,
+                borderRadius: 18,
+                minHeight: 56,
+                gap: 8,
+                marginBottom: 12,
+              }}
+            >
               <Pressable
                 accessibilityRole="button"
                 onPress={() => props.open(item.conversationId)}
