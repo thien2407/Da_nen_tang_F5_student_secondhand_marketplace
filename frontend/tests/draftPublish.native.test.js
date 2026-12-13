@@ -1,6 +1,7 @@
 import { test, expect, jest } from "@jest/globals";
 import { render, fireEvent, act } from "@testing-library/react-native";
 import { QueryClientProvider, onlineManager } from "@tanstack/react-query";
+import { createWriteBarrier } from "../src/features/drafts/data/writeBarrier";
 import { Sell } from "../src/features/listings/presentation/Sell";
 import { useAppState } from "../src/app/providers/AppProviders";
 import { createAppState } from "../src/app/providers/state";
@@ -44,6 +45,7 @@ async function setup(saved = { key: null, uploads: {} }) {
       .mockResolvedValue({});
   useAppState.mockReturnValue({
     ...state,
+    draftWriter: createWriteBarrier().writer,
     api: { get: async () => ({ data: { data: { items: [] } } }), post },
     catalog: { categories: async () => [] },
     drafts: async () => ({

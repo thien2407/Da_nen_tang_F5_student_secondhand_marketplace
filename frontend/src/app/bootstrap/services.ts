@@ -5,6 +5,7 @@ import { appConfig } from "../../core/config/environment";
 import { createApiClient } from "../../core/api/client";
 import { browse } from "../../features/catalog/data/browse";
 import { categories } from "../../features/catalog/data/categories";
+import { createWriteBarrier } from "../../features/drafts/data/writeBarrier";
 import { sqliteDrafts } from "../../features/drafts/data/sqliteDrafts";
 import { checkDraft } from "../../features/drafts/domain/DraftRepository";
 import { draftFiles } from "../../features/drafts/data/draftFiles";
@@ -19,6 +20,11 @@ import { createAppState } from "../providers/state";
 
 export function createServices() {
   const state = createAppState();
+  const writes = createWriteBarrier();
+  state.session.subscribe((current, previous) => {
+    if (current.accountId && current.accountId !== previous.accountId)
+      writes.authenticated(current.accountId);
+  });
   const api = createApiClient(appConfig.apiOrigin, state.token);
   const auth = sessionManager(api, state, nativeStorage);
   const drafts =
@@ -34,9 +40,13 @@ export function createServices() {
   return {
     ...state,
     drafts,
+    draftWriter: writes.writer,
     auth,
     async clearDrafts(id: string) {
-      if (drafts) await (await drafts()).clearForDeletion(id);
+      if (drafts)
+        await writes.clear(id, async () => {
+          await (await drafts()).clearForDeletion(id);
+        });
     },
     api,
     browse: browse(api, appConfig.source),

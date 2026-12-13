@@ -1,12 +1,16 @@
 import { storageMessage } from "./data/sqliteDrafts";
 import { AppState } from "react-native";
-import { useEffect, useCallback, useState, useRef } from "react";
+import { useMemo, useEffect, useCallback, useState, useRef } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAppState } from "../../app/providers/AppProviders";
 import { checkDraft } from "./domain/DraftRepository";
 import type { Draft, DraftInput } from "./domain/DraftRepository";
 export function useLocalDraft(accountId: string) {
-  const { drafts } = useAppState();
+  const { drafts, draftWriter } = useAppState();
+  const writer = useMemo(
+    () => draftWriter(accountId),
+    [draftWriter, accountId],
+  );
   const [items, list] = useState<readonly Draft[]>([]);
   const reload = useCallback(async () => {
     if (drafts) list(await (await drafts()).list(accountId));
@@ -53,7 +57,11 @@ export function useLocalDraft(accountId: string) {
     if (!drafts) return;
     message("Đang lưu nháp…");
     const flush = async () => {
-      await (await drafts()).save({ ...data, id, accountId, schemaVersion: 1 });
+      await writer.run(async () => {
+        const repo = await drafts();
+        writer.check();
+        await repo.save({ ...data, id, accountId, schemaVersion: 1 });
+      });
       failure.current = null;
       await reload();
     };
@@ -100,6 +108,7 @@ export function useLocalDraft(accountId: string) {
     message("");
   }
   return {
+    writer,
     ensureSaved,
     discard,
     open,

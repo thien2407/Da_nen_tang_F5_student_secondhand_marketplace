@@ -244,6 +244,7 @@ function Editor({ owner }: { owner: string }) {
     async function local() {
       const uri = await preparePhoto(camera);
       if (!uri || !draftFiles) return;
+      draft.writer.check();
       const id = draftFiles.copy(owner, draft.id, uri);
       return { id, uri: id };
     }
@@ -299,6 +300,7 @@ function Editor({ owner }: { owner: string }) {
         payload.photoIds,
         payload.coverId,
       ]);
+      draft.writer.check();
       const saved = await repo.preparePublish(
         owner,
         draft.id,
@@ -313,6 +315,7 @@ function Editor({ owner }: { owner: string }) {
         let id = saved.uploads[path];
         if (!id) {
           id = (await uploadUri(api, path, "LISTING")).id;
+          draft.writer.check();
           await repo.rememberUpload(owner, draft.id, saved.key, path, id);
         }
         ids.push(id);
@@ -320,6 +323,7 @@ function Editor({ owner }: { owner: string }) {
       payload.coverId = ids[payload.photoIds.indexOf(payload.coverId)];
       payload.photoIds = ids;
     }
+    draft.writer.check();
     const body = JSON.stringify([draft.id, payload]);
     const attempt = savedKey
       ? { key: savedKey, body }

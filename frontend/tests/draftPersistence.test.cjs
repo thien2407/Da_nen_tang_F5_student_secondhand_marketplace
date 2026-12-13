@@ -201,3 +201,41 @@ test("migrate existing SQLite schema without losing numeric prices and round-tri
   }
   db.close();
 });
+
+test("account deletion waits for an active write and rejects queued, background and stale requests", async () => {
+  const {
+    createWriteBarrier,
+  } = require("../src/features/drafts/data/writeBarrier.ts");
+  const { db, repo, cleaned } = setup(),
+    barrier = createWriteBarrier(),
+    a = input.accountId,
+    b = randomUUID();
+  const old = barrier.writer(a),
+    second = barrier.writer(a);
+  let finish, start;
+  const gate = new Promise((resolve) => (finish = resolve)),
+    running = new Promise((resolve) => (start = resolve));
+  const active = old.run(async () => {
+    start();
+    await gate;
+    await repo.save(input);
+  });
+  await running;
+  const delayed = second.run(() => repo.save({ ...input, title: "stale" }));
+  const deletion = barrier.clear(a, () => repo.clearForDeletion(a));
+  assert.throws(() => old.check());
+  await barrier.writer(b).run(() => repo.save({ ...input, accountId: b }));
+  assert.equal(cleaned.length, 0);
+  finish();
+  await Promise.all([active, assert.rejects(delayed), deletion]);
+  assert.deepEqual(cleaned, [[a]]);
+  await assert.rejects(old.run(() => repo.save(input)));
+  await assert.rejects(barrier.writer(a).run(() => repo.save(input)));
+  assert.equal((await repo.list(a)).length, 0);
+  assert.equal((await repo.list(b)).length, 1);
+  barrier.authenticated(a);
+  await assert.rejects(second.run(() => repo.save(input)));
+  await barrier.writer(a).run(() => repo.save(input));
+  assert.equal((await repo.list(a)).length, 1);
+  db.close();
+});
