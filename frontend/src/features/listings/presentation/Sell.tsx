@@ -121,6 +121,7 @@ function Editor({
     [navigation, busy, dirty, preview],
   );
   const change = (patch: Partial<Form>) => {
+    retry(false);
     mark(true);
     const next = { ...form, ...patch };
     set(next);
@@ -352,8 +353,10 @@ function Editor({
     null,
   );
   const [publishing, confirmPublish] = useState(false);
+  const [uncertain, retry] = useState(false);
   const [sending, send] = useState(false);
   async function publish() {
+    retry(false);
     send(true);
     try {
       return await saveListing();
@@ -363,10 +366,15 @@ function Editor({
         await refresh();
         throw Error("Tin đã thay đổi. Mở lại tin từ danh sách để kiểm tra.");
       }
-      if (err.code === "NETWORK")
+      if (
+        err.code === "NETWORK" ||
+        (e instanceof Error && e.message === "NETWORK")
+      ) {
+        retry(true);
         throw Error(
           "Chưa xác nhận được kết quả. Nhấn gửi lại để dùng cùng mã yêu cầu.",
         );
+      }
       throw e;
     } finally {
       send(false);
@@ -1069,6 +1077,17 @@ function Editor({
                 />
                 {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
                 {text(form.description)}
+                {uncertain && (
+                  <Box tint>
+                    {text(
+                      "Chưa xác nhận được kết quả. Kiểm tra kết nối rồi thử lại với cùng nội dung.",
+                    )}
+                    <Action
+                      label="Thử lại"
+                      onPress={() => confirmPublish(true)}
+                    />
+                  </Box>
+                )}
                 {localOnly
                   ? text("Xác thực lại để đăng tin.")
                   : action(editing ? "Lưu thay đổi" : "Đăng tin", async () =>
