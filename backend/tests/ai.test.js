@@ -388,3 +388,12 @@ test.each([1, 2, 6])(
     }
   },
 );
+
+test.each([
+  "sách dưới 500 trang",
+  "bàn trên 2 kg",
+  "màn hình từ 24 đến 27 inch",
+  "pin trên 5000 mAh",
+  "tủ dưới 1200mm",
+  "dưới 2000 trang",
+])("ignore measurements %s", (q) => expect(prices(q)).toEqual({}));
