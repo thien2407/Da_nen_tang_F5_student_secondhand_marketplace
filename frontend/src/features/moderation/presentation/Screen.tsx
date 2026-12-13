@@ -1,3 +1,6 @@
+import { Sheet, Radios } from "../../catalog/presentation/Sheet";
+import { CardSection } from "../../catalog/presentation/DetailFrame";
+import { appConfig } from "../../../core/config/environment";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Image } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -246,12 +249,29 @@ function Submit({
     }, "Đã gửi báo cáo.");
   return (
     <>
-      <Line title>{listing.data?.title || "Đang tải tin…"}</Line>
+      <CardSection title="Sản phẩm bị báo cáo">
+        {listing.data?.coverId && (
+          <Image
+            source={{
+              uri:
+                appConfig.apiOrigin +
+                "/api/v1/media/images/" +
+                encodeURIComponent(listing.data.coverId),
+            }}
+            style={{ width: 72, height: 72, borderRadius: 12 }}
+          />
+        )}
+        <Line title>{listing.data?.title || "Đang tải tin…"}</Line>
+        {listing.data?.seller && <Line>{listing.data.seller.publicName}</Line>}
+      </CardSection>
       <Line>Chọn một lý do. Chủ tin sẽ không thấy danh tính của bạn.</Line>
-      <Choices
-        value={reason}
-        options={reasons}
-        select={(v) => choose(v as Reason)}
+      <Radios
+        label="Lý do báo cáo"
+        value={reason ?? null}
+        items={Object.entries(reasons).map(([id, name]) => ({ id, name }))}
+        choose={(v) => {
+          if (!busy) choose(v as Reason);
+        }}
       />
       <Field
         label={"Mô tả (không bắt buộc) · " + count + "/500"}
