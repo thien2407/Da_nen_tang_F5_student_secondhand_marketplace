@@ -1,6 +1,6 @@
 import { KeyboardAvoidingView, Platform } from "react-native";
 import { useState } from "react";
-import { Banner } from "../../../shared/ui/Flow";
+import { Banner, Ask, Pill } from "../../../shared/ui/Flow";
 import {
   FlatList,
   Image,
@@ -68,6 +68,7 @@ export function ChatScreen(props: Props) {
   const colors = usePalette();
   const [query, search] = useState("");
   const match = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const [zoom, preview] = useState(false);
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -273,11 +274,34 @@ export function ChatScreen(props: Props) {
             >
               {props.draft.photo && (
                 <>
-                  <Image
-                    source={{ uri: props.draft.photo.uri }}
-                    style={{ width: 96, height: 96 }}
-                    accessibilityLabel="Xem trước ảnh"
-                  />
+                  {zoom && (
+                    <Ask title="Xem trước ảnh" close={() => preview(false)}>
+                      <Image
+                        source={{ uri: props.draft.photo.uri }}
+                        resizeMode="contain"
+                        style={{ height: 300 }}
+                      />
+                      <Pill
+                        label="Bỏ ảnh"
+                        run={() => {
+                          preview(false);
+                          props.cancelPhoto();
+                        }}
+                      />
+                    </Ask>
+                  )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Phóng to ảnh"
+                    disabled={props.draft.phase === "sending"}
+                    onPress={() => preview(true)}
+                  >
+                    <Image
+                      source={{ uri: props.draft.photo.uri }}
+                      style={{ width: 96, height: 96 }}
+                      accessibilityLabel="Xem trước ảnh"
+                    />
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     disabled={props.draft.phase === "sending"}
