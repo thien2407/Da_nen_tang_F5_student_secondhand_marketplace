@@ -7355,7 +7355,8 @@
         "T033.05"
       ],
       "targetFiles": [
-        "docs/qa/US3.md"
+        "docs/qa/tv1-phase456.md",
+        "docs/qa/performance.md"
       ],
       "api": [],
       "status": "BLOCKED",
