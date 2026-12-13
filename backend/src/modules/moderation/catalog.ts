@@ -21,3 +21,32 @@ import {
 export function listingCount(tx: Tx, createdAt: Prisma.DateTimeFilter) {
   return tx.listing.count({ where: { createdAt } });
 }
+export const card = {
+  id: true,
+  title: true,
+  priceVnd: true,
+  status: true,
+  version: true,
+  categoryId: true,
+  createdAt: true,
+  seller: { select: { id: true, publicName: true } },
+} as const;
+export function toCard<T extends { priceVnd: bigint }>(row: T) {
+  const { priceVnd, ...rest } = row;
+  return { ...rest, priceVnd: Number(priceVnd) };
+}
+export async function listings(tx: Tx, input: unknown) {
+  const q = listingQuery.parse(input);
+  const rows = await tx.listing.findMany({
+    where: {
+      sellerId: q.sellerId,
+      status: q.status,
+      title: { contains: q.q, mode: "insensitive" },
+      createdAt: range(q),
+    },
+    select: card,
+    orderBy: newest,
+    ...windowOf(q),
+  });
+  return page(rows.map(toCard), q.limit);
+}
