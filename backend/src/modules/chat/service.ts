@@ -277,5 +277,40 @@ export function chatService(db: PrismaClient, secret: string) {
     );
   });
 
-  return { list, open, history, send };
+  const read = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    const chatId = z.uuid().parse(req.params.id);
+    const { messageId } = z
+      .strictObject({ messageId: z.uuid() })
+      .parse(req.body);
+    return withActor(db, accountId, (tx) =>
+      withChatAccess(tx, accountId, { operation: "read", chatId }, async () => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${accountId}, 1))`;
+        const key = { chatId_accountId: { chatId, accountId } };
+        const [member, target] = await Promise.all([
+          tx.membership.findUnique({ where: key, include: { lastRead: true } }),
+          tx.message.findFirst({ where: { id: messageId, chatId } }),
+        ]);
+        check(member && target, 404, "NOT_FOUND", "Không tìm thấy tin nhắn.");
+        const old = member.lastRead;
+        const previousIsLater =
+          old &&
+          (old.createdAt > target.createdAt ||
+            (+old.createdAt === +target.createdAt && old.id >= target.id));
+        const watermark = previousIsLater ? old : target;
+        if (!old || old.id !== watermark.id)
+          await tx.membership.update({
+            where: key,
+            data: { lastReadMessageId: watermark.id },
+          });
+        return {
+          conversationId: chatId,
+          lastReadMessageId: watermark.id,
+          unreadCount: await unreadAfter(tx, chatId, accountId, watermark),
+        };
+      }),
+    );
+  });
+
+  return { list, open, history, send, read };
 }

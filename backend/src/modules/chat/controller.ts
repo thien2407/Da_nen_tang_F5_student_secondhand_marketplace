@@ -8,5 +8,6 @@ export function chatRouter(...dependencies: Parameters<typeof chatService>) {
   router.post("/conversations", service.open);
   router.get("/conversations/:id/messages", service.history);
   router.post("/conversations/:id/messages", service.send);
+  router.patch("/conversations/:id/read", service.read);
   return router;
 }
