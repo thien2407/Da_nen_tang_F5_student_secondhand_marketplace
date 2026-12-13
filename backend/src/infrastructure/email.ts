@@ -33,6 +33,10 @@ export function emailService(from: string, origin: string, send: Send) {
 }
 
 export function resendEmail(apiKey: string, from: string, origin: string) {
+  const sender = from.trim();
+  if (!/^[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+$/.test(sender) ||
+      /@(?:.+\.)?resend\.dev$/i.test(sender) && process.env.APP_ENV === "production")
+    throw new Error("Configure MAIL_FROM on a verified domain");
   const provider = new Resend(apiKey);
-  return emailService(from, origin, (mail) => provider.emails.send(mail));
+  return emailService(sender, origin, (mail) => provider.emails.send(mail));
 }

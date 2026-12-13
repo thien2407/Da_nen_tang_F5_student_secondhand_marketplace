@@ -142,3 +142,18 @@ test("email links encode tokens, distinguish purposes and surface delivery failu
     mail("demo@example.test", "PASSWORD_RESET", "demo"),
   ).rejects.toThrow();
 });
+
+test("H10.21.01 production requires a custom sender", () => {
+  const { resendEmail } = require("../dist/infrastructure/email");
+  const old = process.env.APP_ENV;
+  try {
+    process.env.APP_ENV = "production";
+    const make = from => resendEmail("test", from, "https://example.test");
+    expect(() => make("onboarding@resend.dev")).toThrow(/MAIL_FROM/);
+    expect(() => make("")).toThrow(/MAIL_FROM/);
+    expect(typeof make("hello@mail.example.test")).toBe("function");
+  } finally {
+    if (old === undefined) delete process.env.APP_ENV;
+    else process.env.APP_ENV = old;
+  }
+});
