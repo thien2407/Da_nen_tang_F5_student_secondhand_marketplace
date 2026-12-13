@@ -71,3 +71,15 @@ test("F02-02 cancel or reject keeps drafts, success shows server deadline", asyn
   expect(clearDrafts).toHaveBeenCalledTimes(1);
   await ui.unmount();
 });
+
+test("F02-06 logout only after confirming", async () => {
+  const { ui, press, post, clear } = await signedScreen();
+  await press("Đăng xuất");
+  await press("Hủy");
+  expect(clear).not.toHaveBeenCalled();
+  await press("Đăng xuất");
+  await press("Xác nhận");
+  expect(post).toHaveBeenCalledWith("/auth/logout");
+  expect(clear).toHaveBeenCalledTimes(1);
+  await ui.unmount();
+});

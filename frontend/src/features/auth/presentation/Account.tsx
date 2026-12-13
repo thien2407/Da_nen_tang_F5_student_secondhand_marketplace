@@ -4,7 +4,13 @@ import { useState } from "react";
 import { Text } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
-import { Action, Panel, Field, useAction } from "../../../shared/ui/Controls";
+import {
+  Confirm,
+  Action,
+  Panel,
+  Field,
+  useAction,
+} from "../../../shared/ui/Controls";
 import { usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
@@ -13,6 +19,7 @@ export function Account({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Account">) {
+  const [logout, askLogout] = useState(false);
   const services = useAppState(),
     { api } = services;
   const signed = useStore(services.session, (s) => !!s.accountId);
@@ -113,15 +120,30 @@ export function Account({
           update({});
           navigation.replace("Home");
         })}
-      {signed &&
-        submit("Đăng xuất", async () => {
-          try {
-            await api.post("/auth/logout");
-          } finally {
-            await services.auth.clear();
-            go("login");
-          }
-        })}
+      {signed && (
+        <Action
+          label="Đăng xuất"
+          disabled={busy}
+          onPress={() => askLogout(true)}
+        />
+      )}
+      {signed && logout && (
+        <Confirm
+          message="Đăng xuất khỏi thiết bị này?"
+          cancel={() => askLogout(false)}
+          confirm={() => {
+            askLogout(false);
+            void run(async () => {
+              try {
+                await api.post("/auth/logout");
+              } finally {
+                await services.auth.clear();
+                go("login");
+              }
+            });
+          }}
+        />
+      )}
       {!signed && mode === "login" && (
         <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
       )}
