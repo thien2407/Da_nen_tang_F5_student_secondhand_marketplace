@@ -539,3 +539,18 @@ test("H10.20.01 slow comparison aborts before client timeout", async () => {
     jest.useRealTimers();
   }
 });
+
+test("H10.20.02 Vietnamese condition labels preserve API enum values", () => {
+  const { advise } = require("../dist/modules/ai/advice");
+  const { comparison } = require("../dist/modules/ai/compare");
+  for (const [condition, label] of Object.entries({
+    NEW: "Mới", LIKE_NEW: "Như mới", GOOD: "Còn tốt",
+    FAIR: "Đã qua sử dụng", POOR: "Cần sửa chữa",
+  })) {
+    const item = { ...cards[0], condition };
+    expect(advise([item]).recommendations[0].reasons.join(" ")).toContain(label);
+    const data = comparison([item, cards[1]], []);
+    expect(data.criteria[1].values[0].value).toBe(label);
+    expect(data.items[0].condition).toBe(condition);
+  }
+});

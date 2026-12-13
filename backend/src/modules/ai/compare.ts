@@ -1,4 +1,5 @@
 import type { Card } from "./catalog";
+import { conditionLabel } from "./display";
 import { missing } from "./advice";
 export function comparison(
   items: Card[],
@@ -19,7 +20,7 @@ export function comparison(
     items,
     criteria: [
       row("Giá", (i) => i.priceVnd + " đ"),
-      row("Tình trạng", (i) => i.condition),
+      row("Tình trạng", (i) => conditionLabel(i.condition)),
       row(
         "Khu vực",
         (i) => areas.find((a) => a.id === i.area)?.name ?? "Chưa rõ",

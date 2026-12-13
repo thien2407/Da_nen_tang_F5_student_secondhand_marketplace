@@ -1,4 +1,5 @@
 import type { Card } from "./catalog";
+import { conditionLabel } from "./display";
 import { ranking, jsonSchema } from "./schemas";
 import { prompts, redact } from "./prompts";
 import type { Provider } from "./geminiClient";
@@ -47,7 +48,7 @@ export function advise(items: Card[]) {
     recommendations: items.map((i) => ({
       listingId: i.id,
       reasons: [
-        `Giá đăng ${i.priceVnd} đ, tình trạng người bán ghi ${i.condition}.`,
+        `Giá đăng ${i.priceVnd} đ. Tình trạng theo người bán: ${conditionLabel(i.condition)}.`,
       ],
       limitations: [missing],
     })),
