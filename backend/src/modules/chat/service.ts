@@ -1,0 +1,128 @@
+import { createHash } from "node:crypto";
+import type { Message, PrismaClient } from "@prisma/client";
+import type { Response } from "express";
+import { z } from "zod";
+import { withActor } from "../../db/withActor";
+import { actor, check, route } from "../auth/service";
+import { withChatAccess } from "../availability/chat";
+import { chatAllowed } from "../availability/policy";
+import { conversationRows, unreadAfter } from "./repository";
+
+const listInput = z.strictObject({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.string().max(500).optional(),
+});
+const sendInput = z.union([
+  z.strictObject({ clientMessageId: z.uuid(), text: z.string().trim().min(1) }),
+  z.strictObject({ clientMessageId: z.uuid(), assetId: z.uuid() }),
+]);
+const cursorInput = z.strictObject({
+  scope: z.string(),
+  time: z.iso.datetime(),
+  id: z.uuid(),
+});
+function scopeKey(...parts: (number | string)[]) {
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+}
+
+function decode(cursor: string | undefined, scope: string) {
+  if (!cursor) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(Buffer.from(cursor, "base64url").toString());
+  } catch {
+    check(false);
+  }
+  const parsed = cursorInput.parse(raw);
+  check(parsed.scope === scope);
+  return { id: parsed.id, time: new Date(parsed.time) };
+}
+
+function envelope<T>(
+  res: Response,
+  data: T[],
+  scope: string,
+  last: { id: string; time: Date } | null,
+) {
+  const nextCursor = last
+    ? Buffer.from(
+        JSON.stringify({ scope, time: last.time.toISOString(), id: last.id }),
+      ).toString("base64url")
+    : null;
+  return res.json({
+    data: { items: data },
+    meta: { nextCursor },
+    requestId: res.locals.requestId,
+  });
+}
+
+function receipt(message: Message) {
+  return {
+    messageId: message.id,
+    conversationId: message.chatId,
+    createdAt: message.createdAt.toISOString(),
+  };
+}
+
+function messageView(message: Message) {
+  const common = {
+    ...receipt(message),
+    senderId: message.senderId,
+    clientMessageId: message.clientMessageId,
+  };
+  return message.type === "TEXT"
+    ? { ...common, type: "TEXT", text: message.text }
+    : { ...common, type: "IMAGE", assetId: message.assetId };
+}
+
+export function chatService(db: PrismaClient, secret: string) {
+  const list = route(async (req, res) => {
+    const { accountId } = await actor(db, secret, req);
+    const input = listInput.parse(req.query);
+    const scope = scopeKey(accountId, "chat", input.limit);
+    const cursor = decode(input.cursor, scope);
+    const result = await withActor(db, accountId, async (tx) => {
+      const restricted = !!(await tx.restriction.findFirst({
+        where: {
+          accountId,
+          restoredAt: null,
+          OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }],
+        },
+        select: { id: true },
+      }));
+      const rows = await conversationRows(
+        tx,
+        accountId,
+        input.limit + 1,
+        cursor,
+      );
+      return { rows, restricted };
+    });
+    const page = result.rows.slice(0, input.limit);
+    const last = page.at(-1);
+    const next =
+      result.rows.length > input.limit && last
+        ? { id: last.conversationId, time: last.activityAt }
+        : null;
+    return envelope(
+      res,
+      page.map((row) => ({
+        conversationId: row.conversationId,
+        listingId: row.listingId,
+        otherAccountId: row.otherAccountId,
+        listingStatus: row.listingStatus,
+        unreadCount: Number(row.unreadCount),
+        canSend: chatAllowed(
+          row.listingStatus,
+          "send",
+          true,
+          result.restricted,
+        ),
+      })),
+      scope,
+      next,
+    );
+  });
+
+  return { list };
+}
