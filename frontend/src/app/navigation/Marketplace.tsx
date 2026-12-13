@@ -975,10 +975,26 @@ export function Seller({
       ).data,
     getNextPageParam: (p) => p.meta.nextCursor ?? undefined,
   });
+  const [info, setInfo] = useState(false);
   const name = String(seller.data?.publicName || "Người bán");
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-      <BrowseTitle title="Người bán" />
+      <BrowseTitle title="Người bán">
+        <IconButton
+          label="Tùy chọn người bán"
+          symbol="⋮"
+          press={() => setInfo(true)}
+        />
+      </BrowseTitle>
+      {info && (
+        <Sheet title="Thông tin công khai" close={() => setInfo(false)}>
+          <Text style={[type.body, { color: c.ink }]}>
+            Trang này chỉ hiển thị tên công khai và tin đang bán. Mở một tin để
+            liên hệ hoặc báo cáo vi phạm.
+          </Text>
+          <Action label="Đã hiểu" press={() => setInfo(false)} />
+        </Sheet>
+      )}
       {!seller.data || !query.data || seller.isError ? (
         <Feedback
           status={seller.isError || query.isError ? "error" : "loading"}
