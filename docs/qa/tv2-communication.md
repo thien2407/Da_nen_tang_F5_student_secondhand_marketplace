@@ -2,6 +2,17 @@
 
 Đối chiếu đủ 125 mã trong [member-2.md](../../specs/001-student-marketplace/assignments/member-2.md) và [phụ thuộc trực tiếp](../../specs/001-student-marketplace/assignments/integration.md). Nhánh TV2 bổ sung mã, adapter và kiểm thử cô lập cho yêu thích ngoại tuyến, chat, thông báo và vòng đời phiên. Các mã có triển khai hoặc kiểm thử TV2 bên dưới vẫn cần nghiệm thu theo tiêu chí của từng mã. `task-matrix.json` và các trang Spec Kit dùng chung do TV1 cập nhật khi đóng việc.
 
+## T076.17 · Kiểm tra tích hợp F04
+
+Mã ứng dụng ef0bb28. Lượt local ngày 13/12/2026 dùng Node test và Jest với testTimeout 20000 ms. Tổng toàn frontend đạt 77/77 Node và 57/57 Jest. Số này bao gồm cả các module ngoài TV2.
+
+| Mã | Ca kiểm thử | Kỳ vọng | Thực tế | Môi trường | Minh chứng | Trạng thái |
+|---|---|---|---|---|---|---|
+| T040 | Hàng đợi yêu thích | Retry giữ thứ tự | Bộ test qua | Local | [Favorites](../../frontend/tests/favoritesTv2.test.cjs) | PASS local |
+| T047 | Chat và vòng đời phiên | Đúng theo assertion của adapter | Bộ test qua | Local | [Chat](../../frontend/tests/chatTv2.test.cjs), [phiên](../../frontend/tests/tv2Lifecycle.test.cjs) | PASS local |
+| T045–046 | Thông báo | Đúng theo assertion của adapter | Bộ test qua | Local | [Thông báo](../../frontend/tests/notificationsTv2.test.cjs) | PASS local |
+| T076.04–05 | Hai máy thật | Đồng bộ, chat và push đúng tài khoản | Chưa chạy | APK và Staging | Chờ ghi phiên bản, SHA, ảnh đã che dữ liệu và kết quả từng ca | BLOCKED |
+
 ## Kết quả chạy tại máy phát triển
 
 | Kiểm thử | Đầu vào | Kỳ vọng và kết quả thực tế |
