@@ -16,3 +16,9 @@ test('closed inputs',()=>{
   for(const [name,v] of Object.entries(m)) if(/^Ai.*Request$/.test(name)) assert.equal(v.additionalProperties,false)
   assert.equal(m.AiSearchRequest.properties.question.maxLength,500)
 })
+
+test('price and location filters',()=>{
+  const f=m.AiSearchIntent.properties
+  assert.equal(f.maxPrice.type,'integer')
+  for(const k of ['schoolId','areaId']) assert.equal(f[k].format,'uuid')
+})
