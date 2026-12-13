@@ -1,22 +1,7 @@
-import type { PrismaClient } from "@prisma/client";
-import { withActor } from "../../db/withActor";
-import { period } from "./quota";
-
-export async function usage(db: PrismaClient, accountId: string) {
-  const { date, resetAt } = period();
-  const row = await withActor(db, accountId, (tx) =>
-    tx.aiDailyUsage.findUnique({
-      where: { accountId_usageDate: { accountId, usageDate: new Date(date) } },
-      select: { requestCount: true },
-    }),
-  );
-  return { limit: 20, remaining: 20 - (row?.requestCount ?? 0), resetAt };
-}
-
+import { type AiDatabase, usage, restricted } from "./service";
 import { Router } from "express";
 import { ZodError } from "zod";
 import { actor, Problem, route } from "../auth/service";
-import { currentRestriction } from "../moderation/access";
 import { aiSettings } from "./config";
 import { createProvider } from "./geminiClient";
 import { bounded, AiFailure } from "./timeout";
@@ -40,7 +25,7 @@ const errors: Record<number, string> = {
   504: "AI_TIMEOUT",
 };
 export function aiRouter(
-  db: PrismaClient,
+  db: AiDatabase,
   secret: string,
   settings = aiSettings(),
   provider = settings && createProvider(settings),
@@ -65,7 +50,7 @@ export function aiRouter(
           const { accountId: id } = await actor(db, secret, req);
           if (
             mode === "describe" &&
-            (await withActor(db, id, (tx) => currentRestriction(tx, id)))
+            (await restricted(db, id))
           )
             throw new AiFailure(403);
           if (!settings || !provider) throw new AiFailure(503);
