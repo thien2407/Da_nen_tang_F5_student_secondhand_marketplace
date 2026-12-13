@@ -117,7 +117,15 @@ export function NotificationScreen(props: Props) {
         }
         data={rows}
         keyExtractor={(item) => item.notificationId}
-        ListEmptyComponent={<Text style={textStyle}>Không có thông báo.</Text>}
+        ListEmptyComponent={
+          <Text style={textStyle}>
+            {kind
+              ? "Không có kết quả trong trang đã tải."
+              : props.unreadOnly
+                ? "Bạn đã đọc hết thông báo."
+                : "Không có thông báo."}
+          </Text>
+        }
         ListFooterComponent={
           props.more ? (
             <Pressable accessibilityRole="button" onPress={props.loadMore}>
