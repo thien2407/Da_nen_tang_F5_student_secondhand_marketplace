@@ -9,17 +9,65 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ReportStatus"
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reason": {
+                        "$ref": "#/components/schemas/ReportReason"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "decisionReason": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "listingId",
+                      "reason",
+                      "createdAt",
+                      "decisionReason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "PENDING",
+                  "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "reason": "R02",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "decisionReason": null
+                }
               }
             }
           }
@@ -31,36 +79,28 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "listingId",
-                "reason"
-              ],
               "properties": {
                 "listingId": {
                   "type": "string",
-                  "minLength": 1
+                  "format": "uuid"
                 },
                 "reason": {
-                  "type": "string",
-                  "enum": [
-                    "R01",
-                    "R02",
-                    "R03",
-                    "R04",
-                    "R05",
-                    "R06",
-                    "R07"
-                  ]
+                  "$ref": "#/components/schemas/ReportReason"
                 },
                 "description": {
                   "type": "string",
                   "maxLength": 500
-                },
-                "evidenceId": {
-                  "type": "string",
-                  "minLength": 1
                 }
-              }
+              },
+              "required": [
+                "listingId",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+              "reason": "R02"
             }
           }
         }
@@ -72,6 +112,11 @@
       "operationId": "post_reports",
       "x-task-ids": [
         "T064.02"
+      ],
+      "x-review-task": "T063.05",
+      "description": "BR-08. Cấm tự báo cáo và gửi trùng khi PENDING hoặc IN_REVIEW. Mỗi người gửi độc lập.",
+      "x-acceptance": [
+        "BR-08. Cấm tự báo cáo và gửi trùng khi PENDING hoặc IN_REVIEW. Mỗi người gửi độc lập."
       ]
     }
   },
@@ -80,13 +125,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -95,17 +139,65 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ReportStatus"
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reason": {
+                        "$ref": "#/components/schemas/ReportReason"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "decisionReason": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "listingId",
+                      "reason",
+                      "createdAt",
+                      "decisionReason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "PENDING",
+                  "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "reason": "R02",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "decisionReason": null
+                }
               }
             }
           }
@@ -115,10 +207,15 @@
       "tags": [
         "Report"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_me_reports_id",
       "x-task-ids": [
         "T064.16"
+      ],
+      "x-review-task": "T063.05",
+      "description": "H03. Chỉ người gửi được xem kết quả của chính mình. Trả 404 nếu sai chủ.",
+      "x-acceptance": [
+        "H03. Chỉ người gửi được xem kết quả của chính mình. Trả 404 nếu sai chủ."
       ]
     }
   }
