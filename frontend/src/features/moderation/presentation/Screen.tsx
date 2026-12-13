@@ -274,3 +274,39 @@ function UserFilters({ f, set }: { f: Filters; set: (q: Filters) => void }) {
     </>
   );
 }
+function UserPage({ api, id, go }: Props & { id: string }) {
+  const q = useQuery({
+    queryKey: ["moderation", "account", id],
+    queryFn: () => api.user(id),
+    gcTime: 0,
+  });
+  const u = q.data;
+  if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+  if (!u) return <Line>Đang tải…</Line>;
+  return (
+    <>
+      <Box>
+        <Line title>{u.publicName}</Line>
+        <Line>{u.id}</Line>
+        <Line>
+          {u.role} · {labels[u.status]} · {date(u.createdAt)}
+        </Line>
+      </Box>
+      <Action
+        label={"Tin của tài khoản · " + u.listings}
+        onPress={() => go({ page: "K04", filters: { sellerId: id } })}
+      />
+      <Action
+        label={"Báo cáo về tin · " + u.reports}
+        onPress={() => go({ page: "K06", filters: { sellerId: id } })}
+      />
+      {u.role === "USER" && ["ACTIVE", "DISABLED"].includes(u.status) && (
+        <Rights api={api} u={u} />
+      )}
+      <Action
+        label="Lịch sử quản trị"
+        onPress={() => go({ page: "K11", filters: { targetId: id } })}
+      />
+    </>
+  );
+}
