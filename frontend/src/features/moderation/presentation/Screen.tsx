@@ -244,3 +244,33 @@ function Users({ api, go, initial }: Props & { initial: Filters }) {
     </>
   );
 }
+function UserFilters({ f, set }: { f: Filters; set: (q: Filters) => void }) {
+  return (
+    <>
+      <Scope filters={f} reset={() => set({})} />
+      <Search
+        label="Tên, email hoặc mã tài khoản"
+        current={f.q}
+        apply={(q) => set({ ...f, q: q || undefined })}
+      />
+      <Choices
+        options={{
+          "": "Tất cả",
+          ACTIVE: "Hoạt động",
+          DISABLED: "Vô hiệu hóa",
+          PENDING_DELETE: "Chờ xóa",
+          DELETED: "Đã xóa",
+          restricted: "Đang hạn chế",
+        }}
+        value={f.restricted ? "restricted" : f.status || ""}
+        select={(v) =>
+          set({
+            ...f,
+            status: v === "restricted" ? undefined : v || undefined,
+            restricted: v === "restricted" ? "true" : undefined,
+          })
+        }
+      />
+    </>
+  );
+}

@@ -94,6 +94,23 @@ export const labels: Record<string, string> = {
   REJECTED: "Bác bỏ",
 };
 export const date = (s: string) => new Date(s).toLocaleString("vi-VN");
+export function Search({
+  label,
+  current,
+  apply,
+}: {
+  label: string;
+  current?: string;
+  apply: (text: string) => void;
+}) {
+  const [value, set] = useState(current ?? "");
+  return (
+    <>
+      <Field label={label} value={value} onChange={set} />
+      <Action label="Áp dụng" onPress={() => apply(value.trim())} />
+    </>
+  );
+}
 export function List<T extends { id: string }>({
   name,
   filters,
