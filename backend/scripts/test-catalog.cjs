@@ -58,7 +58,11 @@ async function verify() {
     times.push(Math.round(performance.now() - start));
   }
   await get("/listings").query({ cursor: "bad" }).expect(400);
-  for (const n of [11, 12, 13, 14]) await get("/listings/" + id(n)).expect(404);
+  for (const n of [11, 12, 13, 14, 99999]) {
+    const { body } = await get("/listings/" + id(n)).expect(404);
+    assert.equal(body.code, n === 11 ? "LISTING_SOLD" : "NOT_FOUND");
+    assert.deepEqual(Object.keys(body).sort(), ["code", "message", "requestId"]);
+  }
   await get("/users/" + id(5)).expect(404);
   await get("/users/" + id(5) + "/listings").expect(404);
   const publicUser = (await get("/users/" + id(2)).expect(200)).body.data;

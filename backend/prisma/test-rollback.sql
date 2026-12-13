@@ -22,13 +22,15 @@ BEGIN
       '20261213001400_chat_context',
       '20261213001500_push_outbox',
       '20261213001600_viewed_availability',
-      '20261213001700_ai_daily_usage'
+      '20261213001700_ai_daily_usage',
+      '20261213001800_public_sold'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
   END IF;
 END $$;
 
+DROP FUNCTION public.vku_public_sold(uuid);
 DROP FUNCTION public.vku_ai_reserve(date,integer,boolean);
 DROP TABLE public."AiDailyUsage";
 DROP FUNCTION public.vku_viewed_availability(uuid[]);

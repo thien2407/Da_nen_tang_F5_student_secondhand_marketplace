@@ -313,11 +313,22 @@ export function Favorites() {
   );
 }
 export function Contact({ id }: { id: string }) {
-  const { api } = useAppState();
+  const { api, queryClient } = useAppState();
   const { accountId, signal } = useIdentity();
   const nav = useNavigation<Nav>();
   const open = useMutation({
     mutationFn: () => chatApi(api).open(id, signal),
+    onError: async (error) => {
+      if (
+        !signal.aborted &&
+        [404, 409].includes((error as { status?: number }).status ?? 0)
+      ) {
+        await queryClient.invalidateQueries({
+          queryKey: ["public", "listing", id],
+          exact: true,
+        });
+      }
+    },
     onSuccess: (data) => {
       if (!signal.aborted) nav.push("Chat", { id: data.conversationId });
     },

@@ -3890,7 +3890,7 @@
             }
           },
           "404": {
-            "description": "NOT_FOUND",
+            "description": "LISTING_SOLD hoặc NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -3940,7 +3940,7 @@
         "x-task-ids": [
           "T031.11"
         ],
-        "description": "Khách và người dùng chỉ nhận tin công khai. photoIds theo thứ tự, coverId phải thuộc tập ảnh. Trả 404 khi không còn hiển thị. Không lộ email người bán.",
+        "description": "Khách và người dùng chỉ nhận tin công khai. photoIds theo thứ tự, coverId phải thuộc tập ảnh. Trả 404 LISTING_SOLD cho tin đã bán của người bán đang hoạt động, 404 NOT_FOUND cho các tin không còn hiển thị khác. Không trả nội dung tin hoặc email người bán.",
         "x-review-task": "T030.04",
         "x-acceptance": [
           "FR-005",

@@ -570,7 +570,11 @@ export function Detail({
   if (unavailable)
     return (
       <View style={{ padding: 24, gap: 16 }}>
-        <Text style={{ color: c.ink }}>Tin không còn khả dụng.</Text>
+        <Text accessibilityRole="alert" style={{ color: c.ink }}>
+          {(query.error as { code?: string })?.code === "LISTING_SOLD"
+            ? "Tin đã bán."
+            : "Tin không còn khả dụng."}
+        </Text>
         <Chip
           label="Quay lại"
           press={() =>
@@ -625,7 +629,9 @@ export function Detail({
                 <Text style={{ color: c.ink }}>
                   Tin {i + 1} ·{" "}
                   {unavailable
-                    ? "Tin không còn khả dụng. Hãy chọn lại."
+                    ? (r.error as { code?: string })?.code === "LISTING_SOLD"
+                      ? "Đã bán. Hãy chọn lại."
+                      : "Tin không còn khả dụng. Hãy chọn lại."
                     : "Chưa kiểm tra được tin."}
                 </Text>
                 {!unavailable && (
