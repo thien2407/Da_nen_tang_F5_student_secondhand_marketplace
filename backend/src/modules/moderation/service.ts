@@ -68,3 +68,44 @@ export async function submit(
   }
   return tx.report.create({ data: { ...body, reporterId }, select: receipt });
 }
+export async function review(ctx: Context, id: string) {
+  return transition(ctx, id, "IN_REVIEW", "Bắt đầu xem xét");
+}
+async function transition(
+  ctx: Context,
+  id: string,
+  status: "IN_REVIEW" | "RESOLVED" | "REJECTED",
+  why: string,
+) {
+  const { tx, actorId } = ctx;
+  const reviewing = status === "IN_REVIEW";
+  const previous = reviewing ? "PENDING" : "IN_REVIEW";
+  const row = found(
+    await tx.report.findUnique({
+      where: { id },
+      select: { reporterId: true, listing: { select: { sellerId: true } } },
+    }),
+  );
+  check(
+    row.reporterId !== actorId && row.listing.sellerId !== actorId,
+    403,
+    "FORBIDDEN",
+    "Không thể xử lý báo cáo của chính mình.",
+  );
+  const updated = await tx.report.updateMany({
+    where: { id, status: previous },
+    data: {
+      status,
+      reviewerId: actorId,
+      decisionReason: reviewing ? null : why,
+    },
+  });
+  conflict(updated.count === 1);
+  const action = reviewing
+    ? "REPORT_REVIEW_STARTED"
+    : status === "RESOLVED"
+      ? "REPORT_RESOLVED"
+      : "REPORT_REJECTED";
+  await record(tx, actorId, action, id, why, { status: previous }, { status });
+  return tx.report.findUniqueOrThrow({ where: { id }, select: receipt });
+}
