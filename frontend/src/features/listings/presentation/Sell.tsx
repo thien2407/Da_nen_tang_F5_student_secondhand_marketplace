@@ -303,6 +303,14 @@ function Editor({
     if (editing?.id === row.id) begin(null);
     setFilter(status === "DELETED" ? "ALL" : status);
     await refresh();
+    return (
+      {
+        ACTIVE: "Đã đăng lại tin.",
+        HIDDEN: "Đã ẩn tin.",
+        SOLD: "Đã đánh dấu đã bán.",
+        DELETED: "Đã xóa tin.",
+      } as Record<string, string>
+    )[status];
   }
   const [uris, remember] = useState<Record<string, string>>({});
   const [ignored, ignore] = useState("");
@@ -1410,7 +1418,16 @@ function Editor({
             disabled={busy}
             onPress={() => {
               setRequest(undefined);
-              void run(() => transition(request.row, request.status));
+              void run(async () => {
+                try {
+                  return await transition(request.row, request.status);
+                } catch (e) {
+                  await refresh();
+                  if ((e as { status?: number }).status === 409)
+                    throw Error("Tin đã thay đổi. Kiểm tra lại danh sách.");
+                  throw e;
+                }
+              });
             }}
           />
           <Action
