@@ -58,3 +58,19 @@ test('timeout and fallback',()=>{
   assert.match(spec,/CL-AI-06 .*15 giây/)
   assert.match(spec,/CL-AI-14 .*nhập tay/)
 })
+
+test('contract samples reject malformed requests and preserve base routes',()=>{
+  assert.equal(Object.keys(api.paths).filter(p=>!p.startsWith('/ai/')).reduce((n,p)=>n+Object.keys(api.paths[p]).length,0),67)
+  for(const op of ai.filter(o=>o.requestBody && o.operationId!=='aiDescribe')){
+    const json=op.requestBody.content['application/json']
+    const schema=m[json.schema.$ref.split('/').pop()]
+    const valid=input=>schema.required.every(key=>{
+      const prop=schema.properties[key], v=input[key]
+      if(prop.type==='string') return typeof v==='string' && v.length>=prop.minLength && v.length<=prop.maxLength
+      return Array.isArray(v) && v.length>=prop.minItems && v.length<=prop.maxItems && new Set(v).size===v.length
+    })
+    assert.ok(valid(json.example),op.operationId)
+    assert.ok(!valid({}))
+    assert.ok(!valid({question:'a'.repeat(501),listingIds:['x','x']}))
+  }
+})
