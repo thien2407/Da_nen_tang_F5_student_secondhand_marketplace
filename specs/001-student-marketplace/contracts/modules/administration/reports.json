@@ -90,6 +90,11 @@
                 "description": {
                   "type": "string",
                   "maxLength": 500
+                },
+                "evidenceId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Một ảnh REPORT_EVIDENCE thuộc người gửi, tải trước qua POST /media/images, JPEG/PNG/WebP tối đa 5 MB."
                 }
               },
               "required": [

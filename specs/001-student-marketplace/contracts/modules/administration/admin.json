@@ -1630,6 +1630,11 @@
                       "description": {
                         "type": "string",
                         "nullable": true
+                      },
+                      "evidenceId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
                       }
                     },
                     "required": [
@@ -1641,7 +1646,8 @@
                       "decisionReason",
                       "listing",
                       "reporter",
-                      "description"
+                      "description",
+                      "evidenceId"
                     ],
                     "additionalProperties": false
                   }
@@ -1678,7 +1684,8 @@
                     "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
                     "publicName": "Minh"
                   },
-                  "description": null
+                  "description": null,
+                  "evidenceId": null
                 }
               }
             }
