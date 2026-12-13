@@ -119,7 +119,12 @@ test.each(cases)(
     expect(regular.api.get).toHaveBeenCalledTimes(1);
     await regular.view.unmount();
     const admin = await open(page, "ADMIN", key);
-    expect(await admin.view.findByText(label)).toBeTruthy();
+    if (page === "K01") {
+      expect(
+        await admin.view.findByRole("button", { name: label }),
+      ).toBeTruthy();
+      expect(admin.view.getByText("Khoảng thời gian")).toBeTruthy();
+    } else expect(await admin.view.findByText(label)).toBeTruthy();
     await admin.view.unmount();
   },
 );
