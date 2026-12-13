@@ -24,3 +24,18 @@ export async function reports(tx: Tx, input: unknown) {
     q.limit,
   );
 }
+export async function report(tx: Tx, id: string, adminId: string) {
+  const { listing, ...row } = found(
+    await tx.report.findFirst({
+      where: { id, listing: { sellerId: { not: adminId } } },
+      select: {
+        ...receipt,
+        description: true,
+        evidenceId: true,
+        listing: { select: card },
+        reporter: { select: { id: true, publicName: true } },
+      },
+    }),
+  );
+  return { ...row, listing: toCard(listing) };
+}
