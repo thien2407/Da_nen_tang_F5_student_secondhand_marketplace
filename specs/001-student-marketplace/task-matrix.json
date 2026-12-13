@@ -20431,15 +20431,16 @@
         "T074.13"
       ],
       "targetFiles": [
-        "docs/deployment.md"
+        "docs/deployment.md",
+        "docs/qa/US6.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Triển khai Vercel Preview — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.14] Triển khai Vercel Preview",
-      "sha": "d86cc74631d1b74e06a0dc056064ab1c2716ca10",
+      "sha": "3c121dc5c101dafcd5c5bf3313400a24a10eb7ed",
       "pr": null,
-      "evidence": "Preview READY 29q4VHKtu6PjGQZKErioCLR6eZFa, API Render 200 và CORS 204. docs/deployment.md T074.14 | F02 · docs/deployment.md · Cần nghiệm thu đúng môi trường.",
+      "evidence": "F06.09 · docs/qa/US6.md · Vercel Preview dpl_9DxfRCfenzaZ1evBkHT8EqQEPdHo đã Ready, gán https://vku-market-web-staging.vercel.app. GET /market và /account/verify trả 200. Chưa xác nhận reload có phiên.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
