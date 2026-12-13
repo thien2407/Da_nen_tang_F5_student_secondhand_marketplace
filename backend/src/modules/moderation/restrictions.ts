@@ -94,3 +94,16 @@ export async function account(tx: Tx, id: string) {
   });
   return { ...user(row), listings, reports };
 }
+export async function dashboard(tx: Tx, input: unknown) {
+  const createdAt = range(z.strictObject(dates).parse(input));
+  const [users, listings, reports, pending, restricted] = await Promise.all([
+    tx.account.count({ where: { createdAt } }),
+    listingCount(tx, createdAt),
+    tx.report.count({ where: { createdAt } }),
+    tx.report.count({ where: { createdAt, status: "PENDING" } }),
+    tx.account.count({
+      where: { createdAt, restrictions: { some: active(new Date()) } },
+    }),
+  ]);
+  return { users, listings, reports, pending, restricted };
+}
