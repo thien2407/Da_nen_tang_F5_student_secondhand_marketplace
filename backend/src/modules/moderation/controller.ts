@@ -111,5 +111,17 @@ export function moderationRouter(
     "/admin/users/:id/status",
     write((ctx, req) => accounts.setStatus(ctx, id(req), req.body)),
   );
+  router.get(
+    "/admin/listings",
+    read((tx, req) => catalog.listings(tx, req.query)),
+  );
+  router.get(
+    "/admin/listings/:id",
+    read((tx, req) => catalog.listing(tx, id(req))),
+  );
+  router.post(
+    "/admin/listings/:id/moderation",
+    write((ctx, req) => catalog.moderate(ctx, id(req), req.body)),
+  );
   return router;
 }
