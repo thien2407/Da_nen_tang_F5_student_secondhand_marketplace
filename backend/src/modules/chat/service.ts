@@ -206,5 +206,76 @@ export function chatService(db: PrismaClient, secret: string) {
     );
   });
 
-  return { list, open, history };
+  const send = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    const chatId = z.uuid().parse(req.params.id);
+    const input = sendInput.parse(req.body);
+    const content =
+      "text" in input
+        ? { type: "TEXT" as const, text: input.text, assetId: null }
+        : { type: "IMAGE" as const, assetId: input.assetId, text: null };
+    return withActor(db, accountId, (tx) =>
+      withChatAccess(tx, accountId, { operation: "read", chatId }, async () => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${accountId}, 1))`;
+        const previous = await tx.message.findUnique({
+          where: {
+            senderId_clientMessageId: {
+              senderId: accountId,
+              clientMessageId: input.clientMessageId,
+            },
+          },
+        });
+        if (previous) {
+          check(
+            previous.chatId === chatId &&
+              previous.text === content.text &&
+              previous.assetId === content.assetId,
+            409,
+            "IDEMPOTENCY_CONFLICT",
+            "Mã tin nhắn đã được dùng với nội dung khác.",
+          );
+          return receipt(previous);
+        }
+        return withChatAccess(
+          tx,
+          accountId,
+          { operation: "send", chatId },
+          async () => {
+            if (content.assetId) {
+              const asset = await tx.mediaAsset.findFirst({
+                where: {
+                  id: content.assetId,
+                  ownerId: accountId,
+                  purpose: "CHAT",
+                  status: "READY",
+                  deletedAt: null,
+                },
+              });
+              check(
+                asset &&
+                  ["image/jpeg", "image/png", "image/webp"].includes(
+                    asset.mimeType,
+                  ) &&
+                  asset.sizeBytes <= 5 * 1024 * 1024,
+                400,
+                "VALIDATION_ERROR",
+                "Ảnh không hợp lệ cho cuộc trò chuyện.",
+              );
+            }
+            const message = await tx.message.create({
+              data: {
+                chatId,
+                senderId: accountId,
+                clientMessageId: input.clientMessageId,
+                ...content,
+              },
+            });
+            return receipt(message);
+          },
+        );
+      }),
+    );
+  });
+
+  return { list, open, history, send };
 }
