@@ -4,6 +4,7 @@ export type Card = {
   priceVnd: number;
   coverId?: string;
   condition?: string;
+  areaId?: string;
   categoryId?: string;
 };
 export type Product = Card & {

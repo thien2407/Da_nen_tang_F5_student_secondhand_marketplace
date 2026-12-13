@@ -1,3 +1,4 @@
+import { MarketIcon } from "../../shared/components/MarketIcon";
 import { viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
 import {
@@ -205,10 +206,12 @@ function useSaved() {
 }
 export function Heart({
   item,
+  compact = false,
   viewed = false,
   savedAt,
 }: {
   item: Card | Product;
+  compact?: boolean;
   viewed?: boolean;
   savedAt?: number;
 }) {
@@ -246,10 +249,25 @@ export function Heart({
   }, [viewed, favorites, account, item, queryClient, savedAt]);
   if (appConfig.source === "mock") return null;
   const saved = list.data?.find((row) => row.listingId === item.id)?.present;
+  const icon = compact && !writing && !list.isError && !toggle.failure(item.id);
   return (
     <Pressable
       accessibilityRole="button"
       hitSlop={6}
+      accessibilityLabel={icon ? (saved ? "♥ Đã lưu" : "♡ Lưu tin") : undefined}
+      style={
+        compact
+          ? {
+              backgroundColor: colors.card,
+              minHeight: 36,
+              minWidth: 36,
+              borderRadius: 18,
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 5,
+            }
+          : undefined
+      }
       disabled={!!account && (list.isPending || !!writing)}
       onPress={(e) => {
         e.stopPropagation();
@@ -258,17 +276,26 @@ export function Heart({
         else toggle.mutate(item);
       }}
     >
-      <Text style={{ color: colors.primary }}>
-        {writing?.paused
-          ? saved
-            ? "Chờ đồng bộ · Bỏ lưu"
-            : "Chờ đồng bộ · Lưu tin"
-          : writing
-            ? "Đang đồng bộ…"
-            : list.isError
-              ? "Thử lại"
-              : (toggle.failure(item.id) ?? (saved ? "♥ Đã lưu" : "♡ Lưu tin"))}
-      </Text>
+      {icon ? (
+        saved ? (
+          <Text style={{ color: colors.alert, fontSize: 19 }}>♥</Text>
+        ) : (
+          <MarketIcon name="Favorite" tint={colors.primary} />
+        )
+      ) : (
+        <Text style={{ color: colors.primary }}>
+          {writing?.paused
+            ? saved
+              ? "Chờ đồng bộ · Bỏ lưu"
+              : "Chờ đồng bộ · Lưu tin"
+            : writing
+              ? "Đang đồng bộ…"
+              : list.isError
+                ? "Thử lại"
+                : (toggle.failure(item.id) ??
+                  (saved ? "♥ Đã lưu" : "♡ Lưu tin"))}
+        </Text>
+      )}
     </Pressable>
   );
 }
