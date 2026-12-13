@@ -206,6 +206,23 @@ export async function editCategory(
   );
   if (data.name) await unique(tx, data.name, id);
 }
+type Category = { id: string; name: string; status: CategoryStatus };
+async function usage(tx: Tx, ids: string[]) {
+  if (!ids.length) return new Set<string>();
+  const history = await tx.$queryRaw<
+    { id: string }[]
+  >`SELECT id FROM "CategoryUsage" WHERE id = ANY(${ids}::uuid[]) UNION SELECT "categoryId" AS id FROM "Listing" WHERE "categoryId" = ANY(${ids}::uuid[])`;
+  return new Set(history.map((r) => r.id));
+}
+async function deleteCategory(ctx: Context, old: Category) {
+  conflict(
+    !(await usage(ctx.tx, [old.id])).size,
+    "Danh mục đã từng được sử dụng. Hãy tắt thay vì xóa.",
+  );
+  await ctx.tx.category.delete({ where: { id: old.id } });
+  await categoryAudit(ctx, "CATEGORY_DELETED", old, null);
+  return old;
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
