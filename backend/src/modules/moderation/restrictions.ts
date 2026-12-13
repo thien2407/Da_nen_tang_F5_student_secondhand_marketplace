@@ -108,6 +108,7 @@ export async function dashboard(tx: Tx, input: unknown) {
   return { users, listings, reports, pending, restricted };
 }
 const violationType = text(100);
+const severity = text(50);
 export async function restrict(
   ctx: Context,
   accountId: string,
