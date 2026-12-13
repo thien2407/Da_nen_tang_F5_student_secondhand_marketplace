@@ -413,3 +413,59 @@ test("H13.42 viewed-only sold retains title, returns to active and is purged whe
     assert.equal(item?.availability, state === "SOLD" ? "SOLD" : undefined);
   }
 });
+
+test("H13.43 a rejected offline favorite keeps history until availability is reconciled", async (t) => {
+  const {
+    savedAvailability,
+  } = require("../src/features/favorites/data/api.ts");
+  const s = setup(t),
+    signal = new AbortController().signal;
+  const sold = { ...listing, id: crypto.randomUUID() },
+    hidden = { ...listing, id: crypto.randomUUID() };
+  for (const item of [sold, hidden]) {
+    await s.saveViewed("a", item);
+    await s.enqueue("a", crypto.randomUUID(), item.id, true, item);
+  }
+  await s.saveViewed("b", hidden);
+  await favoriteSync(s, {
+    changes: async () => ({ items: [], nextCursor: null }),
+    set: async () => {
+      throw Object.assign(new Error(), { status: 404, code: "NOT_FOUND" });
+    },
+  })("a", signal);
+  assert.equal(await s.claim("a", Date.now()), null);
+  assert.deepEqual(await s.items("a"), []);
+  async function reconcile(get) {
+    const ids = (await s.viewed("a")).map((item) => item.id);
+    await s.refreshAvailability(
+      "a",
+      await savedAvailability({ get }, signal, ids),
+      signal,
+    );
+  }
+  await assert.rejects(
+    reconcile(async () => {
+      throw Error("offline");
+    }),
+    /offline/,
+  );
+  assert.equal((await s.viewed("a")).length, 2);
+  await reconcile(async (_path, { params }) => {
+    if (!params.viewed)
+      return { data: { data: { items: [] }, meta: { nextCursor: null } } };
+    assert.deepEqual(
+      params.viewed.split(",").sort(),
+      [sold.id, hidden.id].sort(),
+    );
+    return {
+      data: {
+        meta: {
+          unavailableViewed: [sold.id, hidden.id],
+          soldViewed: [sold.id],
+        },
+      },
+    };
+  });
+  assert.deepEqual(await s.viewed("a"), [{ ...sold, availability: "SOLD" }]);
+  assert.deepEqual(await s.viewed("b"), [hidden]);
+});

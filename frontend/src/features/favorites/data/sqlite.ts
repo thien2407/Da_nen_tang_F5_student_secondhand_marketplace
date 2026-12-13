@@ -148,11 +148,7 @@ export function sqliteFavorites(db: NativeDb) {
           account,
           item.operationId,
         );
-        await tx.runAsync(
-          "DELETE FROM tv2_viewed WHERE account_id=? AND listing_id=?",
-          account,
-          item.listingId,
-        );
+        // A favorite 404 can mean SOLD. Only refreshAvailability can classify viewed items.
         await tx.runAsync(
           "UPDATE tv2_favorite_cache SET snapshot=NULL,present=0 WHERE account_id=? AND listing_id=?",
           account,
