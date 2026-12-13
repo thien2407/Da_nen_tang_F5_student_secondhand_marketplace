@@ -74,6 +74,10 @@ async function run() {
   await b.goto(origin+link.pathname+link.search);
   await b.getByRole("button",{name:"Xác minh email",exact:true}).waitFor();
   assert.equal(submissions,0);
+  assert.equal(await b.getByLabel("Email",{exact:true}).count(),0);
+  assert.equal(await b.getByLabel("Mã xác minh",{exact:true}).count(),0);
+  assert.ok(!b.url().includes(token));
+  assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.ok(await a.getByLabel("Mã xác minh",{exact:true}).isVisible());
   const response=b.waitForResponse(r=>r.url().endsWith("/auth/verify-email") && r.request().method()==="POST");
   await button(b,"Xác minh email");
@@ -85,7 +89,11 @@ async function run() {
   assert.ok(await a.getByLabel("Email",{exact:true}).inputValue()===email);
   assert.equal(submissions,1);
   assert.ok((await db.account.findUnique({where:{email}})).verifiedAt);
-  console.log("PASS B exact hash and verification; no auto-submit");
+  console.log("PASS B exact hash, no auto-submit, A synchronized");
+  await b.goto(origin+link.pathname+link.search);
+  await button(b,"Xác minh email");
+  await b.getByText(/Liên kết đã được sử dụng/).waitFor();
+  console.log("PASS replay rejected and explained");
 }
 run().catch(e=>{
   console.error(e.name,e.stack?.split("\n").filter(l=>l.includes("two-tabs.cjs:")).join(" ").slice(-140));
