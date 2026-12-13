@@ -58,7 +58,7 @@ type Props = SharedProps &
         canSend: boolean;
         draft: DraftState;
         editText: (text: string) => void;
-        choosePhoto: () => void;
+        choosePhoto: (camera?: boolean) => void;
         cancelPhoto: () => void;
         openPhoto: (assetId: string) => void;
         send: () => void;
@@ -72,6 +72,7 @@ export function ChatScreen(props: Props) {
   const match = query.trim().normalize("NFC").toLocaleLowerCase("vi");
   const [zoom, preview] = useState(false);
   const [menu, options] = useState(false);
+  const [picker, pick] = useState(false);
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -309,6 +310,26 @@ export function ChatScreen(props: Props) {
                 backgroundColor: colors.paper,
               }}
             >
+              {picker && (
+                <Ask title="Thêm hình ảnh" close={() => pick(false)}>
+                  {Platform.OS !== "web" && (
+                    <Pill
+                      label="Chụp ảnh"
+                      run={() => {
+                        pick(false);
+                        props.choosePhoto(true);
+                      }}
+                    />
+                  )}
+                  <Pill
+                    label="Thư viện ảnh"
+                    run={() => {
+                      pick(false);
+                      props.choosePhoto(false);
+                    }}
+                  />
+                </Ask>
+              )}
               {props.draft.photo && (
                 <>
                   {zoom && (
@@ -375,7 +396,7 @@ export function ChatScreen(props: Props) {
                     borderRadius: 18,
                     minHeight: 44,
                   }}
-                  onPress={props.choosePhoto}
+                  onPress={() => pick(true)}
                 >
                   <Text style={action}>Chọn ảnh</Text>
                 </Pressable>

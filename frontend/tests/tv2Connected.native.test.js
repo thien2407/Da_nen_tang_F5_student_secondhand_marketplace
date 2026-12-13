@@ -186,6 +186,7 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   subscribe.mockRestore();
   await fireEvent.changeText(view.getByLabelText("Nhập tin nhắn"), "Bản soạn");
   await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(view.getByText("Thư viện ảnh"));
   await fireEvent.press(await view.findByText("Hủy ảnh"));
   await fireEvent.press(view.getByText("Quay lại"));
   await fireEvent.press(await view.findByText("Hội thoại · 1 tin chưa đọc"));

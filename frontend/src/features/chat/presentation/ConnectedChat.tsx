@@ -29,7 +29,7 @@ type Props = {
   >;
   source: "mock" | "remote";
   makeId: () => string;
-  pickPhoto: () => Promise<PhotoDraft | null>;
+  pickPhoto: (camera?: boolean) => Promise<PhotoDraft | null>;
   upload: Parameters<typeof chatDrafts>[3];
   openPhoto: (assetId: string) => void;
 };
@@ -288,9 +288,9 @@ function SessionChat({
         editText={(text) =>
           renderDraft(drafts.edit(selected, { ...drafts.get(selected), text }))
         }
-        choosePhoto={() =>
+        choosePhoto={(camera) =>
           safe(async () => {
-            const photo = await pickPhoto();
+            const photo = await pickPhoto(camera);
             if (photo && !signal.aborted)
               renderDraft(
                 drafts.edit(selected, {

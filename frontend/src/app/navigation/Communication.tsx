@@ -494,8 +494,8 @@ export function Contact({ id }: { id: string }) {
     />
   );
 }
-async function pickPhoto() {
-  const photo = await choose(false);
+async function pickPhoto(camera = false) {
+  const photo = await choose(camera);
   return photo
     ? {
         uri: photo.uri,
