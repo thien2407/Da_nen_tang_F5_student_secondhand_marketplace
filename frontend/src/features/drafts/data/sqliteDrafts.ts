@@ -97,7 +97,54 @@ export function sqliteDrafts(
       )
     ).map(decode);
   }
+  async function preparePublish(
+    account: string,
+    id: string,
+    source: string,
+    key: string,
+  ) {
+    await db.runAsync(
+      "INSERT INTO draft_publish(account_id,draft_id,source,request_key) SELECT account_id,id,?,? FROM drafts WHERE account_id=? AND id=? ON CONFLICT DO NOTHING",
+      source,
+      key,
+      account,
+      id,
+    );
+    const row = await db.getFirstAsync<{
+      request_key: string;
+      uploads: string;
+    }>(
+      "SELECT request_key,uploads FROM draft_publish WHERE account_id=? AND draft_id=? AND source=?",
+      account,
+      id,
+      source,
+    );
+    if (!row) throw Error("Không tìm thấy nháp đã lưu.");
+    return {
+      key: row.request_key,
+      uploads: JSON.parse(row.uploads) as Record<string, string>,
+    };
+  }
+  async function rememberUpload(
+    account: string,
+    id: string,
+    key: string,
+    path: string,
+    assetId: string,
+  ) {
+    const changed = await db.runAsync(
+      "UPDATE draft_publish SET uploads=json_patch(uploads,json_object(?,?)) WHERE account_id=? AND draft_id=? AND request_key=?",
+      path,
+      assetId,
+      account,
+      id,
+      key,
+    );
+    if (!changed.changes) throw Error("Bản nháp không còn tồn tại.");
+  }
   return {
+    preparePublish,
+    rememberUpload,
     save,
     find,
     remove,

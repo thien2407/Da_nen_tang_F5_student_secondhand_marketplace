@@ -59,7 +59,7 @@ export function Sell() {
 }
 function Editor({ owner }: { owner: string }) {
   const draft = useLocalDraft(owner);
-  const { api, catalog, token, session, auth } = useAppState(),
+  const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
   const localOnly = useStore(session, (s) => !!s.localOwner);
   const { busy, run, notice } = useAction();
@@ -259,7 +259,6 @@ function Editor({ owner }: { owner: string }) {
       coverId: !form.coverId || form.coverId === replace ? id : form.coverId,
     });
   }
-  const [uploaded] = useState(() => new Map<string, string>());
   const [pending, setPending] = useState<{ key: string; body: string } | null>(
     null,
   );
@@ -283,22 +282,48 @@ function Editor({ owner }: { owner: string }) {
     if (localOnly || !token())
       throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
     const payload = validated();
-    if (!editing && draftFiles) {
+    let savedKey: string | undefined;
+    if (!editing && draftFiles && drafts) {
+      await draft.ensureSaved();
+      const repo = await drafts();
+      // Use a canonical field order so reopening a draft cannot change its retry identity.
+      const source = JSON.stringify([
+        payload.title,
+        payload.description,
+        payload.priceVnd,
+        payload.categoryId,
+        payload.area,
+        payload.condition,
+        payload.photoIds,
+        payload.coverId,
+      ]);
+      const saved = await repo.preparePublish(
+        owner,
+        draft.id,
+        source,
+        randomUUID(),
+      );
+      savedKey = saved.key;
       const ids: string[] = [];
       for (const path of payload.photoIds) {
         if (!draftFiles.exists(owner, draft.id, path))
           throw Error("Thiếu ảnh. Vui lòng chọn lại.");
-        const id =
-          uploaded.get(path) ?? (await uploadUri(api, path, "LISTING")).id;
-        uploaded.set(path, id);
+        let id = saved.uploads[path];
+        if (!id) {
+          id = (await uploadUri(api, path, "LISTING")).id;
+          await repo.rememberUpload(owner, draft.id, saved.key, path, id);
+        }
         ids.push(id);
       }
       payload.coverId = ids[payload.photoIds.indexOf(payload.coverId)];
       payload.photoIds = ids;
     }
     const body = JSON.stringify([draft.id, payload]);
-    const attempt =
-      pending?.body === body ? pending : { key: randomUUID(), body };
+    const attempt = savedKey
+      ? { key: savedKey, body }
+      : pending?.body === body
+        ? pending
+        : { key: randomUUID(), body };
     setPending(attempt);
     if (editing)
       await api.patch("/listings/" + editing.id, {
@@ -317,7 +342,6 @@ function Editor({ owner }: { owner: string }) {
         cleanupFailed = true;
         draft.reset();
       }
-      uploaded.clear();
     }
     setPending(null);
     begin(null);

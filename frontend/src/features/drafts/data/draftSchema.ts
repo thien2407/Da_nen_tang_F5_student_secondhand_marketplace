@@ -30,4 +30,12 @@ CREATE TRIGGER IF NOT EXISTS drafts_insert_paths BEFORE INSERT ON drafts
 WHEN ${badPath} BEGIN SELECT RAISE(ABORT, 'Invalid draft photo'); END;
 CREATE TRIGGER IF NOT EXISTS drafts_update_paths BEFORE UPDATE OF photo_paths ON drafts
 WHEN ${badPath} BEGIN SELECT RAISE(ABORT, 'Invalid draft photo'); END;
+CREATE TABLE IF NOT EXISTS draft_publish (
+ account_id TEXT NOT NULL, draft_id TEXT NOT NULL, source TEXT NOT NULL,
+ request_key TEXT NOT NULL, uploads TEXT NOT NULL DEFAULT '{}',
+ PRIMARY KEY (account_id, draft_id, source),
+ FOREIGN KEY(account_id,draft_id) REFERENCES drafts(account_id,id) ON DELETE CASCADE
+);
+CREATE TRIGGER IF NOT EXISTS draft_publish_cleanup AFTER DELETE ON drafts
+BEGIN DELETE FROM draft_publish WHERE account_id=OLD.account_id AND draft_id=OLD.id; END;
 `;

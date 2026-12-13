@@ -122,3 +122,55 @@ test("duplicate photo paths cannot replace saved content", async () => {
   assert.deepEqual((await repo.find(input.accountId, input.id)).photoPaths, []);
   db.close();
 });
+
+test("SQLite persists the original publish request across reopen, isolates accounts and cleans on delete", async () => {
+  const fs = require("node:fs"),
+    file = require("node:path").join(
+      require("node:os").tmpdir(),
+      randomUUID() + ".sqlite",
+    );
+  const { accountId: a, id } = input,
+    other = randomUUID(),
+    key = randomUUID(),
+    path = "file:///draft-a.jpg";
+  let conn = setup(file);
+  try {
+    await conn.repo.save(input);
+    await conn.repo.save({ ...input, accountId: other });
+    await conn.repo.preparePublish(a, id, "body", key);
+    await conn.repo.rememberUpload(a, id, key, path, "photo1");
+    conn.db.close();
+    conn = setup(file);
+    assert.deepEqual(
+      await conn.repo.preparePublish(a, id, "body", randomUUID()),
+      { key, uploads: { [path]: "photo1" } },
+    );
+    for (const [account, source] of [
+      [other, "body"],
+      [a, "changed"],
+    ]) {
+      const next = await conn.repo.preparePublish(
+        account,
+        id,
+        source,
+        randomUUID(),
+      );
+      assert.notEqual(next.key, key);
+      assert.deepEqual(next.uploads, {});
+    }
+    await conn.repo.remove(a, id);
+    await assert.rejects(conn.repo.preparePublish(a, id, "body", key));
+    assert.equal(
+      conn.db.prepare("select count(*) as n from draft_publish").get().n,
+      1,
+    );
+    await conn.repo.clearForDeletion(other);
+    assert.equal(
+      conn.db.prepare("select count(*) as n from draft_publish").get().n,
+      0,
+    );
+  } finally {
+    conn.db.close();
+    fs.rmSync(file, { force: true });
+  }
+});

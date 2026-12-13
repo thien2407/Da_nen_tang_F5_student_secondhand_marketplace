@@ -13,9 +13,12 @@ jest.mock("../src/core/api/photo", () => ({
 jest.mock("../src/features/drafts/data/draftFiles", () => ({
   draftFiles: { exists: () => true },
 }));
-jest.mock("expo-crypto", () => ({ randomUUID: () => "new-id" }));
+jest.mock("expo-crypto", () => {
+  let n = 0;
+  return { randomUUID: () => String(++n) };
+});
 jest.setTimeout(20000);
-async function setup() {
+async function setup(saved = { key: null, uploads: {} }) {
   const accountId = "6ee04bd2-5e9b-4e2a-85da-365081d7d29d",
     draft = {
       id: "466d88a1-45c9-4c30-bd4f-0d0d5700223e",
@@ -46,6 +49,13 @@ async function setup() {
     drafts: async () => ({
       list: async () => [draft],
       find: async () => draft,
+      preparePublish: async (a, id, source, key) => {
+        saved.key ??= key;
+        return saved;
+      },
+      rememberUpload: jest.fn(async (a, id, key, path, asset) => {
+        saved.uploads[path] = asset;
+      }),
       remove,
     }),
   });
@@ -79,4 +89,21 @@ test("reconnect does not publish restored draft", async () => {
   });
   expect(post).not.toHaveBeenCalled();
   await ui.unmount();
+});
+
+test("retry after editor restart reuses persisted request and photo ids", async () => {
+  const saved = { key: null, uploads: {} };
+  const first = await setup(saved);
+  await first.press("Xem trước");
+  await first.press("Đăng tin");
+  const request = first.post.mock.calls[0];
+  expect(saved.uploads["file:///a.jpg"]).toBe("asset");
+  await first.ui.unmount();
+  const second = await setup(JSON.parse(JSON.stringify(saved)));
+  second.post.mockReset().mockResolvedValue({});
+  await second.press("Xem trước");
+  await second.press("Đăng tin");
+  expect(second.post.mock.calls[0]).toEqual(request);
+  expect(second.remove).toHaveBeenCalledTimes(1);
+  await second.ui.unmount();
 });
