@@ -466,10 +466,16 @@ function Editor({
               )}
               {permission !== undefined && (
                 <Sheet
-                  title="Cho phép chụp ảnh?"
+                  title={
+                    permission ? "Cho phép chụp ảnh?" : "Chọn ảnh từ thư viện?"
+                  }
                   close={() => explain(undefined)}
                 >
-                  {text("Camera giúp bạn chụp sản phẩm cho tin đăng.")}
+                  {text(
+                    !permission
+                      ? "Chỉ ảnh bạn chọn được dùng cho tin đăng."
+                      : "Camera giúp bạn chụp sản phẩm cho tin đăng.",
+                  )}
                   <Action
                     label="Cho phép"
                     onPress={() => {
@@ -493,7 +499,7 @@ function Editor({
                       kind="light"
                       label={camera ? "Chụp ảnh" : "Chọn từ thư viện"}
                       onPress={() => {
-                        if (camera && Platform.OS !== "web") {
+                        if (Platform.OS !== "web") {
                           explain(camera);
                           return;
                         }
