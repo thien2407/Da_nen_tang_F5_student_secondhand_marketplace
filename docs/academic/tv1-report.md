@@ -6,7 +6,7 @@ Sinh viên cần tìm đồ cũ trong khuôn viên và soạn tin khi mạng ch�
 
 ## Thiết kế và đồng bộ
 
-[Ca sử dụng, ERD và kiến trúc](../architecture/tv1.md). Ảnh được xử lý cục bộ trước khi người dùng chọn đăng. Máy chủ kiểm tra quyền, khóa bản ghi và so phiên bản khi sửa. Xung đột trả HTTP 409 để tải lại. Trong cùng phiên gửi lại, khóa idempotency được giữ nếu payload không đổi.
+[Ca sử dụng, ERD và kiến trúc](../architecture/tv1.md). Ảnh được xử lý cục bộ trước khi người dùng chọn đăng. Máy chủ kiểm tra quyền, khóa bản ghi và so phiên bản khi sửa. Xung đột trả HTTP 409 để tải lại. Trên ứng dụng native, SQLite giữ khóa idempotency và ID ảnh theo tài khoản, nháp và nội dung. Mở lại nháp rồi gửi cùng nội dung sẽ dùng lại khóa cũ. Web chỉ giữ khóa khi màn hình còn mở.
 
 ```mermaid
 sequenceDiagram

@@ -19,4 +19,4 @@ Số giai đoạn theo lịch riêng TV1. Trong task-matrix.json, ba nhóm tươ
 
 - T034.06 cần đo cuộn trên thiết bị thật 30 giây và đối chiếu ngưỡng 58 FPS. Số đo HTTP chỉ phản ánh máy local.
 - T051.02 cần TV2 nối withChatAccess trong transaction của Chat Service tại T042.08. Kiểm thử lại tạo, gửi và đọc với các trạng thái tin, thành viên ngoài cuộc và tài khoản hạn chế. Hiện mới kiểm thử chính sách và build.
-- Nháp SQLite và ảnh bền dành cho native. Kiểm tra camera, quyền tệp, đưa app xuống nền, mở lại, xóa tài khoản và thiếu ảnh trên điện thoại. Web chưa có lưu nháp bền. Khóa thử lại và ánh xạ ảnh đã tải lên chỉ giữ trong phiên màn hình hiện tại. Nếu đóng ứng dụng khi chưa nhận được phản hồi đăng, kiểm tra Tin của tôi trước khi đăng lại.
+- Nháp SQLite và ảnh bền dành cho native. Kiểm tra camera, quyền tệp, đưa app xuống nền, mở lại, xóa tài khoản và thiếu ảnh trên điện thoại. Web chưa có lưu nháp bền. Sau H02, SQLite giữ mã gửi và ID ảnh theo từng phiên bản nháp native. Chỉ gửi lại khi người dùng xác nhận. Nếu đã sửa nội dung sau khi mất phản hồi, kiểm tra Tin của tôi trước khi đăng vì phiên bản mới có mã gửi riêng.
