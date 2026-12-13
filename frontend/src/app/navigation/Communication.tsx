@@ -578,6 +578,7 @@ export function Chat({
   return (
     <View style={{ flex: 1 }}>
       <ConnectedChat
+        report={(id) => nav.navigate("Moderation", { page: "C05", id })}
         explore={() => nav.navigate("Home")}
         detail={(id) => nav.navigate("Detail", { id })}
         focused={focused && !image}

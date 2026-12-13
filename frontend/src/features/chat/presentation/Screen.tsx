@@ -44,6 +44,7 @@ type Props = SharedProps &
       }
     | {
         mode: "thread";
+        report?: () => void;
         detail?: () => void;
         accountId?: string;
         context?: ChatSummary["context"];
@@ -232,6 +233,15 @@ export function ChatScreen(props: Props) {
             </View>
             {menu && (
               <Ask title="Tùy chọn hội thoại" close={() => options(false)}>
+                {props.report && (
+                  <Pill
+                    label="Báo cáo tin đăng"
+                    run={() => {
+                      options(false);
+                      props.report?.();
+                    }}
+                  />
+                )}
                 {props.detail ? (
                   <Pill
                     label="Xem tin đăng"

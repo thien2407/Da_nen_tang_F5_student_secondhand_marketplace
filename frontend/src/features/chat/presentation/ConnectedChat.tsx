@@ -15,6 +15,7 @@ import {
 import { ChatScreen } from "./Screen";
 
 type Props = {
+  report?: (id: string) => void;
   detail?: (id: string) => void;
   explore?: () => void;
   focused?: boolean;
@@ -48,6 +49,7 @@ export function ConnectedChat(props: Props) {
 }
 
 function SessionChat({
+  report,
   detail,
   explore,
   focused = false,
@@ -267,6 +269,13 @@ function SessionChat({
         )}
       <ChatScreen
         mode="thread"
+        report={
+          report &&
+          conversation?.context?.buying &&
+          conversation.listingStatus === "ACTIVE"
+            ? () => report(conversation.listingId)
+            : undefined
+        }
         detail={
           conversation && detail && conversation.listingStatus === "ACTIVE"
             ? () => detail(conversation.listingId)
