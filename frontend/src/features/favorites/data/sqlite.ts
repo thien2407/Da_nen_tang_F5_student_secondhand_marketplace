@@ -247,6 +247,19 @@ export function sqliteFavorites(db: NativeDb) {
         operationId,
       );
     },
+    async hydrate(account:string, load:(id:string)=>Promise<ListingSnapshot>, signal:AbortSignal) {
+      const missing=await db.getAllAsync<{listing_id:string}>("SELECT listing_id FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND snapshot IS NULL",account);
+      for(const {listing_id:id} of missing){
+        if(signal.aborted)return;
+        try{
+          const item=await load(id);
+          if(signal.aborted)return;
+          if(item.id===id)await db.runAsync("UPDATE tv2_favorite_cache SET snapshot=? WHERE listing_id=? AND account_id=? AND present=1 AND snapshot IS NULL",snapshotJson(item),id,account);
+        }catch(e){
+          if((e as {status?:number}).status!==404)throw e;
+        }
+      }
+    },
     async items(account: string) {
       type Row = {
         listing_id: string;

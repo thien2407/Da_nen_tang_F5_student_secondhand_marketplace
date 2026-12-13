@@ -152,3 +152,13 @@ test("removed listing cannot block a later valid favorite",async t=>{
  assert.deepEqual(sent,["gone","valid"]);
  assert.equal(await store.claim("a",1),null);
 });
+
+test("new device hydrates missing snapshot only once",async t=>{
+ const store=setup(t);
+ await store.applyPage("alice",[change(1,"1")]);
+ let calls=0;
+ for(let i=0;i<2;i++)await store.hydrate("alice",async()=>{calls++;return listing},new AbortController().signal);
+ assert.equal(calls,1);
+ assert.deepEqual((await store.items("alice"))[0].snapshot,listing);
+ assert.deepEqual(await store.items("bob"),[]);
+});
