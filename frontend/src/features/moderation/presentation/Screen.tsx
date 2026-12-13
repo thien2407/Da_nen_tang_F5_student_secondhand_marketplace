@@ -49,6 +49,7 @@ type Go = (params: Destination) => void;
 type Props = { api: Api; go: Go };
 type Upload = (uri: string) => Promise<string>;
 type ScreenProps = {
+  notices?: () => void;
   market?: () => void;
   back?: () => void;
   params: Destination;
@@ -96,6 +97,7 @@ export function ModerationEntry({ go }: { go: Go }) {
   return null;
 }
 export function ModerationScreen({
+  notices,
   market,
   back,
   params,
@@ -146,6 +148,7 @@ export function ModerationScreen({
       {params.page.startsWith("K") && market && (
         <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
           <Pill label="Tài khoản quản trị" run={() => open(true)} />
+          {notices && <Pill label="Thông báo" run={notices} />}
           {menu && (
             <Ask title="Tài khoản quản trị" close={() => open(false)}>
               <Pill
