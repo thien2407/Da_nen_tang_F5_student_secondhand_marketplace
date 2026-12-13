@@ -1,3 +1,5 @@
+import { Banner } from "../../../shared/ui/Flow";
+import { ScrollView } from "react-native";
 import { useEffect, useMemo, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
@@ -115,9 +117,18 @@ export function ConnectedFavorites(props: Props) {
   const detail = selected?.account === accountId ? find(selected.id) : null;
   if (detail)
     return (
-      <View
-        style={{ flex: 1, padding: 16, gap: 12, backgroundColor: colors.paper }}
+      <ScrollView
+        contentContainerStyle={{
+          padding: 16,
+          gap: 12,
+          backgroundColor: colors.paper,
+        }}
       >
+        <Banner
+          title="Bản lưu trên thiết bị"
+          warn={!online}
+          hint="Giá và tình trạng có thể đã thay đổi."
+        />
         <Pressable accessibilityRole="button" onPress={() => select(null)}>
           <Text style={{ color: colors.ink }}>Quay lại</Text>
         </Pressable>
@@ -165,7 +176,7 @@ export function ConnectedFavorites(props: Props) {
         {!!detail.description && (
           <Text style={{ color: colors.ink }}>{detail.description}</Text>
         )}
-      </View>
+      </ScrollView>
     );
 
   return (
