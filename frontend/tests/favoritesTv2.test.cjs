@@ -331,3 +331,19 @@ test("viewed only unavailable item removed without affecting other accounts", as
   assert.equal((await s.viewed("a")).length, 0);
   assert.equal((await s.viewed("b")).length, 1);
 });
+
+test("resolving a conflict by accepting server unblocks the next ID only for the right owner", async (t) => {
+  const s = setup(t);
+  await s.enqueue("a", "first", "p", true);
+  await s.enqueue("a", "next", "q", true);
+  await s.claim("a", 0);
+  await s.reject("a", "first", {
+    code: "VERSION_CONFLICT",
+    current: change(2, "2", false),
+  });
+  await s.acceptServer("b", "first");
+  assert.equal(await s.claim("a", 1), null);
+  await s.acceptServer("a", "first");
+  assert.equal((await s.claim("a", 2)).operationId, "next");
+  assert.equal((await s.items("a")).length, 1);
+});

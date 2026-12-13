@@ -60,5 +60,10 @@ export function useFavoriteQueries(
     mutationFn: (id: string) => store.retry(accountId, id, operationId()),
     onSuccess: scheduled,
   });
-  return { items, viewed, toggle, retry };
+  const accept = useMutation({
+    networkMode: "always",
+    mutationFn: (id: string) => store.acceptServer(accountId, id),
+    onSuccess: scheduled,
+  });
+  return { items, viewed, toggle, retry, accept };
 }

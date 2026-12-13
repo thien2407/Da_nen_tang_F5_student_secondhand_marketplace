@@ -63,7 +63,7 @@ export function ConnectedFavorites(props: Props) {
     void viewed.refetch();
     lifecycle.schedule();
   }
-  const { items, viewed, toggle, retry } = useFavoriteQueries(
+  const { items, viewed, toggle, retry, accept } = useFavoriteQueries(
     accountId,
     store,
     operationId,
@@ -139,7 +139,7 @@ export function ConnectedFavorites(props: Props) {
 
   return (
     <>
-      {(syncError || toggle.isError || retry.isError) && (
+      {(syncError || toggle.isError || retry.isError || accept.isError) && (
         <Text accessibilityRole="alert" style={{ color: colors.ink }}>
           Chưa cập nhật được yêu thích. Vui lòng thử lại.
         </Text>
@@ -173,6 +173,7 @@ export function ConnectedFavorites(props: Props) {
         onToggle={(listingId, present) =>
           toggle.mutate({ listingId, present, snapshot: find(listingId) })
         }
+        onAccept={(id) => accept.mutate(id)}
         onRetry={(id) => retry.mutate(id)}
         refresh={refresh}
       />

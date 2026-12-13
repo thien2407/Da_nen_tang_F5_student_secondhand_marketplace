@@ -22,6 +22,7 @@ type Props = {
   onOpen: (id: string) => void;
   onToggle: (id: string, present: boolean) => void;
   busyId?: string;
+  onAccept?: (id: string) => void;
   onRetry: (id: string) => void;
   refresh: () => void;
 };
@@ -34,6 +35,7 @@ export function FavoritesScreen({
   onOpen,
   onToggle,
   busyId,
+  onAccept,
   onRetry,
   refresh,
 }: Props) {
@@ -41,6 +43,9 @@ export function FavoritesScreen({
   const [tab, setTab] = useState<"favorites" | "viewed">("favorites");
   const [query, setQuery] = useState("");
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const conflict = items.find(
+    (i) => i.error === "VERSION_CONFLICT" && i.operationId,
+  );
   const byListing = new Map(items.map((item) => [item.listingId, item]));
   const rows = (
     tab === "favorites"
@@ -84,6 +89,30 @@ export function FavoritesScreen({
           <Text style={textStyle}>Đã xem</Text>
         </Pressable>
       </View>
+      {conflict && (
+        <View style={{ gap: 10 }}>
+          <Text accessibilityRole="alert" style={textStyle}>
+            Đồng bộ đang chờ bạn xử lý thay đổi trên máy khác ·{" "}
+            {conflict.snapshot?.title ?? conflict.listingId}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onAccept?.(conflict.operationId!)}
+          >
+            <Text style={{ color: colors.primary }}>
+              Giữ trạng thái máy chủ
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onRetry(conflict.operationId!)}
+          >
+            <Text style={{ color: colors.primary }}>
+              Áp dụng thay đổi của tôi
+            </Text>
+          </Pressable>
+        </View>
+      )}
       <TextInput
         placeholder="Tìm trong dữ liệu đã lưu"
         accessibilityLabel="Tìm trong dữ liệu đã lưu"
@@ -142,6 +171,7 @@ export function FavoritesScreen({
             </Pressable>
             {"status" in item &&
               item.status === "ERROR" &&
+              item.error !== "VERSION_CONFLICT" &&
               item.operationId && (
                 <Pressable
                   accessibilityRole="button"

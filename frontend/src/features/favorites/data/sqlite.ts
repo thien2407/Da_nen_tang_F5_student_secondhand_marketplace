@@ -308,6 +308,13 @@ export function sqliteFavorites(db: NativeDb) {
         }
       });
     },
+    async acceptServer(account: string, operationId: string) {
+      await db.runAsync(
+        "DELETE FROM tv2_favorite_outbox WHERE account_id=? AND operation_id=? AND last_error='VERSION_CONFLICT' AND next_retry=-1",
+        account,
+        operationId,
+      );
+    },
     async retry(account: string, operationId: string, replacementId: string) {
       await db.runAsync(
         `UPDATE tv2_favorite_outbox SET
