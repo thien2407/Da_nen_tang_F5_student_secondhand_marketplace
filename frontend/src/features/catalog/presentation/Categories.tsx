@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ScrollView } from "react-native";
+import { Platform, ScrollView } from "react-native";
+import { marketQuery } from "../domain/marketQuery";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
@@ -37,7 +38,7 @@ export function Categories({
                 { ...filters.getInitialState(), categoryId },
                 true,
               );
-              navigation.navigate("Results");
+              navigation.navigate("Results", Platform.OS === "web" ? marketQuery(filters.getState()) : undefined);
             }}
           />
         ) : (

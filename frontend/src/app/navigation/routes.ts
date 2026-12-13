@@ -1,3 +1,4 @@
+import type { MarketQuery } from "../../features/catalog/domain/marketQuery";
 import type {
   Destination,
   Filters,
@@ -64,7 +65,7 @@ export type RootStackParams = {
   Launch: undefined;
   Home: undefined;
   Categories: undefined;
-  Results: { pickRegion?: boolean } | undefined;
+  Results: (MarketQuery & { pickRegion?: boolean }) | undefined;
   Search: undefined;
   Assistant: { id?: string } | undefined;
   Compare: { ids: string[] };
