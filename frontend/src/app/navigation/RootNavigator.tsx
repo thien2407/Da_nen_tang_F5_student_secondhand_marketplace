@@ -128,6 +128,11 @@ export function RootNavigator() {
         >
           {({ navigation, route }) => (
             <ModerationScreen
+              back={() =>
+                navigation.canGoBack()
+                  ? navigation.goBack()
+                  : navigation.navigate("Home")
+              }
               params={moderationParams(route.params)}
               login={() => navigation.navigate("Account")}
               go={(params) => navigation.push("Moderation", params)}

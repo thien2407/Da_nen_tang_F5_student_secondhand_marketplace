@@ -41,6 +41,7 @@ type Go = (params: Destination) => void;
 type Props = { api: Api; go: Go };
 type Upload = (uri: string) => Promise<string>;
 type ScreenProps = {
+  back?: () => void;
   params: Destination;
   go: Go;
   login: () => void;
@@ -85,7 +86,13 @@ export function ModerationEntry({ go }: { go: Go }) {
     );
   return null;
 }
-export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
+export function ModerationScreen({
+  back,
+  params,
+  go,
+  login,
+  upload,
+}: ScreenProps) {
   const { me, owner, service } = useIdentity();
   if (!validRoute(params))
     return (
@@ -122,6 +129,7 @@ export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
     <Panel>
       <Line title>{pages[params.page]}</Line>
       <Content
+        back={back}
         key={owner + params.page + params.id}
         api={service}
         go={go}
@@ -132,16 +140,17 @@ export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
   );
 }
 function Content({
+  back,
   api,
   go,
   params,
   upload,
-}: Props & { params: Destination; upload: Upload }) {
+}: Props & { back?: () => void; params: Destination; upload: Upload }) {
   const { page, id = "", filters = {} } = params;
   const props = { api, go };
   switch (page) {
     case "C05":
-      return <Submit {...props} id={id} upload={upload} />;
+      return <Submit back={back} {...props} id={id} upload={upload} />;
     case "H03":
       return <Result api={api} id={id} />;
     case "K01":
@@ -199,11 +208,12 @@ function useChange() {
   return { run, busy, notice: message ? <Line>{message}</Line> : null };
 }
 function Submit({
+  back,
   api,
   go,
   id,
   upload,
-}: Props & { id: string; upload: Upload }) {
+}: Props & { back?: () => void; id: string; upload: Upload }) {
   const [reason, choose] = useState<Reason>(),
     [description, describe] = useState("");
   const count = Array.from(description).length;
@@ -229,20 +239,31 @@ function Submit({
       if (uri) setPhoto({ uri });
     }, "");
   const [receipt, sent] = useState<Report>();
+  const [sending, setSending] = useState(false);
+  const [dismissed, dismiss] = useState(false);
   if (receipt)
-    return (
-      <Box>
-        <Line title>Đã gửi báo cáo</Line>
+    return dismissed ? (
+      <Line>Mã báo cáo · {receipt.id}</Line>
+    ) : (
+      <Sheet
+        center
+        title="Đã gửi báo cáo"
+        close={() => (back ? back() : dismiss(true))}
+      >
         <Line>Mã báo cáo · {receipt.id}</Line>
         <Action
           label="Xem kết quả"
           onPress={() => go({ page: "H03", id: receipt.id })}
         />
-      </Box>
+        <Action
+          label="Hoàn tất"
+          onPress={() => (back ? back() : dismiss(true))}
+        />
+      </Sheet>
     );
   if (listing.error)
     return <Failure error={listing.error} retry={listing.refetch} />;
-  const [sending, setSending] = useState(false);
+
   const send = () =>
     run(async () => {
       if (!reason || count > 500 || !listing.data || receipt) return;
