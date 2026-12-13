@@ -125,9 +125,10 @@ export function Account({
       {!signed && mode === "verify" && (
         <>
           {field("email", "Email")}
-          <Text>
-            Mở hộp thư của email đã đăng ký, kiểm tra cả thư rác và dùng liên
-            kết xác minh mới nhất.
+          <Text style={{ color: c.ink }}>
+            Liên kết có hiệu lực 24 giờ và chỉ dùng một lần. Mở hộp thư của
+            email đã đăng ký, kiểm tra cả thư rác và dùng liên kết xác minh mới
+            nhất.
           </Text>
           {Platform.OS === "web" && (
             <Action
@@ -149,7 +150,8 @@ export function Account({
             await api.post("/auth/resend-verification", {
               email: values.email,
             });
-            return "Hãy kiểm tra email.";
+            update({ email: values.email });
+            return "Hãy kiểm tra email và dùng liên kết mới nhất.";
           })}
         </>
       )}
