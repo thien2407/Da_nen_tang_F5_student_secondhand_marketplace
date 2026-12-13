@@ -2,7 +2,7 @@ import { Sheet, Radios } from "../../catalog/presentation/Sheet";
 import { CardSection } from "../../catalog/presentation/DetailFrame";
 import { appConfig } from "../../../core/config/environment";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Image } from "react-native";
+import { Image, Platform } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -215,6 +215,7 @@ function Submit({
 
   const { run, busy, notice } = useChange();
   const [photo, setPhoto] = useState<{ uri: string; id?: string }>();
+  const [source, selectSource] = useState<"pick" | "camera" | "library">();
   const pick = (camera: boolean) =>
     run(async () => {
       const uri = await preparePhoto(camera);
@@ -300,14 +301,29 @@ function Submit({
           <Action
             label="Chọn ảnh"
             disabled={busy}
-            onPress={() => void pick(false)}
-          />
-          <Action
-            label="Chụp ảnh"
-            disabled={busy}
-            onPress={() => void pick(true)}
+            onPress={() => selectSource("pick")}
           />
         </>
+      )}
+      {source === "pick" && (
+        <Sheet title="Thêm minh chứng" close={() => selectSource(undefined)}>
+          <Action
+            label={Platform.OS === "web" ? "Chọn tệp" : "Thư viện ảnh"}
+            onPress={() => {
+              selectSource(undefined);
+              void pick(false);
+            }}
+          />
+          {Platform.OS !== "web" && (
+            <Action
+              label="Chụp ảnh"
+              onPress={() => {
+                selectSource(undefined);
+                void pick(true);
+              }}
+            />
+          )}
+        </Sheet>
       )}
       {notice}
       <Action
