@@ -14,8 +14,8 @@ import { LaunchScreen } from "../bootstrap/LaunchScreen";
 import { Home, Detail, Seller } from "./Marketplace";
 import { moderationParams, type RootStackParams } from "./routes";
 
-import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View } from "react-native";
+import { BottomNavigation } from "./BottomNavigation";
 import { usePalette, useAppearance } from "../../shared/theme/usePalette";
 import { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -49,46 +49,26 @@ export function RootNavigator() {
       <Stack.Navigator
         initialRouteName="Launch"
         screenLayout={({ route, navigation, children }) =>
-          ["Home", "Account", "Favorites"].includes(route.name) ? (
+          ["Home", "Account", "Favorites"].includes(route.name) ||
+          (route.name === "Chat" && !route.params?.id) ||
+          (route.name === "Sell" && !route.params?.listingId) ? (
             <View style={{ flex: 1 }}>
               <View style={{ flex: 1 }}>{children}</View>
-              <SafeAreaView
-                edges={["bottom"]}
-                style={{ backgroundColor: c.card, flexDirection: "row" }}
-              >
-                {(["Home", "Favorites", "Account"] as const).map((name) => (
-                  <Pressable
-                    key={name}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: name === route.name }}
-                    style={{
-                      flex: 1,
-                      minHeight: 50,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      backgroundColor: name === route.name ? c.tint : c.card,
-                    }}
-                    onPress={() => {
-                      if (name !== route.name) navigation.navigate(name);
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: name === route.name ? c.primary : c.muted,
-                        fontWeight: "600",
-                      }}
-                    >
-                      {
-                        {
-                          Home: "Trang chủ",
-                          Favorites: "Yêu thích",
-                          Account: "Tài khoản",
-                        }[name]
-                      }
-                    </Text>
-                  </Pressable>
-                ))}
-              </SafeAreaView>
+              <BottomNavigation
+                active={route.name}
+                go={(name) => {
+                  if (name === route.name) return;
+                  if (
+                    (name === "Chat" && !identity) ||
+                    ((name === "Sell" || name === "Favorites") &&
+                      !identity &&
+                      !localOwner)
+                  )
+                    name = "Account";
+                  if (name !== route.name)
+                    navigation.navigate(name, undefined, { pop: true });
+                }}
+              />
             </View>
           ) : (
             children
