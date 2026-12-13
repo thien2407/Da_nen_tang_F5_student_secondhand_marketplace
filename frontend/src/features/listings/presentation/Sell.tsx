@@ -131,6 +131,9 @@ function Editor({
   async function restore(key: string) {
     const d = await draft.open(key);
     if (!d) return;
+    mark(false);
+    check(false);
+    ignore("");
     expand(false);
     mode(false);
     const photos = restoredImages(
@@ -502,6 +505,7 @@ function Editor({
           {action("Tạo nháp mới", async () => {
             await draft.ensureSaved();
             draft.reset();
+            expand(false);
             begin(null);
           })}
           {draft.items.map((item) => (
@@ -525,7 +529,11 @@ function Editor({
                     source={{ uri: item.photoPaths[item.coverIndex ?? 0] }}
                   />
                 )}
-              {action("Mở nháp", () => restore(item.id))}
+              <Action
+                label="Mở nháp"
+                disabled={busy}
+                onPress={() => guard(() => void run(() => restore(item.id)))}
+              />
               <Action
                 label="Xóa nháp"
                 disabled={busy}
