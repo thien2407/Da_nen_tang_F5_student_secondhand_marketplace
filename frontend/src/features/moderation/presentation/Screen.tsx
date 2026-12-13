@@ -819,7 +819,10 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
     );
   return (
     <Box>
-      <Line title>Quyền tài khoản</Line>
+      <Banner
+        title="Quyền tài khoản"
+        hint={u.publicName + " · " + labels[u.status]}
+      />
       {r && (
         <>
           <Line>
