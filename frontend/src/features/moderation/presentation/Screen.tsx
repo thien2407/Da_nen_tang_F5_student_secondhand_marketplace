@@ -616,11 +616,19 @@ function Period({
   choose: (s: string) => void;
 }) {
   return (
-    <Choices
-      value={value}
-      select={choose}
-      options={{ "0": "Tất cả", "1": "24 giờ", "7": "7 ngày", "30": "30 ngày" }}
-    />
+    <View style={{ gap: 8 }}>
+      <Line title>Khoảng thời gian</Line>
+      <Choices
+        value={value}
+        select={choose}
+        options={{
+          "0": "Tất cả",
+          "1": "24 giờ",
+          "7": "7 ngày",
+          "30": "30 ngày",
+        }}
+      />
+    </View>
   );
 }
 function Scope({ filters, reset }: { filters: Filters; reset: () => void }) {
