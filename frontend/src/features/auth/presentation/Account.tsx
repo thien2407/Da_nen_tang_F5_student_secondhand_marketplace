@@ -55,6 +55,7 @@ export function Account({
     />
   );
   const go = (screen: string) => {
+    registration.reset({ email: "", password: "", publicName: "" });
     change(screen);
     update({ email: values.email });
   };
@@ -93,8 +94,12 @@ export function Account({
       {!signed && mode === "register" && (
         <>
           {loginFields}
+          {field("confirm", "Nhập lại mật khẩu", true)}
           {field("publicName", "Tên hiển thị")}
+          <Action label="Đọc điều khoản sử dụng" onPress={() => go("terms")} />
           {submit("Tạo tài khoản", async () => {
+            if (values.password !== values.confirm)
+              throw Error("Mật khẩu nhập lại chưa khớp.");
             registration.reset({
               email: values.email ?? "",
               password: values.password ?? "",
