@@ -197,6 +197,14 @@ export function Account({
       )}
       {!signed && mode === "reset" && (
         <>
+          {field("email", "Email nhận lại liên kết")}
+          {submit("Gửi lại liên kết khôi phục", async () => {
+            const email = values.email?.trim();
+            if (!email) return "Nhập email để nhận lại liên kết.";
+            await api.post("/auth/forgot-password", { email });
+            update({ email });
+            return "Hãy kiểm tra email và dùng liên kết mới nhất.";
+          })}
           {field("token", "Mã khôi phục")}
           {field("newPassword", "Mật khẩu mới", true)}
           {submit("Đặt lại mật khẩu", async () => {
