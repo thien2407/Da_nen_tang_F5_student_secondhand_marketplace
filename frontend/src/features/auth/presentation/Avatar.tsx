@@ -15,7 +15,7 @@ export function Avatar({
   run: (fn: () => Promise<string | void>) => Promise<void>;
   changed: (id: string) => void;
 }) {
-  const { api } = useAppState(),
+  const { api, session } = useAppState(),
     c = usePalette(),
     [step, set] = useState(""),
     [uri, preview] = useState("");
@@ -26,7 +26,7 @@ export function Avatar({
       if (photo) {
         preview(photo);
         set("preview");
-      }
+      } else if (uri) set("preview");
     });
   }
   return (
@@ -70,7 +70,15 @@ export function Avatar({
         </Sheet>
       )}
       {step === "preview" && (
-        <Sheet title="Xem trước" close={() => set("")}>
+        <Sheet
+          title="Xem trước"
+          close={() => {
+            if (!busy) {
+              preview("");
+              set("");
+            }
+          }}
+        >
           <Image
             source={{ uri }}
             style={{
@@ -119,9 +127,13 @@ export function Avatar({
             disabled={busy}
             onPress={() =>
               void run(async () => {
+                const owner = session.getState().accountId;
+                if (!owner) return;
                 const asset = await uploadUri(api, uri, "AVATAR");
+                if (session.getState().accountId !== owner) return;
                 await api.put("/me/avatar", { assetId: asset.id });
                 changed(asset.id);
+                preview("");
                 set("");
                 return "Đã đổi ảnh đại diện.";
               })

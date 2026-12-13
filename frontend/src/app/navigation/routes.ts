@@ -64,7 +64,7 @@ export type RootStackParams = {
   Launch: undefined;
   Home: undefined;
   Categories: undefined;
-  Results: undefined;
+  Results: { pickRegion?: boolean } | undefined;
   Search: undefined;
   Assistant: { id?: string } | undefined;
   Compare: { ids: string[] };

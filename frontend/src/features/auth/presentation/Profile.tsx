@@ -1,14 +1,12 @@
+import { savedRows, savedAvailability } from "../../favorites/data/api";
 import { viewedHistory } from "../../../app/navigation/viewed";
-import { savedAvailability } from "../../favorites/data/api";
 import { useStore } from "zustand";
-import { useWindowDimensions } from "react-native";
+import { useWindowDimensions, View, Image, Text } from "react-native";
 import { useQuery } from "@tanstack/react-query";
-import { View, Image } from "react-native";
 import { appConfig } from "../../../core/config/environment";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { type } from "../../../shared/theme/typography";
 import { useState } from "react";
-import { Text } from "react-native";
 import { Action, Input } from "./AccountUI";
 import { Sheet } from "../../catalog/presentation/Sheet";
 import { usePalette } from "../../../shared/theme/usePalette";
@@ -83,6 +81,16 @@ export function Identity({ id }: { id: string }) {
       retry: false,
     });
   const current = me.data?.id === id ? me.data : null;
+  const schools = useQuery({
+    queryKey: ["profileSchools"],
+    gcTime: 0,
+    enabled: !!current?.schoolId,
+    queryFn: async () =>
+      (await api.get("/schools")).data.data.items as {
+        id: string;
+        name: string;
+      }[],
+  });
   return (
     <View
       style={{
@@ -127,7 +135,10 @@ export function Identity({ id }: { id: string }) {
         {me.isError ? (
           <Action label="Thử tải hồ sơ" onPress={() => void me.refetch()} />
         ) : (
-          <Text style={[type.body, { color: c.muted }]}>{current?.email}</Text>
+          <Text style={[type.body, { color: c.muted }]}>
+            {schools.data?.find((o) => o.id === current?.schoolId)?.name ??
+              current?.email}
+          </Text>
         )}
       </View>
     </View>
@@ -173,7 +184,7 @@ export function Recent({
           .map((r) => ({
             ...r,
             sold: r.sold || states.get(r.id) === "SOLD",
-            hidden: states.get(r.id) === "UNAVAILABLE",
+            hidden: ["UNAVAILABLE", "DELETED"].includes(states.get(r.id) ?? ""),
           }))
           .filter((r) => !r.hidden);
       }
@@ -205,8 +216,12 @@ export function Recent({
             <Action
               disabled={!online || r.sold}
               label={[
-                r.title,
-                r.sold ? "Đã bán" : r.priceVnd?.toLocaleString("vi-VN") + " ₫",
+                r.sold ? "Tin đã bán" : r.title,
+                r.sold
+                  ? "Đã bán"
+                  : r.priceVnd === undefined
+                    ? ""
+                    : r.priceVnd.toLocaleString("vi-VN") + " ₫",
                 r.at ? new Date(r.at).toLocaleDateString("vi-VN") : "",
               ]
                 .filter(Boolean)
@@ -217,5 +232,52 @@ export function Recent({
         ))}
       </View>
     </>
+  );
+}
+
+export function Stats({ id }: { id: string }) {
+  const { api } = useAppState(),
+    c = usePalette();
+  const listings = useQuery({
+      queryKey: ["profileListings", id],
+      gcTime: 0,
+      retry: false,
+      queryFn: async ({ signal }) => {
+        const result = (await api.get("/me/listings", { signal })).data;
+        if (result.meta?.nextCursor || !Array.isArray(result.data.items))
+          return null;
+        return result.data.items as { status: string }[];
+      },
+    }),
+    saved = useQuery({
+      queryKey: ["profileSaved", id],
+      gcTime: 0,
+      retry: false,
+      queryFn: async ({ signal }) =>
+        (await savedRows(api, signal)).filter((r) => !r.deletedAt).length,
+    });
+  const rows = [
+    ["Đang bán", listings.data?.filter((r) => r.status === "ACTIVE").length],
+    ["Đã bán", listings.data?.filter((r) => r.status === "SOLD").length],
+    ["Yêu thích", saved.data],
+  ] as const;
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        backgroundColor: c.card,
+        padding: 14,
+        borderRadius: 16,
+        gap: 8,
+      }}
+    >
+      {rows.map(([name, n]) => (
+        <View style={{ flexGrow: 1, minWidth: 68 }} key={name}>
+          <Text style={[type.title, { color: c.primary }]}>{n ?? "—"}</Text>
+          <Text style={[type.small, { color: c.muted }]}>{name}</Text>
+        </View>
+      ))}
+    </View>
   );
 }

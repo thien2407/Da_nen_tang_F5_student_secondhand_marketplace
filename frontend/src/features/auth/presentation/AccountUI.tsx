@@ -1,3 +1,4 @@
+import { MarketIcon, type Glyph } from "../../../shared/components/MarketIcon";
 import {
   Text,
   View,
@@ -42,25 +43,47 @@ export function Frame({
     >
       <View style={{ width: split ? (wide ? 260 : "42%") : "100%", gap: 12 }}>
         {back && <Action label="‹  Quay lại" onPress={back} />}
-        <View
-          style={{
-            gap: 8,
-            padding: 20,
-            borderRadius: 22,
-            backgroundColor: c.tint,
-          }}
-        >
-          <Text style={[type.small, { color: c.primary }]}>CHỢ SINH VIÊN</Text>
+        {wide ? (
           <Text
             accessibilityRole="header"
             style={[type.hero, { color: c.ink }]}
           >
             {title}
           </Text>
-          <Text style={[type.body, { color: c.muted }]}>
-            Mua bán đồ cũ cùng cộng đồng sinh viên.
-          </Text>
-        </View>
+        ) : (
+          <View
+            style={{
+              gap: 8,
+              padding: 20,
+              borderRadius: 22,
+              backgroundColor: c.tint,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Text style={[type.small, { color: c.primary }]}>
+                CHỢ SINH VIÊN
+              </Text>
+              <MarketIcon name="School" tint={c.primary} />
+            </View>
+            <Text
+              accessibilityRole="header"
+              style={[type.hero, { color: c.ink }]}
+            >
+              {title}
+            </Text>
+            <Text style={[type.body, { color: c.muted }]}>
+              {title === "Chào mừng trở lại!"
+                ? "Đăng nhập để tiếp tục khám phá Chợ Sinh Viên."
+                : "Mua bán đồ cũ cùng cộng đồng sinh viên."}
+            </Text>
+          </View>
+        )}
       </View>
       <View
         style={{
@@ -89,13 +112,41 @@ export function Action({
   danger?: boolean;
 }) {
   const c = usePalette();
+  const icon: Glyph | undefined = (
+    {
+      "Thông tin cá nhân": "Person",
+      "Tin đăng của tôi": "Edit",
+      "Yêu thích": "Favorite",
+      "Đã xem gần đây": "Book",
+      "Khu vực tìm kiếm": "Search",
+      "Đổi mật khẩu": "Edit",
+      "Cài đặt và trợ giúp": "Category",
+    } as Record<string, Glyph>
+  )[label];
+  const plain = [
+    "Đăng ký",
+    "Quên mật khẩu?",
+    "Tiếp tục với tư cách khách",
+    "Khôi phục tài khoản chờ xóa",
+    "Bỏ qua",
+  ].includes(label);
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        backgroundColor: danger ? c.alert : primary ? c.primary : c.card,
+        backgroundColor: danger
+          ? c.alert
+          : primary
+            ? c.primary
+            : plain
+              ? "transparent"
+              : c.card,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
         borderRadius: 14,
         minHeight: 48,
         justifyContent: "center",
@@ -103,17 +154,26 @@ export function Action({
         opacity: pressed || disabled ? 0.55 : 1,
       })}
     >
+      {icon && <MarketIcon name={icon} tint={c.muted} />}
       <Text
         style={[
           type.label,
           {
-            textAlign: primary || danger ? "center" : "left",
-            color: danger ? "white" : primary ? c.onPrimary : c.primary,
+            flex: 1,
+            textAlign: primary || danger || plain ? "center" : "left",
+            color: danger
+              ? "white"
+              : primary
+                ? c.onPrimary
+                : icon
+                  ? c.ink
+                  : c.primary,
           },
         ]}
       >
         {label}
       </Text>
+      {icon && <Text style={{ color: c.muted, fontSize: 20 }}>›</Text>}
     </Pressable>
   );
 }
@@ -145,6 +205,14 @@ export function Input({
       >
         <TextInput
           accessibilityLabel={label}
+          placeholder={
+            label === "Email"
+              ? "Nhập địa chỉ email"
+              : secure
+                ? "Nhập " + label.split(" (")[0].toLowerCase()
+                : undefined
+          }
+          placeholderTextColor={c.muted}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType={label.startsWith("Email") ? "email-address" : "default"}

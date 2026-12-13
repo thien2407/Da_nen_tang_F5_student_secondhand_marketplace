@@ -162,7 +162,9 @@ export function Home({
     filters.setState({ ...values, ...patch }, true);
     if (!results) navigation.navigate("Results");
   };
-  const [region, locate] = useState(false);
+  const [region, locate] = useState(
+    route.name === "Results" && route.params?.pickRegion === true,
+  );
   const [guest, prompt] = useState(false);
   const [sorting, sortOpen] = useState(false);
   const [expanded, toggle] = useState(false);
