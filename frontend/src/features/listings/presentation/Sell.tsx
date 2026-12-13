@@ -642,26 +642,22 @@ function Editor({
                   />
                 </Box>
               )}
-            {__DEV__ &&
-              durationMs !== null &&
-              !form.categoryId &&
-              ignored !== form.coverId &&
+            {!option &&
+              labelStatus &&
               form.coverId.startsWith("file:") &&
-              text(
-                "Đo nhận diện · " +
-                  durationMs.toFixed(1) +
-                  " ms · " +
-                  (option?.name ??
-                    (labelStatus && labelStatus !== "ok"
-                      ? {
-                          "invalid-image": "Ảnh không hợp lệ",
-                          unavailable: "Thiếu mô-đun ML Kit",
-                          failed: "Lỗi nhận diện",
-                          empty: "Ảnh không có nhãn",
-                        }[labelStatus]
-                      : "Không khớp danh mục")),
+              !form.categoryId &&
+              ignored !== form.coverId && (
+                <Box tint>
+                  {text(
+                    labelStatus === "invalid-image"
+                      ? "Ảnh không hợp lệ. Hãy đổi ảnh hoặc chọn danh mục."
+                      : labelStatus === "unavailable"
+                        ? "Nhận diện trên máy chưa khả dụng. Hãy chọn danh mục."
+                        : "Chưa tìm được danh mục phù hợp. Bạn có thể chọn thủ công.",
+                  )}
+                </Box>
               )}
-            {aiSession && uris[form.coverId] && (
+            {!localOnly && aiSession && uris[form.coverId] && (
               <ImageConsent
                 key={
                   restoreCount + aiSession + form.coverId + uris[form.coverId]
