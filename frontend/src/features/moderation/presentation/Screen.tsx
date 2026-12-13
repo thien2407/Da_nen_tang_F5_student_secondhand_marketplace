@@ -128,6 +128,39 @@ export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
     </Panel>
   );
 }
+function Content({
+  api,
+  go,
+  params,
+  upload,
+}: Props & { params: Destination; upload: Upload }) {
+  const { page, id = "", filters = {} } = params;
+  const props = { api, go };
+  switch (page) {
+    case "C05":
+      return <Submit {...props} id={id} upload={upload} />;
+    case "H03":
+      return <Result api={api} id={id} />;
+    case "K01":
+      return <Overview {...props} />;
+    case "K02":
+      return <Users {...props} initial={filters} />;
+    case "K03":
+      return <UserPage {...props} id={id} />;
+    case "K04":
+      return <Listings {...props} initial={filters} />;
+    case "K05":
+      return <ListingPage {...props} id={id} />;
+    case "K06":
+      return <Reports {...props} initial={filters} />;
+    case "K07":
+      return <Review {...props} id={id} />;
+    case "K08":
+      return <Categories api={api} />;
+    case "K11":
+      return <Logs {...props} id={id} initial={filters} />;
+  }
+}
 function useChange() {
   const client = useQueryClient();
   const [message, set] = useState(""),

@@ -136,3 +136,12 @@ export function permitted(page: Page, role: string) {
     (role === "ADMIN" || page === "C05" || page === "H03")
   );
 }
+export function validRoute({ page, id }: Destination) {
+  if (!Object.hasOwn(pages, page)) return false;
+  const detail = ["C05", "H03", "K03", "K05", "K07"].includes(page);
+  if (!id) return !detail;
+  return (
+    (detail || page === "K11") &&
+    /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
+  );
+}
