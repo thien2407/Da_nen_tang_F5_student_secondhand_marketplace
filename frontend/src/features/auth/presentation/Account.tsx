@@ -18,7 +18,7 @@ import {
 } from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { upload } from "../../../core/api/photo";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -45,6 +45,14 @@ export function Account({
   const [values, update] = useState<Record<string, string>>({
     token: route.params?.token ?? "",
   });
+  useEffect(() => {
+    const link = route.params;
+    if (!link?.token || !(link.mode === "verify" || link.mode === "reset"))
+      return;
+    change(link.mode);
+    update({ token: link.token });
+    navigation.setParams({ token: undefined });
+  }, [navigation, route.params]);
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
@@ -140,9 +148,27 @@ export function Account({
               }
             />
           )}
-          {field("token", "Mã xác minh")}
+          {values.token ? (
+            <Text style={{ color: c.primary }}>
+              Đã nhận mã từ liên kết. Xác nhận để tiếp tục.
+            </Text>
+          ) : (
+            field("token", "Mã xác minh", true)
+          )}
           {submit("Xác minh email", async () => {
-            await api.post("/auth/verify-email", { token: values.token });
+            if (!values.token)
+              throw Error("Thiếu mã xác minh. Mở liên kết trong email.");
+            try {
+              await api.post("/auth/verify-email", { token: values.token });
+            } catch (e) {
+              if ([400, 410].includes((e as { status: number }).status)) {
+                update({ email: values.email });
+                throw Error(
+                  "Liên kết hết hạn hoặc không hợp lệ. Hãy yêu cầu liên kết mới.",
+                );
+              }
+              throw e;
+            }
             go("login");
             return "Đã xác minh email.";
           })}
