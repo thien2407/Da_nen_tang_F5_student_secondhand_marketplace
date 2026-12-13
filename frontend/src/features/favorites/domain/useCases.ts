@@ -137,7 +137,8 @@ export function favoriteSync(
           (failure.status ?? 0) >= 500;
         const delay = Math.min(
           300000,
-          1000 * 2 ** Math.min(12, item.retryCount),
+          1000 * 2 ** Math.min(12, item.retryCount) +
+            (item.retryCount ? Math.floor(Math.random() * 250) : 0),
         );
         await store.reject(accountId, item.operationId, {
           code: failure.code,

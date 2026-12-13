@@ -213,3 +213,38 @@ test("denied push permission never calls registration, and a stale session never
   );
   assert.deepEqual(opens, ["chat"]);
 });
+
+test("failed delta reads back off, reset on success and stop on expired session", async () => {
+  const delays = [];
+  let error = 503;
+  const life = createFavoriteLifecycle({
+    run: async () => {
+      if (error) throw { status: error };
+    },
+    nextRetryAt: async () => null,
+    changed() {},
+    failed() {},
+    after: (_, ms) => {
+      delays.push(ms);
+      return () => {};
+    },
+  });
+  life.update("alice", true);
+  await tick();
+  life.schedule();
+  await tick();
+  error = 0;
+  life.schedule();
+  await tick();
+  error = 503;
+  life.schedule();
+  await tick();
+  error = 401;
+  life.schedule();
+  await tick();
+  assert.deepEqual(
+    delays.map((d) => Math.floor(d / 1000)),
+    [1, 2, 1],
+  );
+  life.dispose();
+});

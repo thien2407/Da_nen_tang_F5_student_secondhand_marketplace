@@ -23,6 +23,7 @@ export function createFavoriteLifecycle({
   let online = false;
   let session = new AbortController();
   let stopTimer: (() => void) | undefined;
+  let failures = 0;
   let running = false;
   let requested = false;
 
@@ -44,6 +45,7 @@ export function createFavoriteLifecycle({
         try {
           await run(id, signal);
           if (signal.aborted) continue;
+          failures = 0;
           changed(id);
           const due = await nextRetryAt(id);
           if (!signal.aborted && online && !requested && due !== null)
@@ -56,8 +58,13 @@ export function createFavoriteLifecycle({
               online &&
               !requested &&
               (error as { status?: number } | null)?.status !== 401
-            )
-              stopTimer = after(schedule, 5000);
+            ) {
+              const base = 1000 * 2 ** Math.min(failures++, 9);
+              stopTimer = after(
+                schedule,
+                Math.min(300000, base + Math.floor(Math.random() * 250)),
+              );
+            }
           }
         }
       }
@@ -72,6 +79,7 @@ export function createFavoriteLifecycle({
     stopTimer = undefined;
     session.abort();
     session = new AbortController();
+    failures = 0;
     account = nextAccount;
     online = connected;
     requested = false;
