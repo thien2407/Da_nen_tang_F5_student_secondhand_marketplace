@@ -538,54 +538,70 @@ function Editor({
                   ))}
                 </Sheet>
               )}
-              {form.photoIds.map((id, i) => (
-                <View key={id} style={{ gap: 8 }}>
-                  <Image
-                    source={
-                      id.startsWith("file:")
-                        ? { uri: id }
-                        : uris[id]
-                          ? { uri: uris[id] }
-                          : {
-                              uri: api.getUri({ url: "/media/images/" + id }),
-                              headers: {
-                                Authorization: "Bearer " + token(),
-                              },
-                            }
-                    }
-                    style={{ width: "100%", height: 160, borderRadius: 12 }}
-                  />
-                  <Action
-                    label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
-                    onPress={() => change({ coverId: id })}
-                  />
-                  {i > 0 && (
-                    <Action
-                      label="Di chuyển lên"
-                      onPress={() => {
-                        const ids = [...form.photoIds];
-                        ids.splice(i, 1);
-                        ids.splice(i - 1, 0, id);
-                        change({ photoIds: ids });
+              <Line>
+                {form.photoIds.map((id, i) => (
+                  <View
+                    key={id}
+                    style={{
+                      gap: 6,
+                      width: "47%",
+                      flexGrow: 1,
+                      backgroundColor: c.paper,
+                      padding: 6,
+                      borderRadius: 14,
+                    }}
+                  >
+                    <Image
+                      source={
+                        id.startsWith("file:")
+                          ? { uri: id }
+                          : uris[id]
+                            ? { uri: uris[id] }
+                            : {
+                                uri: api.getUri({ url: "/media/images/" + id }),
+                                headers: {
+                                  Authorization: "Bearer " + token(),
+                                },
+                              }
+                      }
+                      style={{
+                        width: "100%",
+                        aspectRatio: 1.15,
+                        borderRadius: 12,
                       }}
                     />
-                  )}
-                  {action("Thay ảnh", () => addPhoto(false, id))}
-                  <Action
-                    label="Bỏ ảnh"
-                    onPress={() => {
-                      const photoIds = form.photoIds.filter((v) => v !== id);
-                      change({
-                        photoIds,
-                        coverId:
-                          form.coverId === id
-                            ? (photoIds[0] ?? "")
-                            : form.coverId,
-                      });
-                    }}
-                  />
-                </View>
-              ))}
+                    <Action
+                      label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
+                      onPress={() => change({ coverId: id })}
+                    />
+                    {i > 0 && (
+                      <Action
+                        label="Di chuyển lên"
+                        onPress={() => {
+                          const ids = [...form.photoIds];
+                          ids.splice(i, 1);
+                          ids.splice(i - 1, 0, id);
+                          change({ photoIds: ids });
+                        }}
+                      />
+                    )}
+                    {action("Thay ảnh", () => addPhoto(false, id))}
+                    <Action
+                      label="Bỏ ảnh"
+                      onPress={() => {
+                        const photoIds = form.photoIds.filter((v) => v !== id);
+                        change({
+                          photoIds,
+                          coverId:
+                            form.coverId === id
+                              ? (photoIds[0] ?? "")
+                              : form.coverId,
+                        });
+                      }}
+                    />
+                  </View>
+                ))}
+              </Line>
             </Box>
             {__DEV__ &&
               durationMs !== null &&
