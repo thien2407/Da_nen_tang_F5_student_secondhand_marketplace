@@ -1,16 +1,24 @@
+import { LeaveGuard } from "./LeaveGuard";
 import { Related } from "./Related";
 import { orders, matching } from "./sort";
-import { TextInput } from "react-native";
+import {
+  TextInput,
+  ActivityIndicator,
+  Pressable,
+  Linking,
+  Platform,
+  Text,
+  View,
+  Image,
+} from "react-native";
 import { Feedback } from "./Feedback";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
-type Nav = NativeStackNavigationProp<RootStackParams, "Sell">;
 import { conditions } from "./conditions";
 import { Selector } from "./Selector";
 import { Entry as Field } from "./Entry";
-import { Box, Line, Sheet } from "./Parts";
+import { Box, Line, Sheet, Button as Action } from "./Parts";
 import { Canvas } from "./Canvas";
-import { Button as Action } from "./Parts";
 import { ImageConsent } from "../../ai/presentation/ImageConsent";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import { listingSchema } from "../../../shared/hooks/marketForms";
@@ -21,16 +29,7 @@ import { draftFiles } from "../../drafts/data/draftFiles";
 import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
-import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Linking,
-  Platform,
-  Text,
-  View,
-  Image,
-} from "react-native";
+import { useRef, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Panel, useAction } from "../../../shared/ui/Controls";
@@ -38,6 +37,7 @@ import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
 import { labels, empty, type Form, type Row } from "./model";
+type Nav = NativeStackNavigationProp<RootStackParams, "Sell">;
 export function Sell({
   navigation,
   route,
@@ -73,9 +73,6 @@ function Editor({
   focus?: string;
 }) {
   const [discard, askDiscard] = useState<string>();
-  useEffect(() => {
-    if (focus || initial) mode(true);
-  }, [focus, initial]);
   const [drawer, expand] = useState(false);
   const [manage, mode] = useState(!!focus || !!initial);
   const draft = useLocalDraft(owner);
@@ -93,8 +90,16 @@ function Editor({
   const resultCheck = checked ? listingSchema.safeParse(form) : null;
   const problem = (field: string) =>
     resultCheck?.error?.issues.find((x) => x.path[0] === field)?.message;
+  const afterSave = useRef<null | (() => void)>(null);
   const [dirty, mark] = useState(false),
     [exit, leave] = useState<(() => void) | null>(null);
+  useEffect(() => {
+    if (afterSave.current && !busy && !dirty) {
+      const next = afterSave.current;
+      afterSave.current = null;
+      next();
+    }
+  }, [busy, dirty]);
   function guard(next: () => void) {
     if (dirty) leave(() => next);
     else next();
@@ -109,21 +114,6 @@ function Editor({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  useEffect(
-    () =>
-      navigation?.addListener("beforeRemove", (e) => {
-        if (busy || preview || dirty) {
-          e.preventDefault();
-          if (busy) return;
-          if (preview) {
-            show(false);
-            return;
-          }
-          leave(() => () => navigation.dispatch(e.data.action));
-        }
-      }),
-    [navigation, busy, dirty, preview],
-  );
   const change = (patch: Partial<Form>) => {
     retry(false);
     mark(true);
@@ -149,6 +139,7 @@ function Editor({
   async function restore(key: string) {
     const d = await draft.open(key);
     if (!d) return;
+    retry(false);
     mark(false);
     check(false);
     ignore("");
@@ -248,9 +239,21 @@ function Editor({
   const [query, search] = useState(""),
     [order, sort] = useState(0),
     [sorting, sortMenu] = useState(false);
+  const target = focus ?? (initial ? "mine" : "");
+  const [lastTarget, rememberTarget] = useState(target);
+  if (lastTarget !== target) {
+    rememberTarget(target);
+    if (target) {
+      mode(true);
+      show(false);
+      setFilter("ALL");
+      search("");
+    }
+  }
   const visibleRows =
     mine.data && matching(mine.data, filter, query, order, focus);
   function begin(row: Row | null) {
+    retry(false);
     mode(false);
     if (row) {
       draft.reset();
@@ -392,7 +395,7 @@ function Editor({
       ) {
         retry(true);
         throw Error(
-          "Chưa xác nhận được kết quả. Nhấn gửi lại để dùng cùng mã yêu cầu.",
+          "Chưa xác nhận được kết quả. Chọn Thử lại để gửi cùng mã yêu cầu.",
         );
       }
       throw e;
@@ -488,6 +491,7 @@ function Editor({
     begin(null);
     if (editing) mode(true);
     await refresh();
+    if (!editing && !cleanupFailed) return;
     return cleanupFailed
       ? "Đã đăng tin. Không gửi lại, hãy xóa nháp còn sót."
       : "Đã lưu tin.";
@@ -516,6 +520,8 @@ function Editor({
         onPress={() => {
           complete(undefined);
           setFilter("ALL");
+          search("");
+          sort(0);
           mode(true);
         }}
       />
@@ -526,10 +532,89 @@ function Editor({
       />
     </Canvas>
   ) : (
-    <Canvas page={manage ? "manage" : preview ? "preview" : "form"}>
+    <Canvas
+      footer={
+        !manage &&
+        !sending && (
+          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+            {preview ? (
+              <>
+                <View style={{ flex: 1 }}>
+                  <Action
+                    label="Quay lại chỉnh sửa"
+                    kind="light"
+                    onPress={() => show(false)}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  {localOnly
+                    ? text("Xác thực lại để đăng tin.")
+                    : action(
+                        uncertain
+                          ? "Thử lại"
+                          : editing
+                            ? "Lưu thay đổi"
+                            : "Đăng tin",
+                        async () => confirmPublish(true),
+                      )}
+                </View>
+              </>
+            ) : (
+              <>
+                {!editing && draft.enabled && (
+                  <Action
+                    disabled={busy || !dirty}
+                    label="Lưu nháp"
+                    kind="light"
+                    onPress={() =>
+                      void run(async () => {
+                        await draft.ensureSaved();
+                        mark(false);
+                        return "Đã lưu nháp trên máy";
+                      })
+                    }
+                  />
+                )}
+                <View style={{ flex: 1 }}>
+                  {action("Xem trước", async () => {
+                    await validated();
+                    selectSlide(form.coverId);
+                    show(true);
+                  })}
+                </View>
+              </>
+            )}
+          </View>
+        )
+      }
+      page={manage ? "manage" : preview ? "preview" : "form"}
+    >
+      {navigation && (
+        <LeaveGuard
+          blocked={busy || preview || dirty}
+          attempt={(a) => {
+            if (busy) return;
+            if (preview) show(false);
+            else leave(() => () => navigation.dispatch(a));
+          }}
+        />
+      )}
       <Line>
+        {navigation && (
+          <Action
+            label="←"
+            hint="Quay lại"
+            kind="plain"
+            disabled={busy}
+            onPress={() => {
+              if (preview) show(false);
+              else if (navigation.canGoBack()) navigation.goBack();
+              else navigation.replace("Home");
+            }}
+          />
+        )}
         <Text
-          style={{ flex: 1, color: c.ink, fontSize: 20, fontWeight: "700" }}
+          style={{ flex: 1, color: c.ink, fontSize: 18, fontWeight: "700" }}
         >
           {manage
             ? "Quản lý tin đăng"
@@ -556,18 +641,22 @@ function Editor({
           <Action
             kind="light"
             disabled={busy}
-            label={manage ? "Đăng bán sản phẩm" : "Tin của tôi"}
+            label={manage ? "+ Đăng tin" : "Tin của tôi"}
             onPress={() =>
               manage
                 ? mode(false)
                 : guard(() => {
-                    if (editing) begin(null);
+                    if (editing || !draft.enabled) {
+                      begin(null);
+                      setPending(null);
+                      remember({});
+                    }
                     mode(true);
                   })
             }
           />
         )}
-      </Line>{" "}
+      </Line>
       {exit && (
         <Sheet
           title={
@@ -595,7 +684,7 @@ function Editor({
                 if (!editing) await draft.ensureSaved();
                 mark(false);
                 leave(null);
-                setTimeout(exit, 0);
+                afterSave.current = exit;
               })
             }
           />
@@ -603,11 +692,6 @@ function Editor({
         </Sheet>
       )}
       {manage && !!notice && <Feedback message={notice} />}
-      {!draft.enabled && !editing && !manage && !preview && (
-        <Text style={{ color: c.muted }}>
-          Phiên này không lưu nháp trên thiết bị. Hãy giữ trang mở khi soạn.
-        </Text>
-      )}
       {localOnly && (
         <View>
           {text("Ngoại tuyến · chỉ soạn nháp trên máy")}
@@ -712,16 +796,22 @@ function Editor({
           <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
             {!preview && (
               <>
-                {" "}
                 <Box tint>
                   {text(
                     editing
                       ? "Cập nhật thông tin sản phẩm"
-                      : "Đăng đồ cũ, tìm người cần",
+                      : draft.enabled
+                        ? "Đăng đồ cũ, tìm người cần"
+                        : "Giữ trang mở khi soạn. Trình duyệt chưa lưu nháp.",
                   )}
                 </Box>
                 <Box>
                   {text("Hình ảnh sản phẩm * · " + form.photoIds.length + "/5")}
+                  {!!problem("photoIds") && (
+                    <Text accessibilityRole="alert" style={{ color: c.alert }}>
+                      {problem("photoIds")}
+                    </Text>
+                  )}
                   <Text style={{ color: c.muted }}>
                     Chọn ảnh rõ nét. Ảnh bìa sẽ xuất hiện trong danh sách.
                   </Text>
@@ -884,7 +974,7 @@ function Editor({
                     {text("Ảnh sẽ được bỏ khỏi tin đăng.")}
                     <Action
                       kind="danger"
-                      label="Bỏ ảnh"
+                      label="Xác nhận bỏ ảnh"
                       onPress={() => {
                         const photoIds = form.photoIds.filter(
                           (id) => id !== drop,
@@ -971,7 +1061,7 @@ function Editor({
                       />
                     </Line>
                   </Box>
-                )}{" "}
+                )}
                 <Box>
                   <Field
                     label="Tên sản phẩm"
@@ -1029,21 +1119,7 @@ function Editor({
                       onPress={() => areas.refetch()}
                     />
                   )}
-                  {/* controls */}
                 </Box>
-                {!editing &&
-                  draft.enabled &&
-                  dirty &&
-                  action("Lưu nháp", async () => {
-                    await draft.ensureSaved();
-                    mark(false);
-                    return "Đã lưu nháp trên máy";
-                  })}
-                {action("Xem trước", async () => {
-                  await validated();
-                  selectSlide(form.coverId);
-                  show(true);
-                })}
               </>
             )}
             {preview && !sending && (
@@ -1092,7 +1168,9 @@ function Editor({
                     (a: { id: string; name: string }) => a.id === form.area,
                   )?.name ?? "Khu vực đã chọn"}
                 </Text>
-                {text(form.title)}
+                <Text style={{ fontWeight: "700", fontSize: 20, color: c.ink }}>
+                  {form.title}
+                </Text>
                 {text(
                   (available.find((x) => x.id === form.categoryId)?.name ??
                     "Danh mục đã chọn") +
@@ -1105,28 +1183,12 @@ function Editor({
                       POOR: "Cần sửa chữa",
                     }[form.condition] ?? form.condition),
                 )}
-                <Action
-                  label="Quay lại chỉnh sửa"
-                  onPress={() => show(false)}
-                />
-                {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
+                <Text
+                  style={{ fontWeight: "700", fontSize: 19, color: c.primary }}
+                >
+                  {Number(form.price).toLocaleString("vi-VN") + " ₫"}
+                </Text>
                 {text(form.description)}
-                {uncertain && (
-                  <Box tint>
-                    {text(
-                      "Chưa xác nhận được kết quả. Kiểm tra kết nối rồi thử lại với cùng nội dung.",
-                    )}
-                    <Action
-                      label="Thử lại"
-                      onPress={() => confirmPublish(true)}
-                    />
-                  </Box>
-                )}
-                {localOnly
-                  ? text("Xác thực lại để đăng tin.")
-                  : action(editing ? "Lưu thay đổi" : "Đăng tin", async () =>
-                      confirmPublish(true),
-                    )}
                 {publishing && (
                   <Sheet
                     title={editing ? "Lưu thay đổi?" : "Đăng bán sản phẩm?"}
@@ -1254,8 +1316,16 @@ function Editor({
               {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
                 <Action
                   key={id}
+                  compact
                   kind={filter === id ? "primary" : "light"}
                   label={
+                    id === "ALL"
+                      ? "Tất cả"
+                      : id === "HIDDEN"
+                        ? "Đã ẩn"
+                        : labels[id]!
+                  }
+                  hint={
                     (filter === id ? "✓ " : "") +
                     (id === "ALL" ? "Tất cả" : labels[id]) +
                     " (" +
@@ -1332,7 +1402,7 @@ function Editor({
                     label="Tùy chọn tin đăng"
                     onPress={() => menu(row)}
                   />
-                )}{" "}
+                )}
               </Line>
             </View>
           ))}

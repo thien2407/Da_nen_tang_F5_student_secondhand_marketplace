@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -18,38 +19,43 @@ export function Canvas({
   const c = usePalette(),
     { width, height } = useWindowDimensions();
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    <SafeAreaView
+      edges={["top", "left", "right"]}
       style={{ flex: 1, backgroundColor: c.paper }}
     >
-      <ScrollView
-        key={page}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          alignSelf: "center",
-          width: "100%",
-          maxWidth: page === "manage" ? 960 : 680,
-          padding: width < 360 ? 10 : 18,
-          gap: 14,
-          paddingBottom: 36,
-        }}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={{ flex: 1, backgroundColor: c.paper }}
       >
-        {children}
-        {height < 500 && footer}
-      </ScrollView>
-      {height >= 500 && footer && (
-        <View
-          style={{
-            width: "100%",
+        <ScrollView
+          key={page}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
             alignSelf: "center",
-            maxWidth: 680,
-            padding: 12,
-            backgroundColor: c.card,
+            width: "100%",
+            maxWidth: page === "manage" ? 960 : 680,
+            padding: width < 360 ? 10 : 18,
+            gap: 14,
+            paddingBottom: 36,
           }}
         >
-          {footer}
-        </View>
-      )}
-    </KeyboardAvoidingView>
+          {children}
+          {height < 500 && footer}
+        </ScrollView>
+        {height >= 500 && footer && (
+          <View
+            style={{
+              width: "100%",
+              alignSelf: "center",
+              maxWidth: 680,
+              padding: 12,
+              backgroundColor: c.card,
+            }}
+          >
+            {footer}
+          </View>
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

@@ -154,7 +154,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="Sell"
           component={Sell}
-          options={{ title: "Chợ Sinh Viên" }}
+          options={{ title: "Chợ Sinh Viên", headerShown: false }}
         />
         <Stack.Screen
           name="Launch"

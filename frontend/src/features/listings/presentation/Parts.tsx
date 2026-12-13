@@ -5,12 +5,14 @@ export function Button({
   onPress,
   disabled,
   kind = "primary",
+  compact = false,
   hint,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
   kind?: "primary" | "light" | "plain" | "danger";
+  compact?: boolean;
   hint?: string;
 }) {
   const c = usePalette();
@@ -24,7 +26,8 @@ export function Button({
       style={({ pressed }) => ({
         minHeight: 44,
         justifyContent: "center",
-        paddingHorizontal: 13,
+        flexGrow: compact ? 1 : 0,
+        paddingHorizontal: compact ? 5 : 13,
         paddingVertical: 9,
         borderRadius: 13,
         opacity: disabled ? 0.45 : pressed ? 0.72 : 1,
@@ -38,6 +41,7 @@ export function Button({
     >
       <Text
         style={{
+          fontSize: compact ? 12 : 14,
           fontWeight: "700",
           textAlign: "center",
           color:
