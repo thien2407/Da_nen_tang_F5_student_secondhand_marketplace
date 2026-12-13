@@ -425,6 +425,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
   );
 }
 export function Favorites() {
+  const cache = useQueryClient();
   const { favorites, network } = useAppState();
   const online = useStore(network, (s) => !!s.online);
   const { account, list, toggle, pending } = useSaved();
@@ -436,7 +437,11 @@ export function Favorites() {
           title="Đăng nhập để lưu"
           hint="Lưu tin và xem lại sản phẩm bạn quan tâm."
         />
-        <Pill active label="Đăng nhập" run={() => nav.navigate("Account")} />
+        <Pill
+          active
+          label="Đăng nhập"
+          run={() => nav.navigate("Account", { resume: "Favorites" })}
+        />
       </View>
     );
   if (favorites)
@@ -465,6 +470,17 @@ export function Favorites() {
         .filter((r) => r.present)
         .map((r) => ({
           ...r,
+          snapshot:
+            r.snapshot && r.availability === "ACTIVE"
+              ? {
+                  ...r.snapshot,
+                  photoIds: cache.getQueryData<Product>([
+                    "public",
+                    "listing",
+                    r.listingId,
+                  ])?.photoIds,
+                }
+              : r.snapshot,
           status: pending.some((x) => x.id === r.listingId)
             ? "PENDING"
             : "SYNCED",
