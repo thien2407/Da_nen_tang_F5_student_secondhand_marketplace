@@ -112,6 +112,60 @@ export function favoritesService(db: PrismaClient, secret: string) {
     return sendPage(res, rows.map(favorite), input.limit, scope, null);
   });
 
+  const changes = route(async (req, res) => {
+    const { accountId } = await actor(db, secret, req);
+    const input = deltaInput.parse(req.query);
+    const scope = pageScope(
+      accountId,
+      "changes",
+      input.afterRevision,
+      input.limit,
+    );
+    const cursor = decode(input.cursor, scope);
+    const after = BigInt(cursor?.next ?? input.afterRevision);
+    const { entries, upper } = await favoriteRepository(db, accountId).read(
+      async (tx) => {
+        const latest =
+          cursor?.upper ??
+          (
+            await tx.favorite.aggregate({
+              where: { accountId },
+              _max: { revision: true },
+            })
+          )._max.revision?.toString() ??
+          "0";
+        const range = { gt: after, lte: BigInt(latest) };
+        const [current, journal] = await Promise.all([
+          tx.favorite.findMany({
+            where: { accountId, revision: range },
+            orderBy: { revision: "asc" },
+            take: input.limit + 1,
+          }),
+          tx.operation.findMany({
+            where: { accountId, revision: range },
+            orderBy: { revision: "asc" },
+            take: input.limit + 1,
+          }),
+        ]);
+        const unique = new Map(
+          current.map((row) => [row.revision, favorite(row)]),
+        );
+        for (const op of journal) {
+          if (!unique.has(op.revision))
+            unique.set(op.revision, {
+              listingId: op.listingId,
+              ...journalEntry.parse(op.result),
+            });
+        }
+        const entries = [...unique.keys()]
+          .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+          .map((revision) => unique.get(revision)!);
+        return { upper: latest, entries };
+      },
+    );
+    return sendPage(res, entries, input.limit, scope, upper);
+  });
+
   const setFavorite = route(async (req: Request, res: Response) => {
     const session = await actor(db, secret, req);
     const { accountId } = session;
@@ -211,5 +265,5 @@ export function favoritesService(db: PrismaClient, secret: string) {
     return result.receipt;
   });
 
-  return { list, setFavorite };
+  return { list, changes, setFavorite };
 }
