@@ -6,6 +6,7 @@ const id = z.uuid(),
 const card = z.object({
   id,
   title: text,
+  coverId: id.optional(),
   priceVnd: z.number().nonnegative(),
   condition: text,
   status: z.literal("ACTIVE"),

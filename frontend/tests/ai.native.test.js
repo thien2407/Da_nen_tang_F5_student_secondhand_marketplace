@@ -45,6 +45,7 @@ test("six turns and reset plus product navigation", async () => {
   const card = await render(
     <RecommendationCard item={{ title: "Bàn", priceVnd: 10 }} open={open} />,
   );
+  expect(card.getByText("Chưa có ảnh hiển thị")).toBeTruthy();
   await fireEvent.press(card.getByText("Xem tin và liên hệ"));
   expect(open).toHaveBeenCalledTimes(1);
 });
@@ -89,4 +90,41 @@ test("late responses and known offline state", async () => {
     await hook.result.current.run("usage", undefined, done);
   });
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+test("recommendation preserves cover and falls back on error", async () => {
+  const { repository } = require("../src/features/ai/data/api");
+  const coverId = "00000000-0000-4000-8000-000000000001";
+  const request = async () => ({
+    data: {
+      requestId: "test",
+      data: {
+        answer: "ok",
+        recommendations: [],
+        items: [
+          {
+            id: coverId,
+            coverId,
+            title: "Sách",
+            condition: "GOOD",
+            priceVnd: 100,
+            status: "ACTIVE",
+          },
+        ],
+      },
+    },
+  });
+  const { items } = await repository({ request })(
+    "advice",
+    {},
+    new AbortController().signal,
+  );
+  expect(items[0].coverId).toBe(coverId);
+  const screen = await render(
+    <RecommendationCard item={items[0]} open={jest.fn()} />,
+  );
+  await fireEvent(screen.getByLabelText("Ảnh bìa Sách"), "error", {
+    nativeEvent: { error: "missing" },
+  });
+  expect(screen.getByText("Chưa có ảnh hiển thị")).toBeTruthy();
 });
