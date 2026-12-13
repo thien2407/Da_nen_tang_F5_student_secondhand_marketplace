@@ -13,6 +13,8 @@ const titles: Record<string, string> = {
   profile: "Chỉnh sửa hồ sơ",
   delete: "Xóa tài khoản",
   change: "Đổi mật khẩu",
+  terms: "Điều khoản sử dụng",
+  privacy: "Chính sách quyền riêng tư",
   support: "Trợ giúp và hỗ trợ",
   help: "Cài đặt",
 };
@@ -488,6 +490,16 @@ export function Account({
       )}
       {mode === "login" && (
         <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      )}
+      {(mode === "terms" || mode === "privacy") && (
+        <>
+          <Text style={{ color: c.primary }}>Bản dự thảo phục vụ đồ án</Text>
+          <Text style={{ color: c.ink }}>
+            {mode === "terms"
+              ? "Chỉ đăng sản phẩm được phép giao dịch. Mô tả trung thực tình trạng và giá. Tôn trọng người dùng khác. Tin vi phạm có thể bị ẩn và tài khoản có thể bị hạn chế."
+              : "Email dùng để xác minh và khôi phục tài khoản. Tên hiển thị dùng trên tin công khai. Lịch sử xem lưu trên thiết bị trong 30 ngày. Bạn có thể sửa hồ sơ hoặc yêu cầu xóa tài khoản trong phần cài đặt."}
+          </Text>
+        </>
       )}
       {mode === "support" && (
         <>
