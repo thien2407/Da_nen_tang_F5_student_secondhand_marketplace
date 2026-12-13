@@ -111,7 +111,13 @@ enum CategoryStatus {
   INACTIVE
 }
 
+model CategoryUsage {
+  id       String   @id @db.Uuid
+  category Category @relation(fields: [id], references: [id], onDelete: Restrict)
+}
+
 model Category {
+  usage    CategoryUsage?
   listings Listing[]
   id       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name     String         @unique
