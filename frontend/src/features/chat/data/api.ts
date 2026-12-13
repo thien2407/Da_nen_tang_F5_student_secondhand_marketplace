@@ -26,7 +26,7 @@ const message = z.discriminatedUnion("type", [
 const paged = <T extends z.ZodType>(item: T) =>
   z.object({
     data: z.object({ items: z.array(item) }),
-    meta: z.object({ nextCursor: z.string().nullable() }),
+    meta: z.object({ nextCursor: z.string().nullable(),canSend:z.boolean().optional() }),
   });
 
 export function chatApi(client: AxiosInstance) {

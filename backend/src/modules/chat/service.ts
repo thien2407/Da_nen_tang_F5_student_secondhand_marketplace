@@ -52,6 +52,7 @@ function envelope<T>(
   data: T[],
   scope: string,
   last: { id: string; time: Date } | null,
+  canSend?: boolean,
 ) {
   const nextCursor = last
     ? Buffer.from(
@@ -60,7 +61,7 @@ function envelope<T>(
     : null;
   return res.json({
     data: { items: data },
-    meta: { nextCursor },
+    meta: { nextCursor, canSend },
     requestId: res.locals.requestId,
   });
 }
@@ -154,7 +155,10 @@ export function chatService(
           tx,
           accountId,
           { operation: "read", chatId: previous.id },
-          async () => ({ conversationId: previous.id }),
+          async () => {
+            await tx.membership.updateMany({where:{chatId:previous.id,accountId},data:{hiddenAt:null}});
+            return {conversationId:previous.id};
+          },
         );
       return withChatAccess(
         tx,
@@ -188,9 +192,11 @@ export function chatService(
     const input = listInput.parse(req.query);
     const scope = scopeKey(accountId, "messages", chatId, input.limit);
     const cursor = decode(input.cursor, scope);
+    let canSend = false;
     const rows = await withActor(db, accountId, (tx) =>
-      withChatAccess(tx, accountId, { operation: "read", chatId }, () =>
-        tx.message.findMany({
+      withChatAccess(tx, accountId, { operation: "read", chatId }, (_,allowed) => {
+        canSend = allowed;
+        return tx.message.findMany({
           where: {
             chatId,
             ...(cursor
@@ -204,7 +210,7 @@ export function chatService(
           },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
           take: input.limit + 1,
-        }),
+        }); },
       ),
     );
     const page = rows.slice(0, input.limit);
@@ -216,6 +222,7 @@ export function chatService(
       rows.length > input.limit && last
         ? { id: last.id, time: last.createdAt }
         : null,
+      canSend,
     );
   });
 

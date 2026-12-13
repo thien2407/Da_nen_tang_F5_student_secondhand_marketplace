@@ -11,6 +11,7 @@ import {
 import { ChatScreen } from "./Screen";
 
 type Props = {
+  initialConversation?: string;
   accountId: string;
   sessionId: string;
   signal: AbortSignal;
@@ -35,6 +36,7 @@ export function ConnectedChat(props: Props) {
 }
 
 function SessionChat({
+  initialConversation,
   accountId,
   sessionId,
   signal,
@@ -45,7 +47,7 @@ function SessionChat({
   upload,
   openPhoto,
 }: Props) {
-  const [selected, select] = useState<string | null>(null);
+  const [selected, select] = useState<string | null>(initialConversation ?? null);
   const [warning, setWarning] = useState("");
   const [, renderDraft] = useState<DraftState>();
   const cache = useQueryClient();
@@ -88,7 +90,7 @@ function SessionChat({
   ];
   const latest = uniqueMessages[0]?.messageId;
   const conversation = summaries.find((row) => row.conversationId === selected);
-  const canSend = conversation?.canSend === true;
+  const canSend = history.data?.pages[0]?.meta.canSend ?? (conversation?.canSend === true);
 
   useEffect(() => {
     const cancel = () => {

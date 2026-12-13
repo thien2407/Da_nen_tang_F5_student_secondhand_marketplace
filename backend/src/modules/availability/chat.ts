@@ -7,7 +7,7 @@ export async function withChatAccess<T>(
   input:
     | { operation: "create"; listingId: string }
     | { operation: "send" | "read"; chatId: string },
-  perform: (listingId: string) => Promise<T>,
+  perform: (listingId: string, canSend: boolean) => Promise<T>,
 ) {
   const chat =
     input.operation === "create"
@@ -46,5 +46,5 @@ export async function withChatAccess<T>(
     "CONFLICT",
     "Tin không còn cho phép liên hệ.",
   );
-  return perform(id);
+  return perform(id,chatAllowed(listing.status,"send",member,!!restricted));
 }
