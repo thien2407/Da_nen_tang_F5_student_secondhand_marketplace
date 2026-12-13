@@ -1,5 +1,5 @@
 import { Image, useWindowDimensions } from "react-native";
-import { Banner, Pill } from "../../../shared/ui/Flow";
+import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
 function Cover({ uri }: { uri?: string }) {
   const [failed, fail] = useState("");
   const c = usePalette();
@@ -91,6 +91,14 @@ export function FavoritesScreen({
         busyId !== id,
     ),
   );
+  const [ask, confirm] = useState<string[]>([]);
+  const targets = items.filter(
+    (i) =>
+      ask.includes(i.listingId) &&
+      i.present &&
+      i.status !== "PENDING" &&
+      busyId !== i.listingId,
+  );
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
   const conflict = items.find(
     (i) => (i.blocked || i.error === "VERSION_CONFLICT") && i.operationId,
@@ -132,6 +140,24 @@ export function FavoritesScreen({
         backgroundColor: colors.paper,
       }}
     >
+      {!!ask.length && (
+        <Ask close={() => confirm([])} title="Bỏ lưu sản phẩm?">
+          {targets.map((t) => (
+            <Text key={t.listingId} style={textStyle}>
+              {t.snapshot?.title ?? "Tin không còn khả dụng"}
+            </Text>
+          ))}
+          <Pill
+            active
+            label="Xác nhận bỏ lưu"
+            disabled={!targets.length}
+            run={() => {
+              confirm([]);
+              targets.forEach((t) => onToggle(t.listingId, false));
+            }}
+          />
+        </Ask>
+      )}
       <FlatList
         key={cols}
         numColumns={cols}
@@ -313,10 +339,15 @@ export function FavoritesScreen({
             <Pressable
               accessibilityRole="button"
               disabled={
+                (!!webHistory && item.status === "PENDING") ||
                 busyId === item.listingId ||
                 (!item.present && item.availability === "SOLD")
               }
-              onPress={() => onToggle(item.listingId, !item.present)}
+              onPress={() =>
+                item.present
+                  ? confirm([item.listingId])
+                  : onToggle(item.listingId, true)
+              }
             >
               <Text style={{ color: colors.primary }}>
                 {item.present ? "Bỏ yêu thích" : "Lưu yêu thích"}
