@@ -54,6 +54,7 @@ function envelope<T>(
   last: { id: string; time: Date } | null,
   canSend?: boolean,
   context?: unknown,
+  listingId?: string,
 ) {
   const nextCursor = last
     ? Buffer.from(
@@ -62,7 +63,7 @@ function envelope<T>(
     : null;
   return res.json({
     data: { items: data },
-    meta: { nextCursor, canSend, context },
+    meta: { nextCursor, canSend, context, listingId },
     requestId: res.locals.requestId,
   });
 }
@@ -200,13 +201,15 @@ export function chatService(
     const scope = scopeKey(accountId, "messages", chatId, input.limit);
     const cursor = decode(input.cursor, scope);
     let context: unknown;
+    let listingId: string | undefined;
     let canSend = false;
     const rows = await withActor(db, accountId, (tx) =>
       withChatAccess(
         tx,
         accountId,
         { operation: "read", chatId },
-        async (_, allowed) => {
+        async (linkedId, allowed) => {
+          listingId = linkedId;
           canSend = allowed;
           context = (
             await tx.$queryRaw<
@@ -242,6 +245,7 @@ export function chatService(
         : null,
       canSend,
       context,
+      listingId,
     );
   });
 

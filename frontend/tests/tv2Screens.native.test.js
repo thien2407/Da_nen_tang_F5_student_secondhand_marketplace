@@ -111,3 +111,114 @@ test("chat inbox identifies participant, item and latest message", async () => {
   ])
     expect(view.getByText(label)).toBeTruthy();
 });
+
+test("H · lọc cục bộ không đọc, hủy và xác nhận đọc tất cả", async () => {
+  const readAll = jest.fn(),
+    view = await render(
+      <NotificationScreen
+        items={["MESSAGE_CREATED", "LISTING_WARNED"].map((type, i) => ({
+          type,
+          notificationId: String(i),
+          createdAt: "2026-10-01T00:00:00Z",
+        }))}
+        status="ready"
+        readAll={readAll}
+      />,
+    );
+  await fireEvent.press(view.getByText("Lọc · Bạn có tin nhắn mới"));
+  expect(view.queryByText("Tin đăng nhận cảnh báo · Chưa đọc")).toBeNull();
+  await fireEvent.press(view.getByText("Đọc tất cả"));
+  await fireEvent.press(view.getByText("Đóng"));
+  expect(readAll).not.toHaveBeenCalled();
+  await fireEvent.press(view.getByText("Đọc tất cả"));
+  await fireEvent.press(view.getByText("Xác nhận đọc tất cả"));
+  expect(readAll).toHaveBeenCalledTimes(1);
+});
+test("F · lọc tên có dấu không ẩn hay gửi tin", async () => {
+  const hide = jest.fn(),
+    view = await render(
+      <ChatScreen
+        mode="inbox"
+        items={[
+          {
+            conversationId: "c",
+            context: { name: "Thiện", title: "Xe", buying: true },
+            unreadCount: 0,
+          },
+        ]}
+        status="ready"
+        hide={hide}
+      />,
+    );
+  await fireEvent.changeText(view.getByLabelText("Tìm hội thoại"), "sách");
+  expect(view.getByText("Không tìm thấy hội thoại.")).toBeTruthy();
+  await fireEvent.press(view.getByText("Xóa tìm kiếm"));
+  await fireEvent.press(view.getByText("Ẩn hội thoại"));
+  await fireEvent.press(view.getByText("Đóng"));
+  expect(hide).not.toHaveBeenCalled();
+});
+test("E · tin bị gỡ trong lúc xác nhận không bị ghi lại", async () => {
+  const toggle = jest.fn(),
+    ui = (ids) => (
+      <FavoritesScreen
+        source="mock"
+        onToggle={toggle}
+        viewed={[]}
+        status="ready"
+        items={ids.map((id) => ({
+          listingId: id,
+          snapshot: { id, title: "Tin " + id, priceVnd: 100 },
+          present: true,
+          status: "SYNCED",
+        }))}
+      />
+    );
+  const view = await render(ui(["a", "b"]));
+  await fireEvent.press(view.getByText("Quản lý"));
+  await fireEvent.press(view.getAllByText("Chọn")[0]);
+  await fireEvent.press(view.getByText("Chọn"));
+  await fireEvent.press(view.getByText("Bỏ lưu (2)"));
+  await view.rerender(ui(["b"]));
+  await fireEvent.press(view.getByText("Xác nhận bỏ lưu"));
+  expect(toggle.mock.calls).toEqual([["b", false]]);
+});
+test("J · mất mạng không nhận trạng thái máy chủ thay người dùng", async () => {
+  const accept = jest.fn(),
+    view = await render(
+      <FavoritesScreen
+        online={false}
+        onAccept={accept}
+        status="ready"
+        viewed={[]}
+        items={[
+          {
+            listingId: "x",
+            operationId: "op",
+            present: true,
+            status: "ERROR",
+            error: "VERSION_CONFLICT",
+          },
+        ]}
+      />,
+    );
+  expect(view.getByText("Đang ngoại tuyến")).toBeTruthy();
+  await fireEvent.press(view.getByText("Giữ trạng thái máy chủ"));
+  expect(accept).not.toHaveBeenCalled();
+});
+test("F · bản soạn lỗi chỉ thử lại khi nhấn gửi lại", async () => {
+  const send = jest.fn(),
+    view = await render(
+      <ChatScreen
+        status="ready"
+        mode="thread"
+        messages={[]}
+        canSend
+        draft={{ phase: "failed", text: "Vẫn còn chứ?", error: "Mất mạng" }}
+        send={send}
+      />,
+    );
+  expect(view.getByDisplayValue("Vẫn còn chứ?")).toBeTruthy();
+  expect(send).not.toHaveBeenCalled();
+  await fireEvent.press(view.getByText("Gửi lại"));
+  expect(send).toHaveBeenCalledTimes(1);
+});

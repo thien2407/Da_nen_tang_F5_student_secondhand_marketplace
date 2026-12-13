@@ -186,6 +186,7 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   subscribe.mockRestore();
   await fireEvent.changeText(view.getByLabelText("Nhập tin nhắn"), "Bản soạn");
   await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(view.getByText("Thư viện ảnh"));
   await fireEvent.press(await view.findByText("Hủy ảnh"));
   await fireEvent.press(view.getByText("Quay lại"));
   await fireEvent.press(await view.findByText("Hội thoại · 1 tin chưa đọc"));
@@ -205,6 +206,8 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   expect(api.read).toHaveBeenCalledWith("chat", "old", expect.anything());
   await fireEvent.press(view.getByText("Quay lại"));
   await fireEvent.press(view.getByText("Ẩn hội thoại"));
+  expect(api.hide).not.toHaveBeenCalled();
+  await fireEvent.press(view.getByText("Xác nhận ẩn"));
   expect(api.hide).toHaveBeenCalledWith("chat", expect.anything());
 });
 
@@ -327,3 +330,173 @@ test("switching the route target opens the new thread for the same session", asy
   expect(v.queryByText("thread a")).toBeNull();
   sub.mockRestore();
 });
+test("H11.03 · reopen during a slow read only sends once", async () => {
+  let finish;
+  const read = jest.fn(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const item = {
+    notificationId: "n",
+    eventId: "e",
+    type: "MESSAGE_CREATED",
+    createdAt: new Date().toISOString(),
+    readAt: null,
+  };
+  const view = await host(
+    <ConnectedNotifications
+      source="mock"
+      accountId="a"
+      session={{ id: "s", signal: new AbortController().signal }}
+      api={{
+        list: async () => ({ items: [item], nextCursor: null }),
+        unreadCount: async () => 1,
+        read,
+      }}
+    />,
+  );
+  for (let n = 0; n < 2; n++) {
+    await fireEvent.press(
+      await view.findByText("Bạn có tin nhắn mới · Chưa đọc"),
+    );
+    expect(view.queryByText("Đánh dấu đã đọc")).toBeNull();
+    if (!n) await fireEvent.press(view.getByText("Quay lại"));
+  }
+  expect(read).toHaveBeenCalledTimes(1);
+  await act(async () => finish({ readAt: item.createdAt }));
+});
+test("H11.04 · server type and unread filter start a new page", async () => {
+  const list = jest.fn(async () => ({ items: [], nextCursor: "next" }));
+  const v = await host(
+    <ConnectedNotifications
+      accountId="a"
+      session={{ id: "s", signal: new AbortController().signal }}
+      source="mock"
+      api={{ list, unreadCount: async () => 0 }}
+    />,
+  );
+  await fireEvent.press(await v.findByText("Tất cả loại"));
+  await fireEvent.press(v.getByText("Lọc · Tin đăng nhận cảnh báo"));
+  await fireEvent.press(await v.findByText("Chưa đọc"));
+  await waitFor(() =>
+    expect(list.mock.calls.at(-1)[0]).toEqual({
+      type: "LISTING_WARNED",
+      unreadOnly: true,
+      cursor: undefined,
+    }),
+  );
+});
+test.each([
+  [true, "ACTIVE"],
+  [false, "ACTIVE"],
+  [true, "SOLD"],
+])(
+  "H11.05 · thread outside inbox buying=%s status=%s",
+  async (buying, status) => {
+    const listener = jest
+      .spyOn(AppState, "addEventListener")
+      .mockReturnValue({ remove: jest.fn() });
+    try {
+      const detail = jest.fn(),
+        report = jest.fn();
+      const view = await host(
+        <ConnectedChat
+          source="mock"
+          accountId="alice"
+          sessionId="s"
+          signal={new AbortController().signal}
+          initialConversation="c"
+          detail={detail}
+          report={report}
+          makeId={() => "x"}
+          api={{
+            list: async () => ({
+              data: { items: [] },
+              meta: { nextCursor: null },
+            }),
+            history: async () => ({
+              data: { items: [] },
+              meta: {
+                nextCursor: null,
+                listingId: "p",
+                context: { name: "Mai", buying, status, title: "Bàn học" },
+                canSend: false,
+              },
+            }),
+          }}
+        />,
+      );
+      await fireEvent.press(await view.findByText("•••"));
+      expect(!!view.queryByText("Báo cáo tin đăng")).toBe(
+        buying && status === "ACTIVE",
+      );
+      expect(!!view.queryByText("Xem tin đăng")).toBe(status === "ACTIVE");
+      expect(view.queryByLabelText("Nhập tin nhắn")).toBeNull();
+      if (status === "ACTIVE") {
+        await fireEvent.press(view.getByText("Xem tin đăng"));
+        expect(detail).toHaveBeenCalledWith("p");
+      }
+      await view.unmount();
+    } finally {
+      listener.mockRestore();
+    }
+  },
+);
+
+test.each(["a", "b"])(
+  "H11.09 · failed read %s arrives last, preserve retry on B",
+  async (last) => {
+    const pending = {};
+    const rows = ["a", "b"].map((id, i) => ({
+      notificationId: id,
+      eventId: id,
+      type: i ? "REPORT_RESOLVED" : "MESSAGE_CREATED",
+      createdAt: "2026-12-13T01:00:00Z",
+      readAt: null,
+    }));
+    const api = {
+      list: async () => ({ items: rows, nextCursor: null }),
+      unreadCount: async () => 2,
+      read: jest.fn(
+        (id) =>
+          new Promise((resolve, reject) => {
+            pending[id] = { resolve, reject };
+          }),
+      ),
+    };
+    const view = await host(
+      <ConnectedNotifications
+        source="mock"
+        accountId="alice"
+        session={{ id: "s", signal: new AbortController().signal }}
+        api={api}
+        navigate={jest.fn()}
+      />,
+    );
+    const press = async (label) =>
+      fireEvent.press(await view.findByText(label));
+    await press("Bạn có tin nhắn mới · Chưa đọc");
+    await press("Quay lại");
+    await press("Báo cáo đã được xử lý · Chưa đọc");
+    const retry = "Thử lại đánh dấu đã đọc";
+    for (const id of [last === "a" ? "b" : "a", last]) {
+      await act(async () => {
+        pending[id].reject(Error("offline"));
+      });
+      if (id === "a" && last === "b")
+        expect(view.queryByText(retry)).toBeNull();
+    }
+    await press(retry);
+    expect(api.read.mock.calls.map((args) => args[0])).toEqual(["a", "b", "b"]);
+    await act(async () => {
+      pending.b.resolve({
+        notificationId: "b",
+        readAt: rows[1].createdAt,
+        unreadCount: 1,
+      });
+    });
+    await waitFor(() => expect(view.queryByText(retry)).toBeNull());
+  },
+);

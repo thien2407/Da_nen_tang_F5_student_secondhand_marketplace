@@ -38,6 +38,13 @@ export function searchHistory(store: Storage, accountId: string) {
         ),
       );
     },
+    async remove(query: string) {
+      const entries = await list();
+      await store.setItem(
+        key,
+        JSON.stringify(entries.filter((e) => e.query !== query)),
+      );
+    },
     clear: () => store.removeItem(key),
   };
 }

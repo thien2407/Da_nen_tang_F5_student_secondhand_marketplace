@@ -1,18 +1,43 @@
+import { ShareListing } from "../../features/catalog/presentation/ShareListing";
+import { Sheet } from "../../features/catalog/presentation/Sheet";
+import { Gallery } from "../../features/catalog/presentation/Gallery";
+
+import {
+  DetailFrame,
+  CardSection,
+} from "../../features/catalog/presentation/DetailFrame";
+import { ConnectionError } from "../../features/catalog/presentation/ConnectionError";
+import { LookupSheet } from "../../features/catalog/presentation/LookupSheet";
+import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
+import { SortSheet } from "../../features/catalog/presentation/SortSheet";
+import { FilterSheet } from "../../features/catalog/presentation/FilterSheet";
+import {
+  Action,
+  BrowseTitle,
+  IconButton,
+} from "../../features/catalog/presentation/BrowseUI";
+import { marketColumns } from "../../shared/theme/grid";
+import { widthLimit } from "../../shared/theme/layout";
+import { HomeSkeleton } from "../../features/catalog/presentation/HomeSkeleton";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useMarketFonts, type } from "../../shared/theme/typography";
+import { MarketIcon } from "../../shared/components/MarketIcon";
+import { HomeHeader } from "../../features/catalog/presentation/HomeHeader";
+import { HomeSearch } from "../../features/catalog/presentation/HomeSearch";
+import { HomeBanner } from "../../features/catalog/presentation/HomeBanner";
+import { CategoryGrid } from "../../features/catalog/presentation/CategoryGrid";
+import { ProductCard } from "../../features/catalog/presentation/ProductCard";
 import { listingState } from "../../features/ai/data/availability";
 import { viewedHistory } from "./viewed";
 import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
-import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
+import { rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
-import { useState, useEffect, memo, useCallback } from "react";
+import { useRef, useState, useEffect, memo, useCallback } from "react";
 import {
-  Modal,
+  useWindowDimensions,
   FlatList,
-  ScrollView,
-  TextInput,
   View,
   Text,
   Pressable,
@@ -28,6 +53,7 @@ import { appConfig } from "../../core/config/environment";
 import type { Card } from "../../features/catalog/domain/Browse";
 import { Feedback } from "../../shared/ui/Feedback";
 
+export { Gallery };
 const money = (v: number) => v.toLocaleString("vi-VN") + " ₫";
 function Chip({
   label,
@@ -105,38 +131,10 @@ function Tile({
     </Pressable>
   );
 }
-function Options({
-  title,
-  items,
-  value,
-  onSelect,
-}: {
-  title: string;
-  items: readonly { id: string; name: string }[];
-  value?: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const c = usePalette();
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={{ color: c.muted }}>{title}</Text>
-      <ScrollView horizontal contentContainerStyle={{ gap: 6 }}>
-        {items.map((i) => (
-          <Chip
-            key={i.id}
-            label={i.name}
-            active={i.id === value}
-            press={() => onSelect(i.id === value ? "" : i.id)}
-          />
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
 const conditions: Record<string, string> = {
   NEW: "Mới",
   LIKE_NEW: "Như mới",
-  GOOD: "Tốt",
+  GOOD: "Còn tốt",
   FAIR: "Đã qua sử dụng",
   POOR: "Cần sửa chữa",
 };
@@ -148,23 +146,32 @@ export const MemoTile = memo(Tile);
 // helpers
 export function Home({
   navigation,
-}: NativeStackScreenProps<RootStackParams, "Home">) {
-  const { api, browse, filters, session, catalog, scroll, queryClient } =
-      useAppState(),
+  route,
+}: NativeStackScreenProps<RootStackParams, "Home" | "Results">) {
+  const visibleFeed = useIsFocused();
+  const results = route.name === "Results";
+  const { api, browse, filters, session, catalog, queryClient } = useAppState(),
     c = usePalette();
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
-  const localOwner = useStore(session, (s) => s.localOwner);
-  const values = useStore(filters);
+
+  const values = useStore(filters, (state) =>
+    results ? state : filters.getInitialState(),
+  );
+  const enter = (patch: Partial<typeof values> = {}) => {
+    filters.setState({ ...values, ...patch }, true);
+    if (!results) navigation.navigate("Results");
+  };
+  const [region, locate] = useState(
+    route.name === "Results" && route.params?.pickRegion === true,
+  );
+  const [guest, prompt] = useState(false);
+  const [sorting, sortOpen] = useState(false);
   const [expanded, toggle] = useState(false);
   const [ranked, rank] = useState<{ key: string; area: string }>();
   const appliedKey = JSON.stringify([aiSession, values]);
   if (ranked && ranked.key !== appliedKey) rank(undefined);
-  const [term, setTerm] = useState(values.search);
-  useEffect(() => {
-    const timer = setTimeout(() => setTerm(values.search), 320);
-    return () => clearTimeout(timer);
-  }, [values.search]);
+  const term = values.search;
   const params = {
     q: term.trim() || undefined,
     categoryId: values.categoryId || undefined,
@@ -174,10 +181,10 @@ export function Home({
     maxPrice: values.maxPrice || undefined,
     condition: values.condition || undefined,
     sort: values.sort,
-    // params
   };
   const preferred = ranked?.key === appliedKey ? ranked.area : undefined;
   const feed = useInfiniteQuery({
+    enabled: visibleFeed,
     queryKey: ["public", "listings", params, preferred],
     staleTime: 30000,
     initialPageParam: undefined as string | undefined,
@@ -213,220 +220,294 @@ export function Home({
         ),
       ),
   });
-  const filterKey = JSON.stringify([params, preferred]);
-  const history = searchHistory(AsyncStorage, account ?? "guest");
-  const recent = useQuery({
-    queryKey: ["history", account],
-    queryFn: history.list,
-  });
+  const filterKey = JSON.stringify([account, params, preferred]);
   const open = useCallback(
     (id: string) => navigation.navigate("Detail", { id }),
     [navigation],
   );
-  // hooks
-  return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Chip
-          label="Yêu thích"
-          press={() =>
-            account || localOwner
-              ? navigation.navigate("Favorites")
-              : navigation.navigate("Account")
+
+  const list = useRef<FlatList<Card>>(null);
+  const { width, fontScale } = useWindowDimensions();
+  const columns = marketColumns(Math.min(width, widthLimit), fontScale);
+  const online = useStore(useAppState().network, (s) => s.online);
+  const [fonts, fontError] = useMarketFonts();
+  const exploring = results;
+  const active = !!(
+    values.search.trim() ||
+    values.area ||
+    values.school ||
+    values.condition ||
+    values.minPrice ||
+    values.maxPrice ||
+    values.categoryId ||
+    values.sort !== "newest"
+  );
+  const showIntro = !active && !exploring;
+  const areas: readonly { id: string; name: string }[] =
+    lookups.data?.[1] ?? [];
+  const category = cats.data?.find((x) => x.id === values.categoryId);
+  const reset = () => {
+    if (results) navigation.navigate("Home", undefined, { pop: true });
+    toggle(false);
+    rank(undefined);
+  };
+  const position = useRef({ key: filterKey, y: 0 });
+  useEffect(() => {
+    if (!visibleFeed) return;
+    if (position.current.key !== filterKey)
+      position.current = { key: filterKey, y: 0 };
+    const offset = position.current.y;
+    const frame = requestAnimationFrame(() =>
+      list.current?.scrollToOffset({ offset, animated: false }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [visibleFeed, filterKey, columns]);
+  if (!fonts && !fontError) return <Feedback status="loading" />;
+  const summary = [
+    values.search ? category?.name : undefined,
+    conditions[values.condition],
+    areas.find((x) => x.id === values.area)?.name,
+    (lookups.data?.[0] as { id: string; name: string }[] | undefined)?.find(
+      (x) => x.id === values.school,
+    )?.name,
+    values.minPrice && "Từ " + money(Number(values.minPrice)),
+    values.maxPrice && "Đến " + money(Number(values.maxPrice)),
+    values.sort === "price_desc"
+      ? "Giá giảm"
+      : values.sort === "price_asc"
+        ? "Giá tăng"
+        : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const header = (
+    <View
+      style={{
+        paddingHorizontal: 8,
+        gap: results ? 12 : 24,
+        paddingTop: 16,
+        paddingBottom: 16,
+      }}
+    >
+      {!results && (
+        <HomeHeader
+          area={areas.find((x) => x.id === values.area)?.name}
+          location={() => locate(true)}
+          notices={() =>
+            account ? navigation.navigate("Notices") : prompt(true)
           }
         />
-        <Chip
-          label="Tin nhắn"
-          press={() =>
-            account
-              ? navigation.navigate("Chat")
-              : navigation.navigate("Account")
-          }
-        />
-        <Chip
-          label="Thông báo"
-          press={() =>
-            account
-              ? navigation.navigate("Notices")
-              : navigation.navigate("Account")
-          }
-        />
-        <Chip label="Tài khoản" press={() => navigation.navigate("Account")} />
-        <Chip
-          label="Đăng tin và quản lý"
-          active
-          press={() =>
-            account || localOwner
-              ? navigation.navigate("Sell")
-              : navigation.navigate("Account")
-          }
-        />
-      </View>
-      {aiSession && (
-        <>
-          <Chip
-            label="Trợ lý mua sắm"
-            press={() => navigation.navigate("Assistant")}
-          />
-          {values.search.trim() !== "" && (
-            <AiSearchBar
-              key={aiSession + values.search}
-              question={values.search}
-              edit={(area) => {
-                const next = filters.getState();
-                setTerm(next.search);
-                rank(
-                  area
-                    ? { key: JSON.stringify([aiSession, next]), area }
-                    : undefined,
-                );
-                toggle(true);
-              }}
+      )}
+      {(!results || !!values.search) && (
+        <HomeSearch
+          value={values.search}
+          open={() => {
+            if (!results) filters.setState(filters.getInitialState(), true);
+            navigation.navigate("Search");
+          }}
+          expanded={expanded}
+          filter={() => toggle(!expanded)}
+        >
+          {!!values.search && (
+            <IconButton
+              label="Xóa từ khóa"
+              symbol="×"
+              press={() => enter({ search: "" })}
             />
           )}
-        </>
+          {aiSession && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Trợ lý mua sắm"
+              onPress={() => navigation.navigate("Assistant")}
+              style={{
+                width: 44,
+                height: 44,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontSize: 23, color: c.primary }}>✦</Text>
+            </Pressable>
+          )}
+        </HomeSearch>
       )}
+      {aiSession && values.search.trim() !== "" && (
+        <AiSearchBar
+          key={aiSession + values.search}
+          question={values.search}
+          edit={(area) => {
+            const next = filters.getState();
+
+            rank(
+              area
+                ? { key: JSON.stringify([aiSession, next]), area }
+                : undefined,
+            );
+            toggle(true);
+          }}
+        />
+      )}
+
       {appConfig.source === "mock" && (
         <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
       )}
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <TextInput
-          accessibilityLabel="Tìm sản phẩm"
-          style={{
-            flex: 1,
-            color: c.ink,
-            backgroundColor: c.card,
-            padding: 12,
-            borderRadius: 14,
-          }}
-          placeholder="Tìm sản phẩm"
-          placeholderTextColor={c.muted}
-          value={values.search}
-          onSubmitEditing={() =>
-            history
-              .add(values.search)
-              .then(() => recent.refetch())
-              .catch(() => recent.refetch())
-          }
-          onChangeText={(search) => filters.setState({ search })}
-        />
-        <Chip
-          active={expanded}
-          press={() => toggle(!expanded)}
-          label="Bộ lọc"
-        />
-      </View>
-      {expanded && (cats.isError || lookups.isError) && (
-        <Chip
-          label="Thử tải lại bộ lọc"
-          press={() => {
-            cats.refetch();
-            lookups.refetch();
-          }}
-        />
-      )}
-      {feed.isPaused && (
+      {(online === false || feed.isPaused) && (
         <Text style={{ color: c.muted }}>
-          Đang ngoại tuyến. Kéo xuống để tải lại khi có mạng.
+          Đang ngoại tuyến. Dữ liệu có thể chưa cập nhật.
         </Text>
       )}
-      {expanded && (
-        <ScrollView
-          style={{ maxHeight: 250 }}
-          contentContainerStyle={{ gap: 12 }}
-        >
-          <Options
-            title="Danh mục"
-            items={cats.data ?? []}
-            value={values.categoryId}
-            onSelect={(categoryId) => filters.setState({ categoryId })}
-          />
-          <Options
-            title="Tình trạng"
-            items={choices(conditions)}
-            value={values.condition}
-            onSelect={(condition) => filters.setState({ condition })}
-          />
-          {(["school", "area"] as const).map((k, i) => (
-            <Options
-              key={k}
-              title={i ? "Khu vực" : "Trường"}
-              items={lookups.data?.[i] ?? []}
-              value={values[k]}
-              onSelect={(v) => filters.setState({ [k]: v })}
+
+      {!!summary && (
+        <Text style={[type.label, { color: c.primary }]}>{summary}</Text>
+      )}
+      {showIntro && (
+        <>
+          <HomeBanner explore={() => enter()} />
+          {cats.isError && (
+            <Chip
+              label="Thử tải lại danh mục"
+              press={() => void cats.refetch()}
             />
-          ))}
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            {(["minPrice", "maxPrice"] as const).map((k, i) => (
-              <TextInput
-                key={k}
-                accessibilityLabel={i ? "Giá tối đa" : "Giá tối thiểu"}
-                keyboardType="number-pad"
-                style={{
-                  flex: 1,
-                  padding: 12,
-                  color: c.ink,
-                  backgroundColor: c.card,
-                }}
-                value={values[k]}
-                placeholder={i ? "Đến (₫)" : "Từ (₫)"}
-                placeholderTextColor={c.muted}
-                onChangeText={(v) =>
-                  filters.setState({ [k]: v.replace(/\D/g, "") })
-                }
-              />
-            ))}
-          </View>
-          <Options
-            title="Sắp xếp"
-            items={choices({
-              newest: "Mới nhất",
-              price_asc: "Giá tăng",
-              price_desc: "Giá giảm",
-            })}
-            value={values.sort}
-            onSelect={(sort) => filters.setState({ sort: sort || "newest" })}
-          />
-          {!!recent.data?.length && (
-            <>
-              <Options
-                title="Tìm gần đây"
-                items={recent.data.map(({ query }) => ({
-                  id: query,
-                  name: query,
-                }))}
-                onSelect={(search) => filters.setState({ search })}
-              />
-              <Chip
-                label="Xóa lịch sử"
-                press={() => history.clear().then(() => recent.refetch())}
-              />
-            </>
           )}
-          <Chip
-            label="Xóa bộ lọc"
-            press={() => filters.setState(filters.getInitialState(), true)}
+          <CategoryGrid
+            items={cats.data ?? []}
+            more={() => navigation.navigate("Categories")}
+            select={(categoryId) => enter({ categoryId })}
           />
-        </ScrollView>
+        </>
+      )}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text
+          accessibilityRole="header"
+          style={[results ? type.body : type.title, { flex: 1, color: c.ink }]}
+        >
+          {results
+            ? feed.isPending
+              ? "Đang tìm…"
+              : items.length + " sản phẩm" + (feed.hasNextPage ? " đã tải" : "")
+            : "Sản phẩm mới nhất"}
+        </Text>
+        {results && (
+          <IconButton label="Về trang chủ" icon="Home" press={reset} />
+        )}
+        {results && !values.search && (
+          <IconButton
+            label="Bộ lọc"
+            icon="FilterList"
+            press={() => toggle(true)}
+          />
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sắp xếp sản phẩm"
+          onPress={() => sortOpen(true)}
+          style={{
+            minWidth: 44,
+            minHeight: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <MarketIcon name="Sort" tint={c.ink} />
+        </Pressable>
+      </View>
+    </View>
+  );
+  return (
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={{ flex: 1, backgroundColor: c.paper }}
+    >
+      {results && (
+        <BrowseTitle
+          title={
+            values.search
+              ? "Kết quả tìm kiếm"
+              : (category?.name ?? "Tất cả sản phẩm")
+          }
+        >
+          {!values.search && (
+            <IconButton
+              label="Tìm sản phẩm"
+              icon="Search"
+              press={() => navigation.navigate("Search")}
+            />
+          )}
+        </BrowseTitle>
+      )}
+      {region && (
+        <LookupSheet
+          items={areas}
+          value={values.area}
+          close={() => locate(false)}
+          retry={lookups.isError ? () => void lookups.refetch() : undefined}
+          choose={(area) => {
+            locate(false);
+            if (area) enter({ area });
+          }}
+        />
+      )}
+      {guest && !account && (
+        <GuestPrompt
+          close={() => prompt(false)}
+          go={(mode) => {
+            prompt(false);
+            navigation.push("Account", { mode });
+          }}
+        />
+      )}
+      {sorting && (
+        <SortSheet
+          initial={values.sort}
+          close={() => sortOpen(false)}
+          apply={(sort) => {
+            sortOpen(false);
+            enter({ sort });
+          }}
+        />
+      )}
+      {expanded && (
+        <FilterSheet
+          initial={values}
+          defaults={filters.getInitialState()}
+          categories={cats.data ?? []}
+          conditions={choices(conditions)}
+          schools={lookups.data?.[0] ?? []}
+          areas={areas}
+          close={() => toggle(false)}
+          retry={
+            cats.isError || lookups.isError
+              ? () => {
+                  void cats.refetch();
+                  void lookups.refetch();
+                }
+              : undefined
+          }
+          apply={(next) => {
+            toggle(false);
+            enter(next);
+          }}
+        />
       )}
       <FlatList
-        key={filterKey}
+        ref={list}
         data={items}
-        initialNumToRender={7}
+        key={columns}
+        numColumns={columns}
+        style={{ width: "100%", maxWidth: widthLimit, alignSelf: "center" }}
+        initialNumToRender={6}
         windowSize={7}
-        getItemLayout={(_, index) => ({
-          length: 122,
-          offset: 122 * index,
-          index,
-        })}
-        contentOffset={{
-          x: 0,
-          y: scroll.key === filterKey ? scroll.offset : 0,
-        }}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={header}
         onScroll={(event) => {
-          scroll.save(filterKey, event.nativeEvent.contentOffset.y);
+          if (visibleFeed)
+            position.current = {
+              key: filterKey,
+              y: Math.max(0, event.nativeEvent.contentOffset.y),
+            };
         }}
-        scrollEventThrottle={100}
+        scrollEventThrottle={32}
         refreshing={feed.isRefetching}
         onRefresh={() => void feed.refetch()}
         onEndReachedThreshold={0.4}
@@ -439,19 +520,71 @@ export function Home({
             void feed.fetchNextPage();
         }}
         ListFooterComponent={
-          feed.isFetchNextPageError ? (
-            <Chip label="Thử tải thêm" press={() => feed.fetchNextPage()} />
+          feed.isRefetchError &&
+          items.length > 0 &&
+          !feed.isFetchNextPageError ? (
+            <Chip
+              label="Không thể làm mới · Thử lại"
+              press={() => void feed.refetch()}
+            />
+          ) : feed.isFetchNextPageError ? (
+            <View style={{ gap: 8, padding: 10 }}>
+              <Text
+                accessibilityRole="alert"
+                style={[
+                  type.body,
+                  {
+                    padding: 12,
+                    borderRadius: 12,
+                    color: c.paper,
+                    backgroundColor: c.ink,
+                  },
+                ]}
+              >
+                Không thể tải thêm. Nhấn Thử tải thêm bên dưới.
+              </Text>
+              <Action
+                label="Thử tải thêm"
+                disabled={feed.isFetching}
+                press={() => void feed.fetchNextPage({ cancelRefetch: false })}
+              />
+            </View>
           ) : feed.isFetchingNextPage ? (
             <Feedback status="loading" />
           ) : undefined
         }
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 8,
+          paddingBottom: 20,
+        }}
         ListEmptyComponent={
-          !feed.isError && !feed.isPending ? (
-            <View>
-              <Feedback status="empty" />
-              <Chip
+          feed.isPending && !feed.isPaused && online !== false ? (
+            <HomeSkeleton count={columns} />
+          ) : feed.isPaused || online === false ? (
+            <Text style={{ color: c.muted, padding: 16 }}>
+              Chưa có dữ liệu. Kết nối lại để tải sản phẩm.
+            </Text>
+          ) : !feed.isError && !feed.isPending ? (
+            <View style={{ padding: 10, gap: 14 }}>
+              <MarketIcon name="Search" tint={c.muted} />
+              <Text
+                accessibilityRole="header"
+                style={[type.title, { color: c.ink }]}
+              >
+                Không tìm thấy sản phẩm
+              </Text>
+              <Text style={[type.body, { color: c.muted }]}>
+                Hãy thử từ khóa khác hoặc thay đổi bộ lọc để tìm sản phẩm phù
+                hợp hơn.
+              </Text>
+              <Action
+                label="Tìm kiếm lại"
+                press={() => navigation.navigate("Search")}
+              />
+              <Action
+                kind="soft"
                 label="Bỏ bộ lọc và tìm lại"
                 press={() => {
                   const current = filters.getState(),
@@ -486,29 +619,43 @@ export function Home({
                     { ...filters.getInitialState(), search },
                     true,
                   );
-                  setTerm(search);
                 }}
               />
-              <Chip
+              <Action
+                kind="plain"
                 label="Xem tất cả tin"
                 press={() => {
-                  filters.setState(filters.getInitialState(), true);
-                  setTerm("");
+                  enter(filters.getInitialState());
+                  rank(undefined);
                 }}
               />
             </View>
-          ) : (
-            <Feedback
-              status={
-                feed.isError ? "error" : feed.isPending ? "loading" : "empty"
-              }
-              retry={() => feed.refetch()}
+          ) : visibleFeed && feed.isError ? (
+            <ConnectionError
+              key={feed.errorUpdatedAt}
+              retry={() => void feed.refetch()}
             />
-          )
+          ) : undefined
         }
-        renderItem={({ item }) => <MemoTile save item={item} open={open} />}
+        renderItem={({ item }) => (
+          <View
+            style={{ width: (100 / columns + "%") as `${number}%`, padding: 8 }}
+          >
+            <ProductCard
+              item={item}
+              open={open}
+              photo={item.coverId ? imageUrl(item.coverId) : undefined}
+              condition={conditions[item.condition ?? ""]}
+              area={
+                areas.find((x) => x.id === (item.areaId ?? item.area))?.name
+              }
+            >
+              <Heart item={item} compact guest={() => prompt(true)} />
+            </ProductCard>
+          </View>
+        )}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 export function Detail({
@@ -525,6 +672,19 @@ export function Detail({
     owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
+  const { api } = useAppState();
+  const areas = useQuery({
+    queryKey: ["public", "areas"],
+    queryFn: async () =>
+      (await api.get("/areas")).data.data.items as {
+        id: string;
+        name: string;
+      }[],
+  });
+  const [guest, ask] = useState(false);
+  const connected = useStore(useAppState().network, (s) => s.online) !== false;
+  const [sharing, setSharing] = useState(false);
+  const [menu, setMenu] = useState(false);
   const comparisonKey = ["comparison", aiSession];
   const focused = useIsFocused();
   const { data: selected } = useQuery({
@@ -548,6 +708,9 @@ export function Detail({
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
+    enabled: focused && !!id,
+    staleTime: 0,
+    retry: false,
   });
   const categories = useQuery({
     queryKey: ["categories"],
@@ -568,169 +731,314 @@ export function Detail({
         )
         .catch(() => {});
   }, [unavailable, sold, owner, aiSession, id, queryClient]);
-  if (unavailable)
+  if (unavailable && sold)
     return (
-      <View style={{ padding: 24, gap: 16 }}>
-        <Text accessibilityRole="alert" style={{ color: c.ink }}>
-          {sold ? "Tin đã bán." : "Tin không còn khả dụng."}
-        </Text>
-        <Chip
-          label="Quay lại"
-          press={() =>
-            navigation.canGoBack()
-              ? navigation.goBack()
-              : navigation.navigate("Home")
-          }
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+        <BrowseTitle
+          fallback={() => navigation.navigate("Home")}
+          title="Chi tiết sản phẩm"
         />
-      </View>
+        <View
+          style={{
+            padding: 20,
+            alignSelf: "center",
+            maxWidth: 540,
+            width: "100%",
+          }}
+        >
+          <CardSection title="Tin đã bán.">
+            <Text style={[type.body, { color: c.muted }]}>
+              Sản phẩm này đã có người mua.
+            </Text>
+            <Action
+              label="Khám phá sản phẩm khác"
+              press={() => navigation.navigate("Home")}
+            />
+          </CardSection>
+        </View>
+      </SafeAreaView>
     );
-  if (!query.data)
+  if (!id || unavailable || !query.data || query.isError || query.isPaused)
     return (
-      <Feedback
-        status={query.isError ? "error" : "loading"}
-        retry={() => query.refetch()}
-      />
-    );
-  const product = query.data;
-  return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      <Gallery product={product} />
-      <Text style={{ fontWeight: "700", fontSize: 23, color: c.ink }}>
-        {product.title}
-      </Text>
-      <Text style={{ fontWeight: "700", color: c.primary }}>
-        {money(product.priceVnd)}
-      </Text>
-      {aiSession && (
-        <Chip
-          label="Hỏi trợ lý về tin này"
-          press={() => navigation.push("Assistant", { id })}
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+        <BrowseTitle
+          fallback={() => navigation.navigate("Home")}
+          title="Chi tiết sản phẩm"
         />
-      )}
-      {aiSession && (
-        <View>
-          {selected.length < 3 && !selected.includes(id) && (
-            <Chip
-              label="Thêm vào so sánh"
-              press={() =>
-                queryClient.setQueryData(
-                  comparisonKey,
-                  toggleComparison(selected, id),
-                )
-              }
+        <View
+          style={{
+            padding: 20,
+            maxWidth: 540,
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          {unavailable || !id ? (
+            <CardSection title="Tin không còn khả dụng.">
+              <Action
+                label="Về trang chủ"
+                press={() => navigation.navigate("Home")}
+              />
+            </CardSection>
+          ) : (
+            <Feedback
+              status={query.isError || query.isPaused ? "error" : "loading"}
+              retry={() => query.refetch()}
             />
           )}
-          {details.map((r, i) => {
-            const unavailable = listingState(r.data, r.error) === "unavailable";
-            if (!unavailable && (r.data || r.isFetching)) return null;
-            return (
-              <View key={selected[i]}>
-                <Text style={{ color: c.ink }}>
-                  Tin {i + 1} ·{" "}
-                  {unavailable
-                    ? (r.error as { code?: string })?.code === "LISTING_SOLD"
-                      ? "Đã bán. Hãy chọn lại."
-                      : "Tin không còn khả dụng. Hãy chọn lại."
-                    : "Chưa kiểm tra được tin."}
-                </Text>
-                {!unavailable && (
-                  <Chip label="Kiểm tra lại" press={() => void r.refetch()} />
-                )}
+        </View>
+      </SafeAreaView>
+    );
+  const product = query.data;
+  const area = areas.data?.find(
+    (x) => x.id === (product.area ?? product.areaId),
+  )?.name;
+  return (
+    <DetailFrame
+      fallback={() => navigation.navigate("Home")}
+      tools={
+        <>
+          <IconButton
+            label="Chia sẻ tin"
+            symbol="↗"
+            press={() => setSharing(true)}
+          />
+          <IconButton
+            label="Tùy chọn tin"
+            symbol="⋮"
+            press={() => setMenu(true)}
+          />
+        </>
+      }
+      actions={
+        <View
+          style={{
+            backgroundColor: c.card,
+            padding: 12,
+            gap: 10,
+            flexDirection: "row",
+            alignItems: "center",
+          }}
+        >
+          <Heart
+            guest={() => ask(true)}
+            compact
+            item={product}
+            viewed
+            savedAt={query.dataUpdatedAt}
+          />
+          <View style={{ flex: 1 }}>
+            {owner && owner === product.seller?.id ? (
+              <Action
+                label="Chỉnh sửa tin"
+                press={() =>
+                  navigation.push("Sell", { listingId: id, intent: "edit" })
+                }
+              />
+            ) : owner ? (
+              <Contact id={id} />
+            ) : (
+              <Action label="Nhắn tin cho người bán" press={() => ask(true)} />
+            )}
+          </View>
+        </View>
+      }
+      media={
+        <Gallery
+          key={id}
+          product={product}
+          overlay={<Heart guest={() => ask(true)} compact item={product} />}
+        />
+      }
+      summary={
+        <CardSection>
+          <Text
+            accessibilityRole="header"
+            style={[type.title, { color: c.ink }]}
+          >
+            {product.title}
+          </Text>
+          <Text style={[type.hero, { color: c.primary }]}>
+            {money(product.priceVnd)}
+          </Text>
+          <Text style={[type.body, { color: c.ink }]}>
+            Đang bán ·{" "}
+            {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
+          </Text>
+          <Text style={[type.body, { color: c.muted }]}>
+            {[
+              categories.data?.find((x) => x.id === product.categoryId)?.name ??
+                "Sản phẩm",
+              area,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+        </CardSection>
+      }
+    >
+      <CardSection title="Mô tả sản phẩm">
+        <Text style={[type.body, { color: c.ink }]}>
+          {product.description || "Chưa có mô tả."}
+        </Text>
+      </CardSection>
+      {product.seller && (
+        <CardSection title="Người bán">
+          <Chip
+            label={"Người bán · " + product.seller.publicName}
+            press={() => navigation.push("Seller", { id: product.seller!.id })}
+          />
+        </CardSection>
+      )}{" "}
+      {aiSession && (
+        <CardSection title="Trợ lý và so sánh">
+          {connected && (
+            <Chip
+              label="Hỏi trợ lý về tin này"
+              press={() => navigation.push("Assistant", { id })}
+            />
+          )}
+          {aiSession && (
+            <View>
+              {selected.length < 3 && !selected.includes(id) && (
                 <Chip
-                  label={"Bỏ tin " + (i + 1)}
+                  label="Thêm vào so sánh"
                   press={() =>
                     queryClient.setQueryData(
                       comparisonKey,
-                      toggleComparison(selected, selected[i]),
+                      toggleComparison(selected, id),
                     )
                   }
                 />
-              </View>
-            );
-          })}
-          {chosen.length > 0 && (
-            <Text style={{ color: c.ink }}>
-              So sánh ·{" "}
-              {details.some((r) => r.isPaused || r.isError)
-                ? "Bản lưu"
-                : details.some((r) => r.isFetching)
-                  ? "Đang cập nhật"
-                  : "Thông tin mới nhất"}{" "}
-              ({chosen.length}/3)
-            </Text>
-          )}
-          {chosen.map((row) => (
-            <View key={row.id}>
-              <Text style={{ color: c.ink }}>
-                {row.title} · {money(row.priceVnd)} ·{" "}
-                {new Date(
-                  details.find((r) => r.data?.id === row.id)?.dataUpdatedAt ??
-                    0,
-                ).toLocaleString()}{" "}
-                · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"} ·{" "}
-                {categories.data?.find((x) => x.id === row.categoryId)?.name ??
-                  "Chưa rõ danh mục"}
-              </Text>
-              {row.id !== id && (
-                <Chip
-                  label={"Xem tin · " + row.title}
-                  press={() => navigation.push("Detail", { id: row.id })}
-                />
               )}
-              <Chip
-                label={"Bỏ · " + row.title}
-                press={() =>
-                  queryClient.setQueryData(
-                    comparisonKey,
-                    toggleComparison(selected, row.id),
-                  )
-                }
-              />
+              {details.map((r, i) => {
+                const unavailable =
+                  listingState(r.data, r.error) === "unavailable";
+                if (!unavailable && (r.data || r.isFetching)) return null;
+                return (
+                  <View key={selected[i]}>
+                    <Text style={{ color: c.ink }}>
+                      Tin {i + 1} ·{" "}
+                      {unavailable
+                        ? (r.error as { code?: string })?.code ===
+                          "LISTING_SOLD"
+                          ? "Đã bán. Hãy chọn lại."
+                          : "Tin không còn khả dụng. Hãy chọn lại."
+                        : "Chưa kiểm tra được tin."}
+                    </Text>
+                    {!unavailable && (
+                      <Chip
+                        label="Kiểm tra lại"
+                        press={() => void r.refetch()}
+                      />
+                    )}
+                    <Chip
+                      label={"Bỏ tin " + (i + 1)}
+                      press={() =>
+                        queryClient.setQueryData(
+                          comparisonKey,
+                          toggleComparison(selected, selected[i]),
+                        )
+                      }
+                    />
+                  </View>
+                );
+              })}
+              {chosen.length > 0 && (
+                <Text style={{ color: c.ink }}>
+                  So sánh ·{" "}
+                  {details.some((r) => r.isPaused || r.isError)
+                    ? "Bản lưu"
+                    : details.some((r) => r.isFetching)
+                      ? "Đang cập nhật"
+                      : "Thông tin mới nhất"}{" "}
+                  ({chosen.length}/3)
+                </Text>
+              )}
+              {chosen.map((row) => (
+                <View key={row.id}>
+                  <Text style={{ color: c.ink }}>
+                    {row.title} · {money(row.priceVnd)} ·{" "}
+                    {new Date(
+                      details.find((r) => r.data?.id === row.id)
+                        ?.dataUpdatedAt ?? 0,
+                    ).toLocaleString()}{" "}
+                    · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"}{" "}
+                    ·{" "}
+                    {categories.data?.find((x) => x.id === row.categoryId)
+                      ?.name ?? "Chưa rõ danh mục"}
+                  </Text>
+                  {row.id !== id && (
+                    <Chip
+                      label={"Xem tin · " + row.title}
+                      press={() => navigation.push("Detail", { id: row.id })}
+                    />
+                  )}
+                  <Chip
+                    label={"Bỏ · " + row.title}
+                    press={() =>
+                      queryClient.setQueryData(
+                        comparisonKey,
+                        toggleComparison(selected, row.id),
+                      )
+                    }
+                  />
+                </View>
+              ))}
+              {connected &&
+                chosen.length >= 2 &&
+                chosen.length === selected.length &&
+                details.every(
+                  (r) => !r.isError && !r.isFetching && !r.isPaused,
+                ) && (
+                  <Chip
+                    label="Nhận xét thêm bằng AI"
+                    press={() =>
+                      navigation.push("Compare", {
+                        ids: chosen.map((row) => row.id),
+                      })
+                    }
+                  />
+                )}
             </View>
-          ))}
-          {chosen.length >= 2 &&
-            chosen.length === selected.length &&
-            details.every(
-              (r) => !r.isError && !r.isFetching && !r.isPaused,
-            ) && (
-              <Chip
-                label="Nhận xét thêm bằng AI"
-                press={() =>
-                  navigation.push("Compare", {
-                    ids: chosen.map((row) => row.id),
-                  })
-                }
-              />
-            )}
-        </View>
+          )}
+        </CardSection>
       )}
-      <Heart item={product} viewed savedAt={query.dataUpdatedAt} />
-      {owner !== product.seller?.id && <Contact id={id} />}
-      <Text style={{ color: c.ink }}>{product.description}</Text>
-      <Text style={{ color: c.muted }}>
-        Đang bán ·{" "}
-        {categories.data?.find((x) => x.id === product.categoryId)?.name ??
-          "Sản phẩm"}{" "}
-        · {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
-      </Text>
-      {product.seller && product.seller.id !== owner && (
-        <Chip
-          label="Báo cáo vi phạm"
-          press={() => navigation.navigate("Moderation", { page: "C05", id })}
+      {guest && (
+        <GuestPrompt
+          close={() => ask(false)}
+          go={(mode) => {
+            ask(false);
+            navigation.push("Account", { mode });
+          }}
         />
       )}
-      {product.seller && (
-        <Chip
-          label={"Người bán · " + product.seller.publicName}
-          press={() =>
-            navigation.navigate("Seller", { id: product.seller!.id })
-          }
-        />
+      {sharing && (
+        <ShareListing product={product} close={() => setSharing(false)} />
       )}
-    </ScrollView>
+      {menu && (
+        <Sheet title="Tùy chọn tin" close={() => setMenu(false)}>
+          <Text style={[type.label, { color: c.ink }]}>{product.title}</Text>
+          {product.seller && product.seller.id !== owner && (
+            <Chip
+              label="Báo cáo vi phạm"
+              press={() => {
+                setMenu(false);
+                if (!owner) return ask(true);
+                navigation.navigate("Moderation", { page: "C05", id });
+              }}
+            />
+          )}
+          <Action
+            kind="plain"
+            label="Đóng tùy chọn"
+            press={() => setMenu(false)}
+          />
+        </Sheet>
+      )}
+    </DetailFrame>
   );
 }
-
 export function Seller({
   route,
   navigation,
@@ -754,110 +1062,104 @@ export function Seller({
       ).data,
     getNextPageParam: (p) => p.meta.nextCursor ?? undefined,
   });
-  if (!seller.data || !query.data)
-    return (
-      <Feedback
-        status={seller.isError || query.isError ? "error" : "loading"}
-        retry={() => {
-          seller.refetch();
-          query.refetch();
-        }}
-      />
-    );
+  const { width, fontScale } = useWindowDimensions(),
+    cols = marketColumns(Math.min(width, widthLimit), fontScale);
+  const rows = (query.data?.pages.flatMap((p) => p.data.items) ?? []) as Card[];
+  const [info, setInfo] = useState(false);
+  const name = String(seller.data?.publicName || "Người bán");
   return (
-    <FlatList
-      contentContainerStyle={{ padding: 16 }}
-      data={query.data.pages.flatMap((p) => p.data.items)}
-      keyExtractor={(item) => item.id}
-      ListHeaderComponent={
-        <Text
-          style={{
-            fontSize: 22,
-            color: c.ink,
-            fontWeight: "700",
-            marginBottom: 16,
-          }}
-        >
-          {seller.data.publicName}
-        </Text>
-      }
-      ListEmptyComponent={<Feedback status="empty" />}
-      renderItem={({ item }) => (
-        <Tile
-          save
-          item={item}
-          open={(id) => navigation.push("Detail", { id })}
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+      <BrowseTitle
+        fallback={() => navigation.navigate("Home")}
+        title="Người bán"
+      >
+        <IconButton
+          label="Tùy chọn người bán"
+          symbol="⋮"
+          press={() => setInfo(true)}
         />
+      </BrowseTitle>
+      {info && (
+        <Sheet title="Thông tin công khai" close={() => setInfo(false)}>
+          <Text style={[type.body, { color: c.ink }]}>
+            Trang này chỉ hiển thị tên công khai và tin đang bán. Mở một tin để
+            liên hệ hoặc báo cáo vi phạm.
+          </Text>
+          <Action label="Đã hiểu" press={() => setInfo(false)} />
+        </Sheet>
       )}
-      onEndReached={() => {
-        if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
-      }}
-    />
-  );
-}
-
-export function Gallery({
-  product,
-}: {
-  product: import("../../features/catalog/domain/Browse").Product;
-}) {
-  const c = usePalette();
-  const [chosen, choose] = useState<string>(),
-    [zoom, setZoom] = useState(false);
-  const photos = galleryFor(product);
-  const active = chosen && photos.includes(chosen) ? chosen : photos[0];
-  return (
-    <>
-      {active && (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Xem ảnh lớn"
-            onPress={() => setZoom(true)}
-          >
-            <Image
-              source={imageUrl(active)}
-              contentFit="contain"
-              style={{ width: "100%", height: 280 }}
-              accessibilityLabel={product.title}
-            />
-          </Pressable>
-          <ScrollView horizontal>
-            {photos.map((photo, i) => (
-              <Pressable
-                key={photo}
-                accessibilityLabel={"Ảnh " + (i + 1)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: photo === active }}
-                onPress={() => choose(photo)}
+      {!seller.data || !query.data || seller.isError ? (
+        <Feedback
+          status={seller.isError || query.isError ? "error" : "loading"}
+          retry={() => {
+            seller.refetch();
+            query.refetch();
+          }}
+        />
+      ) : (
+        <FlatList
+          contentContainerStyle={{
+            padding: 16,
+            gap: 12,
+            width: "100%",
+            maxWidth: widthLimit,
+            alignSelf: "center",
+          }}
+          key={cols}
+          numColumns={cols}
+          data={Array.from(
+            new Map(rows.map((item) => [item.id, item])).values(),
+          )}
+          ListFooterComponent={
+            query.isFetchNextPageError ? (
+              <Action
+                label="Thử tải thêm"
+                press={() => void query.fetchNextPage()}
+              />
+            ) : undefined
+          }
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={
+            <CardSection>
+              <View
                 style={{
-                  marginRight: 8,
-                  borderWidth: 2,
-                  borderRadius: 8,
-                  borderColor: active === photo ? c.primary : c.tint,
+                  backgroundColor: c.primary,
+                  borderRadius: 30,
+                  width: 56,
+                  minHeight: 56,
+                  justifyContent: "center",
+                  alignItems: "center",
                 }}
               >
-                <Image
-                  source={imageUrl(photo)}
-                  style={{ width: 60, height: 60, borderRadius: 6 }}
-                />
-              </Pressable>
-            ))}
-          </ScrollView>
-          <Modal visible={zoom} onRequestClose={() => setZoom(false)}>
+                <Text style={[type.hero, { color: "white" }]}>
+                  {Array.from(name)[0]}
+                </Text>
+              </View>
+              <Text style={[type.title, { color: c.ink }]}>{name}</Text>
+              <Text style={[type.label, { color: c.muted }]}>Tin đang bán</Text>
+            </CardSection>
+          }
+          ListEmptyComponent={<Feedback status="empty" />}
+          renderItem={({ item }) => (
             <View
-              style={{ flex: 1, paddingVertical: 60, backgroundColor: c.paper }}
+              style={{ width: (100 / cols + "%") as `${number}%`, padding: 4 }}
             >
-              <Image
-                source={imageUrl(active)}
-                contentFit="contain"
-                style={{ flex: 1 }}
-              />
-              <Chip label="Đóng ảnh" press={() => setZoom(false)} />
+              <ProductCard
+                item={item}
+                photo={item.coverId ? imageUrl(item.coverId) : undefined}
+                condition={conditions[item.condition ?? ""]}
+                open={(id) => navigation.push("Detail", { id })}
+              >
+                <Heart compact item={item} />
+              </ProductCard>
             </View>
-          </Modal>
-        </>
+          )}
+          onEndReached={() => {
+            if (query.hasNextPage && !query.isFetching)
+              void query.fetchNextPage();
+          }}
+        />
       )}
-    </>
+    </SafeAreaView>
   );
 }

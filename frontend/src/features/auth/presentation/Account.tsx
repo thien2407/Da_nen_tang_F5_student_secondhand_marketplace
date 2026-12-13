@@ -1,3 +1,10 @@
+import {
+  usePreventRemove,
+  useNavigation,
+  type NavigationAction,
+} from "@react-navigation/native";
+import { Stats, Recent, Identity, School } from "./Profile";
+import { Preview, Frame, Action, Input } from "./AccountUI";
 import { AiUsage } from "../../ai/presentation/AiUsage";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import {
@@ -5,42 +12,100 @@ import {
   profileSchema,
 } from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
-import { upload } from "../../../core/api/photo";
-import { useState } from "react";
+import { Avatar } from "./Avatar";
+import { useEffect, useState } from "react";
 import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
-import {
-  Confirm,
-  Action,
-  Panel,
-  Field,
-  useAction,
-} from "../../../shared/ui/Controls";
+import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
+const titles: Record<string, string> = {
+  resetDone: "Đổi mật khẩu thành công",
+  waiting: "Kiểm tra hộp thư",
+  login: "Chào mừng trở lại!",
+  register: "Tạo tài khoản",
+  verify: "Xác minh email",
+  forgot: "Quên mật khẩu",
+  reset: "Đặt lại mật khẩu",
+  recent: "Đã xem gần đây",
+  info: "Thông tin cá nhân",
+  profile: "Chỉnh sửa hồ sơ",
+  restore: "Khôi phục tài khoản",
+  delete: "Xóa tài khoản",
+  change: "Đổi mật khẩu",
+  terms: "Điều khoản sử dụng",
+  privacy: "Chính sách quyền riêng tư",
+  support: "Trợ giúp và hỗ trợ",
+  help: "Cài đặt",
+};
 
+function LeaveGuard({ dirty }: { dirty: boolean }) {
+  const nav = useNavigation(),
+    [action, hold] = useState<NavigationAction>();
+  usePreventRemove(dirty, ({ data }) => hold(data.action));
+  return action ? (
+    <Confirm
+      message="Bỏ thay đổi chưa lưu?"
+      cancel={() => hold(undefined)}
+      confirm={() => nav.dispatch(action)}
+    />
+  ) : null;
+}
 export function Account({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Account">) {
+  const [baseline, base] = useState(""),
+    [discard, warn] = useState(false);
+  const [remove, askRemove] = useState(false);
   const [logout, askLogout] = useState(false);
   const appearance = useAppearance();
   const registration = useValidatedForm(registerSchema),
     profile = useValidatedForm(profileSchema);
   const services = useAppState(),
     { api } = services;
+  const offline = useStore(services.network, (s) => s.online === false);
   const aiSession = useStore(services.session, (s) => s.sessionId);
-  const signed = useStore(services.session, (s) => !!s.accountId);
+  const account = useStore(services.session, (s) => s.accountId);
+  const signed = !!account;
   const c = usePalette(),
     { busy, notice, run } = useAction();
-  const [mode, change] = useState(route.params?.mode ?? "login");
+  const initial = route.params?.mode ?? "login";
+  const [mode, change] = useState(
+    signed
+      ? "login"
+      : [
+            "login",
+            "register",
+            "verify",
+            "forgot",
+            "reset",
+            "restore",
+            "help",
+            "support",
+            "privacy",
+            "terms",
+          ].includes(initial)
+        ? initial
+        : "login",
+  );
   const [values, update] = useState<Record<string, string>>({
-    token: route.params?.token ?? "",
+    token:
+      !signed && ["verify", "reset"].includes(initial)
+        ? (route.params?.token ?? "")
+        : "",
   });
+  useEffect(() => {
+    const link = route.params;
+    if (!link?.token) return;
+
+    navigation.setParams({ token: undefined });
+  }, [navigation, route.params]);
   const field = (key: string, label: string, secure = false) => (
-    <Field
+    <Input
+      key={mode + key}
       label={label}
       secure={secure}
       value={values[key] ?? ""}
@@ -48,11 +113,20 @@ export function Account({
     />
   );
   const go = (screen: string) => {
+    registration.reset({ email: "", password: "", publicName: "" });
+    askRemove(false);
+    warn(false);
     change(screen);
-    update({ email: values.email });
+    update(signed ? {} : { email: values.email });
   };
   const submit = (label: string, fn: () => Promise<string | void>) => (
-    <Action label={label} disabled={busy} onPress={() => run(fn)} />
+    <Action
+      danger={label === "Xác nhận xóa"}
+      primary={label !== "Thông tin cá nhân"}
+      label={label}
+      disabled={busy || offline}
+      onPress={() => run(fn)}
+    />
   );
   const credentials = { email: values.email, password: values.password };
   const loginFields = (
@@ -64,17 +138,64 @@ export function Account({
   const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
   // hooks
   return (
-    <Panel>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 26, fontWeight: "700", color: c.ink }}
-      >
-        {signed ? "Tài khoản" : "Chợ Sinh Viên"}
-      </Text>
-      {signed && (
+    <Frame
+      key={mode}
+      wide={signed}
+      title={
+        signed && mode === "login" ? "Cá nhân" : (titles[mode] ?? "Tài khoản")
+      }
+      back={
+        mode === "login"
+          ? undefined
+          : () => {
+              if (busy) return;
+              if (
+                mode === "profile" &&
+                JSON.stringify([values.publicName, values.schoolId]) !==
+                  baseline
+              )
+                return warn(true);
+              go(["privacy", "support"].includes(mode) ? "help" : "login");
+            }
+      }
+    >
+      {typeof navigation.addListener === "function" &&
+        signed &&
+        mode === "profile" && (
+          <LeaveGuard
+            dirty={
+              JSON.stringify([values.publicName, values.schoolId]) !== baseline
+            }
+          />
+        )}
+      {discard && (
+        <Confirm
+          message="Bỏ thay đổi chưa lưu?"
+          cancel={() => warn(false)}
+          confirm={() => {
+            warn(false);
+            go("login");
+          }}
+        />
+      )}
+      {account && mode === "login" && (
+        <>
+          <Identity id={account} />
+          <Stats id={account} />
+          <Text style={{ color: c.ink, fontWeight: "700", fontSize: 18 }}>
+            Tài khoản của tôi
+          </Text>
+        </>
+      )}
+      {signed && mode === "login" && (
         <ModerationEntry
           go={(params) => navigation.navigate("Moderation", params)}
         />
+      )}
+      {offline && (
+        <Text accessibilityRole="alert" style={{ color: c.muted }}>
+          Đang ngoại tuyến. Kết nối lại để tiếp tục.
+        </Text>
       )}
       {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
       {!!notice && (
@@ -82,17 +203,16 @@ export function Account({
           {notice}
         </Text>
       )}
-      {!signed && mode === "login" && (
-        <>
-          {loginFields}
-          <Action label="Đăng ký" onPress={() => go("register")} />
-        </>
-      )}
+      {!signed && mode === "login" && <>{loginFields}</>}
       {!signed && mode === "register" && (
         <>
           {loginFields}
+          {field("confirm", "Nhập lại mật khẩu", true)}
           {field("publicName", "Tên hiển thị")}
+          <Action label="Đọc điều khoản sử dụng" onPress={() => go("terms")} />
           {submit("Tạo tài khoản", async () => {
+            if (values.password !== values.confirm)
+              throw Error("Mật khẩu nhập lại chưa khớp.");
             registration.reset({
               email: values.email ?? "",
               password: values.password ?? "",
@@ -118,9 +238,10 @@ export function Account({
       {!signed && mode === "verify" && (
         <>
           {field("email", "Email")}
-          <Text>
-            Mở hộp thư của email đã đăng ký, kiểm tra cả thư rác và dùng liên
-            kết xác minh mới nhất.
+          <Text style={{ color: c.ink }}>
+            Liên kết có hiệu lực 24 giờ và chỉ dùng một lần. Mở hộp thư của
+            email đã đăng ký, kiểm tra cả thư rác và dùng liên kết xác minh mới
+            nhất.
           </Text>
           {Platform.OS === "web" && (
             <Action
@@ -132,67 +253,88 @@ export function Account({
               }
             />
           )}
-          {field("token", "Mã xác minh")}
+          {field("token", "Mã xác minh", true)}
           {submit("Xác minh email", async () => {
-            await api.post("/auth/verify-email", { token: values.token });
+            if (!values.token)
+              throw Error("Thiếu mã xác minh. Mở liên kết trong email.");
+            try {
+              await api.post("/auth/verify-email", { token: values.token });
+            } catch (e) {
+              if ([400, 410].includes((e as { status: number }).status)) {
+                update({ email: values.email });
+                throw Error(
+                  "Liên kết hết hạn hoặc không hợp lệ. Hãy yêu cầu liên kết mới.",
+                );
+              }
+              throw e;
+            }
             go("login");
             return "Đã xác minh email.";
           })}
           {submit("Gửi lại liên kết", async () => {
+            if (!values.email?.trim())
+              throw Error("Nhập email để gửi lại liên kết.");
             await api.post("/auth/resend-verification", {
               email: values.email,
             });
-            return "Hãy kiểm tra email.";
+            update({ email: values.email });
+            return "Hãy kiểm tra email và dùng liên kết mới nhất.";
           })}
         </>
       )}
-      {!signed && mode !== "login" && (
-        <Action label="Quay lại đăng nhập" onPress={() => go("login")} />
-      )}
+
       {!signed &&
         mode === "login" &&
         submit("Đăng nhập", async () => {
           const response = await api.post("/auth/login", credentials);
           await services.auth.accept(response.data.data);
           update({});
-          navigation.replace("Home");
+          const target = route.params?.resume;
+          if (target === "Sell") navigation.replace("Sell");
+          else if (target === "Favorites") navigation.replace("Favorites");
+          else if (target === "Chat") navigation.replace("Chat");
+          else if (navigation.getState().routes.at(-2)?.name === "Detail")
+            navigation.goBack();
+          else navigation.replace("Home");
         })}
-      {aiSession && <AiUsage key={aiSession} />}
-      {signed && (
-        <Action
-          label="Đăng xuất"
-          disabled={busy}
-          onPress={() => askLogout(true)}
-        />
-      )}
-      {signed && logout && (
-        <Confirm
-          message="Đăng xuất khỏi thiết bị này?"
-          cancel={() => askLogout(false)}
-          confirm={() => {
-            askLogout(false);
-            void run(async () => {
-              try {
-                await api.post("/auth/logout");
-              } finally {
-                await services.auth.clear();
-                go("login");
-              }
-            });
-          }}
-        />
-      )}
+
       {!signed && mode === "login" && (
-        <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
+        <>
+          <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
+          <Action label="Đăng ký" onPress={() => go("register")} />
+          <Action
+            label="Tiếp tục với tư cách khách"
+            onPress={() => navigation.navigate("Home")}
+          />
+        </>
       )}
       {!signed && mode === "forgot" && (
         <>
           {field("email", "Email")}
           {submit("Gửi liên kết", async () => {
-            await api.post("/auth/forgot-password", { email: values.email });
-            go("reset");
+            const email = values.email?.trim();
+            if (!email || !/^\S+@\S+\.\S+$/.test(email))
+              throw Error("Nhập địa chỉ email hợp lệ.");
+            await api.post("/auth/forgot-password", { email });
+            go("waiting");
             return "Hãy kiểm tra email.";
           })}
+        </>
+      )}
+      {!signed && mode === "waiting" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Nếu email đã đăng ký, liên kết sẽ được gửi đến hộp thư. Hãy kiểm tra
+            cả thư rác.
+          </Text>
+          {submit("Gửi lại email", async () => {
+            await api.post("/auth/forgot-password", {
+              email: values.email?.trim(),
+            });
+            return "Hãy kiểm tra email.";
+          })}
+          <Action label="Đổi email" onPress={() => go("forgot")} />
+          <Action label="Nhập mã khôi phục" onPress={() => go("reset")} />
         </>
       )}
       {!signed && mode === "reset" && (
@@ -205,41 +347,95 @@ export function Account({
             update({ email });
             return "Hãy kiểm tra email và dùng liên kết mới nhất.";
           })}
-          {field("token", "Mã khôi phục")}
+          {field("token", "Mã khôi phục", true)}
           {field("newPassword", "Mật khẩu mới", true)}
+          <Text style={{ color: c.muted }}>
+            Liên kết chỉ dùng một lần trong 15 phút. Mật khẩu tối thiểu 8 ký tự.
+          </Text>
+          {field("confirm", "Nhập lại mật khẩu mới", true)}
           {submit("Đặt lại mật khẩu", async () => {
-            await api.post("/auth/reset-password", {
-              token: values.token,
-              newPassword: values.newPassword,
-            });
-            go("login");
+            if (!values.token) throw Error("Thiếu mã khôi phục.");
+            if (
+              !values.newPassword ||
+              values.newPassword.length < 8 ||
+              values.confirm !== values.newPassword
+            )
+              throw Error("Kiểm tra độ dài và xác nhận mật khẩu.");
+            try {
+              await api.post("/auth/reset-password", {
+                token: values.token,
+                newPassword: values.newPassword,
+              });
+            } catch (e) {
+              if ([400, 410].includes((e as { status: number }).status)) {
+                go("forgot");
+                throw Error(
+                  "Kiểm tra lại thông tin hoặc yêu cầu liên kết mới.",
+                );
+              }
+              throw e;
+            }
+            go("resetDone");
             return "Đã đặt lại mật khẩu.";
           })}
         </>
       )}
+      {!signed && mode !== "login" && (
+        <Action label="Quay lại đăng nhập" onPress={() => go("login")} />
+      )}
       {signed &&
-        submit("Hồ sơ", async () => {
+        mode === "login" &&
+        submit("Thông tin cá nhân", async () => {
           const [me, list] = await Promise.all([
             api.get("/me"),
             api.get("/schools"),
           ]);
-          go("profile");
+          if (
+            services.session.getState().accountId !== account ||
+            me.data.data.id !== account
+          )
+            throw Error("Phiên đã thay đổi. Hãy đăng nhập lại.");
+          base(
+            JSON.stringify([
+              me.data.data.publicName,
+              me.data.data.schoolId ?? "",
+            ]),
+          );
+          go("info");
           update({
+            email: me.data.data.email,
+            avatar: me.data.data.avatarAssetId ?? "",
             publicName: me.data.data.publicName,
             schoolId: me.data.data.schoolId ?? "",
           });
           setSchools(list.data.data.items);
         })}
+      {signed && mode === "info" && (
+        <>
+          <Identity id={account} />
+          <Text style={{ color: c.ink }}>
+            Trường học ·{" "}
+            {schools.find((s) => s.id === values.schoolId)?.name ?? "Chưa chọn"}
+          </Text>
+          <Action
+            primary
+            label="Chỉnh sửa hồ sơ"
+            onPress={() => change("profile")}
+          />
+        </>
+      )}
       {signed && mode === "profile" && (
         <>
+          <Text style={{ color: c.muted }}>
+            Hoàn thiện hồ sơ để người mua nhận ra bạn. Trường học là tùy chọn.
+          </Text>
+          <Identity id={account} />
           {field("publicName", "Tên hiển thị")}
-          {schools.map((s) => (
-            <Action
-              key={s.id}
-              label={(values.schoolId === s.id ? "✓ " : "") + s.name}
-              onPress={() => update({ ...values, schoolId: s.id })}
-            />
-          ))}
+          <School
+            options={schools}
+            value={values.schoolId}
+            select={(schoolId) => update({ ...values, schoolId })}
+          />
           {submit("Lưu hồ sơ", async () => {
             profile.reset({ publicName: values.publicName ?? "" });
             await profile.handleSubmit(
@@ -252,26 +448,72 @@ export function Account({
                 throw Error(errors.publicName?.message);
               },
             )();
-            return "Đã lưu.";
+            await services.queryClient.invalidateQueries({
+              queryKey: ["accountCard", account],
+            });
+            go("login");
+            return "Đã cập nhật hồ sơ.";
           })}
-          {submit("Gỡ ảnh đại diện", async () => {
-            await api.delete("/me/avatar");
-            return "Đã gỡ ảnh.";
-          })}
-          {submit("Đổi ảnh đại diện", async () => {
-            const result = await upload(api, false, "AVATAR");
-            if (!result) return;
-            await api.put("/me/avatar", { assetId: result.id });
-            return "Đã đổi ảnh đại diện.";
-          })}
+          {values.avatar && (
+            <Action
+              label="Gỡ ảnh đại diện"
+              disabled={busy}
+              onPress={() => askRemove(true)}
+            />
+          )}
+          {remove && (
+            <Confirm
+              message="Gỡ ảnh đại diện hiện tại?"
+              cancel={() => askRemove(false)}
+              confirm={() => {
+                askRemove(false);
+                void run(async () => {
+                  await api.delete("/me/avatar");
+                  update((prev) => ({ ...prev, avatar: "" }));
+                  await services.queryClient.invalidateQueries({
+                    queryKey: ["accountCard", account],
+                  });
+                  return "Đã gỡ ảnh.";
+                });
+              }}
+            />
+          )}
+          <Avatar
+            busy={busy}
+            run={run}
+            changed={(avatar) => {
+              update((prev) => ({ ...prev, avatar }));
+              void services.queryClient.invalidateQueries({
+                queryKey: ["accountCard", account],
+              });
+            }}
+          />
         </>
       )}
-      {signed && <Action label="Đổi mật khẩu" onPress={() => go("change")} />}
+      {signed && mode === "login" && (
+        <Action
+          label="Khu vực tìm kiếm"
+          onPress={() => {
+            navigation.push("Results", { pickRegion: true });
+          }}
+        />
+      )}
+      {signed && mode === "login" && (
+        <Action label="Đổi mật khẩu" onPress={() => go("change")} />
+      )}
       {signed && mode === "change" && (
         <>
           {field("currentPassword", "Mật khẩu hiện tại", true)}
           {field("newPassword", "Mật khẩu mới", true)}
+          {field("confirm", "Nhập lại mật khẩu mới", true)}
           {submit("Xác nhận thay đổi", async () => {
+            if (
+              !values.currentPassword ||
+              !values.newPassword ||
+              values.newPassword.length < 8 ||
+              values.newPassword !== values.confirm
+            )
+              throw Error("Vui lòng kiểm tra mật khẩu và xác nhận.");
             await api.put("/me/password", {
               currentPassword: values.currentPassword,
               newPassword: values.newPassword,
@@ -282,13 +524,62 @@ export function Account({
           })}
         </>
       )}
-      <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
-      {mode === "help" && (
+      {account && mode === "login" && (
+        <>
+          <Action label="Đã xem gần đây" onPress={() => go("recent")} />
+          <Action
+            label="Tin đăng của tôi"
+            onPress={() => navigation.navigate("Sell", { manage: true })}
+          />
+          <Action
+            label="Yêu thích"
+            onPress={() => navigation.navigate("Favorites")}
+          />
+        </>
+      )}
+      {account && mode === "recent" && (
+        <Recent id={account} open={(id) => navigation.push("Detail", { id })} />
+      )}
+      {aiSession && mode === "login" && <AiUsage key={aiSession} />}
+      {mode === "login" && (
+        <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      )}
+      {(mode === "terms" || mode === "privacy") && (
+        <>
+          <Text style={{ color: c.primary }}>Bản dự thảo phục vụ đồ án</Text>
+          <Text style={{ color: c.ink }}>
+            {mode === "terms"
+              ? "Chỉ đăng sản phẩm được phép giao dịch. Mô tả trung thực tình trạng và giá. Tôn trọng người dùng khác. Tin vi phạm có thể bị ẩn và tài khoản có thể bị hạn chế."
+              : "Email dùng để xác minh và khôi phục tài khoản. Tên hiển thị dùng trên tin công khai. Lịch sử xem lưu trên thiết bị trong 30 ngày. Bạn có thể sửa hồ sơ hoặc yêu cầu xóa tài khoản trong phần cài đặt."}
+          </Text>
+        </>
+      )}
+      {mode === "support" && (
         <>
           <Text style={{ color: c.ink }}>
-            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Để lấy lại tài
-            khoản, chọn Quên mật khẩu và kiểm tra cả thư rác.
+            Không nhận được email? Kiểm tra thư rác và dùng liên kết mới nhất.
+            Nếu quên mật khẩu, yêu cầu liên kết mới tại trang đăng nhập.
           </Text>
+          <Text style={{ color: c.ink }}>
+            Mua bán an toàn · Xem kỹ sản phẩm, trao đổi trong ứng dụng và hẹn
+            gặp ở nơi công cộng. Không cung cấp mật khẩu hoặc mã xác minh.
+          </Text>
+          <Text style={{ color: c.ink }}>
+            Báo cáo tin · Mở sản phẩm, chọn ⋮ rồi chọn Báo cáo vi phạm. Bạn có
+            thể đính kèm một ảnh minh chứng.
+          </Text>
+        </>
+      )}
+      {mode === "help" && (
+        <>
+          <Action label="Trợ giúp và hỗ trợ" onPress={() => go("support")} />
+          <Action label="Điều khoản sử dụng" onPress={() => go("terms")} />
+          <Action
+            label="Chính sách quyền riêng tư"
+            onPress={() => go("privacy")}
+          />
+          <Text style={{ color: c.ink }}>Giao diện</Text>
+          <Preview dark={c.dark} />
           {(["system", "light", "dark"] as const).map((key) => (
             <Action
               key={key}
@@ -299,17 +590,21 @@ export function Account({
               onPress={() => appearance.choose(key)}
             />
           ))}
-          <Action label="Quay lại" onPress={() => go("login")} />
         </>
       )}
-      {signed && (
-        <Action label="Yêu cầu xóa tài khoản" onPress={() => go("delete")} />
+      {signed && (mode === "login" || mode === "help") && (
+        <Action
+          danger
+          label="Yêu cầu xóa tài khoản"
+          onPress={() => go("delete")}
+        />
       )}
       {signed && mode === "delete" && (
         <>
           <Text style={{ color: c.ink }}>
-            Bạn sẽ đăng xuất và mất ngay toàn bộ bản nháp trên máy. Sau 30 ngày,
-            tài khoản không thể khôi phục.
+            Bạn có thể khôi phục tài khoản trong 30 ngày. Bạn sẽ đăng xuất và
+            mất ngay toàn bộ bản nháp trên máy. Sau 30 ngày, tài khoản không thể
+            khôi phục.
           </Text>
           <Action
             label="Hủy yêu cầu xóa"
@@ -336,13 +631,49 @@ export function Account({
           })}
         </>
       )}
-      {!signed &&
-        mode === "login" &&
-        submit("Khôi phục tài khoản chờ xóa", async () => {
-          await api.post("/auth/restore-account", credentials);
-          return "Đã khôi phục. Hãy đăng nhập.";
-        })}
-      {/* actions */}
-    </Panel>
+      {!signed && mode === "login" && (
+        <Action
+          label="Khôi phục tài khoản chờ xóa"
+          onPress={() => go("restore")}
+        />
+      )}
+      {!signed && mode === "restore" && (
+        <>
+          {loginFields}
+          <Text style={{ color: c.muted }}>
+            Chỉ có thể khôi phục trước thời hạn đã thông báo.
+          </Text>
+          {submit("Khôi phục tài khoản", async () => {
+            await api.post("/auth/restore-account", credentials);
+            go("login");
+            return "Đã khôi phục. Hãy đăng nhập.";
+          })}
+        </>
+      )}
+      {signed && mode === "login" && (
+        <Action
+          label="Đăng xuất"
+          disabled={busy}
+          onPress={() => askLogout(true)}
+        />
+      )}
+      {signed && mode === "login" && logout && (
+        <Confirm
+          message="Đăng xuất khỏi thiết bị này? Bạn sẽ cần đăng nhập lại để nhắn tin."
+          cancel={() => askLogout(false)}
+          confirm={() => {
+            askLogout(false);
+            void run(async () => {
+              try {
+                await api.post("/auth/logout");
+              } finally {
+                await services.auth.clear();
+                go("login");
+              }
+            });
+          }}
+        />
+      )}
+    </Frame>
   );
 }

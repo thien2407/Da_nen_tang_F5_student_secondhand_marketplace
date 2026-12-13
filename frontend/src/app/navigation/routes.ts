@@ -58,16 +58,23 @@ export function moderationParams({
 
 export type RootStackParams = {
   Moderation: Destination;
-  Account: { mode?: string; token?: string } | undefined;
+  Account:
+    | { mode?: string; token?: string; resume?: "Sell" | "Favorites" | "Chat" }
+    | undefined;
   Launch: undefined;
   Home: undefined;
+  Categories: undefined;
+  Results: { pickRegion?: boolean } | undefined;
+  Search: undefined;
   Assistant: { id?: string } | undefined;
   Compare: { ids: string[] };
   Favorites: undefined;
   Chat: { id: string } | undefined;
   Notices: undefined;
   Seller: { id: string };
-  Sell: { listingId: string } | undefined;
+  Sell:
+    | { intent?: "edit" | "notification"; listingId?: string; manage?: boolean }
+    | undefined;
   Detail: { id: string };
 };
 
@@ -79,6 +86,9 @@ export const linking = {
       Account: "account/:mode?",
       Launch: "",
       Home: "market",
+      Categories: "market/categories",
+      Results: "market/results",
+      Search: "market/search",
       Favorites: "favorites",
       Chat: "chat/:id?",
       Notices: "notifications",

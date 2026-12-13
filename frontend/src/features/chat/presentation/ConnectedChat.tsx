@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
 import {
   onlineManager,
   useInfiniteQuery,
@@ -15,6 +16,9 @@ import {
 import { ChatScreen } from "./Screen";
 
 type Props = {
+  report?: (id: string) => void;
+  detail?: (id: string) => void;
+  explore?: () => void;
   focused?: boolean;
   media?: (id: string, size: number) => React.ReactNode;
   initialConversation?: string;
@@ -27,7 +31,7 @@ type Props = {
   >;
   source: "mock" | "remote";
   makeId: () => string;
-  pickPhoto: () => Promise<PhotoDraft | null>;
+  pickPhoto: (camera?: boolean) => Promise<PhotoDraft | null>;
   upload: Parameters<typeof chatDrafts>[3];
   openPhoto: (assetId: string) => void;
 };
@@ -46,6 +50,9 @@ export function ConnectedChat(props: Props) {
 }
 
 function SessionChat({
+  report,
+  detail,
+  explore,
   focused = false,
   media,
   initialConversation,
@@ -105,6 +112,12 @@ function SessionChat({
   ];
   const latest = uniqueMessages[0]?.messageId;
   const conversation = summaries.find((row) => row.conversationId === selected);
+  const meta = history.data?.pages[0]?.meta;
+  const context = meta?.context ?? conversation?.context;
+  const linked =
+    (context?.status ?? conversation?.listingStatus) === "ACTIVE"
+      ? (meta?.listingId ?? conversation?.listingId)
+      : undefined;
   const canSend =
     history.data?.pages[0]?.meta.canSend ?? conversation?.canSend === true;
 
@@ -205,6 +218,7 @@ function SessionChat({
         {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
         <ChatScreen
           mode="inbox"
+          explore={explore}
           media={media}
           source={source}
           status={
@@ -219,7 +233,11 @@ function SessionChat({
           hide={(id) =>
             safe(async () => {
               await api.hide(id, signal);
-              if (!signal.aborted) await inbox.refetch();
+              if (!signal.aborted) {
+                const result = await inbox.refetch();
+                if (!signal.aborted && !result.isError)
+                  setWarning("Đã ẩn hội thoại khỏi hộp thư của bạn.");
+              }
             }, "Chưa ẩn được hội thoại.")
           }
         />
@@ -262,10 +280,14 @@ function SessionChat({
         )}
       <ChatScreen
         mode="thread"
+        report={
+          report && context?.buying && linked ? () => report(linked) : undefined
+        }
+        detail={detail && linked ? () => detail(linked) : undefined}
         key={selected}
         accountId={accountId}
         media={media}
-        context={history.data?.pages[0]?.meta.context ?? conversation?.context}
+        context={context}
         source={source}
         status={
           history.isError ? "error" : history.isPending ? "loading" : "ready"
@@ -278,17 +300,22 @@ function SessionChat({
         editText={(text) =>
           renderDraft(drafts.edit(selected, { ...drafts.get(selected), text }))
         }
-        choosePhoto={() =>
-          safe(async () => {
-            const photo = await pickPhoto();
-            if (photo && !signal.aborted)
-              renderDraft(
-                drafts.edit(selected, {
-                  text: drafts.get(selected).text,
-                  photo,
-                }),
-              );
-          }, "Không thể dùng ảnh. Hãy chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB.")
+        choosePhoto={(camera) =>
+          safe(
+            async () => {
+              const photo = await pickPhoto(camera);
+              if (photo && !signal.aborted)
+                renderDraft(
+                  drafts.edit(selected, {
+                    text: drafts.get(selected).text,
+                    photo,
+                  }),
+                );
+            },
+            camera
+              ? "Không thể chụp ảnh. Kiểm tra quyền camera trong cài đặt hoặc chọn từ thư viện."
+              : "Không thể dùng ảnh. Hãy chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB.",
+          )
         }
         cancelPhoto={() =>
           renderDraft(

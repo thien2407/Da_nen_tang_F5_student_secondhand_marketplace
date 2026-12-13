@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+2.5.0 → 2.6.0. UI-00 mở rộng XIV cho FE01–FE30 sau khi chủ dự án duyệt ngày 13/12/2026. Giữ 17 nguyên tắc. Đồng bộ spec, plan, research, tasks và checklist. Áp dụng khi sửa từng màn hình, không đổi API, dữ liệu hay phân công.
 2.4.0 → 2.5.0. D01–D16 mở rộng XV, tác động US3/US6, OpenAPI và task TV1. Giữ 17 nguyên tắc.
 2.3.0 → 2.4.0. Ngày 12/12/2026, người phụ trách duyệt bổ sung quy tắc commit riêng cho mỗi subtask tại XVI để truy vết công việc. Áp dụng cho công việc mới trong toàn repo. Không đổi lịch sử Git.
 2.2.0 → 2.3.0. Theo quyết định Plan ngày 12/12/2026, mở rộng mục 1.1 để dùng lại Express và Socket.IO, chuyển ảnh sang Cloudinary và bổ sung Expo Push. Xem plan.md về chuyển đổi và quay lui. Giữ I–XVII.
@@ -115,6 +116,19 @@ và thời gian từ lúc chọn ảnh tới khi thấy gợi ý để phân bi�
 
 ### XIV. Quy chuẩn phát triển giao diện
 
+Trong các quyết định UI, **P0 duy nhất là bảo toàn nghiệp vụ, dữ liệu, API và bảo mật**.
+Khi bản mẫu thiếu thao tác hoặc mâu thuẫn với quyền truy cập, điều chỉnh giao diện
+để thực hiện đúng hợp đồng hiện hành. Không lược bỏ nghiệp vụ, nới quyền, làm mất
+dữ liệu hoặc sửa backend chỉ để khớp bản mẫu. Nếu thiếu API, trình giới hạn và phương án
+trước khi thay đổi hợp đồng. Quy tắc này không thay đổi thứ tự P1–P3 của User Stories.
+
+Mốc giao diện được duyệt là demo ngày 12/12/2026 tại `8c03a1e`. Giữ bố cục và
+trải nghiệm đã duyệt. Dùng Figma làm chuẩn phối màu, chữ, lưới, khoảng cách, icon,
+phân cấp thao tác và tương tác. Được bổ sung màn hình, nút, tab, hộp thoại hoặc
+trạng thái còn thiếu cho nghiệp vụ hiện có theo mẫu Figma gần nhất. Ghi mẫu tham
+chiếu, lý do và ảnh trước/sau. Trình duyệt trước khi thay đổi lớn bố cục hoặc luồng
+đã chốt. Thực hiện trên kiến trúc hiện hành, không sao chép runtime prototype.
+
 Mỗi màn hình phải đối chiếu với luồng Figma tương ứng. Ghi lại khác biệt có chủ đích.
 Dùng chung thành phần giao diện, bảng màu, kiểu chữ, khoảng cách và biểu tượng.
 Tách hiển thị, trạng thái và nghiệp vụ theo nguyên tắc VI. Màn hình dùng dữ liệu phải
@@ -216,4 +230,4 @@ phải kiểm tra việc tuân thủ và hiệu lực của các ngoại lệ li
 
 Ngày 13/12/2026, chủ dự án duyệt D01–D16. Phiên bản 2.5.0 mở rộng XV để kiểm soát AI khi mở lại T058 và T061. Áp dụng cho tài liệu, hợp đồng và kiểm thử mới. Giữ ML Kit, duyệt triển khai riêng trước khi bật dịch vụ.
 
-**Version**: 2.5.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-13
+**Version**: 2.6.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-13

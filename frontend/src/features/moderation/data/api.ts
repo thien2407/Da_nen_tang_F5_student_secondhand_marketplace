@@ -62,7 +62,8 @@ export function moderationApi(api: AxiosInstance) {
         reason,
         version: row.version,
       }),
-    subject: (id: string) => get<{ title: string }>("/listings/" + id),
+    subject: (id: string) =>
+      get<import("../../catalog/domain/Browse").Product>("/listings/" + id),
     reports: (q: Filters) => list<Report>("/admin/reports", q),
     report: (id: string) => get<Case>("/admin/reports/" + id),
     outcome: (id: string) => get<Report>("/me/reports/" + id),

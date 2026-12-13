@@ -1,4 +1,7 @@
 import {
+  useWindowDimensions,
+  KeyboardAvoidingView,
+  Platform,
   FlatList,
   Image,
   Pressable,
@@ -6,6 +9,10 @@ import {
   TextInput,
   View,
 } from "react-native";
+
+import { useState } from "react";
+import { Banner, Ask, Pill } from "../../../shared/ui/Flow";
+
 import { Feedback } from "../../../shared/ui/Feedback";
 import { usePalette } from "../../../shared/theme/usePalette";
 import type { ChatMessage, ChatSummary, DraftState } from "../domain/useCases";
@@ -34,12 +41,15 @@ type Props = SharedProps &
   (
     | {
         mode: "inbox";
+        explore?: () => void;
         items: readonly ChatSummary[];
         open: (id: string) => void;
         hide: (id: string) => void;
       }
     | {
         mode: "thread";
+        report?: () => void;
+        detail?: () => void;
         accountId?: string;
         context?: ChatSummary["context"];
         onVisible?: (info: {
@@ -53,7 +63,7 @@ type Props = SharedProps &
         canSend: boolean;
         draft: DraftState;
         editText: (text: string) => void;
-        choosePhoto: () => void;
+        choosePhoto: (camera?: boolean) => void;
         cancelPhoto: () => void;
         openPhoto: (assetId: string) => void;
         send: () => void;
@@ -63,6 +73,13 @@ type Props = SharedProps &
 
 export function ChatScreen(props: Props) {
   const colors = usePalette();
+  const [query, search] = useState("");
+  const match = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const [zoom, preview] = useState(false);
+  const [menu, options] = useState(false);
+  const [picker, pick] = useState(false);
+  const [hiding, hide] = useState("");
+  const compact = useWindowDimensions().height < 500;
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -109,21 +126,89 @@ export function ChatScreen(props: Props) {
       style={{
         backgroundColor: colors.paper,
         flex: 1,
-        marginHorizontal: 16,
+        alignSelf: "center",
+        width: "100%",
+        maxWidth: 840,
+        paddingHorizontal: 14,
         gap: 10,
       }}
     >
-      <Text accessibilityRole="header" style={ink}>
-        Tin nhắn
-      </Text>
       {props.source === "mock" && <Text style={ink}>Dữ liệu mẫu</Text>}
+      {props.mode === "inbox" && hiding !== "" && (
+        <Ask title="Ẩn hội thoại?" close={() => hide("")}>
+          <Text style={ink}>
+            Chỉ ẩn khỏi hộp thư của bạn. Người kia vẫn giữ lịch sử.
+          </Text>
+          <Pill
+            active
+            label="Xác nhận ẩn"
+            run={() => {
+              if (props.items.some((i) => i.conversationId === hiding))
+                props.hide(hiding);
+              hide("");
+            }}
+          />
+        </Ask>
+      )}
       {props.mode === "inbox" ? (
         <FlatList
-          data={props.items}
+          ListHeaderComponent={
+            <View style={{ gap: 10, paddingVertical: 12 }}>
+              <Banner
+                title="Tin nhắn"
+                hint={
+                  props.items.reduce((n, i) => n + i.unreadCount, 0) +
+                  " tin chưa đọc trong danh sách"
+                }
+              />
+              <TextInput
+                value={query}
+                onChangeText={search}
+                accessibilityLabel="Tìm hội thoại"
+                placeholder="Tìm người hoặc sản phẩm"
+                placeholderTextColor={colors.muted}
+                style={{
+                  ...ink,
+                  padding: 12,
+                  borderRadius: 22,
+                  backgroundColor: colors.search,
+                }}
+              />
+            </View>
+          }
+          data={props.items.filter((i) =>
+            [i.context?.name, i.context?.title, i.preview]
+              .join(" ")
+              .normalize("NFC")
+              .toLocaleLowerCase("vi")
+              .includes(match),
+          )}
           keyExtractor={(item) => item.conversationId}
-          ListEmptyComponent={<Text style={ink}>Chưa có hội thoại.</Text>}
+          ListEmptyComponent={
+            <View style={{ gap: 12 }}>
+              <Text style={ink}>
+                {match ? "Không tìm thấy hội thoại." : "Chưa có hội thoại."}
+              </Text>
+              {match ? (
+                <Pill label="Xóa tìm kiếm" run={() => search("")} />
+              ) : (
+                props.explore && (
+                  <Pill active label="Khám phá sản phẩm" run={props.explore} />
+                )
+              )}
+            </View>
+          }
           renderItem={({ item }) => (
-            <View style={{ minHeight: 56, gap: 8, marginBottom: 12 }}>
+            <View
+              style={{
+                padding: 14,
+                backgroundColor: item.unreadCount ? colors.tint : colors.card,
+                borderRadius: 18,
+                minHeight: 56,
+                gap: 8,
+                marginBottom: 12,
+              }}
+            >
               <Pressable
                 accessibilityRole="button"
                 onPress={() => props.open(item.conversationId)}
@@ -145,7 +230,7 @@ export function ChatScreen(props: Props) {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => props.hide(item.conversationId)}
+                onPress={() => hide(item.conversationId)}
               >
                 <Text style={action}>Ẩn hội thoại</Text>
               </Pressable>
@@ -153,8 +238,57 @@ export function ChatScreen(props: Props) {
           )}
         />
       ) : (
-        <>
-          {identity(props.context)}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <View
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 16,
+              paddingHorizontal: 10,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <View style={{ flex: 1 }}>
+                {compact ? (
+                  <Text numberOfLines={1} style={ink}>
+                    {props.context?.name} · {props.context?.title}
+                  </Text>
+                ) : (
+                  identity(props.context)
+                )}
+              </View>
+              <Pill label="•••" run={() => options(true)} />
+            </View>
+            {menu && (
+              <Ask title="Tùy chọn hội thoại" close={() => options(false)}>
+                {props.report && (
+                  <Pill
+                    label="Báo cáo tin đăng"
+                    run={() => {
+                      options(false);
+                      props.report?.();
+                    }}
+                  />
+                )}
+                {props.detail ? (
+                  <Pill
+                    label="Xem tin đăng"
+                    run={() => {
+                      options(false);
+                      props.detail?.();
+                    }}
+                  />
+                ) : (
+                  <Text style={ink}>Chưa có tin khả dụng</Text>
+                )}
+                <Text style={ink}>
+                  Bạn có thể ẩn hội thoại từ danh sách tin nhắn.
+                </Text>
+              </Ask>
+            )}
+          </View>
           {!props.canSend && <Text style={ink}>Hội thoại chỉ đọc</Text>}
           <FlatList
             testID="thread-messages"
@@ -182,7 +316,8 @@ export function ChatScreen(props: Props) {
                     padding: 12,
                     marginBottom: 10,
                     borderWidth: 1,
-                    borderColor: mine ? colors.primary : colors.ink,
+                    backgroundColor: mine ? colors.tint : colors.card,
+                    borderColor: colors.line,
                     gap: 4,
                   }}
                 >
@@ -208,14 +343,76 @@ export function ChatScreen(props: Props) {
             }}
           />
           {props.canSend && (
-            <View style={{ paddingVertical: 10, gap: 8 }}>
+            <View
+              style={{
+                paddingVertical: 10,
+                gap: 8,
+                backgroundColor: colors.paper,
+              }}
+            >
+              {picker && (
+                <Ask title="Thêm hình ảnh" close={() => pick(false)}>
+                  <Text style={ink}>
+                    Chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB. Bạn có thể xem
+                    lại trước khi gửi.
+                  </Text>
+                  {Platform.OS !== "web" && (
+                    <Text style={ink}>
+                      Chụp ảnh cần quyền camera. Bạn có thể cấp lại trong cài
+                      đặt.
+                    </Text>
+                  )}
+                  {Platform.OS !== "web" && (
+                    <Pill
+                      label="Chụp ảnh"
+                      run={() => {
+                        pick(false);
+                        props.choosePhoto(true);
+                      }}
+                    />
+                  )}
+                  <Pill
+                    label="Thư viện ảnh"
+                    run={() => {
+                      pick(false);
+                      props.choosePhoto(false);
+                    }}
+                  />
+                </Ask>
+              )}
               {props.draft.photo && (
                 <>
-                  <Image
-                    source={{ uri: props.draft.photo.uri }}
-                    style={{ width: 96, height: 96 }}
-                    accessibilityLabel="Xem trước ảnh"
-                  />
+                  {zoom && (
+                    <Ask title="Xem trước ảnh" close={() => preview(false)}>
+                      <Image
+                        source={{ uri: props.draft.photo.uri }}
+                        resizeMode="contain"
+                        style={{ height: 300 }}
+                      />
+                      <Pill
+                        label="Bỏ ảnh"
+                        run={() => {
+                          preview(false);
+                          props.cancelPhoto();
+                        }}
+                      />
+                    </Ask>
+                  )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Phóng to ảnh"
+                    disabled={props.draft.phase === "sending"}
+                    onPress={() => preview(true)}
+                  >
+                    <Image
+                      source={{ uri: props.draft.photo.uri }}
+                      style={{
+                        width: compact ? 44 : 96,
+                        height: compact ? 44 : 96,
+                      }}
+                      accessibilityLabel="Xem trước ảnh"
+                    />
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     disabled={props.draft.phase === "sending"}
@@ -225,36 +422,78 @@ export function ChatScreen(props: Props) {
                   </Pressable>
                 </>
               )}
-              <TextInput
-                value={props.draft.text}
-                editable={props.draft.phase !== "sending"}
-                onChangeText={props.editText}
-                accessibilityLabel="Nhập tin nhắn"
-                placeholder="Nhập tin nhắn"
-                style={ink}
-              />
-              <View style={{ flexDirection: "row", gap: 12 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={props.draft.phase === "sending"}
-                  onPress={props.choosePhoto}
-                >
-                  <Text style={action}>Chọn ảnh</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={props.draft.phase === "sending"}
-                  onPress={props.send}
-                >
-                  <Text style={action}>
-                    {props.draft.phase === "failed"
-                      ? "Gửi lại"
-                      : props.draft.phase === "sending"
-                        ? "Đang gửi…"
-                        : "Gửi"}
-                  </Text>
-                </Pressable>
+              <View
+                style={{ flexDirection: "row", gap: 6, alignItems: "center" }}
+              >
+                <TextInput
+                  value={props.draft.text}
+                  editable={props.draft.phase !== "sending"}
+                  onChangeText={props.editText}
+                  accessibilityLabel="Nhập tin nhắn"
+                  placeholder="Nhập tin nhắn"
+                  placeholderTextColor={colors.muted}
+                  multiline
+                  style={{
+                    ...ink,
+                    flex: 1,
+                    maxHeight: compact ? 46 : 100,
+                    minHeight: 44,
+                    backgroundColor: colors.card,
+                    borderRadius: 20,
+                    padding: 12,
+                  }}
+                />
+                <View style={{ flexDirection: "row", gap: 6 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={props.draft.phase === "sending"}
+                    style={{
+                      padding: 10,
+                      backgroundColor: colors.tint,
+                      borderRadius: 18,
+                      minHeight: 44,
+                    }}
+                    onPress={() => pick(true)}
+                  >
+                    <Text style={action}>Chọn ảnh</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={props.draft.phase === "sending"}
+                    style={{
+                      padding: 10,
+                      backgroundColor: colors.primary,
+                      borderRadius: 18,
+                      minHeight: 44,
+                    }}
+                    onPress={props.send}
+                  >
+                    <Text
+                      style={{ color: colors.onPrimary, fontWeight: "700" }}
+                    >
+                      {props.draft.phase === "failed"
+                        ? "Gửi lại"
+                        : props.draft.phase === "sending"
+                          ? "Đang gửi…"
+                          : "Gửi"}
+                    </Text>
+                  </Pressable>
+                </View>
               </View>
+              {props.draft.phase === "failed" && (
+                <Text
+                  accessibilityRole="alert"
+                  style={{
+                    ...ink,
+                    padding: 12,
+                    borderRadius: 14,
+                    backgroundColor: colors.tint,
+                    alignSelf: "flex-end",
+                  }}
+                >
+                  Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại.
+                </Text>
+              )}
               {props.draft.error && (
                 <Text accessibilityLiveRegion="polite" style={ink}>
                   {props.draft.error}
@@ -262,7 +501,7 @@ export function ChatScreen(props: Props) {
               )}
             </View>
           )}
-        </>
+        </KeyboardAvoidingView>
       )}
     </View>
   );

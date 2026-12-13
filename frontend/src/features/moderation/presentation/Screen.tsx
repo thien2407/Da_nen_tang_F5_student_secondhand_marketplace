@@ -1,5 +1,25 @@
+import {
+  View,
+  Pressable,
+  Text,
+  Image,
+  Platform,
+  Linking,
+  ActivityIndicator,
+} from "react-native";
+import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
+
+import { usePalette } from "../../../shared/theme/usePalette";
+import {
+  usePreventRemove,
+  useNavigation,
+  type NavigationAction,
+} from "@react-navigation/native";
+import { Sheet, Radios } from "../../catalog/presentation/Sheet";
+import { CardSection } from "../../catalog/presentation/DetailFrame";
+import { appConfig } from "../../../core/config/environment";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Image } from "react-native";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -38,6 +58,9 @@ type Go = (params: Destination) => void;
 type Props = { api: Api; go: Go };
 type Upload = (uri: string) => Promise<string>;
 type ScreenProps = {
+  notices?: () => void;
+  market?: () => void;
+  back?: () => void;
   params: Destination;
   go: Go;
   login: () => void;
@@ -82,7 +105,16 @@ export function ModerationEntry({ go }: { go: Go }) {
     );
   return null;
 }
-export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
+export function ModerationScreen({
+  notices,
+  market,
+  back,
+  params,
+  go,
+  login,
+  upload,
+}: ScreenProps) {
+  const [menu, open] = useState(false);
   const { me, owner, service } = useIdentity();
   if (!validRoute(params))
     return (
@@ -112,13 +144,43 @@ export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
   if (owner !== me.data.id || !permitted(params.page, me.data.role))
     return (
       <Panel>
-        <Line>Bạn không có quyền quản trị.</Line>
+        <Banner
+          warn
+          title="Bạn không có quyền quản trị."
+          hint="Chỉ tài khoản quản trị mới được truy cập khu vực này."
+        />
+        {back && <Pill label="Quay lại" run={back} />}
       </Panel>
     );
   return (
     <Panel>
-      <Line title>{pages[params.page]}</Line>
+      {params.page.startsWith("K") && market && (
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <Pill label="Tài khoản quản trị" run={() => open(true)} />
+          {notices && <Pill label="Thông báo" run={notices} />}
+          {menu && (
+            <Ask title="Tài khoản quản trị" close={() => open(false)}>
+              <Pill
+                label="Tài khoản và đăng xuất"
+                run={() => {
+                  open(false);
+                  login();
+                }}
+              />
+              <Pill
+                label="Về chợ"
+                run={() => {
+                  open(false);
+                  market();
+                }}
+              />
+            </Ask>
+          )}
+        </View>
+      )}
+      {params.page !== "C05" && <Line title>{pages[params.page]}</Line>}
       <Content
+        back={back}
         key={owner + params.page + params.id}
         api={service}
         go={go}
@@ -129,16 +191,17 @@ export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
   );
 }
 function Content({
+  back,
   api,
   go,
   params,
   upload,
-}: Props & { params: Destination; upload: Upload }) {
+}: Props & { back?: () => void; params: Destination; upload: Upload }) {
   const { page, id = "", filters = {} } = params;
   const props = { api, go };
   switch (page) {
     case "C05":
-      return <Submit {...props} id={id} upload={upload} />;
+      return <Submit back={back} {...props} id={id} upload={upload} />;
     case "H03":
       return <Result api={api} id={id} />;
     case "K01":
@@ -195,12 +258,36 @@ function useChange() {
   }
   return { run, busy, notice: message ? <Line>{message}</Line> : null };
 }
+function DraftGuard({ busy, dirty }: { busy: boolean; dirty: boolean }) {
+  const navigation = useNavigation(),
+    [pending, setPending] = useState<NavigationAction>();
+  usePreventRemove(busy || dirty, ({ data }) => {
+    if (!busy) setPending(data.action);
+  });
+  return pending ? (
+    <Sheet
+      center
+      title="Bỏ báo cáo đang soạn?"
+      close={() => setPending(undefined)}
+    >
+      <Line>Ảnh và nội dung chưa gửi sẽ bị mất.</Line>
+      <Action label="Tiếp tục soạn" onPress={() => setPending(undefined)} />
+      <Action
+        label="Bỏ bản nháp"
+        onPress={() => navigation.dispatch(pending)}
+      />
+    </Sheet>
+  ) : null;
+}
 function Submit({
+  back,
   api,
   go,
   id,
   upload,
-}: Props & { id: string; upload: Upload }) {
+}: Props & { back?: () => void; id: string; upload: Upload }) {
+  const { session } = useAppState();
+  const account = useStore(session, (s) => s.accountId);
   const [reason, choose] = useState<Reason>(),
     [description, describe] = useState("");
   const count = Array.from(description).length;
@@ -212,46 +299,102 @@ function Submit({
 
   const { run, busy, notice } = useChange();
   const [photo, setPhoto] = useState<{ uri: string; id?: string }>();
+  const [source, selectSource] = useState<"pick" | "camera" | "library">();
   const pick = (camera: boolean) =>
     run(async () => {
-      const uri = await preparePhoto(camera);
+      let uri;
+      try {
+        uri = await preparePhoto(camera);
+      } catch (e) {
+        if (camera && (e as Error).message.includes("quyền camera"))
+          selectSource("camera");
+        throw e;
+      }
       if (uri) setPhoto({ uri });
     }, "");
   const [receipt, sent] = useState<Report>();
+  const [sending, setSending] = useState(false);
+  const [dismissed, dismiss] = useState(false);
   if (receipt)
-    return (
-      <Box>
-        <Line title>Đã gửi báo cáo</Line>
+    return dismissed ? (
+      <Line>Mã báo cáo · {receipt.id}</Line>
+    ) : (
+      <Sheet
+        center
+        title="Đã gửi báo cáo"
+        close={() => (back ? back() : dismiss(true))}
+      >
         <Line>Mã báo cáo · {receipt.id}</Line>
+        <Line>
+          Bạn có thể theo dõi kết quả xử lý trong mục báo cáo của mình.
+        </Line>
         <Action
           label="Xem kết quả"
           onPress={() => go({ page: "H03", id: receipt.id })}
         />
-      </Box>
+        <Action
+          label="Hoàn tất"
+          onPress={() => (back ? back() : dismiss(true))}
+        />
+      </Sheet>
     );
   if (listing.error)
     return <Failure error={listing.error} retry={listing.refetch} />;
+
+  if (account && listing.data?.seller?.id === account)
+    return <Line>Bạn không thể báo cáo tin của mình.</Line>;
   const send = () =>
     run(async () => {
-      if (!reason) return;
-      let evidenceId = photo?.id;
-      if (photo && !evidenceId) {
-        evidenceId = await upload(photo.uri);
-        setPhoto({ ...photo, id: evidenceId });
+      if (!reason || count > 500 || !listing.data || receipt) return;
+      setSending(true);
+      try {
+        let evidenceId = photo?.id;
+        if (photo && !evidenceId) {
+          evidenceId = await upload(photo.uri);
+          setPhoto({ ...photo, id: evidenceId });
+        }
+        const result = await api
+          .submit(draft(id, reason, description, evidenceId))
+          .catch((e) => {
+            if (e?.status === 409)
+              throw Error(
+                "Báo cáo bị trùng hoặc tin đã thay đổi. Vui lòng kiểm tra trước khi gửi lại.",
+              );
+            throw e;
+          });
+        sent(result);
+      } finally {
+        setSending(false);
       }
-      const result = await api.submit(
-        draft(id, reason, description, evidenceId),
-      );
-      sent(result);
     }, "Đã gửi báo cáo.");
   return (
     <>
-      <Line title>{listing.data?.title || "Đang tải tin…"}</Line>
+      {back && (
+        <DraftGuard busy={sending} dirty={!!(reason || description || photo)} />
+      )}
+      <CardSection title="Sản phẩm bị báo cáo">
+        {listing.data?.coverId && (
+          <Image
+            source={{
+              uri:
+                appConfig.apiOrigin +
+                "/api/v1/media/images/" +
+                encodeURIComponent(listing.data.coverId),
+            }}
+            style={{ width: 72, height: 72, borderRadius: 12 }}
+          />
+        )}
+        <Line title>{listing.data?.title || "Đang tải tin…"}</Line>
+        {listing.data?.seller && <Line>{listing.data.seller.publicName}</Line>}
+      </CardSection>
       <Line>Chọn một lý do. Chủ tin sẽ không thấy danh tính của bạn.</Line>
-      <Choices
-        value={reason}
-        options={reasons}
-        select={(v) => choose(v as Reason)}
+      <Radios
+        label="Lý do báo cáo"
+        value={reason ?? null}
+        items={Object.entries(reasons).map(([id, name]) => ({ id, name }))}
+        choose={(v) => {
+          if (!busy) choose(v as Reason);
+        }}
       />
       <Field
         label={"Mô tả (không bắt buộc) · " + count + "/500"}
@@ -267,7 +410,12 @@ function Submit({
             source={{ uri: photo.uri }}
             accessibilityLabel="Ảnh đã chọn"
             resizeMode="contain"
-            style={{ width: "100%", height: 210 }}
+            style={{ width: "100%", height: 210, borderRadius: 16 }}
+          />
+          <Action
+            label="Đổi ảnh"
+            disabled={busy}
+            onPress={() => selectSource("pick")}
           />
           <Action
             label="Bỏ ảnh"
@@ -280,14 +428,71 @@ function Submit({
           <Action
             label="Chọn ảnh"
             disabled={busy}
-            onPress={() => void pick(false)}
-          />
-          <Action
-            label="Chụp ảnh"
-            disabled={busy}
-            onPress={() => void pick(true)}
+            onPress={() => selectSource("pick")}
           />
         </>
+      )}
+      {sending && (
+        <Sheet center title="Đang gửi báo cáo" close={() => {}}>
+          <ActivityIndicator />
+          <Line>Vui lòng chờ xác nhận.</Line>
+        </Sheet>
+      )}
+      {source === "library" && (
+        <Sheet title="Chọn từ thư viện" close={() => selectSource(undefined)}>
+          <Line>
+            Chọn một ảnh bạn cho phép sử dụng. Nếu quyền bị giới hạn, chỉ các
+            ảnh được phép mới hiện. Hủy để giữ lựa chọn cũ.
+          </Line>
+          <Action
+            label="Mở thư viện"
+            onPress={() => {
+              selectSource(undefined);
+              void pick(false);
+            }}
+          />
+        </Sheet>
+      )}
+      {source === "camera" && (
+        <Sheet title="Quyền máy ảnh" close={() => selectSource(undefined)}>
+          <Line>
+            Chỉ dùng camera để chụp minh chứng. Nếu đã từ chối, bạn có thể cấp
+            lại quyền trong cài đặt.
+          </Line>
+          <Action
+            label="Mở máy ảnh"
+            onPress={() => {
+              selectSource(undefined);
+              void pick(true);
+            }}
+          />
+          <Action
+            label="Cài đặt thiết bị"
+            onPress={() =>
+              void Linking.openSettings().catch(() => selectSource("pick"))
+            }
+          />
+        </Sheet>
+      )}
+      {source === "pick" && (
+        <Sheet title="Thêm minh chứng" close={() => selectSource(undefined)}>
+          <Action
+            label={Platform.OS === "web" ? "Chọn tệp" : "Thư viện ảnh"}
+            onPress={() => {
+              if (Platform.OS !== "web") return selectSource("library");
+              selectSource(undefined);
+              void pick(false);
+            }}
+          />
+          {Platform.OS !== "web" && (
+            <Action
+              label="Chụp ảnh"
+              onPress={() => {
+                selectSource("camera");
+              }}
+            />
+          )}
+        </Sheet>
       )}
       {notice}
       <Action
@@ -317,6 +522,32 @@ function Result({ api, id }: { api: Api; id: string }) {
     </Box>
   );
 }
+function Metric({ label, onPress }: { label: string; onPress: () => void }) {
+  const c = usePalette();
+  const [name, n] = label.split(" · ");
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{
+        flexGrow: 1,
+        flexBasis: "46%",
+        borderRadius: 18,
+        padding: 16,
+        gap: 8,
+        backgroundColor: c.card,
+        borderWidth: 1,
+        borderColor: c.line,
+      }}
+    >
+      <Text style={{ color: c.muted, fontWeight: "600" }}>{name}</Text>
+      <Text style={{ fontSize: 26, fontWeight: "800", color: c.primary }}>
+        {n}
+      </Text>
+    </Pressable>
+  );
+}
 function Overview({ api, go }: Props) {
   const [days, setDays] = useState("0");
   const [filters, setFilters] = useState<Filters>({});
@@ -328,6 +559,10 @@ function Overview({ api, go }: Props) {
   const d = q.data;
   return (
     <>
+      <Banner
+        title="Tổng quan hệ thống"
+        hint="Chọn chỉ số để xem danh sách theo kỳ."
+      />
       <Period
         value={days}
         choose={(v) => {
@@ -341,24 +576,26 @@ function Overview({ api, go }: Props) {
         <Line>Đang tải…</Line>
       ) : (
         <>
-          <Action
-            label={"Tài khoản · " + d.users}
-            onPress={() => go({ page: "K02", filters })}
-          />
-          <Action
-            label={"Đang hạn chế · " + d.restricted}
-            onPress={() =>
-              go({ page: "K02", filters: { ...filters, restricted: "true" } })
-            }
-          />
-          <Action
-            label={"Tin đăng · " + d.listings}
-            onPress={() => go({ page: "K04", filters })}
-          />
-          <Action
-            label={"Báo cáo · " + d.reports}
-            onPress={() => go({ page: "K06", filters })}
-          />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            <Metric
+              label={"Tài khoản · " + d.users}
+              onPress={() => go({ page: "K02", filters })}
+            />
+            <Metric
+              label={"Đang hạn chế · " + d.restricted}
+              onPress={() =>
+                go({ page: "K02", filters: { ...filters, restricted: "true" } })
+              }
+            />
+            <Metric
+              label={"Tin đăng · " + d.listings}
+              onPress={() => go({ page: "K04", filters })}
+            />
+            <Metric
+              label={"Báo cáo · " + d.reports}
+              onPress={() => go({ page: "K06", filters })}
+            />
+          </View>
           <Action
             label={"Chờ xử lý · " + d.pending}
             onPress={() =>
@@ -391,11 +628,19 @@ function Period({
   choose: (s: string) => void;
 }) {
   return (
-    <Choices
-      value={value}
-      select={choose}
-      options={{ "0": "Tất cả", "1": "24 giờ", "7": "7 ngày", "30": "30 ngày" }}
-    />
+    <View style={{ gap: 8 }}>
+      <Line title>Khoảng thời gian</Line>
+      <Choices
+        value={value}
+        select={choose}
+        options={{
+          "0": "Tất cả",
+          "1": "24 giờ",
+          "7": "7 ngày",
+          "30": "30 ngày",
+        }}
+      />
+    </View>
   );
 }
 function Scope({ filters, reset }: { filters: Filters; reset: () => void }) {
@@ -417,7 +662,10 @@ function Users({ api, go, initial }: Props & { initial: Filters }) {
   const [f, set] = useState(initial);
   return (
     <>
-      <UserFilters f={f} set={set} />
+      {(f.q || f.status || f.restricted) && (
+        <Pill label="Xóa bộ lọc tài khoản" run={() => set({})} />
+      )}
+      <UserFilters key={f.q ?? ""} f={f} set={set} />
       <Action label="Báo cáo" onPress={() => go({ page: "K06" })} />
       <List
         key={JSON.stringify(f)}
@@ -426,7 +674,11 @@ function Users({ api, go, initial }: Props & { initial: Filters }) {
         load={api.users}
         render={(u) => (
           <>
-            <Line title>{u.publicName}</Line>
+            <Banner
+              title={u.publicName}
+              hint={labels[u.status]}
+              warn={u.status !== "ACTIVE" || !!u.restriction}
+            />
             <Line>
               {labels[u.status]}
               {u.restriction ? " · Đang hạn chế" : ""} · {date(u.createdAt)}
@@ -483,7 +735,11 @@ function UserPage({ api, id, go }: Props & { id: string }) {
   return (
     <>
       <Box>
-        <Line title>{u.publicName}</Line>
+        <Banner
+          title={u.publicName}
+          hint={u.restriction ? "Quyền đang bị hạn chế" : labels[u.status]}
+          warn={!!u.restriction}
+        />
         <Line>{u.id}</Line>
         <Line>
           {u.role} · {labels[u.status]} · {date(u.createdAt)}
@@ -536,13 +792,19 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
   if (confirm === "rights" && active)
     return (
       <Box>
+        {r && (
+          <Banner
+            title="Gỡ hạn chế hiện tại"
+            hint={r.id + " · đến " + date(r.endsAt)}
+          />
+        )}
         <Line title>{r ? "Xác nhận khôi phục sớm" : "Xác nhận hạn chế"}</Line>
         <Line>
           {u.publicName} · {u.id}
         </Line>
         {!r && (
           <Line>
-            {violationType} · {severity} · đến{" "}
+            {violationType} · {severity} · đến
             {endsAt ? date(endsAt) : "Hạn đã qua"}
           </Line>
         )}
@@ -572,7 +834,10 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
     );
   return (
     <Box>
-      <Line title>Quyền tài khoản</Line>
+      <Banner
+        title="Quyền tài khoản"
+        hint={u.publicName + " · " + labels[u.status]}
+      />
       {r && (
         <>
           <Line>
@@ -584,6 +849,11 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
       <Field label="Lý do quyết định" value={reason} onChange={setReason} />
       {active && !r && (
         <>
+          <Banner
+            warn
+            title="Phạm vi hạn chế"
+            hint="Tạm dừng đăng bán và gửi tin đến thời điểm đã chọn."
+          />
           <Field
             label="Loại vi phạm"
             value={violationType}
@@ -625,6 +895,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
       </Line>
       {confirm === "status" ? (
         <>
+          <Banner warn title={u.publicName} hint={u.id + " · " + reason} />
           <Action
             label={active ? "Xác nhận vô hiệu hóa" : "Xác nhận kích hoạt lại"}
             disabled={invalid}
@@ -636,7 +907,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
               )
             }
           />
-          <Action label="Hủy" onPress={() => ask(null)} />
+          <Action label="Hủy" disabled={busy} onPress={() => ask(null)} />
         </>
       ) : (
         <Action
@@ -662,7 +933,10 @@ function Listings({ api, go, initial }: Props & { initial: Filters }) {
         load={api.listings}
         render={(r) => (
           <>
-            <Line title>{r.title}</Line>
+            <Banner
+              title={r.title}
+              hint={r.priceVnd.toLocaleString("vi-VN") + " ₫"}
+            />
             <Line>
               {r.seller.publicName} · {labels[r.status]} · {date(r.createdAt)}
             </Line>
@@ -755,6 +1029,11 @@ function Moderate({ api, row }: { api: Api; row: Detail }) {
   );
   return (
     <Box>
+      <Banner
+        warn
+        title="Kiểm tra trước khi quyết định"
+        hint={row.title + " · " + labels[row.status]}
+      />
       <Field label="Lý do kiểm duyệt" value={reason} onChange={set} />
       {row.status === "REMOVED" ? (
         row.previousStatus &&
@@ -805,6 +1084,10 @@ function Reports({ api, go, initial }: Props & { initial: Filters }) {
   return (
     <>
       <Scope filters={f} reset={() => set({})} />
+      <Banner
+        title="Hàng đợi báo cáo"
+        hint={reportStates[f.status as keyof typeof reportStates] ?? "Tất cả"}
+      />
       <Choices
         options={reportStates}
         value={f.status || ""}
@@ -874,6 +1157,10 @@ function Review({ api, go, id }: Props & { id: string }) {
       ) : (
         <Line>Không có ảnh minh chứng</Line>
       )}
+      <Banner
+        title="Xử lý báo cáo"
+        hint="Kiểm tra minh chứng và nội dung tin trước khi kết luận."
+      />
       <Decision api={api} row={r} />
     </>
   );
@@ -1010,7 +1297,12 @@ function Categories({ api }: { api: Api }) {
   return (
     <>
       <Box>
+        <Banner
+          title="Quản lý danh mục"
+          hint="Kiểm tra tên và thứ tự hiển thị trước khi lưu."
+        />
         <Field label="Tên danh mục mới" value={name} onChange={set} />
+        {!!name && !name.trim() && <Line>Nhập tên khác khoảng trắng.</Line>}
         <Action
           label="Tạo danh mục"
           disabled={busy || !name.trim()}
@@ -1112,7 +1404,7 @@ function Logs({
     if (!r) return <Line>Đang tải…</Line>;
     return (
       <Box>
-        <Line title>{r.action}</Line>
+        <Banner title={r.action} hint="Chi tiết nhật ký · Chỉ đọc" />
         <Line>{date(r.createdAt)}</Line>
         <Line>Admin · {r.actorId}</Line>
         <Line>Đối tượng · {r.targetId}</Line>
@@ -1132,6 +1424,10 @@ function Logs({
           set({});
           select("0");
         }}
+      />
+      <Banner
+        title="Lịch sử thao tác"
+        hint="Lọc theo mã hành động và thời gian."
       />
       <Search
         label="Mã hành động, ví dụ LISTING_REMOVED"

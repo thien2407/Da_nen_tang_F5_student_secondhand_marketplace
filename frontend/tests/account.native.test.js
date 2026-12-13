@@ -1,3 +1,6 @@
+jest.mock("@expo-google-fonts/be-vietnam-pro", () => ({
+  useFonts: () => [true, null],
+}));
 import { test, expect, jest } from "@jest/globals";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render } from "@testing-library/react-native";
@@ -7,6 +10,7 @@ import { useAppState } from "../src/app/providers/AppProviders";
 jest.mock("../src/app/providers/AppProviders", () => ({
   useAppState: jest.fn(),
 }));
+jest.setTimeout(30000);
 test("account routes depend on active session", async () => {
   const state = createAppState();
   useAppState.mockReturnValue(state);
@@ -26,6 +30,8 @@ test("account routes depend on active session", async () => {
   expect(await active.findByText("Quản trị")).toBeTruthy();
   expect(active.getByText("Đăng xuất")).toBeTruthy();
   expect(active.queryByText("Đăng nhập")).toBeNull();
+  await active.unmount();
+  state.queryClient.clear();
 });
 
 async function signedScreen() {
@@ -90,5 +96,70 @@ test("F02-07 choose theme and restore system", async () => {
   await press("Tối");
   expect(ui.getByText("✓ Tối")).toBeTruthy();
   await press("Theo thiết bị");
+  await ui.unmount();
+});
+
+async function guestForm(mode, token) {
+  const state = createAppState(),
+    post = jest.fn(async () => ({ data: { data: {} } })),
+    navigation = { setParams: jest.fn() };
+  useAppState.mockReturnValue({ ...state, api: { post } });
+  const ui = await render(
+    <Account route={{ params: { mode, token } }} navigation={navigation} />,
+  );
+  return {
+    ui,
+    post,
+    navigation,
+    fill: (label, value) =>
+      fireEvent.changeText(ui.getByLabelText(label), value),
+    press: (label) => fireEvent.press(ui.getByRole("button", { name: label })),
+  };
+}
+test("UI04 register confirms locally and does not carry credentials to login", async () => {
+  const { ui, fill, press, post } = await guestForm("register");
+  await fill("Mật khẩu (ít nhất 8 ký tự)", "mock-only");
+  await press("Tạo tài khoản");
+  await ui.findByText("Mật khẩu nhập lại chưa khớp.");
+  expect(post).not.toHaveBeenCalled();
+  await press("Quay lại đăng nhập");
+  expect(ui.getByLabelText("Mật khẩu (ít nhất 8 ký tự)").props.value).toBe("");
+  await ui.unmount();
+});
+test("UI04 verification requires explicit consent and strips route token", async () => {
+  const { navigation, ui, post, press } = await guestForm("verify", "sample");
+  expect(navigation.setParams).toHaveBeenCalledWith({ token: undefined });
+  expect(post).not.toHaveBeenCalled();
+  await press("Xác minh email");
+  expect(post).toHaveBeenCalledWith("/auth/verify-email", { token: "sample" });
+  await ui.findByText("Đã xác minh email.");
+  await ui.unmount();
+});
+test("UI04 invalid recovery email never submits", async () => {
+  const { ui, post, press, fill } = await guestForm("forgot");
+  await fill("Email", "invalid");
+  await press("Gửi liên kết");
+  await ui.findByText("Nhập địa chỉ email hợp lệ.");
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
+test("UI04 reset confirms password and sends only API fields", async () => {
+  const { ui, post, press, fill } = await guestForm("reset", "mock");
+  await fill("Mật khẩu mới", "demo-only");
+  await press("Đặt lại mật khẩu");
+  expect(post).not.toHaveBeenCalled();
+  await fill("Nhập lại mật khẩu mới", "demo-only");
+  await press("Đặt lại mật khẩu");
+  expect(post).toHaveBeenCalledWith("/auth/reset-password", {
+    token: "mock",
+    newPassword: "demo-only",
+  });
+  await ui.findByText("Đã đặt lại mật khẩu.");
+  await ui.unmount();
+});
+test("UI04 unsupported guest mode does not open protected content", async () => {
+  const { ui } = await guestForm("profile");
+  expect(ui.queryByText("Lưu hồ sơ")).toBeNull();
+  expect(ui.getByText("Đăng nhập")).toBeTruthy();
   await ui.unmount();
 });

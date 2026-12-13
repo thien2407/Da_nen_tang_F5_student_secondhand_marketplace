@@ -1,4 +1,23 @@
-import { viewedHistory } from "./viewed";
+import {
+  TextInput,
+  Button,
+  Text,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+  Image,
+} from "react-native";
+
+import { Banner, Pill } from "../../shared/ui/Flow";
+import {
+  Cover,
+  FavoritesScreen,
+} from "../../features/favorites/presentation/Screen";
+import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
+import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
+import { MarketIcon } from "../../shared/components/MarketIcon";
+import { historyHint, viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
 import {
   retryFavorite,
@@ -10,17 +29,7 @@ import {
   savedRows,
   savedAvailability,
 } from "../../features/favorites/data/api";
-import { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Text,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-  FlatList,
-  Image,
-} from "react-native";
+
 import { useStore } from "zustand";
 import { useNavigation, useIsFocused } from "@react-navigation/native";
 import type {
@@ -48,10 +57,7 @@ import { ConnectedFavorites } from "../../features/favorites/presentation/Connec
 import { favoriteQueryKey } from "../../features/favorites/data/queries";
 import { cacheCover } from "../../features/favorites/data/covers";
 import type { Card, Product } from "../../features/catalog/domain/Browse";
-import type {
-  FavoriteServerState,
-  ListingSnapshot,
-} from "../../features/favorites/domain/useCases";
+import type { FavoriteServerState } from "../../features/favorites/domain/useCases";
 import type { PhotoDraft } from "../../features/chat/domain/useCases";
 type Nav = NativeStackNavigationProp<RootStackParams>;
 function useIdentity() {
@@ -204,11 +210,15 @@ function useSaved() {
   return { account, list, toggle: { mutate, failure }, pending };
 }
 export function Heart({
+  guest,
   item,
+  compact = false,
   viewed = false,
   savedAt,
 }: {
+  guest?: () => void;
   item: Card | Product;
+  compact?: boolean;
   viewed?: boolean;
   savedAt?: number;
 }) {
@@ -246,34 +256,67 @@ export function Heart({
   }, [viewed, favorites, account, item, queryClient, savedAt]);
   if (appConfig.source === "mock") return null;
   const saved = list.data?.find((row) => row.listingId === item.id)?.present;
+  const queued = list.data?.some(
+    (row) =>
+      row.listingId === item.id && "status" in row && row.status === "PENDING",
+  );
+  const icon =
+    !queued && compact && !writing && !list.isError && !toggle.failure(item.id);
   return (
     <Pressable
       accessibilityRole="button"
       hitSlop={6}
+      accessibilityLabel={icon ? (saved ? "♥ Đã lưu" : "♡ Lưu tin") : undefined}
+      style={
+        compact
+          ? {
+              backgroundColor: colors.card,
+              minHeight: 36,
+              minWidth: 36,
+              borderRadius: 18,
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 5,
+            }
+          : undefined
+      }
       disabled={!!account && (list.isPending || !!writing)}
       onPress={(e) => {
         e.stopPropagation();
-        if (!account) nav.navigate("Account");
-        else if (list.isError) void list.refetch();
+        if (!account) {
+          if (guest) guest();
+          else nav.navigate("Account");
+        } else if (list.isError) void list.refetch();
         else toggle.mutate(item);
       }}
     >
-      <Text style={{ color: colors.primary }}>
-        {writing?.paused
-          ? saved
-            ? "Chờ đồng bộ · Bỏ lưu"
-            : "Chờ đồng bộ · Lưu tin"
-          : writing
-            ? "Đang đồng bộ…"
-            : list.isError
-              ? "Thử lại"
-              : (toggle.failure(item.id) ?? (saved ? "♥ Đã lưu" : "♡ Lưu tin"))}
-      </Text>
+      {icon ? (
+        saved ? (
+          <Text style={{ color: colors.alert, fontSize: 19 }}>♥</Text>
+        ) : (
+          <MarketIcon name="Favorite" tint={colors.primary} />
+        )
+      ) : (
+        <Text style={{ color: colors.primary }}>
+          {queued || writing?.paused
+            ? saved
+              ? "Chờ đồng bộ · Bỏ lưu"
+              : "Chờ đồng bộ · Lưu tin"
+            : writing
+              ? "Đang đồng bộ…"
+              : list.isError
+                ? "Thử lại"
+                : (toggle.failure(item.id) ??
+                  (saved ? "♥ Đã lưu" : "♡ Lưu tin"))}
+        </Text>
+      )}
     </Pressable>
   );
 }
 function Viewed({ account, online }: { account: string; online: boolean }) {
   const nav = useNavigation<Nav>();
+  const colors = usePalette();
+  const [term, search] = useState("");
   const [selected, select] = useState("");
   const { api, session, queryClient } = useAppState();
   const focused = useIsFocused();
@@ -303,17 +346,63 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
     networkMode: "always",
     retry: false,
   });
+  const phrase = term.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const visible = (rows.data ?? []).filter((r) =>
+    r.title.normalize("NFC").toLocaleLowerCase("vi").includes(phrase),
+  );
+  const hint = historyHint(rows.data?.length ?? 0, visible.length, online);
   return (
     <View>
-      <Text>Đã xem · Bản lưu trên thiết bị</Text>
+      <Banner title="Đã xem · Bản lưu trên thiết bị" />
+      <TextInput
+        accessibilityLabel="Tìm tin đã xem"
+        placeholder="Tìm tin đã xem"
+        placeholderTextColor={colors.muted}
+        value={term}
+        onChangeText={search}
+        style={{
+          padding: 12,
+          backgroundColor: colors.search,
+          color: colors.ink,
+          borderRadius: 20,
+          marginVertical: 10,
+        }}
+      />
       {rows.isError && (
         <Button
           title="Không đồng bộ được lịch sử · Thử lại"
           onPress={() => void rows.refetch()}
         />
       )}
-      {rows.data?.map((row) => (
-        <View key={row.id}>
+      {rows.isPending && (
+        <Text style={{ color: colors.muted }}>Đang tải lịch sử…</Text>
+      )}
+      {rows.isSuccess && !!hint && (
+        <View style={{ gap: 10 }}>
+          <Banner title={hint} warn={!online} />
+          {!!phrase && <Pill label="Xóa tìm kiếm" run={() => search("")} />}
+          {online && (
+            <Pill
+              active
+              label="Khám phá sản phẩm"
+              run={() => nav.navigate("Home")}
+            />
+          )}
+        </View>
+      )}
+      {visible.map((row) => (
+        <View
+          key={row.id}
+          style={{
+            backgroundColor: colors.card,
+            borderRadius: 16,
+            padding: 12,
+            marginBottom: 10,
+          }}
+        >
+          <Text style={{ color: colors.muted }}>
+            Đã xem · {new Date(row.at).toLocaleString("vi-VN")}
+          </Text>
           <Button
             title={row.title}
             disabled={!online && (row.sold || row.priceVnd === undefined)}
@@ -339,7 +428,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
             !row.sold &&
             selected === row.id && (
               <Text>
-                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc{" "}
+                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
                 {new Date(row.savedAt ?? row.at).toLocaleString()}
                 {"\n"}
                 {row.description}
@@ -350,13 +439,49 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
     </View>
   );
 }
+function SavedCover({ id }: { id: string }) {
+  const { api } = useAppState();
+  const query = useQuery<Product>({
+    queryKey: ["public", "listing", id],
+    queryFn: async ({ signal }) =>
+      (await api.get("/listings/" + encodeURIComponent(id), { signal })).data
+        .data,
+    staleTime: 60000,
+    retry: false,
+  });
+  const key = query.data?.id === id ? coverFor(query.data) : undefined;
+  return (
+    <Cover
+      uri={
+        key
+          ? appConfig.apiOrigin +
+            "/api/v1/media/images/" +
+            encodeURIComponent(key)
+          : undefined
+      }
+    />
+  );
+}
 export function Favorites() {
+  const cache = useQueryClient();
   const { favorites, network } = useAppState();
   const online = useStore(network, (s) => !!s.online);
   const { account, list, toggle, pending } = useSaved();
   const nav = useNavigation<Nav>();
   if (!account)
-    return <Button title="Đăng nhập" onPress={() => nav.navigate("Account")} />;
+    return (
+      <View style={{ padding: 16, gap: 12 }}>
+        <Banner
+          title="Đăng nhập để lưu"
+          hint="Lưu tin và xem lại sản phẩm bạn quan tâm."
+        />
+        <Pill
+          active
+          label="Đăng nhập"
+          run={() => nav.navigate("Account", { resume: "Favorites" })}
+        />
+      </View>
+    );
   if (favorites)
     return (
       <ConnectedFavorites
@@ -369,58 +494,47 @@ export function Favorites() {
       />
     );
   return (
-    <FlatList<{
-      availability?: string | null;
-      listingId: string;
-      snapshot: ListingSnapshot | null;
-    }>
-      ListHeaderComponent={
-        list.isError ? (
-          <Button
-            title="Không tải được danh sách · Thử lại"
-            onPress={() => void list.refetch()}
-          />
-        ) : undefined
+    <FavoritesScreen
+      remoteCover={(id) => <SavedCover id={id} />}
+      explore={() => nav.navigate("Home")}
+      key={account}
+      online={online}
+      source="local"
+      viewed={[]}
+      webHistory={<Viewed key={account} account={account} online={online} />}
+      imageUrl={(id) =>
+        appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id)
       }
-      data={list.data?.filter((r) => r.present) ?? []}
-      keyExtractor={(row) => row.listingId}
-      ListFooterComponent={
-        Platform.OS === "web" ? (
-          <Viewed key={account} account={account} online={online} />
-        ) : undefined
-      }
-      ListEmptyComponent={
-        <Button
-          title={list.isError ? "Thử lại" : "Chưa có tin đã lưu · Làm mới"}
-          onPress={() => void list.refetch()}
-        />
-      }
-      renderItem={({ item }) => (
-        <View>
-          <Button
-            disabled={!item.snapshot}
-            title={
-              item.availability === "SOLD"
-                ? "Đã bán"
-                : (item.snapshot?.title ?? "Tin không còn khả dụng")
-            }
-            onPress={() => nav.navigate("Detail", { id: item.listingId })}
-          />
-          <Button
-            title={
-              pending.some((x) => x.id === item.listingId && x.paused)
-                ? "Chờ đồng bộ · Bỏ lưu"
-                : (toggle.failure(item.listingId) ?? "Bỏ lưu")
-            }
-            disabled={pending.some((x) => x.id === item.listingId)}
-            onPress={() =>
-              toggle.mutate(
-                item.snapshot ?? { id: item.listingId, title: "", priceVnd: 0 },
-              )
-            }
-          />
-        </View>
-      )}
+      items={(list.data ?? [])
+        .filter((r) => r.present)
+        .map((r) => ({
+          ...r,
+          snapshot:
+            r.snapshot && r.availability === "ACTIVE"
+              ? {
+                  ...r.snapshot,
+                  photoIds: cache.getQueryData<Product>([
+                    "public",
+                    "listing",
+                    r.listingId,
+                  ])?.photoIds,
+                }
+              : r.snapshot,
+          status: pending.some((x) => x.id === r.listingId)
+            ? "PENDING"
+            : "SYNCED",
+          error: toggle.failure(r.listingId) ?? null,
+          operationId: null,
+        }))}
+      status={list.isError ? "error" : list.isPending ? "loading" : "ready"}
+      onOpen={(id) => nav.navigate("Detail", { id })}
+      onToggle={(id) => {
+        const row = list.data?.find((r) => r.listingId === id);
+        if (row?.present && !pending.some((x) => x.id === id))
+          toggle.mutate(row.snapshot ?? { id, title: "", priceVnd: 0 });
+      }}
+      onRetry={() => void list.refetch()}
+      refresh={() => void list.refetch()}
     />
   );
 }
@@ -428,7 +542,12 @@ export function Contact({ id }: { id: string }) {
   const { api, queryClient } = useAppState();
   const { accountId, signal } = useIdentity();
   const nav = useNavigation<Nav>();
+  const locked = useContactLock(false);
+  const online = useStore(useAppState().network, (s) => s.online);
   const open = useMutation({
+    onSettled: () => {
+      locked.current = false;
+    },
     mutationFn: () => chatApi(api).open(id, signal),
     onError: async (error) => {
       if (
@@ -446,15 +565,28 @@ export function Contact({ id }: { id: string }) {
     },
   });
   return (
-    <Button
-      disabled={open.isPending}
-      title={open.isError ? "Không thể liên hệ · Thử lại" : "Nhắn tin"}
-      onPress={() => (accountId ? open.mutate() : nav.navigate("Account"))}
+    <ContactAction
+      disabled={online === false || open.isPending}
+      label={
+        online === false
+          ? "Ngoại tuyến"
+          : open.isPending
+            ? "Đang mở…"
+            : open.isError
+              ? "Không thể liên hệ · Thử lại"
+              : "Nhắn tin cho người bán"
+      }
+      press={() => {
+        if (locked.current || online === false) return;
+        if (!accountId) return nav.navigate("Account");
+        locked.current = true;
+        open.mutate();
+      }}
     />
   );
 }
-async function pickPhoto() {
-  const photo = await choose(false);
+async function pickPhoto(camera = false) {
+  const photo = await choose(camera);
   return photo
     ? {
         uri: photo.uri,
@@ -512,6 +644,7 @@ export function Chat({
   const { accountId, sessionId, signal } = useIdentity();
   const focused = useIsFocused();
   const [image, show] = useState<string>();
+  const nav = useNavigation<Nav>();
   const client = useMemo(() => chatApi(api), [api]);
   const upload = useMemo(
     () =>
@@ -536,6 +669,9 @@ export function Chat({
   return (
     <View style={{ flex: 1 }}>
       <ConnectedChat
+        report={(id) => nav.navigate("Moderation", { page: "C05", id })}
+        explore={() => nav.navigate("Home")}
+        detail={(id) => nav.navigate("Detail", { id })}
         focused={focused && !image}
         initialConversation={route.params?.id}
         accountId={accountId}
@@ -576,7 +712,7 @@ export function Notices({
         else if (d.screen === "report")
           navigation.navigate("Moderation", { page: "H03", id: d.id });
         else if (d.screen === "sellerListing")
-          navigation.navigate("Sell", { listingId: d.id });
+          navigation.push("Sell", { listingId: d.id, intent: "notification" });
         else navigation.navigate("Account");
       }}
     />

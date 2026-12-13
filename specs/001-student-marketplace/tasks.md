@@ -1,5 +1,5 @@
 # Tasks — Chợ Sinh Viên
-Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quickstart.md và Constitution 2.5.0. US là hành trình trong spec.md. FE là mã giao diện, có thể xuất hiện ở nhiều hành trình. Mức P của giai đoạn theo US, mức P của từng FE theo bảng 4.23.
+Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quickstart.md và Constitution 2.6.0. US là hành trình trong spec.md. FE là mã giao diện, có thể xuất hiện ở nhiều hành trình. Mức P của giai đoạn theo US, mức P của từng FE theo bảng 4.23.
 Đường dẫn tính từ gốc repo. Các tệp chưa tồn tại là đích cần tạo. [P] cho phép chạy song song sau khi đủ điều kiện. Ô mở gồm TODO và IN_REVIEW. Đối chiếu task-matrix.json để tránh làm lại. Mở T058 và T061 về Gemini, triển khai ML Kit trên thiết bị, giữ tìm thủ công. Xem UX/UI trong Bàn giao Figma và Flow là đầu vào đã có. Không chờ sửa frame để xử lý nghiệp vụ.
 Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, cả 76 trong phạm vi hiện tại. 649 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
 FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ liệu, QA kiểm thử, DEVOPS phụ trách hạ tầng và DOC phụ trách tài liệu. Trạng thái gồm TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE và HOLD.

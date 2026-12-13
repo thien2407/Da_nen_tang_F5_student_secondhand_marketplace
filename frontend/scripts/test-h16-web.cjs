@@ -86,7 +86,7 @@ async function run() {
       return route.continue();
     });
     await page.goto(base + "/market");
-    await click("Tài khoản");
+    await page.getByRole("tab", { name: "Cá nhân" }).click();
     const inputs = page.locator("input:visible");
     await inputs.nth(-2).fill(process.env.F10_EMAIL);
     await inputs.last().fill(process.env.F10_PASSWORD);
@@ -94,7 +94,8 @@ async function run() {
     await button("Trợ lý mua sắm").waitFor();
     await page.reload();
     await button("Trợ lý mua sắm").waitFor();
-    const field = page.locator("input:visible").first();
+    await click("Tìm sản phẩm");
+    const field = page.getByLabel("Từ khóa tìm kiếm");
     await field.fill("h16empty");
     await field.press("Enter");
     await button("Bỏ bộ lọc và tìm lại").waitFor();
@@ -114,15 +115,16 @@ async function run() {
         r.method() === "GET" &&
         new URL(r.url()).searchParams.get("condition") === "NEW",
     );
-    await click("Mới");
+    await page.getByRole("radio", { name: "Mới", exact: true }).click();
+    await click("Áp dụng");
     await filterRequest;
     await page.waitForTimeout(500);
     const filtered = search;
     await click("Bỏ bộ lọc và tìm lại");
     await page.waitForTimeout(750);
     assert.equal(search, filtered + 1, "fresh results after clearing filters");
-    await click("Bộ lọc");
     await click("Xem tất cả tin");
+    await click("Về trang chủ");
     const open = async (i) => {
       await click(new RegExp("^Giáo trình " + i));
       await text("Hỏi trợ lý về tin này");
@@ -149,13 +151,13 @@ async function run() {
     await click("Bỏ tin 1");
     await back();
     for (const i of [189, 188]) {
-      const tile = button(new RegExp("^Giáo trình " + i));
+      const tile = button(new RegExp("^Giáo trình " + i)).locator("..");
       const saved = tile.getByRole("button", { name: "♥ Đã lưu" });
       if (!(await saved.count()))
         await tile.getByRole("button", { name: "♡ Lưu tin" }).click();
       await saved.waitFor();
     }
-    await click("Yêu thích");
+    await page.getByRole("tab", { name: "Yêu thích", exact: true }).click();
     await button(/^bỏ lưu$/i).waitFor();
     await page.context().setOffline(true);
     await page.waitForTimeout(1300);
@@ -176,7 +178,7 @@ async function run() {
     assert.equal(writes.size, 2);
     await text(/GIÁO TRÌNH 192/i);
     await back();
-    await click("Tài khoản");
+    await page.getByRole("tab", { name: "Cá nhân" }).click();
     await click("Đăng xuất");
     await click("Xác nhận");
     await text("Đăng nhập");
@@ -198,7 +200,7 @@ async function run() {
       0,
     );
     await back();
-    await click("Yêu thích");
+    await page.getByRole("tab", { name: "Yêu thích", exact: true }).click();
     await text(/GIÁO TRÌNH 190/i);
     assert.equal(
       await page

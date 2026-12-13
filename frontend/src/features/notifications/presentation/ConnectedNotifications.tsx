@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { useNotificationQueries } from "../data/queries";
@@ -25,6 +25,18 @@ export function ConnectedNotifications(props: Props) {
 }
 
 function SessionInbox({ accountId, session, api, source, navigate }: Props) {
+  const activeReads = useRef(new Set<string>());
+  const [failed, setFailed] = useState(() => new Set<string>());
+  function setFailure(id: string, value: boolean) {
+    setFailed((previous) => {
+      if (previous.has(id) === value) return previous;
+      const next = new Set(previous);
+      if (value) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+  const [kind, filter] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, select] = useState<Notice | null>(null);
   const colors = usePalette();
@@ -32,7 +44,7 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
     accountId,
     api,
     unreadOnly,
-    undefined,
+    kind || undefined,
     session,
   );
   const destination = selected && noticeDestination(selected);
@@ -47,38 +59,67 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
         </Pressable>
       )}
       {count.data !== undefined && (
-        <Text style={{ color: colors.ink, paddingHorizontal: 16 }}>
+        <Text
+          style={{
+            color: colors.onPrimary,
+            backgroundColor: colors.primary,
+            fontWeight: "700",
+            padding: 14,
+            textAlign: "center",
+          }}
+        >
           {count.data} thông báo chưa đọc
         </Text>
       )}
-      {(read.isError || readAll.isError) && !session.signal.aborted && (
-        <Text accessibilityRole="alert" style={{ color: colors.ink }}>
-          Chưa cập nhật được dấu đã đọc.
-        </Text>
-      )}
+      {(selected
+        ? !selected.readAt && failed.has(selected.notificationId)
+        : readAll.isError) &&
+        !session.signal.aborted && (
+          <Text accessibilityRole="alert" style={{ color: colors.ink }}>
+            Chưa cập nhật được dấu đã đọc.
+          </Text>
+        )}
       <NotificationScreen
         source={source}
         items={items}
         selected={selected}
+        retryRead={!!selected && failed.has(selected.notificationId)}
         unreadOnly={unreadOnly}
+        kind={kind}
+        filter={filter}
         status={feed.isError ? "error" : feed.isPending ? "loading" : "ready"}
         more={feed.hasNextPage}
         setUnreadOnly={setUnreadOnly}
         select={(row) => {
           if (session.signal.aborted) return;
           select(row);
-          if (row && !row.readAt)
-            read.mutate(row.notificationId, {
-              onSuccess: ({ readAt }) =>
-                select((current) =>
-                  current?.notificationId === row.notificationId
-                    ? { ...current, readAt }
-                    : current,
-                ),
-            });
+          if (!row || row.readAt || activeReads.current.has(row.notificationId))
+            return;
+          const id = row.notificationId;
+          activeReads.current.add(id);
+          setFailure(id, false);
+          void read
+            .mutateAsync(id)
+            .then(
+              ({ readAt }) => {
+                if (!session.signal.aborted)
+                  select((current) =>
+                    current?.notificationId === id
+                      ? { ...current, readAt }
+                      : current,
+                  );
+              },
+              () => {
+                if (!session.signal.aborted) setFailure(id, true);
+              },
+            )
+            .finally(() => activeReads.current.delete(id));
         }}
         readAll={() => {
-          if (!session.signal.aborted) readAll.mutate();
+          if (!session.signal.aborted && !readAll.isPending)
+            readAll.mutate(undefined, {
+              onSuccess: () => setFailed(new Set<string>()),
+            });
         }}
         loadMore={() => void feed.fetchNextPage()}
         reload={() => {

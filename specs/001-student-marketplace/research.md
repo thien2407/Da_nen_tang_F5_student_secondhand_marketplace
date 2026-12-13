@@ -1,6 +1,6 @@
 # Nghiên cứu kỹ thuật Chợ Sinh Viên
 
-Ngày 12/12/2026. Các lựa chọn PL là đích thiết kế. Đối chiếu [đặc tả](spec.md), [Constitution 2.5.0](../../.specify/memory/constitution.md), [quy ước FE](../../frontend/AGENTS.md) và hai tệp package.json. Chưa đo hiệu năng hay kiểm thử dịch vụ.
+Ngày 12/12/2026. Các lựa chọn PL là đích thiết kế. Đối chiếu [đặc tả](spec.md), [Constitution 2.6.0](../../.specify/memory/constitution.md), [quy ước FE](../../frontend/AGENTS.md) và hai tệp package.json. Chưa đo hiệu năng hay kiểm thử dịch vụ.
 
 Đánh giá mã cũ chỉ là bối cảnh. Sinh mã theo Specification và Plan đã duyệt.
 
@@ -22,7 +22,7 @@ Ngày 12/12/2026. Các lựa chọn PL là đích thiết kế. Đối chiếu [
 
 ## Chuyển đổi và kiểm tra tương thích
 
-Các lựa chọn đã chốt thay đổi tài liệu trước đó. Constitution 2.5.0 và đặc tả cập nhật thay thế các lựa chọn tương ứng của bản 2.2.0. Không xem quyết định thiết kế là bằng chứng đã di chuyển dữ liệu.
+Các lựa chọn đã chốt thay đổi tài liệu trước đó. Constitution 2.6.0 và đặc tả cập nhật thay thế các lựa chọn tương ứng của bản 2.2.0. Không xem quyết định thiết kế là bằng chứng đã di chuyển dữ liệu.
 
 - **PL-10 và PL-16** thay lựa chọn Storage và Auth ở mục 1.1, phần Clarifications và CL-09. Lập bảng đối chiếu ID tài khoản, chủ tin, ảnh bìa, thứ tự và quyền đọc tệp. Thử trên bản sao SQLite và PostgreSQL. Kiểm tra email xác thực, đặt lại mật khẩu, thu hồi phiên và khôi phục trong 30 ngày. Với RLS, kiểm tra từng yêu cầu chỉ nhìn thấy dữ liệu được phép, kể cả khi dùng lại kết nối.
 - **PL-19 và PL-20** thay CL-07. Giữ lịch sử và số chưa đọc khi chuyển kênh. Dùng cùng mã sự kiện để tránh đếm trùng. Thử từ chối quyền push, đổi tài khoản, đóng ứng dụng và đăng nhập lại. Tách tùy chọn push khỏi nghiệp vụ gửi tin.

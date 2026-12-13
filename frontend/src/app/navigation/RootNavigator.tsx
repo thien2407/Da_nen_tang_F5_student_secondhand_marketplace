@@ -1,3 +1,8 @@
+import { Intro } from "../bootstrap/Intro";
+import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
+
+import { SearchScreen } from "../../features/catalog/presentation/SearchScreen";
+import { Categories } from "../../features/catalog/presentation/Categories";
 import { AiAssistantScreen } from "../../features/ai/presentation/AiAssistantScreen";
 import { AiCompareScreen } from "../../features/ai/presentation/AiCompareScreen";
 import { Chat, Notices, Favorites } from "./Communication";
@@ -10,20 +15,20 @@ import { useAppState } from "../providers/AppProviders";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Sell } from "../../features/listings/presentation/Sell";
 import { Account } from "../../features/auth/presentation/Account";
-import { LaunchScreen } from "../bootstrap/LaunchScreen";
+
 import { Home, Detail, Seller } from "./Marketplace";
 import { moderationParams, type RootStackParams } from "./routes";
 
-import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { usePalette, useAppearance } from "../../shared/theme/usePalette";
-import { useEffect } from "react";
+import { View } from "react-native";
+import { BottomNavigation } from "./BottomNavigation";
+import { useAppearance } from "../../shared/theme/usePalette";
+import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const Stack = createNativeStackNavigator<RootStackParams>();
 
 export function RootNavigator() {
   const { session, api } = useAppState();
-  const c = usePalette();
+
   useEffect(() => {
     let changed = false;
     const stop = useAppearance.subscribe(({ mode }) => {
@@ -41,6 +46,8 @@ export function RootNavigator() {
       stop();
     };
   }, []);
+  const [target, setTarget] = useState<"Sell" | "Chat" | "Favorites">();
+  const [guestRoute, prompt] = useState<string>();
   const identity = useStore(session, (s) => s.sessionId);
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
@@ -49,46 +56,37 @@ export function RootNavigator() {
       <Stack.Navigator
         initialRouteName="Launch"
         screenLayout={({ route, navigation, children }) =>
-          ["Home", "Account", "Favorites"].includes(route.name) ? (
+          ["Home", "Account", "Favorites"].includes(route.name) ||
+          (route.name === "Chat" && !route.params?.id) ||
+          (route.name === "Sell" && !route.params?.listingId) ? (
             <View style={{ flex: 1 }}>
               <View style={{ flex: 1 }}>{children}</View>
-              <SafeAreaView
-                edges={["bottom"]}
-                style={{ backgroundColor: c.card, flexDirection: "row" }}
-              >
-                {(["Home", "Favorites", "Account"] as const).map((name) => (
-                  <Pressable
-                    key={name}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: name === route.name }}
-                    style={{
-                      flex: 1,
-                      minHeight: 50,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      backgroundColor: name === route.name ? c.tint : c.card,
-                    }}
-                    onPress={() => {
-                      if (name !== route.name) navigation.navigate(name);
-                    }}
-                  >
-                    <Text
-                      style={{
-                        color: name === route.name ? c.primary : c.muted,
-                        fontWeight: "600",
-                      }}
-                    >
-                      {
-                        {
-                          Home: "Trang chủ",
-                          Favorites: "Yêu thích",
-                          Account: "Tài khoản",
-                        }[name]
-                      }
-                    </Text>
-                  </Pressable>
-                ))}
-              </SafeAreaView>
+              {!identity && guestRoute === route.key && (
+                <GuestPrompt
+                  close={() => prompt(undefined)}
+                  go={(mode) => {
+                    prompt(undefined);
+                    navigation.push("Account", { mode, resume: target });
+                  }}
+                />
+              )}
+              <BottomNavigation
+                active={route.name}
+                go={(name) => {
+                  if (name === route.name) return;
+                  if (
+                    (name === "Chat" && !identity) ||
+                    ((name === "Sell" || name === "Favorites") &&
+                      !identity &&
+                      !localOwner)
+                  ) {
+                    setTarget(name);
+                    return prompt(route.key);
+                  }
+                  if (name !== route.name)
+                    navigation.navigate(name, undefined, { pop: true });
+                }}
+              />
             </View>
           ) : (
             children
@@ -134,6 +132,13 @@ export function RootNavigator() {
         >
           {({ navigation, route }) => (
             <ModerationScreen
+              notices={() => navigation.navigate("Notices")}
+              market={() => navigation.navigate("Home")}
+              back={() =>
+                navigation.canGoBack()
+                  ? navigation.goBack()
+                  : navigation.navigate("Home")
+              }
               params={moderationParams(route.params)}
               login={() => navigation.navigate("Account")}
               go={(params) => navigation.push("Moderation", params)}
@@ -146,24 +151,25 @@ export function RootNavigator() {
         <Stack.Screen
           name="Seller"
           component={Seller}
-          options={{ title: "Người bán" }}
+          options={{ headerShown: false, title: "Người bán" }}
         />
         <Stack.Screen
           name="Sell"
           component={Sell}
-          options={{ title: "Quản lý tin" }}
+          options={{ title: "Chợ Sinh Viên", headerShown: false }}
         />
         <Stack.Screen
           name="Launch"
           options={{ headerShown: false, title: "Chợ Sinh Viên" }}
         >
           {({ navigation }) => (
-            <LaunchScreen
+            <Intro
+              signed={!!identity}
               onDrafts={
                 localOwner ? () => navigation.navigate("Sell") : undefined
               }
               onAccount={() => navigation.navigate("Account")}
-              onGuest={() => navigation.navigate("Home")}
+              onGuest={() => navigation.replace("Home")}
             />
           )}
         </Stack.Screen>
@@ -173,14 +179,31 @@ export function RootNavigator() {
           options={{ title: "Tài khoản" }}
         />
         <Stack.Screen
+          name="Search"
+          navigationKey={identity ?? "guest"}
+          component={SearchScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Results"
+          navigationKey={identity ?? "guest"}
+          component={Home}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Categories"
+          component={Categories}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
           name="Home"
           component={Home}
-          options={{ title: "Chợ Sinh Viên" }}
+          options={{ title: "Chợ Sinh Viên", headerShown: false }}
         />
         <Stack.Screen
           name="Detail"
           component={Detail}
-          options={{ title: "Chi tiết tin" }}
+          options={{ headerShown: false, title: "Chi tiết tin" }}
         />
       </Stack.Navigator>
     </>

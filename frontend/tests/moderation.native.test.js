@@ -1,3 +1,9 @@
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.mock("@expo-google-fonts/be-vietnam-pro", () => ({
+  useFonts: () => [true, null],
+}));
 import { test, expect, jest } from "@jest/globals";
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -30,7 +36,7 @@ const listing = {
   priceVnd: 200000,
   version: 2,
   createdAt,
-  seller: user,
+  seller: { ...user, id },
   photoIds: [],
 };
 const report = {
@@ -113,7 +119,12 @@ test.each(cases)(
     expect(regular.api.get).toHaveBeenCalledTimes(1);
     await regular.view.unmount();
     const admin = await open(page, "ADMIN", key);
-    expect(await admin.view.findByText(label)).toBeTruthy();
+    if (page === "K01") {
+      expect(
+        await admin.view.findByRole("button", { name: label }),
+      ).toBeTruthy();
+      expect(admin.view.getByText("Khoảng thời gian")).toBeTruthy();
+    } else expect(await admin.view.findByText(label)).toBeTruthy();
     await admin.view.unmount();
   },
 );
@@ -122,14 +133,27 @@ test("C05 mock · upload only on submit, preserve selection on cancellation", as
   await view.findByText("Xe P14");
   preparePhoto.mockResolvedValueOnce("file:///test.jpg");
   await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(await view.findByText("Thư viện ảnh"));
+  await fireEvent.press(await view.findByText("Mở thư viện"));
   await view.findByText("Bỏ ảnh");
   expect(upload).not.toHaveBeenCalled();
+  preparePhoto.mockResolvedValueOnce(undefined);
+  await fireEvent.press(view.getByText("Đổi ảnh"));
+  await fireEvent.press(await view.findByText("Thư viện ảnh"));
+  await fireEvent.press(await view.findByText("Mở thư viện"));
+  expect(view.getByLabelText("Ảnh đã chọn").props.source.uri).toBe(
+    "file:///test.jpg",
+  );
   await fireEvent.press(view.getByText("Bỏ ảnh"));
   preparePhoto.mockResolvedValueOnce(undefined);
   await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(await view.findByText("Thư viện ảnh"));
+  await fireEvent.press(await view.findByText("Mở thư viện"));
   expect(upload).not.toHaveBeenCalled();
   preparePhoto.mockResolvedValueOnce("file:///proof.jpg");
   await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(await view.findByText("Thư viện ảnh"));
+  await fireEvent.press(await view.findByText("Mở thư viện"));
   await view.findByText("Bỏ ảnh");
   await fireEvent.press(view.getByText("Sản phẩm bị cấm"));
   await fireEvent.press(view.getByText("Gửi báo cáo"));
@@ -176,5 +200,16 @@ test("K07 mock · racing decision causes refetch", async () => {
     ).toBeGreaterThan(1),
   );
   await view.findByText(/Xung đột/);
+  await view.unmount();
+});
+
+test("C05 camera rationale can be dismissed before requesting access", async () => {
+  const { view } = await open("C05", "USER", id);
+  await view.findByText("Xe P14");
+  preparePhoto.mockClear();
+  await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(await view.findByText("Chụp ảnh"));
+  await view.findByText("Quyền máy ảnh");
+  expect(preparePhoto).not.toHaveBeenCalled();
   await view.unmount();
 });
