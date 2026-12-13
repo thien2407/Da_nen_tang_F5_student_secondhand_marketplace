@@ -110,6 +110,13 @@ export async function dashboard(tx: Tx, input: unknown) {
 const violationType = text(100);
 const severity = text(50);
 const justification = { violationType, severity, reason };
+const limit = z.strictObject({
+  ...justification,
+  endsAt: z.iso.datetime().transform((value) => new Date(value)),
+});
+function validUntil(at: Date, endsAt: Date) {
+  check(endsAt > at, 400, "VALIDATION_ERROR", "Hạn kết thúc phải ở tương lai.");
+}
 export async function restrict(
   ctx: Context,
   accountId: string,
