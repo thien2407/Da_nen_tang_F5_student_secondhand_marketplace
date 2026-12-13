@@ -1,0 +1,34 @@
+export const reasons = {
+  R01: "Lừa đảo hoặc gian lận",
+  R02: "Sản phẩm bị cấm",
+  R03: "Thông tin sai sự thật",
+  R04: "Hình ảnh không phù hợp",
+  R05: "Spam hoặc đăng trùng",
+  R06: "Giá không chính xác",
+  R07: "Lý do khác",
+};
+export type Reason = keyof typeof reasons;
+export type Report = {
+  id: string;
+  listingId: string;
+  status: string;
+  reason: Reason;
+  createdAt: string;
+  decisionReason?: string | null;
+  title?: string;
+};
+export function draft(
+  listingId: string,
+  reason: Reason,
+  description: string,
+  evidenceId?: string,
+) {
+  if (Array.from(description).length > 500)
+    throw Error("Mô tả tối đa 500 ký tự.");
+  return {
+    listingId,
+    reason,
+    description: description.trim() || undefined,
+    evidenceId,
+  };
+}
