@@ -236,6 +236,11 @@ export function FavoritesScreen({
                 Lỗi {outstanding.filter((i) => i.error).length}
               </Text>
             )}
+            {!!waiting.length && online && (
+              <Text accessibilityLiveRegion="polite" style={textStyle}>
+                Đang chờ phản hồi đồng bộ…
+              </Text>
+            )}
             {!!waiting.length && (
               <Banner
                 title={"Chờ đồng bộ · " + waiting.length}
