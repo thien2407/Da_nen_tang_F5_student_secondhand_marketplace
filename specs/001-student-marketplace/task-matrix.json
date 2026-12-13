@@ -20788,15 +20788,16 @@
         "T075.07"
       ],
       "targetFiles": [
-        "frontend/eas.json"
+        "frontend/eas.json",
+        "docs/qa/US6.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Tạo Preview APK bằng EAS — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T075.08] Tạo Preview APK bằng EAS",
-      "sha": "3e5e700174ca14b68d83df3e003ecebb2ba7ef1b",
+      "sha": "95178eeb1c5606d7697833266aa5a4f5c7d65215",
       "pr": null,
-      "evidence": "Chờ Preview hoặc quy trình ký chính thức và tài khoản phát hành. Kiểm tra tĩnh chưa thay thế release. docs/qa/tv1-phase78.md",
+      "evidence": "F06.09 · docs/qa/US6.md · EAS Preview fadcad3d-6a11-426a-855e-639dc34f4368 FINISHED. APK ký v2, SHA-256 khớp bản tải. Chưa thử cài, không phải bản Release.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
