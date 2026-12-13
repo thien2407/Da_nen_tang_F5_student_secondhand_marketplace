@@ -1,3 +1,6 @@
+import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
+import { View, Pressable, Text } from "react-native";
+import { usePalette } from "../../../shared/theme/usePalette";
 import {
   usePreventRemove,
   useNavigation,
@@ -127,7 +130,12 @@ export function ModerationScreen({
   if (owner !== me.data.id || !permitted(params.page, me.data.role))
     return (
       <Panel>
-        <Line>Bạn không có quyền quản trị.</Line>
+        <Banner
+          warn
+          title="Bạn không có quyền quản trị."
+          hint="Chỉ tài khoản quản trị mới được truy cập khu vực này."
+        />
+        {back && <Pill label="Quay lại" run={back} />}
       </Panel>
     );
   return (
