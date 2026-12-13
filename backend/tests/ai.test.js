@@ -118,3 +118,18 @@ test("image consent valid bytes and replacement",async()=>{
  provider.mockRejectedValueOnce(Error("private"));
  await send("describe").field("consent","true").attach("image",image,"two.jpg").expect(503);
 });
+test("day reset and whole request deadline",async()=>{
+ const {period}=require("../dist/modules/ai/quota");
+ const {bounded}=require("../dist/modules/ai/timeout");
+ expect(period(Date.parse("2026-12-13T16:59:59Z")).date).toBe("2026-12-13");
+ expect(period(Date.parse("2026-12-13T17:00:00Z")).date).toBe("2026-12-14");
+ jest.useFakeTimers();
+ try{
+ let captured;
+ const work=bounded(s=>{captured=s;return new Promise(()=>{})});
+ const check=expect(work).rejects.toMatchObject({status:504});
+ jest.advanceTimersByTime(15000);
+ await check;
+ expect(captured.aborted).toBe(true);
+ }finally{jest.useRealTimers()}
+});
