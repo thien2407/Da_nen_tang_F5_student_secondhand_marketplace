@@ -1,5 +1,10 @@
 import { viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
+import {
+  retryFavorite,
+  retryDelay,
+  transientFavoriteError,
+} from "../../features/favorites/data/webRetry";
 import { writeFavorite } from "../../features/favorites/data/writeLock";
 import { savedRows } from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
@@ -94,27 +99,40 @@ function useSaved() {
         .filter((r) => r.availability !== "DELETED");
     },
   });
-  const mutationKey = ["favorite-write", account];
-  const pending = useMutationState({
-    filters: { mutationKey, exact: true, status: "pending" },
+  const sid = useStore(session, (s) => s.sessionId);
+  const mutationKey = ["favorite-write", account, sid];
+  type Change = {
+    item: Card;
+    present: boolean;
+    operationId: string;
+    version: number;
+  };
+  const changes = useMutationState({
+    filters: { mutationKey, exact: true },
     select: (m) => ({
-      id: (m.state.variables as Card).id,
+      input: m.state.variables as Change | undefined,
+      status: m.state.status,
       paused: m.state.isPaused,
+      retryable: transientFavoriteError(m.state.error),
+      conflict: (m.state.error as { status?: number } | null)?.status === 409,
     }),
   });
-  const toggle = useMutation({
+  const latest = new Map(changes.map((x) => [x.input?.item.id, x]));
+  const pending = [...latest.values()]
+    .filter((x) => x.status === "pending")
+    .map((x) => ({ id: x.input?.item.id, paused: x.paused }));
+  const current = () => {
+    const s = session.getState();
+    return (s.accountId ?? s.localOwner) === account && s.sessionId === sid;
+  };
+  const mutation = useMutation({
     mutationKey,
     networkMode: favorites ? "always" : "online",
-    mutationFn: (item: Card) =>
+    retry: (n, e) => !favorites && current() && retryFavorite(n, e),
+    retryDelay,
+    mutationFn: ({ item, present, operationId, version }: Change) =>
       writeFavorite(account, item.id, async () => {
-        const current = session.getState();
-        if ((current.accountId ?? current.localOwner) !== account)
-          throw Error("Tài khoản đã thay đổi");
-        const row = cache
-          .getQueryData<typeof list.data>(key)
-          ?.find((r) => r.listingId === item.id);
-        const present = !row?.present;
-        const operationId = randomUUID();
+        if (!current()) throw Error("Phiên đã thay đổi");
         if (favorites) {
           await favorites.store.enqueue(
             account,
@@ -125,15 +143,62 @@ function useSaved() {
           );
           favorites.coordinator.schedule();
         } else {
-          const version = row && "version" in row ? row.version : 0;
-          const url = "/listings/" + item.id + "/favorite";
-          await api.put(url, { operationId, present, version });
+          await api.put("/listings/" + item.id + "/favorite", {
+            operationId,
+            present,
+            version,
+          });
         }
-        await cache.invalidateQueries({ queryKey: key });
+        if (current()) await cache.invalidateQueries({ queryKey: key });
       }),
-    onError: () => cache.invalidateQueries({ queryKey: key }),
+    onError: async (e) => {
+      if (current() && !transientFavoriteError(e))
+        await cache.invalidateQueries({ queryKey: key });
+    },
   });
-  return { account, list, toggle, pending };
+  function failure(id: string) {
+    const x = latest.get(id);
+    if (x?.status !== "error") return;
+    return x.conflict
+      ? "Đã thay đổi trên thiết bị khác · Kiểm tra lại"
+      : "Đồng bộ thất bại · Thử lại";
+  }
+  function mutate(item: Card) {
+    const prev = latest.get(item.id);
+    if (!current() || prev?.status === "pending") return;
+    if (prev?.conflict) {
+      const mutations = cache.getMutationCache();
+      for (const entry of mutations.findAll({
+        mutationKey,
+        exact: true,
+        status: "error",
+      })) {
+        if ((entry.state.variables as Change | undefined)?.item.id === item.id)
+          mutations.remove(entry);
+      }
+      void list.refetch();
+      return;
+    }
+    if (
+      prev?.status === "error" &&
+      prev.retryable &&
+      prev.input &&
+      !favorites
+    ) {
+      mutation.mutate(prev.input);
+      return;
+    }
+    const row = cache
+      .getQueryData<typeof list.data>(key)
+      ?.find((r) => r.listingId === item.id);
+    mutation.mutate({
+      item,
+      operationId: randomUUID(),
+      present: !row?.present,
+      version: row && "version" in row ? row.version : 0,
+    });
+  }
+  return { account, list, toggle: { mutate, failure }, pending };
 }
 export function Heart({
   item,
@@ -194,11 +259,9 @@ export function Heart({
             : "Chờ đồng bộ · Lưu tin"
           : writing
             ? "Đang đồng bộ…"
-            : toggle.isError || list.isError
+            : list.isError
               ? "Thử lại"
-              : saved
-                ? "♥ Đã lưu"
-                : "♡ Lưu tin"}
+              : (toggle.failure(item.id) ?? (saved ? "♥ Đã lưu" : "♡ Lưu tin"))}
       </Text>
     </Pressable>
   );
@@ -298,7 +361,7 @@ export function Favorites() {
             title={
               pending.some((x) => x.id === item.listingId && x.paused)
                 ? "Chờ đồng bộ · Bỏ lưu"
-                : "Bỏ lưu"
+                : (toggle.failure(item.listingId) ?? "Bỏ lưu")
             }
             disabled={pending.some((x) => x.id === item.listingId)}
             onPress={() =>

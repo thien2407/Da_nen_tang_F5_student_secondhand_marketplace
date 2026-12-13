@@ -26,6 +26,7 @@ async function run() {
       price = 191000,
       hidden = false,
       removes = 0;
+    const writes = new Map();
     await page.route("**/*", async (route) => {
       const req = route.request(),
         url = new URL(req.url());
@@ -45,8 +46,23 @@ async function run() {
         req.method() === "PUT" &&
         url.pathname.endsWith("/favorite") &&
         !req.postDataJSON().present
-      )
+      ) {
+        const body = req.postDataJSON();
+        const first = writes.get(url.pathname);
+        if (!first) {
+          writes.set(url.pathname, body);
+          return route.fulfill({
+            status: 503,
+            headers: {
+              "access-control-allow-origin": base,
+              "access-control-allow-credentials": "true",
+            },
+            json: { code: "UNAVAILABLE" },
+          });
+        }
+        assert.deepEqual(body, first);
         removes++;
+      }
       if (
         req.method() === "GET" &&
         /\/listings\/[a-f0-9-]{36}$/.test(url.pathname)
@@ -157,6 +173,7 @@ async function run() {
     await page.context().setOffline(false);
     await text(/Chưa có tin đã lưu/i);
     assert.equal(removes, 2);
+    assert.equal(writes.size, 2);
     await text(/GIÁO TRÌNH 192/i);
     await back();
     await click("Tài khoản");
