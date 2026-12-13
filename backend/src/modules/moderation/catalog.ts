@@ -157,6 +157,18 @@ export async function categories(tx: Tx, input: unknown) {
     q.limit,
   );
 }
+const name = text(100).transform((v) =>
+  v.normalize("NFC").replace(/\s+/gu, " "),
+);
+async function unique(tx: Tx, value: string, id?: string) {
+  const other = await tx.category.findFirst({
+    where: {
+      id: id ? { not: id } : undefined,
+      name: { equals: value, mode: "insensitive" },
+    },
+  });
+  conflict(!other, "Tên danh mục đã tồn tại.");
+}
 export async function createCategory(ctx: Context, input: unknown) {
   const data = z.strictObject({ name }).parse(input);
   await unique(ctx.tx, data.name);
