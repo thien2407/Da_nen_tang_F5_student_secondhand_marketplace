@@ -71,3 +71,62 @@ export async function listing(tx: Tx, id: string) {
   );
   return { ...toCard(row), photoIds: photos.map((p) => p.assetId) };
 }
+export async function moderate(ctx: Context, id: string, input: unknown) {
+  const { action, reason: why, version } = moderation.parse(input);
+  const { tx, actorId } = ctx;
+  await lockListing(tx, id);
+  const row = found(
+    await tx.listing.findUnique({
+      where: { id },
+      select: {
+        sellerId: true,
+        version: true,
+        status: true,
+        previousStatus: true,
+      },
+    }),
+  );
+  conflict(row.version === version && row.status !== "DELETED");
+  const next = nextState(row, action);
+  const saved = await tx.listing.update({
+    where: { id, version },
+    data: { ...next, version: { increment: 1 } },
+    select: { id: true, version: true, status: true },
+  });
+  const event =
+    action === "WARN"
+      ? "LISTING_WARNED"
+      : action === "REMOVE"
+        ? "LISTING_REMOVED"
+        : "LISTING_RESTORED";
+  await record(tx, actorId, event, id, why, row, { ...next, ...saved });
+  await sellerNotice(ctx, row.sellerId, event, id);
+  if (action !== "WARN") listingChanged(ctx, saved);
+  return saved;
+}
+// Seller-facing notices are separate from the private report result.
+// Check ownership again here so no caller can use arbitrary IDs to read a notice.
+export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
+  if (!ids.length) return new Map<string, string>();
+  const rows = await tx.audit.findMany({
+    where: {
+      targetId: { in: ids },
+      action: { in: ["LISTING_WARNED", "LISTING_REMOVED", "LISTING_RESTORED"] },
+    },
+    distinct: ["targetId"],
+    orderBy: newest,
+    select: { targetId: true, action: true, reason: true },
+  });
+  const owned = await tx.listing.findMany({
+    where: { id: { in: ids }, sellerId },
+    select: { id: true },
+  });
+  const permitted = new Set(owned.map((r) => r.id));
+  return new Map(
+    rows
+      .filter(
+        (r) => permitted.has(r.targetId) && r.action !== "LISTING_RESTORED",
+      )
+      .map((r) => [r.targetId, r.reason]),
+  );
+}
