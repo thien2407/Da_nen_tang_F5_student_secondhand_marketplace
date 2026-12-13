@@ -18807,12 +18807,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Triển khai Vercel Preview — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.14] Triển khai Vercel Preview",
       "sha": "d86cc74631d1b74e06a0dc056064ab1c2716ca10",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Preview READY 29q4VHKtu6PjGQZKErioCLR6eZFa, API Render 200 và CORS 204. docs/deployment.md T074.14",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."

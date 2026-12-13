@@ -103,3 +103,11 @@ Từ backend, chạy npm run build rồi node --env-file=.env scripts/db-check.c
 Các role dịch vụ dùng chung một login server. Tách role giới hạn từng transaction, còn kiểm tra người dùng và quyền truy cập từng yêu cầu vẫn thuộc trách nhiệm của Express.
 
 Kết quả staging ngày 13/12/2026 sau H06.1 gồm 7/7 checksum khớp, 52 policy, 19 bảng bật RLS và không có schema drift. Hai lượt smoke liên tiếp với vku_app đạt. Catalog, media và expiry bị từ chối đọc passwordHash. Auth bị từ chối đổi role. Express trả 403 khi chưa xác minh và 401 sau đăng xuất. Sau rollback, tổng số dòng trên 19 bảng ứng dụng bằng 0.
+
+### T074.14 · Vercel Preview ngày 13/12/2026
+
+Team vku-secondhand-marketplace, project vku-market-web-staging. Lần đầu dùng trang HTML trống theo yêu cầu của CLI cho Production của project staging. Ứng dụng từ git archive frontend tại 9419031 được deploy riêng với --environment preview. Vercel inspect xác nhận target preview và Ready. Không kết nối Git tự động.
+
+- Deployment dpl_29q4VHKtu6PjGQZKErioCLR6eZFa. Alias https://vku-market-web-staging.vercel.app trỏ đến Preview. Kiểm tra lại alias khi cập nhật bản dựng để giữ đúng origin CORS.
+- GET /, /market và /account/verify trả 200. Bundle trả 200 và chứa origin https://da-nen-tang-f5-student-secondhand.onrender.com.
+- Client Axios và repository frontend chạy với HTTP thật, GET categories, listings và tìm sách đều trả 200 với 0 mục. OPTIONS trả 204 và đúng origin. Chrome tải /market, tìm sách và tải lại đều hiện trạng thái trống. Chưa kiểm thử phiên đăng nhập hay dữ liệu có sản phẩm.
