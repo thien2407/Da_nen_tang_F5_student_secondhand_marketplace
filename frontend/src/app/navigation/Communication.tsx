@@ -1,3 +1,4 @@
+import { savedAvailability } from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -10,7 +11,7 @@ import {
   Image,
 } from "react-native";
 import { useStore } from "zustand";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useIsFocused } from "@react-navigation/native";
 import type {
   NativeStackNavigationProp,
   NativeStackScreenProps,
@@ -37,7 +38,6 @@ import type {
 } from "../../features/favorites/domain/useCases";
 import type { PhotoDraft } from "../../features/chat/domain/useCases";
 type Nav = NativeStackNavigationProp<RootStackParams>;
-import { savedAvailability } from "../../features/favorites/data/api";
 function useIdentity() {
   const { session } = useAppState();
   const { accountId, sessionId, localOwner } = useStore(session);
@@ -300,6 +300,7 @@ export function Chat({
 }: NativeStackScreenProps<RootStackParams, "Chat">) {
   const { api } = useAppState();
   const { accountId, sessionId, signal } = useIdentity();
+  const focused = useIsFocused();
   const [image, show] = useState<string>();
   const client = useMemo(() => chatApi(api), [api]);
   const upload = useMemo(
@@ -325,6 +326,7 @@ export function Chat({
   return (
     <View style={{ flex: 1 }}>
       <ConnectedChat
+        focused={focused && !image}
         initialConversation={route.params?.id}
         accountId={accountId}
         sessionId={sessionId}

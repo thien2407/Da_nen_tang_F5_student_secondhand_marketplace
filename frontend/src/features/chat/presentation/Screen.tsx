@@ -20,6 +20,10 @@ function stamp(value?: string) {
       })
     : "";
 }
+const readVisibility = {
+  itemVisiblePercentThreshold: 50,
+  minimumViewTime: 250,
+};
 type SharedProps = {
   media?: (id: string, size: number) => React.ReactNode;
   status: "ready" | "loading" | "error";
@@ -38,6 +42,13 @@ type Props = SharedProps &
         mode: "thread";
         accountId?: string;
         context?: ChatSummary["context"];
+        onVisible?: (info: {
+          viewableItems: {
+            index?: number | null;
+            isViewable: boolean;
+            item: ChatMessage;
+          }[];
+        }) => void;
         messages: readonly ChatMessage[];
         canSend: boolean;
         draft: DraftState;
@@ -146,6 +157,9 @@ export function ChatScreen(props: Props) {
           {identity(props.context)}
           {!props.canSend && <Text style={ink}>Hội thoại chỉ đọc</Text>}
           <FlatList
+            testID="thread-messages"
+            onViewableItemsChanged={props.onVisible}
+            viewabilityConfig={readVisibility}
             inverted
             data={props.messages}
             keyExtractor={(item) => item.messageId}

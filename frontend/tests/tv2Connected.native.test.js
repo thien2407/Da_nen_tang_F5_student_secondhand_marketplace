@@ -1,3 +1,4 @@
+import { AppState } from "react-native";
 import { test, expect, jest } from "@jest/globals";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -118,6 +119,7 @@ test("offline favorites search and open a snapshot, show a pending change and re
 });
 
 test("connected chat keeps a draft when canceling an image or returning and retries on demand", async () => {
+  const subscribe = jest.spyOn(AppState, "addEventListener");
   const summary = { conversationId: "chat", canSend: true, unreadCount: 1 };
   const page = (items) => ({ data: { items }, meta: { nextCursor: null } });
   const sender = jest
@@ -135,6 +137,7 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   };
   const view = await host(
     <ConnectedChat
+      focused
       source="mock"
       accountId="alice"
       sessionId="first"
@@ -152,6 +155,27 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   );
   await fireEvent.press(await view.findByText("Hội thoại · 1 tin chưa đọc"));
   expect(await view.findByText("Tin bên kia")).toBeTruthy();
+  const change = subscribe.mock.calls.find(([event]) => event === "change")[1];
+  const see = async (index) =>
+    fireEvent(view.getByTestId("thread-messages"), "viewableItemsChanged", {
+      viewableItems: [
+        {
+          index,
+          isViewable: true,
+          item: { messageId: index ? "older" : "old" },
+        },
+      ],
+    });
+  expect(api.read).not.toHaveBeenCalled();
+  await act(async () => change("active"));
+  await see(1);
+  expect(api.read).not.toHaveBeenCalled();
+  await act(async () => change("background"));
+  await see(0);
+  expect(api.read).not.toHaveBeenCalled();
+  await act(async () => change("active"));
+  await waitFor(() => expect(api.read).toHaveBeenCalledTimes(1));
+  subscribe.mockRestore();
   await fireEvent.changeText(view.getByLabelText("Nhập tin nhắn"), "Bản soạn");
   await fireEvent.press(view.getByText("Chọn ảnh"));
   await fireEvent.press(await view.findByText("Hủy ảnh"));

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AppState, Pressable, Text, View } from "react-native";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { chatQueryKey } from "../data/communicationQueries";
 import type { chatApi } from "../data/api";
@@ -11,6 +11,7 @@ import {
 import { ChatScreen } from "./Screen";
 
 type Props = {
+  focused?: boolean;
   media?: (id: string, size: number) => React.ReactNode;
   initialConversation?: string;
   accountId: string;
@@ -37,6 +38,7 @@ export function ConnectedChat(props: Props) {
 }
 
 function SessionChat({
+  focused = false,
   media,
   initialConversation,
   accountId,
@@ -106,8 +108,42 @@ function SessionChat({
     return () => signal.removeEventListener("abort", cancel);
   }, [cache, root, signal]);
 
+  const [active, setActive] = useState(AppState.currentState === "active");
+  const [visible, setVisible] = useState<string>();
+  const onVisible = useCallback(
+    ({
+      viewableItems,
+    }: {
+      viewableItems: {
+        index?: number | null;
+        isViewable: boolean;
+        item: { messageId: string };
+      }[];
+    }) => {
+      setVisible(
+        viewableItems.find((t) => t.index === 0 && t.isViewable)?.item
+          .messageId,
+      );
+    },
+    [],
+  );
   useEffect(() => {
-    if (!selected || !latest || signal.aborted) return;
+    const listener = AppState.addEventListener("change", (s) =>
+      setActive(s === "active"),
+    );
+    return () => listener.remove();
+  }, []);
+  useEffect(() => {
+    if (
+      !selected ||
+      !latest ||
+      signal.aborted ||
+      !focused ||
+      !active ||
+      visible !== latest ||
+      history.isError
+    )
+      return;
     let current = true;
     void api
       .read(selected, latest, signal)
@@ -122,7 +158,18 @@ function SessionChat({
     return () => {
       current = false;
     };
-  }, [api, cache, root, selected, latest, signal]);
+  }, [
+    api,
+    cache,
+    root,
+    selected,
+    latest,
+    signal,
+    visible,
+    focused,
+    active,
+    history.isError,
+  ]);
 
   function safe(action: () => Promise<unknown>, error: string) {
     if (signal.aborted) return;
@@ -173,6 +220,7 @@ function SessionChat({
         accessibilityRole="button"
         onPress={() => {
           setWarning("");
+          setVisible(undefined);
           select(null);
         }}
       >
@@ -191,6 +239,7 @@ function SessionChat({
         }
         reload={() => void history.refetch()}
         canSend={canSend}
+        onVisible={onVisible}
         messages={uniqueMessages}
         draft={drafts.get(selected)}
         editText={(text) =>
