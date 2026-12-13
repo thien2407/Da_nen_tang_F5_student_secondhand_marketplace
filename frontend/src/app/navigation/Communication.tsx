@@ -133,7 +133,7 @@ export function Heart({
     if (!viewed || !favorites || !account) return;
     const cover =
       ("photoIds" in item ? item.photoIds?.[0] : undefined) ?? item.coverId;
-    void cacheCover(account, cover)
+    void cacheCover(favorites.store, account, cover)
       .catch(() => undefined)
       .then((cachedUri) =>
         favorites.store.saveViewed(account, { ...item, cachedUri }),

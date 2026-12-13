@@ -262,3 +262,24 @@ test("card hydration preserves newer viewed details and repeated toggles", async
   await s.enqueue("a", "3", "p", true, listing);
   assert.deepEqual((await s.items("a"))[0].snapshot, full);
 });
+
+test("native cover index uses actual reads, pins queued and saved covers by owner", async (t) => {
+  const s = setup(t),
+    item = { ...listing, cachedUri: "file://cover" };
+  await s.saveViewed("a", item, 123);
+  await s.touchCover("b", item.cachedUri, 15);
+  await s.enqueue("a", "op", "p", true, item);
+  assert.deepEqual((await s.coverIndex()).get("a|file://cover"), {
+    pinned: true,
+    lastUsed: 123,
+  });
+  await s.acknowledge("a", "op", change(1, "1"));
+  await s.touchCover("a", item.cachedUri, 456);
+  assert.deepEqual((await s.coverIndex()).get("a|file://cover"), {
+    pinned: true,
+    lastUsed: 456,
+  });
+  assert.equal((await s.coverIndex()).get("b|file://cover").pinned, false);
+  await s.applyPage("a", [change(2, "2", false)]);
+  assert.equal((await s.coverIndex()).get("a|file://cover").pinned, false);
+});

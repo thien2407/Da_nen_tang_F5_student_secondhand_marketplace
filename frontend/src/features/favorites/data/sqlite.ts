@@ -23,6 +23,7 @@ type Queue = {
 
 export const favoritesSchema = `
 CREATE TABLE IF NOT EXISTS tv2_availability(account_id TEXT,listing_id TEXT,state TEXT NOT NULL,PRIMARY KEY(account_id,listing_id));
+CREATE TABLE IF NOT EXISTS tv2_cover_access(account_id TEXT, uri TEXT,last_used INTEGER NOT NULL,PRIMARY KEY(account_id,uri));
 CREATE TABLE IF NOT EXISTS tv2_viewed (
  account_id TEXT NOT NULL, listing_id TEXT NOT NULL, snapshot TEXT NOT NULL,
  seen_at TEXT NOT NULL, PRIMARY KEY (account_id, listing_id)
@@ -195,6 +196,39 @@ export function sqliteFavorites(db: NativeDb) {
         );
       });
     },
+    async touchCover(account: string, uri: string, now = Date.now()) {
+      await db.runAsync(
+        "INSERT OR REPLACE INTO tv2_cover_access VALUES(?,?,?)",
+        account,
+        uri,
+        now,
+      );
+    },
+    async forgetCover(account: string, uri: string) {
+      await db.runAsync(
+        "DELETE FROM tv2_cover_access WHERE account_id=? AND uri=?",
+        account,
+        uri,
+      );
+    },
+    async coverIndex() {
+      const rows = await db.getAllAsync<{
+        account_id: string;
+        uri: string;
+        last_used: number;
+        pinned: number;
+      }>(`
+ WITH pins AS (SELECT c.account_id,json_extract(c.snapshot,'$.cachedUri') uri FROM tv2_favorite_cache c WHERE c.snapshot IS NOT NULL AND (c.present=1 OR EXISTS(SELECT 1 FROM tv2_favorite_outbox o WHERE o.account_id=c.account_id AND o.listing_id=c.listing_id AND o.present=1)))
+ SELECT account_id,uri,max(last_used) last_used,max(pinned) pinned FROM (
+ SELECT account_id,uri,last_used,0 pinned FROM tv2_cover_access UNION ALL SELECT account_id,uri,0,1 FROM pins WHERE uri IS NOT NULL
+ ) GROUP BY account_id,uri`);
+      return new Map(
+        rows.map((r) => [
+          r.account_id + "|" + r.uri,
+          { lastUsed: r.last_used, pinned: !!r.pinned },
+        ]),
+      );
+    },
     async saveViewed(
       account: string,
       snapshot: ListingSnapshot,
@@ -209,6 +243,13 @@ export function sqliteFavorites(db: NativeDb) {
           JSON.stringify(snapshot),
           new Date(now).toISOString(),
         );
+        if (snapshot.cachedUri)
+          await tx.runAsync(
+            "INSERT OR REPLACE INTO tv2_cover_access VALUES(?,?,?)",
+            account,
+            snapshot.cachedUri,
+            now,
+          );
         if (snapshot.description !== undefined)
           await tx.runAsync(
             "UPDATE tv2_favorite_cache SET snapshot=? WHERE account_id=? AND listing_id=?",

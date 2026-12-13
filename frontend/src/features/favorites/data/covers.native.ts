@@ -2,7 +2,18 @@ import { File, Paths, Directory } from "expo-file-system";
 import { appConfig } from "../../../core/config/environment";
 import { trimFavoritePhotoCache } from "./photoCache";
 
-export async function cacheCover(accountId: string, key?: string) {
+import type { sqliteFavorites } from "./sqlite";
+type Index = Pick<
+  ReturnType<typeof sqliteFavorites>,
+  "touchCover" | "coverIndex" | "forgetCover"
+>;
+let tail: Promise<unknown> = Promise.resolve();
+export function cacheCover(store: Index, accountId: string, key?: string) {
+  const next = tail.catch(() => {}).then(() => load(store, accountId, key));
+  tail = next;
+  return next;
+}
+async function load(store: Index, accountId: string, key?: string) {
   if (!key || ![accountId, key].every((s) => /^[a-f0-9-]{36}$/i.test(s)))
     return;
   const dir = new Directory(Paths.cache, "market-covers");
@@ -14,6 +25,8 @@ export async function cacheCover(accountId: string, key?: string) {
       file,
       { idempotent: true },
     );
+  await store.touchCover(accountId, file.uri);
+  const index = await store.coverIndex();
   const photos = dir.list().filter((f) => f instanceof File);
   await trimFavoritePhotoCache({
     entries: async () =>
@@ -21,12 +34,15 @@ export async function cacheCover(accountId: string, key?: string) {
         accountId: f.name.split("_")[0],
         key: f.name,
         bytes: f.size ?? 0,
-        lastUsed: f.modificationTime ?? 0,
-        pinned: false,
+        ...(index.get(f.name.split("_")[0] + "|" + f.uri) ?? {
+          lastUsed: 0,
+          pinned: false,
+        }),
       })),
-    remove: async (_, name) => {
+    remove: async (owner, name) => {
       const old = new File(dir, name);
       if (old.exists) old.delete();
+      await store.forgetCover(owner, old.uri);
     },
   });
   return file.exists ? file.uri : undefined;

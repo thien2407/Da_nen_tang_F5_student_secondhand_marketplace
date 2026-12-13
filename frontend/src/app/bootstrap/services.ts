@@ -64,6 +64,7 @@ export function createServices() {
               return {
                 ...product,
                 cachedUri: await cacheCover(
+                  store,
                   id,
                   product.photoIds?.[0] ?? product.coverId,
                 ).catch(() => undefined),
