@@ -1,3 +1,15 @@
+import { Frame, Action, Input } from "./AccountUI";
+const titles: Record<string, string> = {
+  login: "Chào mừng trở lại!",
+  register: "Tạo tài khoản",
+  verify: "Xác minh email",
+  forgot: "Quên mật khẩu",
+  reset: "Đặt lại mật khẩu",
+  profile: "Chỉnh sửa hồ sơ",
+  delete: "Xóa tài khoản",
+  change: "Đổi mật khẩu",
+  help: "Cài đặt",
+};
 import { AiUsage } from "../../ai/presentation/AiUsage";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import {
@@ -10,13 +22,7 @@ import { useState } from "react";
 import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
-import {
-  Confirm,
-  Action,
-  Panel,
-  Field,
-  useAction,
-} from "../../../shared/ui/Controls";
+import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
@@ -40,7 +46,8 @@ export function Account({
     token: route.params?.token ?? "",
   });
   const field = (key: string, label: string, secure = false) => (
-    <Field
+    <Input
+      key={mode + key}
       label={label}
       secure={secure}
       value={values[key] ?? ""}
@@ -52,7 +59,7 @@ export function Account({
     update({ email: values.email });
   };
   const submit = (label: string, fn: () => Promise<string | void>) => (
-    <Action label={label} disabled={busy} onPress={() => run(fn)} />
+    <Action primary label={label} disabled={busy} onPress={() => run(fn)} />
   );
   const credentials = { email: values.email, password: values.password };
   const loginFields = (
@@ -64,13 +71,13 @@ export function Account({
   const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
   // hooks
   return (
-    <Panel>
-      <Text
-        accessibilityRole="header"
-        style={{ fontSize: 26, fontWeight: "700", color: c.ink }}
-      >
-        {signed ? "Tài khoản" : "Chợ Sinh Viên"}
-      </Text>
+    <Frame
+      wide={signed}
+      title={
+        signed && mode === "login" ? "Cá nhân" : (titles[mode] ?? "Tài khoản")
+      }
+      back={mode === "login" ? undefined : () => go("login")}
+    >
       {signed && (
         <ModerationEntry
           go={(params) => navigation.navigate("Moderation", params)}
@@ -82,12 +89,7 @@ export function Account({
           {notice}
         </Text>
       )}
-      {!signed && mode === "login" && (
-        <>
-          {loginFields}
-          <Action label="Đăng ký" onPress={() => go("register")} />
-        </>
-      )}
+      {!signed && mode === "login" && <>{loginFields}</>}
       {!signed && mode === "register" && (
         <>
           {loginFields}
@@ -183,7 +185,14 @@ export function Account({
         />
       )}
       {!signed && mode === "login" && (
-        <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
+        <>
+          <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
+          <Action label="Đăng ký" onPress={() => go("register")} />
+          <Action
+            label="Tiếp tục với tư cách khách"
+            onPress={() => navigation.navigate("Home")}
+          />
+        </>
       )}
       {!signed && mode === "forgot" && (
         <>
@@ -343,6 +352,6 @@ export function Account({
           return "Đã khôi phục. Hãy đăng nhập.";
         })}
       {/* actions */}
-    </Panel>
+    </Frame>
   );
 }
