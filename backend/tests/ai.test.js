@@ -104,3 +104,17 @@ test("hidden item removed before advice",async()=>{
  const provider=jest.fn().mockResolvedValueOnce({keyword:"Laptop"}).mockResolvedValueOnce({order:ids,priority:"price"});
  expect((await consult("advice",{question:"Laptop"},{refs,find},provider,signal)).items).toEqual([]);
 });
+test("image consent valid bytes and replacement",async()=>{
+ const {provider,send}=setup();
+ const image=await require("sharp")({create:{width:8,height:8,channels:3,background:"white"}}).jpeg().toBuffer();
+ await send("describe").field("consent","false").attach("image",image,"one.jpg").expect(400);
+ await send("describe").field("consent","true").attach("image",Buffer.from("bad"),"one.jpg").expect(422);
+ await send("describe").field("consent","true").attach("image",image,"one.jpg").attach("image",image,"two.jpg").expect(400);
+ expect(provider).not.toHaveBeenCalled();
+ provider.mockResolvedValueOnce({title:"Bàn",description:"Bàn có mặt phẳng"});
+ await send("describe").field("consent","true").attach("image",image,"one.jpg").expect(200);
+ await send("describe").attach("image",image,"two.jpg").expect(400);
+ expect(provider).toHaveBeenCalledTimes(1);
+ provider.mockRejectedValueOnce(Error("private"));
+ await send("describe").field("consent","true").attach("image",image,"two.jpg").expect(503);
+});
