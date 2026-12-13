@@ -49,6 +49,7 @@ export function Account({
     profile = useValidatedForm(profileSchema);
   const services = useAppState(),
     { api } = services;
+  const offline = useStore(services.network, (s) => s.online === false);
   const aiSession = useStore(services.session, (s) => s.sessionId);
   const account = useStore(services.session, (s) => s.accountId);
   const signed = !!account;
@@ -85,7 +86,7 @@ export function Account({
       danger={label === "Xác nhận xóa"}
       primary
       label={label}
-      disabled={busy}
+      disabled={busy || offline}
       onPress={() => run(fn)}
     />
   );
@@ -134,6 +135,11 @@ export function Account({
         <ModerationEntry
           go={(params) => navigation.navigate("Moderation", params)}
         />
+      )}
+      {offline && (
+        <Text accessibilityRole="alert" style={{ color: c.muted }}>
+          Đang ngoại tuyến. Kết nối lại để tiếp tục.
+        </Text>
       )}
       {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
       {!!notice && (
