@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { publishCommitted, type Publisher } from "../chat/delivery";
+import { createHash, randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { withActor } from "../../db/communication";
@@ -57,6 +58,7 @@ export function notificationsService(
   db: PrismaClient,
   secret: string,
   deviceIntegration?: DeviceIntegration,
+  publish?: Publisher,
 ) {
   const list = route(async (req, res) => {
     const session = await actor(db, secret, req);
@@ -111,14 +113,31 @@ export function notificationsService(
     }));
   });
 
+  async function changed(recipientId: string, unreadCount: number) {
+    if (publish)
+      await publishCommitted(publish, [
+        {
+          name: "notification.read.changed",
+          accountIds: [recipientId],
+          payload: {
+            eventId: randomUUID(),
+            recipientId,
+            occurredAt: new Date().toISOString(),
+            unreadCount,
+          },
+        },
+      ]);
+  }
   const read = route(async (req) => {
     const { accountId: recipientId } = await actor(db, secret, req);
     const id = z.uuid().parse(req.params.id);
-    return withActor(db, recipientId, async (tx) => {
-      await tx.notification.updateMany({
+    let updated = false;
+    const result = await withActor(db, recipientId, async (tx) => {
+      const mutation = await tx.notification.updateMany({
         where: { id, recipientId, readAt: null },
         data: { readAt: new Date() },
       });
+      updated = mutation.count > 0;
       const row = await tx.notification.findFirst({
         where: { id, recipientId },
         select: { readAt: true },
@@ -130,11 +149,13 @@ export function notificationsService(
         unreadCount: await countUnread(tx, recipientId),
       };
     });
+    if (updated) await changed(recipientId, result.unreadCount);
+    return result;
   });
 
   const readAll = route(async (req) => {
     const { accountId: recipientId } = await actor(db, secret, req);
-    return withActor(db, recipientId, async (tx) => {
+    const result = await withActor(db, recipientId, async (tx) => {
       const { count } = await tx.notification.updateMany({
         where: { recipientId, readAt: null },
         data: { readAt: new Date() },
@@ -144,6 +165,8 @@ export function notificationsService(
         unreadCount: await countUnread(tx, recipientId),
       };
     });
+    if (result.updatedCount) await changed(recipientId, result.unreadCount);
+    return result;
   });
 
   return {

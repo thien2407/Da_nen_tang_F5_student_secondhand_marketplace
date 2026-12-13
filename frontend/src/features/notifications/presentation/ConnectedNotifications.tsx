@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { useNotificationQueries } from "../data/queries";
 import { noticeDestination, type Notice } from "../domain/useCases";
@@ -38,6 +38,14 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
   const destination = selected && noticeDestination(selected);
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      {count.isError && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void count.refetch()}
+        >
+          <Text style={{ color: colors.primary }}>Thử tải lại số chưa đọc</Text>
+        </Pressable>
+      )}
       {count.data !== undefined && (
         <Text style={{ color: colors.ink, paddingHorizontal: 16 }}>
           {count.data} thông báo chưa đọc

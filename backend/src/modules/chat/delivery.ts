@@ -5,6 +5,16 @@ import type { NotificationView } from "../notifications/service";
 export type Delivery =
   | {
       accountIds: readonly string[];
+      name: "notification.read.changed";
+      payload: {
+        eventId: string;
+        recipientId: string;
+        occurredAt: string;
+        unreadCount: number;
+      };
+    }
+  | {
+      accountIds: readonly string[];
       name: "message.created";
       payload: {
         eventId: string;

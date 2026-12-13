@@ -10,6 +10,10 @@ export type CommunicationEvent =
   | {
       name: "notification.created";
       payload: { eventId: string; recipientId: string };
+    }
+  | {
+      name: "notification.read.changed";
+      payload: { eventId: string; recipientId: string };
     };
 
 type Transport = {
@@ -59,7 +63,11 @@ export function followCommunication(
       if (seen.has(key)) return;
       seen.add(key);
       if (seen.size > 512) seen.delete(seen.values().next().value!);
-      if (name === "notification.created") run([refresh.notifications]);
+      if (
+        name === "notification.created" ||
+        name === "notification.read.changed"
+      )
+        run([refresh.notifications]);
       else if (name === "conversation.unread.changed") run([refresh.inbox]);
       else run([refresh.inbox, () => refresh.thread(payload.conversationId)]);
     },

@@ -188,6 +188,52 @@
         "recipientId": "00000000-0000-4000-8000-000000000003",
         "type": "LISTING_WARNED"
       }
+    },
+    {
+      "name": "notification.read.changed",
+      "required": [
+        "eventId",
+        "occurredAt",
+        "recipientId",
+        "unreadCount"
+      ],
+      "publish": "after-commit",
+      "scope": "authorized-recipient",
+      "description": "Đối soát danh sách và số thông báo chưa đọc của tài khoản sau khi đọc một hoặc tất cả.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "recipientId",
+          "unreadCount"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "eventId": "00000000-0000-4000-8000-000000000005",
+        "occurredAt": "2026-12-13T01:00:00Z",
+        "recipientId": "00000000-0000-4000-8000-000000000003",
+        "unreadCount": 0
+      }
     }
   ],
   "reconnect": "Dùng phiên hiện tại để mở lại kết nối, đọc bù lịch sử và đối soát số chưa đọc, thông báo qua REST. Loại trùng theo eventId trong phiên và dùng messageId, notificationId khi hợp nhất dữ liệu. Bỏ sự kiện của tài khoản hoặc phiên cũ. Không tự gửi lại tin nhắn.",

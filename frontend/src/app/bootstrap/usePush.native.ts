@@ -94,8 +94,24 @@ export function usePush() {
     const online = onlineManager.subscribe((up) => {
       if (up) schedule();
     });
-    const incoming = Notifications.addNotificationReceivedListener(() => {
-      void queryClient.invalidateQueries({ queryKey: ["tv2"] });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const incoming = Notifications.addNotificationReceivedListener((event) => {
+      const data = event.request.content.data;
+      if (
+        data?.accountId !== accountId ||
+        data?.sessionId !== sessionId ||
+        signal.aborted ||
+        timer
+      )
+        return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (signal.aborted) return;
+        for (const group of ["notifications", "chat"])
+          void queryClient.invalidateQueries({
+            queryKey: ["tv2", group, accountId, sessionId],
+          });
+      }, 200);
     });
     const opened = new Set<string>();
     const handle = (response: Notifications.NotificationResponse | null) => {
@@ -155,6 +171,7 @@ export function usePush() {
       foreground.remove();
       online();
       changed.remove();
+      clearTimeout(timer);
       incoming.remove();
       taps.remove();
     };

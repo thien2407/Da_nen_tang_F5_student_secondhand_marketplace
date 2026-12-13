@@ -22,11 +22,16 @@ export function communication(
   return {
     favorites: favoritesRouter(db, secret),
     chat: chatRouter(db, secret, publish),
-    notifications: notificationsRouter(db, secret, {
-      transaction: (work) => devices(db, work),
-      // A random installation capability stays on this device across account switches.
-      verifyInstallation: async (_, input) =>
-        /^[0-9a-f]{64}$/.test(input.installationId),
-    }),
+    notifications: notificationsRouter(
+      db,
+      secret,
+      {
+        transaction: (work) => devices(db, work),
+        // A random installation capability stays on this device across account switches.
+        verifyInstallation: async (_, input) =>
+          /^[0-9a-f]{64}$/.test(input.installationId),
+      },
+      publish,
+    ),
   };
 }

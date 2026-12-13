@@ -30,6 +30,7 @@ export function Live() {
             "message.created",
             "conversation.unread.changed",
             "notification.created",
+            "notification.read.changed",
           ] as const)
             socket.on(name, (payload) => receive({ name, payload }));
           const recovery = recoverSocket(

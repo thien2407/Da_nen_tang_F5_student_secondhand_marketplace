@@ -160,6 +160,8 @@ async function main(runtime) {
     );
     await call(b, "/media/images/" + image);
     await call(c, "/media/images/" + image, "get", undefined, 403);
+    const receipts = [];
+    client.on("notification.read.changed", (e) => receipts.push(e.unreadCount));
     const inbox = await call(b, "/notifications");
     assert.equal(inbox.items.length, 2);
     await call(
@@ -169,6 +171,7 @@ async function main(runtime) {
     );
     await call(b, "/notifications/read-all", "patch");
     assert.equal((await call(b, "/notifications/unread-count")).unreadCount, 0);
+    assert.deepEqual(receipts, [1, 0]);
     const device = await call(b, "/devices", "post", {
       installationId: randomBytes(32).toString("hex"),
       expoPushToken: "ExpoPushToken[test]",

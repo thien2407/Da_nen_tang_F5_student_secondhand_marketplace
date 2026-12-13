@@ -124,6 +124,12 @@ test("realtime deduplicates by name and ID, loads missing state, and drops old s
     name: "notification.created",
     payload: { eventId: "e", recipientId: "alice" },
   });
+  const read = {
+    name: "notification.read.changed",
+    payload: { eventId: "r", recipientId: "alice" },
+  };
+  receive(read);
+  receive(read);
   reconnect();
   signal.abort();
   receive(message);
@@ -132,6 +138,7 @@ test("realtime deduplicates by name and ID, loads missing state, and drops old s
   assert.deepEqual(hits, [
     "inbox",
     "chat",
+    "notifications",
     "notifications",
     "inbox",
     "all-threads",
