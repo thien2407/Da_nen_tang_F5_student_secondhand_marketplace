@@ -36,5 +36,10 @@ export async function submit(
     "FORBIDDEN",
     "Bạn không thể báo cáo tin của mình.",
   );
+  const duplicate = await tx.report.findFirst({
+    where: { reporterId, listingId, status: { in: ["PENDING", "IN_REVIEW"] } },
+    select: { id: true },
+  });
+  conflict(!duplicate, "Bạn đã có báo cáo đang chờ xử lý cho tin này.");
   return tx.report.create({ data: { ...body, reporterId }, select: receipt });
 }
