@@ -139,5 +139,13 @@ export function moderationRouter(
     "/admin/categories/:id",
     write((ctx, req) => catalog.editCategory(ctx, id(req), req.body, true)),
   );
+  router.get(
+    "/admin/audit-logs",
+    read((tx, req) => audit.logs(tx, req.query)),
+  );
+  router.get(
+    "/admin/audit-logs/:id",
+    read((tx, req) => audit.logDetail(tx, id(req))),
+  );
   return router;
 }
