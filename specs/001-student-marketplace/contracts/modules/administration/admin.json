@@ -473,13 +473,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -488,17 +487,64 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "violationType": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "severity": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "minLength": 1
+                      },
+                      "endsAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "violationType",
+                      "severity",
+                      "reason",
+                      "endsAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "violationType": "Spam",
+                  "severity": "Nhẹ",
+                  "reason": "Đăng nội dung sai quy định",
+                  "endsAt": "2026-12-13T10:00:00.000Z"
+                }
               }
             }
           }
@@ -510,30 +556,40 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "violationType",
-                "severity",
-                "reason",
-                "endsAt"
-              ],
               "properties": {
                 "violationType": {
                   "type": "string",
+                  "maxLength": 100,
                   "minLength": 1
                 },
                 "severity": {
                   "type": "string",
+                  "maxLength": 50,
                   "minLength": 1
                 },
                 "reason": {
                   "type": "string",
+                  "maxLength": 500,
                   "minLength": 1
                 },
                 "endsAt": {
                   "type": "string",
                   "format": "date-time"
                 }
-              }
+              },
+              "required": [
+                "violationType",
+                "severity",
+                "reason",
+                "endsAt"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "violationType": "Spam",
+              "severity": "Nhẹ",
+              "reason": "Đăng nội dung sai quy định",
+              "endsAt": "2026-12-13T10:00:00.000Z"
             }
           }
         }
@@ -543,9 +599,13 @@
       ],
       "x-contract-stage": "draft",
       "operationId": "post_admin_users_id_restrictions",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "CL-08. Chỉ USER đang ACTIVE, endsAt bắt buộc ở tương lai. Không khóa phiên.",
       "x-task-ids": [
         "T066.05"
+      ],
+      "x-review-task": "T063.03",
+      "x-acceptance": [
+        "CL-08. Chỉ USER đang ACTIVE, endsAt bắt buộc ở tương lai. Không khóa phiên."
       ]
     }
   },
@@ -554,13 +614,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -569,17 +628,37 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807"
+                }
               }
             }
           }
@@ -589,12 +668,46 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_admin_users_id_restrictions_current",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "CL-08. Khôi phục sớm đúng hạn chế đang có hiệu lực, ghi K11.",
       "x-task-ids": [
         "T066.13"
-      ]
+      ],
+      "x-review-task": "T063.03",
+      "x-acceptance": [
+        "CL-08. Khôi phục sớm đúng hạn chế đang có hiệu lực, ghi K11."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "restrictionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "restrictionId",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "restrictionId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+              "reason": "Đã khắc phục"
+            }
+          }
+        }
+      }
     }
   },
   "/admin/users/{id}/status": {
@@ -602,13 +715,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -617,17 +729,42 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/AccountStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "DISABLED"
+                }
               }
             }
           }
@@ -637,12 +774,49 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_admin_users_id_status",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-018. Chuyển ACTIVE ↔ DISABLED, thu hồi phiên khi khóa, giữ hạn chế, cấm phục hồi tài khoản đã hoặc chờ xóa.",
       "x-task-ids": [
         "T066.05"
-      ]
+      ],
+      "x-review-task": "T063.03",
+      "x-acceptance": [
+        "FR-018. Chuyển ACTIVE ↔ DISABLED, thu hồi phiên khi khóa, giữ hạn chế, cấm phục hồi tài khoản đã hoặc chờ xóa."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "DISABLED"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "status",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "status": "DISABLED",
+              "reason": "Đăng nội dung sai quy định"
+            }
+          }
+        }
+      }
     }
   },
   "/admin/listings": {
