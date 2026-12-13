@@ -679,6 +679,7 @@ export function Detail({
       }[],
   });
   const [guest, ask] = useState(false);
+  const connected = useStore(useAppState().network, (s) => s.online) !== false;
   const [sharing, setSharing] = useState(false);
   const [menu, setMenu] = useState(false);
   const comparisonKey = ["comparison", aiSession];
@@ -878,107 +879,118 @@ export function Detail({
         </CardSection>
       )}{" "}
       {aiSession && (
-        <Chip
-          label="Hỏi trợ lý về tin này"
-          press={() => navigation.push("Assistant", { id })}
-        />
-      )}
-      {aiSession && (
-        <View>
-          {selected.length < 3 && !selected.includes(id) && (
+        <CardSection title="Trợ lý và so sánh">
+          {connected && (
             <Chip
-              label="Thêm vào so sánh"
-              press={() =>
-                queryClient.setQueryData(
-                  comparisonKey,
-                  toggleComparison(selected, id),
-                )
-              }
+              label="Hỏi trợ lý về tin này"
+              press={() => navigation.push("Assistant", { id })}
             />
           )}
-          {details.map((r, i) => {
-            const unavailable = listingState(r.data, r.error) === "unavailable";
-            if (!unavailable && (r.data || r.isFetching)) return null;
-            return (
-              <View key={selected[i]}>
-                <Text style={{ color: c.ink }}>
-                  Tin {i + 1} ·{" "}
-                  {unavailable
-                    ? (r.error as { code?: string })?.code === "LISTING_SOLD"
-                      ? "Đã bán. Hãy chọn lại."
-                      : "Tin không còn khả dụng. Hãy chọn lại."
-                    : "Chưa kiểm tra được tin."}
-                </Text>
-                {!unavailable && (
-                  <Chip label="Kiểm tra lại" press={() => void r.refetch()} />
-                )}
+          {aiSession && (
+            <View>
+              {selected.length < 3 && !selected.includes(id) && (
                 <Chip
-                  label={"Bỏ tin " + (i + 1)}
+                  label="Thêm vào so sánh"
                   press={() =>
                     queryClient.setQueryData(
                       comparisonKey,
-                      toggleComparison(selected, selected[i]),
+                      toggleComparison(selected, id),
                     )
                   }
                 />
-              </View>
-            );
-          })}
-          {chosen.length > 0 && (
-            <Text style={{ color: c.ink }}>
-              So sánh ·{" "}
-              {details.some((r) => r.isPaused || r.isError)
-                ? "Bản lưu"
-                : details.some((r) => r.isFetching)
-                  ? "Đang cập nhật"
-                  : "Thông tin mới nhất"}{" "}
-              ({chosen.length}/3)
-            </Text>
-          )}
-          {chosen.map((row) => (
-            <View key={row.id}>
-              <Text style={{ color: c.ink }}>
-                {row.title} · {money(row.priceVnd)} ·{" "}
-                {new Date(
-                  details.find((r) => r.data?.id === row.id)?.dataUpdatedAt ??
-                    0,
-                ).toLocaleString()}{" "}
-                · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"} ·{" "}
-                {categories.data?.find((x) => x.id === row.categoryId)?.name ??
-                  "Chưa rõ danh mục"}
-              </Text>
-              {row.id !== id && (
-                <Chip
-                  label={"Xem tin · " + row.title}
-                  press={() => navigation.push("Detail", { id: row.id })}
-                />
               )}
-              <Chip
-                label={"Bỏ · " + row.title}
-                press={() =>
-                  queryClient.setQueryData(
-                    comparisonKey,
-                    toggleComparison(selected, row.id),
-                  )
-                }
-              />
+              {details.map((r, i) => {
+                const unavailable =
+                  listingState(r.data, r.error) === "unavailable";
+                if (!unavailable && (r.data || r.isFetching)) return null;
+                return (
+                  <View key={selected[i]}>
+                    <Text style={{ color: c.ink }}>
+                      Tin {i + 1} ·{" "}
+                      {unavailable
+                        ? (r.error as { code?: string })?.code ===
+                          "LISTING_SOLD"
+                          ? "Đã bán. Hãy chọn lại."
+                          : "Tin không còn khả dụng. Hãy chọn lại."
+                        : "Chưa kiểm tra được tin."}
+                    </Text>
+                    {!unavailable && (
+                      <Chip
+                        label="Kiểm tra lại"
+                        press={() => void r.refetch()}
+                      />
+                    )}
+                    <Chip
+                      label={"Bỏ tin " + (i + 1)}
+                      press={() =>
+                        queryClient.setQueryData(
+                          comparisonKey,
+                          toggleComparison(selected, selected[i]),
+                        )
+                      }
+                    />
+                  </View>
+                );
+              })}
+              {chosen.length > 0 && (
+                <Text style={{ color: c.ink }}>
+                  So sánh ·{" "}
+                  {details.some((r) => r.isPaused || r.isError)
+                    ? "Bản lưu"
+                    : details.some((r) => r.isFetching)
+                      ? "Đang cập nhật"
+                      : "Thông tin mới nhất"}{" "}
+                  ({chosen.length}/3)
+                </Text>
+              )}
+              {chosen.map((row) => (
+                <View key={row.id}>
+                  <Text style={{ color: c.ink }}>
+                    {row.title} · {money(row.priceVnd)} ·{" "}
+                    {new Date(
+                      details.find((r) => r.data?.id === row.id)
+                        ?.dataUpdatedAt ?? 0,
+                    ).toLocaleString()}{" "}
+                    · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"}{" "}
+                    ·{" "}
+                    {categories.data?.find((x) => x.id === row.categoryId)
+                      ?.name ?? "Chưa rõ danh mục"}
+                  </Text>
+                  {row.id !== id && (
+                    <Chip
+                      label={"Xem tin · " + row.title}
+                      press={() => navigation.push("Detail", { id: row.id })}
+                    />
+                  )}
+                  <Chip
+                    label={"Bỏ · " + row.title}
+                    press={() =>
+                      queryClient.setQueryData(
+                        comparisonKey,
+                        toggleComparison(selected, row.id),
+                      )
+                    }
+                  />
+                </View>
+              ))}
+              {connected &&
+                chosen.length >= 2 &&
+                chosen.length === selected.length &&
+                details.every(
+                  (r) => !r.isError && !r.isFetching && !r.isPaused,
+                ) && (
+                  <Chip
+                    label="Nhận xét thêm bằng AI"
+                    press={() =>
+                      navigation.push("Compare", {
+                        ids: chosen.map((row) => row.id),
+                      })
+                    }
+                  />
+                )}
             </View>
-          ))}
-          {chosen.length >= 2 &&
-            chosen.length === selected.length &&
-            details.every(
-              (r) => !r.isError && !r.isFetching && !r.isPaused,
-            ) && (
-              <Chip
-                label="Nhận xét thêm bằng AI"
-                press={() =>
-                  navigation.push("Compare", {
-                    ids: chosen.map((row) => row.id),
-                  })
-                }
-              />
-            )}
-        </View>
+          )}
+        </CardSection>
       )}
       {guest && (
         <GuestPrompt
