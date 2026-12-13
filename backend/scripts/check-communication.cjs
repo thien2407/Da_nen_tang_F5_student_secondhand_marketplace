@@ -216,6 +216,21 @@ async function main(runtime) {
     assert.equal((await job()).status, "DELIVERED");
     assert.equal(sentCount, 1);
     await call(b, "/devices/" + device.deviceId, "delete");
+    // H13.39 automatic expiry uses the same committed notification as the admin route.
+    const { expireRestrictions } = require("../dist/modules/moderation/restrictions");
+    const onModeration = require("../dist/moderationEvents").moderationEvents(runtime,live.publish);
+    const restored=[];
+    client.on("notification.created", e=>restored.push(e));
+    await db.restriction.create({data:{accountId:b.id,violationType:"test",severity:"low",reason:"local",endsAt:new Date(Date.now()+1000)}});
+    const deadline=new Date(Date.now()+2500);
+    const received=once(client,"notification.created",{signal:AbortSignal.timeout(5000)});
+    await expireRestrictions(db,onModeration,deadline);
+    await received;
+    await expireRestrictions(db,onModeration,deadline);
+    const notices=(await call(b,"/notifications")).items.filter(x=>x.type==="USER_RESTORED");
+    assert.equal(notices.length,1);
+    assert.equal(restored.length,1);
+    assert.equal(restored[0].eventId,notices[0].eventId);
     const saved = await call(a, fav, "put", {
       operationId: uuid(),
       present: true,

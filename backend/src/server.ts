@@ -1,7 +1,5 @@
 import { withPush } from "./push";
-import { moderationNoticeBridge } from "./modules/notifications/bridge";
-import { noticeView } from "./modules/notifications/repository";
-import { withActor } from "./db/communication";
+import { moderationEvents } from "./moderationEvents";
 import { realtime } from "./realtime";
 import { communication } from "./communication";
 import { moderationRouter } from "./modules/moderation/controller";
@@ -29,24 +27,13 @@ const mail = resendEmail(
 );
 const live = realtime(db, secret, process.env.APP_ORIGIN ?? "");
 const publish = withPush(db, live.publish);
-const bridge = moderationNoticeBridge(async (recipientId, eventId) => {
-  const row = await withActor(db, recipientId, (tx) =>
-    tx.notification.findUnique({
-      where: { recipientId_eventId: { recipientId, eventId } },
-    }),
-  );
-  return row ? noticeView(row) : null;
-}, publish);
+const onModeration = moderationEvents(db, publish);
 const app = createApp(logger, {
   ...communication(db, secret, publish),
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
-  moderation: moderationRouter(db, secret, async (e) => {
-    if (e.name === "notification.created") await bridge(e);
-    else
-      await db.$queryRaw`SELECT pg_notify('moderation_events',${JSON.stringify(e)})::text`;
-  }),
+  moderation: moderationRouter(db, secret, onModeration),
   media: mediaRouter(db, secret),
 });
 const expire = () =>
@@ -54,7 +41,9 @@ const expire = () =>
     .then(() => purgeMedia(db))
     .catch(() => logger.error("Account expiry failed"));
 const restore = () =>
-  expireRestrictions(db).catch(() => logger.error("Restriction expiry failed"));
+  expireRestrictions(db, onModeration).catch(() =>
+    logger.error("Restriction expiry failed"),
+  );
 void restore();
 setInterval(restore, 60000).unref();
 void expire();
