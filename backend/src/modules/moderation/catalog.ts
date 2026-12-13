@@ -132,6 +132,13 @@ function listingChanged(ctx: Context, row: { id: string; version: number }) {
     version: row.version,
   });
 }
+// Consumers re-read availability without modifying a user's Favorite revision.
+export async function availableListings(tx: Tx, ids: string[]) {
+  return tx.listing.findMany({
+    where: { id: { in: ids }, status: "ACTIVE", seller: { status: "ACTIVE" } },
+    select: { id: true, version: true },
+  });
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
