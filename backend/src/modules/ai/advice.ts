@@ -3,9 +3,9 @@ import {ranking,jsonSchema} from "./schemas";
 import {prompts,redact} from "./prompts";
 import type {Provider} from "./geminiClient";
 import {AiFailure} from "./timeout";
-export async function rank(call:Provider,signal:AbortSignal,purpose:string,items:Card[]){
+export async function rank(call:Provider,signal:AbortSignal,purpose:string,items:Card[],areas:{id:string;name:string}[]=[]){
   const result=ranking.safeParse(await call({task:prompts.ranking,schema:jsonSchema(ranking),
-    data:{purpose:redact(purpose),items:items.map(({id,title,priceVnd,condition})=>({id,title:redact(title),priceVnd,condition}))}},signal));
+    data:{purpose:redact(purpose),items:items.map(({id,title,priceVnd,condition,area})=>({id,title:redact(title),priceVnd,condition,area:areas.find(a=>a.id===area)?.name}))}},signal));
   if(!result.success || result.data.order.length!==items.length || result.data.order.some(id=>!items.some(i=>i.id===id)))throw new AiFailure(502);
   return result.data;
 }

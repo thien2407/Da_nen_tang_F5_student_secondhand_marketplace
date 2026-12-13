@@ -10,8 +10,9 @@ export async function consult(mode:"compare"|"advice"|"search",input:unknown,sto
   if(mode==="compare"){
     const {listingIds,purpose}=compare.parse(input);
     const items=await verify(store,listingIds,true);
-    const {order}=await rank(call,signal,purpose??"So sánh theo giá và tình trạng",items);
     const {areas}=await store.refs();
+    const {order}=await rank(call,signal,purpose??"So sánh theo giá và tình trạng",items,areas);
+
     return comparison(await verify(store,order,true),areas);
   }
   const body=mode==="search"?advice.parse(search.parse(input)):advice.parse(input);
@@ -20,10 +21,14 @@ export async function consult(mode:"compare"|"advice"|"search",input:unknown,sto
   const previous=await verify(store,selected,true);
   const refs=await store.refs();
   const {result,unknown}=previous.length?{result:{},unknown:false}:filters(await interpret(call,signal,body.question,history),body.question,refs);
+  const preferred=/ưu tiên/i.test(body.question)?result.areaId:undefined;
+  if(preferred)delete result.areaId;
   const rows=previous.length?previous:unknown?[]:await store.find(result);
   if(mode==="search")return {filters:result,items:await verify(store,rows.map(i=>i.id),false,result),
     notice:unknown?"Chưa xác định được danh mục, trường hoặc khu vực.":undefined};
   if(!rows.length)return advise([]);
-  const {order}=await rank(call,signal,[...history,body.question].join("\n"),rows);
-  return advise(await verify(store,order,selected.length>0,result));
+  const {order}=await rank(call,signal,[...history,body.question].join("\n"),rows,refs.areas);
+  const fresh=await verify(store,order,selected.length>0,result);
+  if(preferred)fresh.sort((a,b)=>Number(b.area===preferred)-Number(a.area===preferred));
+  return advise(fresh);
 }
