@@ -49,3 +49,15 @@ test("guest unverified disabled and restricted access",async()=>{
  await send().send({question:"Bàn"}).expect(200);
  }
 });
+const signal=new AbortController().signal;
+const cards=ids.map((id,i)=>({id,title:"Laptop",priceVnd:6000000+i*1000000,condition:"GOOD",status:"ACTIVE"}));
+const refs=async()=>({schools:[],categories:[],areas:[]});
+test("reject fabricated fields prices and foreign ids",async()=>{
+ const {provider,send}=setup();
+ provider.mockResolvedValueOnce({keyword:"Bàn",privateKey:secret});
+ const response=await send().send({question:"Bàn"}).expect(502);
+ expect(JSON.stringify(response.body)).not.toContain(secret);
+ for(const data of [{order:ids.slice(1),priority:"price"},{order:ids.slice(0,2),priority:"price",priceVnd:1},{order:ids.slice(0,2),priority:"price",spec:"64GB"}]){
+ await expect(consult("compare",{listingIds:ids.slice(0,2)},{refs,find:async()=>cards},async()=>data,signal)).rejects.toMatchObject({status:502});
+ }
+});
