@@ -452,3 +452,30 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
     </Box>
   );
 }
+function Listings({ api, go, initial }: Props & { initial: Filters }) {
+  const [f, set] = useState(initial);
+  return (
+    <>
+      <Scope filters={f} reset={() => set({})} />
+      <ListingFilters f={f} set={set} />
+      <List
+        name="listings"
+        key={JSON.stringify(f)}
+        filters={f}
+        load={api.listings}
+        render={(r) => (
+          <>
+            <Line title>{r.title}</Line>
+            <Line>
+              {r.seller.publicName} · {labels[r.status]} · {date(r.createdAt)}
+            </Line>
+            <Action
+              label="Kiểm duyệt"
+              onPress={() => go({ page: "K05", id: r.id })}
+            />
+          </>
+        )}
+      />
+    </>
+  );
+}

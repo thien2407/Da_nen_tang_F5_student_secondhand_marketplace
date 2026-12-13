@@ -79,3 +79,17 @@ export function until(input: string) {
   )
     return d.toISOString();
 }
+export type Listing = {
+  id: string;
+  title: string;
+  seller: Person;
+  priceVnd: number;
+  status: string;
+  version: number;
+  createdAt: string;
+};
+export type Detail = Listing & {
+  description: string;
+  previousStatus?: string;
+  photoIds: string[];
+};
