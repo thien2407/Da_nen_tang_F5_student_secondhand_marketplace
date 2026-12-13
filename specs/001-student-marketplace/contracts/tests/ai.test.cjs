@@ -6,3 +6,8 @@ const m = api.components.schemas
 test('five online operations separate from offline inference',()=>{
   assert.deepEqual(ai.map(o=>o.operationId).sort(),['aiAdvice','aiCompare','aiDescribe','aiSearch','aiUsage'])
 })
+
+test('session boundaries',()=>{
+  for(const op of ai) assert.deepEqual(op.security,[{jwt:[]}])
+  assert.equal(m.AiConsultRequest.properties.context.maxItems,6)
+})
