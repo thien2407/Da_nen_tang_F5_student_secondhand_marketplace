@@ -975,6 +975,9 @@ export function Seller({
       ).data,
     getNextPageParam: (p) => p.meta.nextCursor ?? undefined,
   });
+  const { width, fontScale } = useWindowDimensions(),
+    cols = marketColumns(Math.min(width, widthLimit), fontScale);
+  const rows = (query.data?.pages.flatMap((p) => p.data.items) ?? []) as Card[];
   const [info, setInfo] = useState(false);
   const name = String(seller.data?.publicName || "Người bán");
   return (
@@ -1012,7 +1015,19 @@ export function Seller({
             maxWidth: widthLimit,
             alignSelf: "center",
           }}
-          data={query.data.pages.flatMap((p) => p.data.items)}
+          key={cols}
+          numColumns={cols}
+          data={Array.from(
+            new Map(rows.map((item) => [item.id, item])).values(),
+          )}
+          ListFooterComponent={
+            query.isFetchNextPageError ? (
+              <Action
+                label="Thử tải thêm"
+                press={() => void query.fetchNextPage()}
+              />
+            ) : null
+          }
           keyExtractor={(item) => item.id}
           ListHeaderComponent={
             <CardSection>
@@ -1036,11 +1051,18 @@ export function Seller({
           }
           ListEmptyComponent={<Feedback status="empty" />}
           renderItem={({ item }) => (
-            <Tile
-              save
-              item={item}
-              open={(id) => navigation.push("Detail", { id })}
-            />
+            <View
+              style={{ width: (100 / cols + "%") as `${number}%`, padding: 4 }}
+            >
+              <ProductCard
+                item={item}
+                photo={item.coverId ? imageUrl(item.coverId) : undefined}
+                condition={conditions[item.condition ?? ""]}
+                open={(id) => navigation.push("Detail", { id })}
+              >
+                <Heart compact item={item} />
+              </ProductCard>
+            </View>
           )}
           onEndReached={() => {
             if (query.hasNextPage && !query.isFetching)
