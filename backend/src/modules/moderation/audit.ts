@@ -31,9 +31,33 @@ export async function record(
       targetId: uuid.parse(targetId),
       reason: redact(reason.parse(why)),
       createdAt: new Date(),
+      before: safe(before),
+      after: safe(after),
     },
     select: { id: true },
   });
+}
+const allowed = new Set([
+  "status",
+  "previousStatus",
+  "version",
+  "name",
+  "restrictionId",
+  "violationType",
+  "severity",
+  "endsAt",
+  "restoredAt",
+]);
+function safe(value: unknown): Prisma.InputJsonObject | undefined {
+  if (!value || typeof value !== "object") return;
+  const out: Record<string, string | number | null> = {};
+  for (const [key, v] of Object.entries(value)) {
+    if (!allowed.has(key)) continue;
+    if (v === null || typeof v === "number") out[key] = v;
+    if (v instanceof Date) out[key] = v.toISOString();
+    if (typeof v === "string") out[key] = redact(v);
+  }
+  return out;
 }
 type Action =
   | "REPORT_REVIEW_STARTED"
