@@ -1,0 +1,147 @@
+import { useState } from "react";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { Feedback } from "../../../shared/ui/Feedback";
+import { usePalette } from "../../../shared/theme/usePalette";
+import type { ListingSnapshot } from "../domain/useCases";
+
+type Favorite = {
+  listingId: string;
+  present: boolean;
+  snapshot: ListingSnapshot | null;
+  status: "SYNCED" | "PENDING" | "ERROR";
+  error: string | null;
+  operationId: string | null;
+};
+
+type Props = {
+  items: readonly Favorite[];
+  viewed: readonly ListingSnapshot[];
+  status: "loading" | "error" | "ready";
+  source: "mock" | "local";
+  onOpen: (id: string) => void;
+  onToggle: (id: string, present: boolean) => void;
+  onRetry: (id: string) => void;
+  refresh: () => void;
+};
+
+export function FavoritesScreen({
+  items,
+  viewed,
+  status,
+  source,
+  onOpen,
+  onToggle,
+  onRetry,
+  refresh,
+}: Props) {
+  const colors = usePalette();
+  const [tab, setTab] = useState<"favorites" | "viewed">("favorites");
+  const [query, setQuery] = useState("");
+  const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const rows = (
+    tab === "favorites"
+      ? items
+      : viewed.map((snapshot) => ({
+          listingId: snapshot.id,
+          snapshot,
+          present: false,
+        }))
+  ).filter(
+    ({ snapshot }) =>
+      !phrase ||
+      snapshot?.title.normalize("NFC").toLocaleLowerCase("vi").includes(phrase),
+  );
+  const textStyle = { color: colors.ink };
+  if (status !== "ready") return <Feedback status={status} retry={refresh} />;
+  return (
+    <View
+      style={{
+        flex: 1,
+        gap: 12,
+        paddingHorizontal: 16,
+        backgroundColor: colors.paper,
+      }}
+    >
+      {source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        <Pressable
+          accessibilityRole="tab"
+          accessibilityState={{ selected: tab === "favorites" }}
+          onPress={() => setTab("favorites")}
+        >
+          <Text style={textStyle}>Yêu thích</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="tab"
+          accessibilityState={{ selected: tab === "viewed" }}
+          onPress={() => setTab("viewed")}
+        >
+          <Text style={textStyle}>Đã xem</Text>
+        </Pressable>
+      </View>
+      <TextInput
+        placeholder="Tìm trong dữ liệu đã lưu"
+        accessibilityLabel="Tìm trong dữ liệu đã lưu"
+        value={query}
+        onChangeText={setQuery}
+        style={{
+          ...textStyle,
+          borderWidth: 1,
+          borderColor: colors.primary,
+          padding: 10,
+        }}
+      />
+      <FlatList
+        data={rows}
+        keyExtractor={(item) => item.listingId}
+        ListEmptyComponent={
+          <Text style={textStyle}>
+            {phrase
+              ? "Không tìm thấy tin phù hợp."
+              : "Chưa có tin trong danh sách."}
+          </Text>
+        }
+        renderItem={({ item }) => (
+          <View style={{ minHeight: 58, gap: 6, paddingVertical: 10 }}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onOpen(item.listingId)}
+            >
+              <Text style={textStyle}>
+                {item.snapshot?.title ?? "Tin không còn dữ liệu cục bộ"}
+              </Text>
+              {item.snapshot && (
+                <Text style={textStyle}>
+                  {item.snapshot.priceVnd.toLocaleString("vi-VN")} đ
+                </Text>
+              )}
+            </Pressable>
+            {"status" in item && item.status !== "SYNCED" && (
+              <Text accessibilityLiveRegion="polite" style={textStyle}>
+                {item.status === "ERROR" ? "Đồng bộ lỗi" : "Chờ đồng bộ"}
+              </Text>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onToggle(item.listingId, !item.present)}
+            >
+              <Text style={{ color: colors.primary }}>
+                {item.present ? "Bỏ yêu thích" : "Lưu yêu thích"}
+              </Text>
+            </Pressable>
+            {"status" in item &&
+              item.status === "ERROR" &&
+              item.operationId && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => onRetry(item.operationId!)}
+                >
+                  <Text style={{ color: colors.primary }}>Thử lại</Text>
+                </Pressable>
+              )}
+          </View>
+        )}
+      />
+    </View>
+  );
+}
