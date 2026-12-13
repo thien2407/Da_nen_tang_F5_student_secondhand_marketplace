@@ -1,6 +1,21 @@
 import { test, expect } from "@jest/globals";
 import { getPathFromState, getStateFromPath, StackRouter } from "@react-navigation/native";
 import { linking, moderationParams } from "../src/app/navigation/routes";
+import { rewrites } from "../vercel.json";
+
+test.each([
+  ["Home", "/market"],
+  ["Categories", "/market/categories"],
+  ["Search", "/market/search"],
+  ["Results", "/market/results?q=laptop"],
+])("H10.17.01 · direct URL opens %s through the staging SPA", (name, url) => {
+  const path = url.split("?")[0];
+  const rule = rewrites.find(({ source }) =>
+    source === path || (source === "/market/:path*" && path.startsWith("/market/")),
+  );
+  expect(rule?.destination).toBe("/index.html");
+  expect(getStateFromPath(url, linking.config)?.routes.at(-1)?.name).toBe(name);
+});
 
 test("detail link goes back to the marketplace", () => {
   const id = "b11da9f1-79ba-453d-8417-ccae3a3dfe60";
