@@ -1,12 +1,12 @@
 # Tasks — Chợ Sinh Viên
-Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quickstart.md và Constitution 2.4.0. US là hành trình trong spec.md. FE là mã giao diện, có thể xuất hiện ở nhiều hành trình. Mức P của giai đoạn theo US, mức P của từng FE theo bảng 4.23.
-Đường dẫn tính từ gốc repo. Các tệp chưa tồn tại là đích cần tạo. [P] cho phép chạy song song sau khi đủ điều kiện. Ô mở gồm TODO và IN_REVIEW. Đối chiếu task-matrix.json để tránh làm lại. Hoãn T058 và T061 về Gemini, triển khai ML Kit trên thiết bị, giữ tìm thủ công. Xem UX/UI trong Bàn giao Figma và Flow là đầu vào đã có. Không chờ sửa frame để xử lý nghiệp vụ.
-Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, 74 trong phạm vi hiện tại và 2 HOLD. 589 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
+Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quickstart.md và Constitution 2.5.0. US là hành trình trong spec.md. FE là mã giao diện, có thể xuất hiện ở nhiều hành trình. Mức P của giai đoạn theo US, mức P của từng FE theo bảng 4.23.
+Đường dẫn tính từ gốc repo. Các tệp chưa tồn tại là đích cần tạo. [P] cho phép chạy song song sau khi đủ điều kiện. Ô mở gồm TODO và IN_REVIEW. Đối chiếu task-matrix.json để tránh làm lại. Mở T058 và T061 về Gemini, triển khai ML Kit trên thiết bị, giữ tìm thủ công. Xem UX/UI trong Bàn giao Figma và Flow là đầu vào đã có. Không chờ sửa frame để xử lý nghiệp vụ.
+Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, cả 76 trong phạm vi hiện tại. 649 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
 FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ liệu, QA kiểm thử, DEVOPS phụ trách hạ tầng và DOC phụ trách tài liệu. Trạng thái gồm TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE và HOLD.
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
 ## F02 · Đối chiếu trên nhánh tích hợp
 
-Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). T058 và T061 tiếp tục HOLD. Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
+Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). Mốc F07-AI thêm 60 TODO cho T058 và T061. Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
 
 ## F03 · Phân loại đã duyệt
 
@@ -17,12 +17,12 @@ Xem [10 nhóm và điều kiện nghiệm thu](../../docs/qa/F03.md) cho 65 BLOC
 TV1 đã gửi 19 subtask vào trạng thái IN_REVIEW cục bộ. Xem [minh chứng](../../docs/qa/phase-1.md) và SHA trong task-matrix.json. Chỉ đánh dấu hoàn thành khi đạt điều kiện review.
 
 - [ ] T001 Ghi phạm vi sinh mã Expo, web và Express theo Specification trong docs/baseline.md. Tách dữ liệu demo, ghi rõ phần chưa thử và theo dõi xác nhận React Native với giảng viên.
-  - [ ] T001.01 [FE] Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã
-  - [ ] T001.02 [BE] Đối chiếu 67 thao tác API v1 theo module
+  - [ ] T001.01 [FE] Đối chiếu FE01–FE30 với Flow làm đầu vào sinh mã
+  - [ ] T001.02 [BE] Đối chiếu 72 thao tác API v1 theo module
   - [ ] T001.03 [DOC] Ghi phạm vi theo H04, loại Orders, Offers và Reviews khỏi v1
   - [ ] T001.04 [QA] Ghi kết quả kiểm thử ban đầu
-- [ ] T002 [P] Đối chiếu docs/FIGMA_HANDOFF.md với tab Flow. Ánh xạ 27 FE với màn hình, route và vị trí thay mock data, giữ bốn liên kết đúng ở mục 14–16 và giữ luồng chọn danh mục bằng ML Kit. Hoãn riêng nhánh Gemini ở 08–09.
-  - [ ] T002.01 [FE] Ánh xạ 27 FE với màn hình Figma và Flow
+- [ ] T002 [P] Đối chiếu docs/FIGMA_HANDOFF.md với tab Flow. Ánh xạ 30 FE với màn hình, route và vị trí thay mock data, giữ bốn liên kết đúng ở mục 14–16 và giữ luồng chọn danh mục bằng ML Kit. Đối chiếu bổ sung Gemini theo F07-AI.
+  - [ ] T002.01 [FE] Ánh xạ 30 FE với màn hình Figma và Flow
   - [ ] T002.02 [FE] Kiểm tra route, navigation và màn đích
   - [ ] T002.03 [FE] Xác định vị trí chuyển mock data sang dữ liệu thật
 - [ ] T003 [P] Chuẩn hóa backend/package.json và backend/tsconfig.json cho Express TypeScript, Prisma, Jest, Supertest và Pino. Tạo module theo hợp đồng v1 trên môi trường mới.
@@ -87,7 +87,7 @@ Chuẩn bị song song trước tích hợp theo phân loại INDEPENDENT. TV1 �
   - [ ] T013.05 [BE] Authentication Middleware
   - [ ] T013.06 [BE] Authorization Middleware
   - [ ] T013.07 [BE] Request Validation
-  - [ ] T013.08 [BE] H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác.
+  - [ ] T013.08 [BE] H01 — 72 thao tác HTTP thuộc 10 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini gồm 5 thao tác, Socket.IO nằm ngoài HTTP.
   - [ ] T013.09 [BE] Cloudinary Service, tải lên, đọc và xóa ảnh theo chủ và mục đích
   - [ ] T013.10 [BE] Resend Email Service
 - [ ] T014 [P] Lắp các kho giả và thật trong frontend/src/app/bootstrap/AppRoot.tsx. Cô lập Domain, chuẩn hóa Axios, SecureStore, Zustand, Query cache theo tài khoản và SQLite theo PL-12–17, 22.
@@ -503,11 +503,23 @@ Song song — T054 và T055 sau khi thống nhất hợp đồng. Chỉ tích h�
 
 **Kho nháp** — id, accountId, title, description, priceVnd, categoryId, condition, area, photoPaths, coverIndex, createdAt, updatedAt, schemaVersion. Cho phép thiếu trường khi soạn. Kiểm tra đủ thông tin khi đăng. Không dọn nháp nếu đăng lỗi.
 
-## Giai đoạn 10. US6 — Gợi ý danh mục từ ảnh (P2) • ML Kit trên thiết bị
-Phụ thuộc — Sau US2, dùng ảnh thật và bản dựng di động có mô hình đóng gói. Không phụ thuộc Gemini.
+## Giai đoạn 10. US6 và US3 — ML Kit và Gemini trực tuyến
+Phụ thuộc — Sau US2, dùng ảnh thật và bản dựng di động có mô hình đóng gói. ML Kit độc lập với Gemini. Nhánh online dùng hợp đồng T058 và Catalog US3.
 FE09 (P1) — CL-03, CL-11 / FR-004a, FR-009b, FR-014 / SC-010, SC-020 / PL-12, PL-23, PL-27
 FE17 (P2) — CL-03, CL-09 / FR-009, FR-009a / SC-005, SC-011 / PL-24, PL-25, PL-26
-- [ ] T058 [US6] [HOLD] Khi mở lại Gemini, đặc tả tìm kiếm, tư vấn, gửi ảnh có đồng ý từng lần và gợi ý mô tả trong specs/001-student-marketplace/contracts/openapi.json. FR-009a, FR-009b.
+- [ ] T058 [US6] Chốt phạm vi và hợp đồng Gemini cho US3 và US6. CL-AI-01–18, FR-009a–f, BR-06.
+  - [ ] T058.01 [DOC] Chốt phạm vi Gemini và ML Kit — Tách 5 tác vụ online khỏi SC-005, giữ tìm thủ công · specs/001-student-marketplace/spec.md
+  - [ ] T058.02 [DOC] Chốt quyền và quyền riêng tư — Đối chiếu vai trò, đồng ý từng ảnh và xóa phiên · specs/001-student-marketplace/plan.md
+  - [ ] T058.03 [BE] Chuẩn hóa DTO AI — Kiểm tra đủ trường, enum, giới hạn và ví dụ · specs/001-student-marketplace/data-model.md, specs/001-student-marketplace/contracts/shared/components.json
+  - [ ] T058.04 [BE] Đặc tả tìm kiếm — Phân biệt dưới, tối đa, school và area · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.05 [BE] Đặc tả tư vấn — Tối đa 5 tin, lý do và trường thiếu · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.06 [BE] Đặc tả so sánh — Chỉ 2–3 mã khác nhau và ACTIVE · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.07 [BE] Đặc tả phân tích ảnh — Từ chối thiếu đồng ý hoặc nhiều ảnh · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.08 [BE] Đặc tả quota — Lượt còn lại đúng tài khoản và giờ reset · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.09 [BE] Chuẩn hóa lỗi — Đủ 400,401,403,404,413,422,429,502,503,504 theo endpoint · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.10 [BE] Quy định timeout và fallback — 15 giây cho cả yêu cầu, không tự retry · specs/001-student-marketplace/contracts/modules/core/ai.json
+  - [ ] T058.11 [BE] Ghép OpenAPI và kiểm tra schema — Đủ 72 ID duy nhất, tham chiếu nội bộ và ánh xạ hai chiều · Cập nhật kiểm tra số lượng trong assignments/check.cjs và contracts/build.cjs sau duyệt code, giữ kiểm tra trùng và phụ thuộc. · specs/001-student-marketplace/contracts/openapi.json, specs/001-student-marketplace/contracts/build.cjs, specs/001-student-marketplace/assignments/check.cjs
+  - [ ] T058.12 [QA] Kiểm thử hồi quy hợp đồng — Mẫu hợp lệ qua và mẫu sai bị từ chối, 67 API nền giữ nguyên · specs/001-student-marketplace/contracts/tests/ai.test.cjs
 - [ ] T059 [P] [US6] Tích hợp ML Kit Image Labeling kèm mô hình trên máy trong frontend/src/features/ai/data/imageLabeling.ts. Ánh xạ nhãn tới danh mục còn hoạt động. Ghi nguồn, phiên bản, giấy phép và chuẩn hóa ảnh. Không gọi mạng.
   - [ ] T059.01 [FE] Kiểm tra tương thích ML Kit với Expo và native build
   - [ ] T059.02 [FE] Tích hợp mô hình Image Labeling đóng gói trên máy
@@ -521,7 +533,55 @@ FE17 (P2) — CL-03, CL-09 / FR-009, FR-009a / SC-005, SC-011 / PL-24, PL-25, PL
   - [ ] T060.02 [FE] Hiển thị danh mục gợi ý
   - [ ] T060.03 [FE] Cho phép xác nhận, sửa hoặc bỏ qua
   - [ ] T060.04 [FE] Bảo toàn danh mục đã chọn khi kết quả trả về muộn hoặc đổi ảnh
-- [ ] T061 [US6] [HOLD] Khi mở lại Gemini, nối backend/src/modules/ai/service.ts và frontend/src/features/ai/data/api.ts. Kiểm tra chỉ gửi ảnh sau xác nhận, đối chiếu tin ACTIVE, thử SC-010, SC-011 và nhánh AI của SC-020, SC-019.
+- [ ] T061 [US6] Tích hợp và nghiệm thu Gemini qua Express cho US3 và US6. Sau T058, áp dụng PL-25A–29A và PL-AI-01–06. SC-010, SC-011, SC-019, SC-020, SC-AI-01–12.
+  - [ ] T061.01 [BE] Cài SDK @google/genai — Build backend với lockfile, FE không chứa SDK · backend/package.json, backend/package-lock.json
+  - [ ] T061.02 [BE] Kiểm tra biến môi trường — Chặn bật khi thiếu khóa, model hoặc trần provider · backend/src/modules/ai/config.ts
+  - [ ] T061.03 [BE] Khởi tạo Gemini Client — Chỉ server gọi model đã chốt, test bằng provider giả · backend/src/modules/ai/geminiClient.ts
+  - [ ] T061.04 [BE] Cờ bật AI theo môi trường — Tắt thì không gọi provider, nghiệp vụ thường còn dùng được · backend/src/modules/ai/config.ts
+  - [ ] T061.05 [BE] Giới hạn thời gian và hủy yêu cầu — Hủy cả chuỗi ở 15 giây, không retry tự động · backend/src/modules/ai/timeout.ts
+  - [ ] T061.06 [BE] Structured Outputs với Zod — Loại trường lạ và ID sai trước khi dùng · backend/src/modules/ai/schemas.ts
+  - [ ] T061.07 [BE] Tách prompt và dữ liệu — Không gửi hồ sơ, chat, bí mật hay chạy lệnh từ tin · backend/src/modules/ai/prompts.ts
+  - [ ] T061.08 [DB] Thiết kế schema quota — Kiểm tra khóa ghép, FK và bộ đếm không âm · data-model.md#AiDailyUsage.accountId, data-model.md#AiDailyUsage.usageDate, data-model.md#AiDailyUsage.requestCount, data-model.md#AiDailyUsage.providerCallCount, data-model.md#AiDailyUsage.updatedAt · backend/prisma/schema.prisma
+  - [ ] T061.09 [DB] Migration 017 và RLS — Thử nâng cấp, cách ly và rollback local, xin duyệt riêng Staging · backend/prisma/migrations/017 (dự kiến)
+  - [ ] T061.10 [BE] Giới hạn lượt tài khoản — Đồng thời không vượt 20 và reset đúng ngày · backend/src/modules/ai/quota.ts
+  - [ ] T061.11 [BE] Giới hạn lượt provider — Kiểm tra tổng nguyên tử cả khi gọi lần hai · backend/src/modules/ai/quota.ts
+  - [ ] T061.12 [BE] Đọc lượt còn lại — Đúng chủ tài khoản, GET không trừ lượt · backend/src/modules/ai/controller.ts
+  - [ ] T061.13 [BE] Phân tích ý định tiếng Việt — Chuẩn hóa từ khóa và điều kiện theo bộ mẫu · backend/src/modules/ai/intent.ts
+  - [ ] T061.14 [BE] Chuẩn hóa giá VND — Tách nhỏ hơn và nhỏ hơn hoặc bằng, 200k–500k · backend/src/modules/ai/price.ts
+  - [ ] T061.15 [BE] Ánh xạ danh mục, trường và khu vực — Không suy ra vị trí từ trường, thử SC-020 · backend/src/modules/ai/filters.ts
+  - [ ] T061.16 [BE] Tích hợp Catalog Service — Chỉ ACTIVE, kết quả rỗng hợp lệ và không tạo SQL từ prompt · backend/src/modules/ai/catalog.ts
+  - [ ] T061.17 [BE] Tư vấn sản phẩm — Mỗi lý do gắn một ID nguồn, tối đa 5 tin · backend/src/modules/ai/advice.ts
+  - [ ] T061.18 [BE] So sánh theo mục đích — Bảng 2–3 tin, nêu rõ dữ liệu thiếu · backend/src/modules/ai/compare.ts
+  - [ ] T061.19 [BE] Đối chiếu trước phản hồi — Loại tin vừa ẩn, giá cũ và thông số không có nguồn · backend/src/modules/ai/verify.ts
+  - [ ] T061.20 [BE] Kiểm tra ảnh đầu vào — Một ảnh đọc được, có xác nhận, chặn sai định dạng hoặc quá cỡ · backend/src/modules/ai/image.ts
+  - [ ] T061.21 [BE] Phân tích ảnh Gemini — Chỉ gửi ảnh đã chọn, không gửi toàn bộ nháp · backend/src/modules/ai/vision.ts
+  - [ ] T061.22 [BE] Gợi ý tiêu đề và mô tả — Không tự định giá hoặc đoán tình trạng, kiểm tra danh mục · backend/src/modules/ai/describe.ts
+  - [ ] T061.23 [BE] Giới hạn ngữ cảnh tư vấn — Tối đa 6 cặp, xác minh lại ID, không lưu DB · backend/src/modules/ai/context.ts
+  - [ ] T061.24 [FE] AI Repository — Dùng JWT theo phiên và kiểm tra envelope, không nhúng khóa · frontend/src/features/ai/data/api.ts
+  - [ ] T061.25 [FE] AI Mock Repository — Mô phỏng đủ thành công, chậm, lỗi và hết lượt · frontend/src/features/ai/data/mock.ts
+  - [ ] T061.26 [FE] Tìm kiếm AI — Sửa chip, giữ từ khóa và tìm tay khi tắt AI · frontend/src/features/ai/presentation/AiSearchBar.tsx
+  - [ ] T061.27 [FE] Màn trợ lý — Đi từ Home, Search, chi tiết, tách chat mua bán · frontend/src/features/ai/presentation/AiAssistantScreen.tsx
+  - [ ] T061.28 [FE] Trạng thái hội thoại — Hỏi tiếp, xóa phiên và bỏ phản hồi cũ khi đổi tài khoản · frontend/src/features/ai/presentation/useConversation.ts
+  - [ ] T061.29 [FE] Thẻ đề xuất — Mở đúng chi tiết và liên hệ theo quyền · frontend/src/features/ai/presentation/RecommendationCard.tsx
+  - [ ] T061.30 [FE] Màn so sánh — Hiện từng tiêu chí và dữ liệu thiếu, chọn lại khi tin hết hiệu lực · frontend/src/features/ai/presentation/AiCompareScreen.tsx
+  - [ ] T061.31 [FE] Chọn sản phẩm so sánh — Thêm bỏ 2–3 ID, chặn trùng · frontend/src/features/ai/presentation/SelectProducts.tsx
+  - [ ] T061.32 [FE] Xác nhận gửi ảnh — Từ chối tạo 0 request, đổi ảnh phải xin lại · frontend/src/features/ai/presentation/ImageConsent.tsx
+  - [ ] T061.33 [FE] Xem trước nội dung AI — Xem các trường trước khi áp dụng, hủy giữ nháp · frontend/src/features/ai/presentation/DescriptionPreview.tsx
+  - [ ] T061.34 [FE] Áp dụng trường vào biểu mẫu — Chọn riêng hoặc tất cả, sửa lại trước khi đăng · frontend/src/features/ai/presentation/useDescription.ts
+  - [ ] T061.35 [FE] Hiển thị quota — Settings hiện còn lại và giờ reset, không lộ thông tin riêng · frontend/src/features/ai/presentation/AiUsage.tsx
+  - [ ] T061.36 [FE] Offline, loading và lỗi — Giữ nội dung, không tự gửi lại, dùng cache và ML Kit · frontend/src/features/ai/presentation/AiState.tsx
+  - [ ] T061.37 [QA] Unit test backend AI — Kiểm tra controller, service và provider giả, không gọi mạng · backend/tests/ai.test.cjs
+  - [ ] T061.38 [QA] Unit test frontend AI — Kiểm tra loading, thẻ, modal, reset và fallback · frontend/tests/ai.native.test.js
+  - [ ] T061.39 [QA] Phân quyền và cách ly tài khoản — Thử khách, chưa xác minh, user, Restricted, Admin, khóa và đổi phiên · backend/tests/ai.test.cjs
+  - [ ] T061.40 [QA] Kiểm tra đầu ra sai — Loại ID lạ, giá sai và thông số bịa, không lộ khóa · backend/tests/ai.test.cjs
+  - [ ] T061.41 [QA] Kiểm thử 30 câu tìm kiếm — Đúng ít nhất 27, kiểm tra SC-010 và SC-020 · backend/tests/ai.test.cjs
+  - [ ] T061.42 [QA] Kiểm thử tư vấn và so sánh — 10/10 bộ so sánh, kiểm tra ACTIVE và giá lần cuối · backend/tests/ai.test.cjs
+  - [ ] T061.43 [QA] Kiểm thử đồng ý gửi ảnh — Đủ từ chối, thành công, lỗi và thay ảnh theo SC-011 · backend/tests/ai.test.cjs
+  - [ ] T061.44 [QA] Kiểm thử quota và timeout — Chạy đồng thời, lượt 21, reset ngày và fallback 15 giây · backend/tests/ai.test.cjs
+  - [ ] T061.45 [QA] Kiểm thử Gemini thật trên Staging — Sau duyệt triển khai, ghi model, quota và kết quả thật riêng mock · docs/qa/US6.md
+  - [ ] T061.46 [QA] Nghiệm thu Android và Web — Thử SC-019 trên APK và web, iOS khi đủ điều kiện · docs/qa/US6.md
+  - [ ] T061.47 [QA] Đo thời gian và lượt dùng — Báo P95, lỗi, cold start và số lượt theo nền tảng · docs/qa/US6.md
+  - [ ] T061.48 [DOC] Tổng hợp minh chứng AI — Đối chiếu SC-AI-01–12, ghi SHA, môi trường và phần chưa đạt · docs/qa/US6.md
 - [ ] T062 [US6] Kiểm tra FR-009, SC-005 khi tắt mạng. Mỗi máy dùng 30 ảnh mới thuộc ít nhất 3 danh mục, ≥24 đúng và ≥27 có kết quả trong 3 giây. Đo riêng suy luận và thời gian từ lúc chọn ảnh. Ghi kết quả theo danh mục, thiết bị và thử sửa tay trong docs/qa/US6.md.
   - [ ] T062.01 [QA] Chuẩn bị 30 ảnh có nhãn thuộc ít nhất 3 danh mục
   - [ ] T062.02 [QA] Kiểm thử hoàn toàn ngoại tuyến trên thiết bị thật
@@ -680,9 +740,9 @@ Song song — T064 và T065 sau khi thống nhất hợp đồng. Chỉ tích h�
 **Nhật ký chỉ đọc** — USER_RESTRICTED, USER_RESTORED, LISTING_REMOVED, LISTING_RESTORED, REPORT_REVIEW_STARTED, REPORT_RESOLVED, REPORT_REJECTED, CATEGORY_CREATED, CATEGORY_UPDATED, CATEGORY_DISABLED, CATEGORY_ENABLED, CATEGORY_DELETED. Không ghi dữ liệu nhạy cảm.
 
 ## Giai đoạn 12. Tích hợp và phát hành
-- [ ] T071 Đối chiếu 27 FE với 32 FR và toàn bộ SC trong docs/qa/traceability.md. Bổ sung FR-011 cho FE16, FE18, FE20, FE22. Ghi riêng phần AI chưa kiểm thử.
-  - [ ] T071.01 [QA] Đối chiếu 27 FE với task
-  - [ ] T071.02 [QA] Đối chiếu 32 FR
+- [ ] T071 Đối chiếu 30 FE với 36 FR và toàn bộ SC trong docs/qa/traceability.md. Bổ sung FR-011 cho FE16, FE18, FE20, FE22. Ghi riêng phần AI chưa kiểm thử.
+  - [ ] T071.01 [QA] Đối chiếu 30 FE với task
+  - [ ] T071.02 [QA] Đối chiếu 36 FR
   - [ ] T071.03 [QA] Đối chiếu NFR
   - [ ] T071.04 [QA] Đối chiếu BR
   - [ ] T071.05 [QA] Đối chiếu 25 SC
@@ -765,7 +825,7 @@ Song song — T064 và T065 sau khi thống nhất hợp đồng. Chỉ tích h�
   - [ ] T075.14 [DEVOPS] Tạo Signed Release APK
   - [ ] T075.15 [QA] Xác minh chữ ký và cài đặt
   - [ ] T075.16 [DEVOPS] Gắn Git release tag, lưu bản dựng, commit và phiên bản
-- [ ] T076 Đối chiếu chữ ký, thử cài APK, kiểm tra web và iOS khi đủ điều kiện theo SC-019. Ghi commit, điều kiện chưa đạt và kết quả thật trong docs/qa/release.md. Không kết luận đạt toàn bộ khi Gemini còn hoãn.
+- [ ] T076 Đối chiếu chữ ký, thử cài APK, kiểm tra web và iOS khi đủ điều kiện theo SC-019. Ghi commit, điều kiện chưa đạt và kết quả thật trong docs/qa/release.md. Phải ghi nhận kết quả Gemini thật.
   - [ ] T076.01 [QA] Cài APK trên thiết bị thật
   - [ ] T076.02 [QA] Đăng ký và đăng nhập
   - [ ] T076.03 [QA] Đăng bán và tìm kiếm
@@ -790,7 +850,7 @@ Song song — T064 và T065 sau khi thống nhất hợp đồng. Chỉ tích h�
 **Điều kiện phát hành** — Kiểm thử ở từng module, T072 tổng hợp và chạy hồi quy. Kiểm tra 5/5 lượt giao dịch, 5/5 lần khôi phục nháp đã lưu, ba chu kỳ offline, hai máy đồng bộ trong 60 giây, không có lần truy cập trái quyền thành công. Đo thời gian khởi động, API và dung lượng, chưa đặt ngưỡng mới. Chỉ phát hành khi vượt CI, không còn lỗi nghiêm trọng trong phạm vi, đã xác minh bản ký, web HTTPS và hồ sơ minh chứng. Production cần duyệt riêng.
 
 ## Phụ thuộc và thứ tự thực hiện
-Thiết lập → nền tảng → US1 và US3. US1 → US2. US1 + US3 → US4 và US5. Chốt T048 và xây dựng T049.01–02 trước khi tích hợp quyền trong US2 và US5. Sau US2 và US5, hoàn tất tích hợp và kiểm thử US8. US2 → US7. US8 + US5 → US9. US2 → US6 ngoại tuyến. Chỉ T058 và T061 chờ Gemini. US6 không chặn US9.
+Thiết lập → nền tảng → US1 và US3. US1 → US2. US1 + US3 → US4 và US5. Chốt T048 và xây dựng T049.01–02 trước khi tích hợp quyền trong US2 và US5. Sau US2 và US5, hoàn tất tích hợp và kiểm thử US8. US2 → US7. US8 + US5 → US9. US2 → US6 ngoại tuyến. T058 → T061 cho US3 và US6. US6 không chặn US9.
 Các chỉnh sửa chung contracts/openapi.json và backend/prisma/schema.prisma phải hợp nhất lần lượt. Các cặp [P] của US6 chỉ áp dụng sau khi mở lại. Không gán tên thành viên khi chưa phân công.
 
 **Phối hợp** — T042.08 sử dụng T049.02, T051 kiểm tra áp dụng ở cả hai service. T038 và T054 dùng T014.05. T025 và T042 dùng T013.09 với quy tắc ảnh riêng. Không giao hai lần cùng một phần triển khai. Phase 5 dùng seed khi Phase 4 chưa xong. Phase 12 chuẩn bị từ đầu. UX/UI là đầu vào đã có.
@@ -803,10 +863,10 @@ P2 — hoàn thiện nháp, hồ sơ, thông báo và luồng phụ FE theo bả
 
 - TK-01 — K08 cho vô hiệu hóa, kích hoạt lại và chỉ xóa danh mục chưa dùng. Giữ liên kết sản phẩm cũ.
 - TK-02 — Lịch sử tìm kiếm lưu cục bộ theo tài khoản và có thể xóa.
-- TK-03 — Theo dõi 76 task cha và 589 subtask. Không cộng subtask vào tổng task cha.
+- TK-03 — Theo dõi 76 task cha và 649 subtask. Không cộng subtask vào tổng task cha.
 - TK-04 — 12 tab phase, một tab phụ thuộc và một tab theo dõi.
 
-**Theo dõi ban đầu** — TODO cho 74 task cha, HOLD cho T058 và T061. Mỗi subtask phải có commit riêng theo Conventional Commits, kèm mã subtask. Ví dụ `feat(chat): [T043.04] xem trước ảnh trước khi gửi`. Không gộp nhiều subtask trong một commit. Một PR có thể gồm nhiều commit. Ghi mã commit và minh chứng khi đóng việc. Quy tắc áp dụng từ khi bắt đầu triển khai, không viết lại lịch sử Git. Các cột theo dõi gồm mã task, nhóm, người nhận, phụ thuộc, trạng thái, PR và minh chứng. Trạng thái tiếp theo gồm IN_PROGRESS, IN_REVIEW, BLOCKED, DONE. Chỉ đóng task khi đã kiểm tra các subtask liên quan.
+**Theo dõi ban đầu** — 76 task cha trong phạm vi, 0 HOLD. Mỗi subtask phải có commit riêng theo Conventional Commits, kèm mã subtask. Ví dụ `feat(chat): [T043.04] xem trước ảnh trước khi gửi`. Không gộp nhiều subtask trong một commit. Một PR có thể gồm nhiều commit. Ghi mã commit và minh chứng khi đóng việc. Quy tắc áp dụng từ khi bắt đầu triển khai, không viết lại lịch sử Git. Các cột theo dõi gồm mã task, nhóm, người nhận, phụ thuộc, trạng thái, PR và minh chứng. Trạng thái tiếp theo gồm IN_PROGRESS, IN_REVIEW, BLOCKED, DONE. Chỉ đóng task khi đã kiểm tra các subtask liên quan.
 
 - Phase 1 — 5 task cha, 19 subtask, TODO.
 - Phase 2 — 11 task cha, 49 subtask, TODO.
@@ -817,7 +877,7 @@ P2 — hoàn thiện nháp, hồ sơ, thông báo và luồng phụ FE theo bả
 - Phase 7 — 7 task cha, 66 subtask, TODO.
 - Phase 8 — 5 task cha, 25 subtask, TODO.
 - Phase 9 — 5 task cha, 31 subtask, TODO.
-- Phase 10 — 5 task cha, 15 subtask, 3 TODO và 2 HOLD.
+- Phase 10 — 5 task cha, 75 subtask, 5 task cha trong phạm vi.
 - Phase 11 — 8 task cha, 128 subtask, TODO.
 - Phase 12 — 6 task cha, 100 subtask, TODO.
 
@@ -843,14 +903,14 @@ Thứ tự đề xuất theo phụ thuộc
 
 9. Phase 12 tích hợp và phát hành. QA xuyên suốt. T074.17 cần duyệt production riêng.
 
-task-matrix.json theo dõi 589 subtask. Đường dẫn đích và phụ thuộc là kế hoạch khi sinh mã. Mỗi subtask có một commit riêng kèm mã và minh chứng. Một PR có thể chứa nhiều commit. Chỉ định một người review hợp đồng chung cho schema.prisma và openapi.json trước khi merge.
+task-matrix.json theo dõi 649 subtask. Đường dẫn đích và phụ thuộc là kế hoạch khi sinh mã. Mỗi subtask có một commit riêng kèm mã và minh chứng. Một PR có thể chứa nhiều commit. Chỉ định một người review hợp đồng chung cho schema.prisma và openapi.json trước khi merge.
 
-Trước khi viết mã từng module, duyệt operationId, method, path, xác thực, quyền, tham số, request, validation, phản hồi thành công, lỗi, ví dụ, BR và x-task-ids trong contracts/openapi.json. 67 thao tác gồm 13 bản nháp và 54 mục danh mục. Dùng meta.nextCursor khi phân trang. Cảnh báo FR-018 là hành động trong hợp đồng kiểm duyệt, không mở API riêng.
+Trước khi viết mã từng module, duyệt operationId, method, path, xác thực, quyền, tham số, request, validation, phản hồi thành công, lỗi, ví dụ, BR và x-task-ids trong contracts/openapi.json. 72 thao tác gồm 67 thao tác gốc và 5 thao tác AI. Dùng meta.nextCursor khi phân trang. Cảnh báo FR-018 là hành động trong hợp đồng kiểm duyệt, không mở API riêng.
 
 [Ma trận](task-matrix.json) · [Minh chứng học phần](../../docs/academic/course-acceptance-checklist.md)
 
 ## Phân công nhóm theo phương án A
 
-[TV1](assignments/member-1.md) phụ trách 336 subtask, [TV2](assignments/member-2.md) phụ trách 125 và [TV3](assignments/member-3.md) phụ trách 128. Xem [quy trình và bàn giao](assignments/README.md). Theo dõi người phụ trách qua trường assignee trong task-matrix.json.
+[TV1](assignments/member-1.md) phụ trách 396 subtask, [TV2](assignments/member-2.md) phụ trách 125 và [TV3](assignments/member-3.md) phụ trách 128. Xem [quy trình và bàn giao](assignments/README.md). Theo dõi người phụ trách qua trường assignee trong task-matrix.json.
 
 Có thể soạn hợp đồng riêng của T035, T041 và T063 ngay từ đầu. Trước khi code phải duyệt interface liên quan. Phân loại theo [hướng dẫn ba máy](assignments/README.md). Các task tham chiếu openapi.json sử dụng nguồn module, TV1 tổng hợp.

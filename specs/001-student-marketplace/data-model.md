@@ -93,3 +93,17 @@ Favorite.version thuộc từng cặp tài khoản và tin. Outbox.baseVersion g
 revision tăng theo tài khoản, gồm cả dấu xóa. GET /favorites/changes trả thay đổi theo revision. Chỉ cập nhật lastSyncedRevision bền vững sau khi áp dụng trọn trang vào SQLite. Khi phiên hết hạn, tạm dừng đến lúc chính tài khoản đó đăng nhập lại.
 
 FR-018 • DISABLED khóa đăng nhập, phiên cũ và mọi thao tác tài khoản, kể cả chat. Ẩn toàn bộ tin của người bán khỏi truy cập công khai mà không đổi trạng thái tin. Chỉ Admin được kích hoạt lại. Chỉ công khai tin ACTIVE khi chủ tin ACTIVE và vẫn áp dụng các hạn chế còn hiệu lực. Không kích hoạt lại PENDING_DELETE hoặc DELETED theo luồng này.
+
+## F07-AI · D09 · Dự kiến migration 017, chưa áp dụng
+
+| Trường | Ràng buộc | Task |
+|---|---|---|
+| AiDailyUsage.accountId | UUID bắt buộc, FK Account.id, thuộc tài khoản đang xác thực | T061.08–10 |
+| AiDailyUsage.usageDate | DATE bắt buộc, ngày Asia/Ho_Chi_Minh. PK ghép với accountId | T061.08–10 |
+| AiDailyUsage.requestCount | INTEGER bắt buộc, mặc định 0, từ 0 đến 20 | T061.08–10 |
+| AiDailyUsage.providerCallCount | INTEGER bắt buộc, mặc định 0, không âm, theo từng lần gọi thật | T061.08, T061.11 |
+| AiDailyUsage.updatedAt | TIMESTAMPTZ bắt buộc, thời gian máy chủ mỗi lần cập nhật | T061.08–11 |
+
+Dùng một bảng. Khóa giao dịch theo ngày cho trần chung, sau đó khóa dòng tài khoản, kiểm tra tổng providerCallCount trong ngày và tăng có điều kiện. Không giữ transaction khi chờ mạng. Tính lượt khi đã dành chỗ gửi, không hoàn khi provider lỗi. Lần gọi thứ hai kiểm tra lại trần. Chặn nếu chưa cấu hình trần an toàn. RLS chỉ cho dịch vụ quota truy cập tối thiểu. Người dùng chỉ đọc tổng của chính mình qua API. Không lưu ảnh, prompt, nội dung chat hoặc kết quả. Thử migration và rollback riêng trước khi xin duyệt Staging.
+
+DTO tạm AiSearchIntent, AiConsultRequest, AiRecommendation, AiCompareRequest, AiComparison, AiDescription, AiUsage và AiError lấy giới hạn, enum, kiểu và trường bắt buộc từ [components](contracts/shared/components.json). Không tạo bảng hội thoại. AiUsage.resetAt trả UTC theo lần đổi ngày tiếp theo.

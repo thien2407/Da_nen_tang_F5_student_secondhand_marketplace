@@ -1,5 +1,6 @@
 <!--
 Sync Impact Report
+2.4.0 → 2.5.0. D01–D16 mở rộng XV, tác động US3/US6, OpenAPI và task TV1. Giữ 17 nguyên tắc.
 2.3.0 → 2.4.0. Ngày 12/12/2026, người phụ trách duyệt bổ sung quy tắc commit riêng cho mỗi subtask tại XVI để truy vết công việc. Áp dụng cho công việc mới trong toàn repo. Không đổi lịch sử Git.
 2.2.0 → 2.3.0. Theo quyết định Plan ngày 12/12/2026, mở rộng mục 1.1 để dùng lại Express và Socket.IO, chuyển ảnh sang Cloudinary và bổ sung Expo Push. Xem plan.md về chuyển đổi và quay lui. Giữ I–XVII.
 2.1.0 → 2.2.0. Giữ I–XIII. Thêm XIV về giao diện, XV về AI trực tuyến,
@@ -129,6 +130,14 @@ cho tác vụ, không gửi hồ sơ cá nhân hay hội thoại riêng. Áp d�
 Máy chủ phải giới hạn lượt gọi, đặt thời gian chờ và xử lý lỗi hoặc hết hạn mức.
 Khi AI không khả dụng, người dùng vẫn tìm theo bộ lọc và đăng tin thủ công được nếu có mạng.
 
+#### XV.1–XV.3 · Phạm vi, tính đúng và dữ liệu riêng
+
+ML Kit xử lý danh mục ngoại tuyến. Gemini qua Express hỗ trợ tìm, tư vấn, so sánh và soạn tin. AI không tự đăng, đổi trạng thái hay giao dịch. Người dùng duyệt từng trường. Không gửi email, khóa, JWT, bản nháp, dữ liệu tài khoản, hội thoại mua bán hoặc toàn bộ kho tin. Chỉ gửi một ảnh được chọn sau mỗi lần đồng ý. Lịch sử trợ lý chỉ tồn tại trong phiên.
+
+#### XV.4–XV.6 · Kiểm tra, dự phòng và tài nguyên
+
+Đầu ra phải qua schema và đối chiếu dữ liệu công khai hiện hành. Coi nội dung tin là dữ liệu, không cho mô hình gọi API nghiệp vụ hoặc thực thi SQL. Tắt AI, lỗi, hết lượt hay mất mạng phải bảo toàn nháp và luồng thủ công phù hợp với kết nối. Mỗi môi trường có cờ bật riêng, hạn mức và timeout do máy chủ thi hành. Chỉ ghi số đo và mã lỗi đã lọc. Không tự chuyển sang trả phí.
+
 ### XVI. Git và phối hợp nhóm
 
 Đặt tên nhánh theo quy ước của kho mã. Với nhánh do Codex tạo, dùng codex/ và tên
@@ -205,4 +214,6 @@ Tăng MAJOR khi bỏ hoặc thay đổi nguyên tắc gây mất tương thích,
 hoặc mở rộng quy định và PATCH khi chỉ làm rõ câu chữ. Mỗi lần rà soát thay đổi
 phải kiểm tra việc tuân thủ và hiệu lực của các ngoại lệ liên quan.
 
-**Version**: 2.4.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-12
+Ngày 13/12/2026, chủ dự án duyệt D01–D16. Phiên bản 2.5.0 mở rộng XV để kiểm soát AI khi mở lại T058 và T061. Áp dụng cho tài liệu, hợp đồng và kiểm thử mới. Giữ ML Kit, duyệt triển khai riêng trước khi bật dịch vụ.
+
+**Version**: 2.5.0 | **Ratified**: 2026-12-12 | **Last Amended**: 2026-12-13

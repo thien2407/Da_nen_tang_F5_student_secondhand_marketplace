@@ -583,6 +583,408 @@
         "status"
       ],
       "additionalProperties": false
+    },
+    "AiSearchIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "minPrice": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxPrice": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "condition": {
+          "$ref": "#/components/schemas/ProductCondition"
+        },
+        "schoolId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "areaId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "newest",
+            "price_asc",
+            "price_desc"
+          ]
+        }
+      }
+    },
+    "AiSearchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "question"
+      ]
+    },
+    "AiSearchResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "filters": {
+          "$ref": "#/components/schemas/AiSearchIntent"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ListingCard"
+          },
+          "minItems": 0,
+          "maxItems": 5
+        },
+        "notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "filters",
+        "items"
+      ]
+    },
+    "AiConsultRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1500
+              }
+            },
+            "required": [
+              "question",
+              "answer"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 6
+        },
+        "selectedListingIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 0,
+          "maxItems": 5,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "question"
+      ]
+    },
+    "AiRecommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "listingId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "listingId",
+        "reasons",
+        "limitations"
+      ]
+    },
+    "AiAdviceResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ListingCard"
+          },
+          "minItems": 0,
+          "maxItems": 5
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/AiRecommendation"
+          },
+          "minItems": 0,
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "answer",
+        "items",
+        "recommendations"
+      ]
+    },
+    "AiCompareRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "listingIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 2,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "listingIds"
+      ]
+    },
+    "AiComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ListingCard"
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "listingId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    }
+                  },
+                  "required": [
+                    "listingId",
+                    "value"
+                  ]
+                },
+                "minItems": 2,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "recommendation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        }
+      },
+      "required": [
+        "items",
+        "criteria",
+        "differences",
+        "recommendation"
+      ]
+    },
+    "AiDescribeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "type": "string",
+          "format": "binary",
+          "description": "Một JPEG, PNG hoặc WebP, tối đa 5 MB trước nén theo BR-02."
+        },
+        "consent": {
+          "type": "boolean",
+          "enum": [
+            true
+          ],
+          "description": "Chỉ hợp lệ cho ảnh và lần gửi hiện tại."
+        }
+      },
+      "required": [
+        "image",
+        "consent"
+      ]
+    },
+    "AiDescription": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "warnings"
+      ]
+    },
+    "AiUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 0,
+          "enum": [
+            20
+          ]
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "resetAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "limit",
+        "remaining",
+        "resetAt"
+      ]
+    },
+    "AiError": {
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/Error"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "retryAfter": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Giây chờ khi biết thời điểm thử lại."
+            }
+          }
+        }
+      ]
     }
   }
 }

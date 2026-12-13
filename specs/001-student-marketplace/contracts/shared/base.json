@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Chợ Sinh Viên — danh mục API v1",
-    "version": "0.3.0",
-    "description": "67 thao tác đã duyệt về phạm vi. Hoàn thiện schema, quyền, lỗi và ví dụ từng module trước khi tích hợp. {id} trong /conversations là conversationId. Hai API Gemini tạm hoãn nằm ngoài danh mục."
+    "version": "0.4.0",
+    "description": "72 thao tác đã duyệt, gồm 5 hợp đồng AI chưa triển khai. {id} trong /conversations là conversationId."
   },
   "servers": [
     {
@@ -15,104 +15,6 @@
       "jwt": []
     }
   ],
-  "x-deferred-gemini": {
-    "/ai/search": {
-      "post": {
-        "summary": "Phân tích truy vấn và tìm tin",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "query"
-                ],
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-status": "deferred"
-      }
-    },
-    "/ai/advice": {
-      "post": {
-        "summary": "Tư vấn dựa trên tin hiện hành",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "query"
-                ],
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-status": "deferred"
-      }
-    }
-  },
   "x-listing-policy": {
     "stage": "draft",
     "publish": "ACTIVE",

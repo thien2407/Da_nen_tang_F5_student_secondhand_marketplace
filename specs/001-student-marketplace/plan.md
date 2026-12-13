@@ -1,6 +1,6 @@
 # 4. Plan — Chợ Sinh Viên
-Ngày 12/12/2026 | 001-student-marketplace | Constitution 2.4.0
-Kế hoạch kỹ thuật cho FE01–FE27. UX/UI trong Bàn giao Figma là đầu vào đã có. Có thể chuẩn bị dữ liệu, hợp đồng và kiểm thử độc lập. Cần giảng viên xác nhận React Native thay Flutter trước khi kết luận đạt đề cương.
+Ngày 13/12/2026 | 001-student-marketplace | Constitution 2.5.0
+Kế hoạch kỹ thuật cho FE01–FE30. UX/UI trong Bàn giao Figma là đầu vào đã có. Có thể chuẩn bị dữ liệu, hợp đồng và kiểm thử độc lập. Cần giảng viên xác nhận React Native thay Flutter trước khi kết luận đạt đề cương.
 
 ## 4.1. Kiến trúc tổng thể
 PL-01A — Client–Server. Express chạy một ứng dụng chia module tài khoản, tin đăng, yêu thích, chat, thông báo, quản trị và AI.
@@ -42,7 +42,7 @@ PL-24A — Expo Image Picker và Image Manipulator. Kiểm tra 1–5 ảnh JPEG,
 
 ## 4.8. AI
 
-F02-11 · Giữ T058, T061, FR-009a, FR-009b, SC-010 và SC-011 ở HOLD. Phần Gemini trong SC-019 chưa nghiệm thu đợt này. ML Kit và tìm kiếm thủ công vẫn bắt buộc.
+F07-AI thay F02-11. T058, T061, FR-009a–f, SC-010/011 và phần Gemini của SC-019 thuộc phạm vi nghiệm thu.
 PL-25A — Gemini cho tác vụ trực tuyến. ML Kit Image Labeling đóng gói trên máy gợi ý danh mục từ ảnh bìa khi ngoại tuyến. Người bán được sửa hoặc bỏ qua.
 PL-26A — Express giữ khóa, giới hạn lượt và thời gian chờ. Chỉ gửi ảnh đã chọn khi người bán đồng ý cho lần phân tích đó. Không gửi hồ sơ hoặc chat riêng.
 PL-27A — Chuyển câu hỏi thành bộ lọc hợp lệ rồi truy vấn tin ACTIVE. Tách trường của người bán và khu vực giao dịch.
@@ -50,7 +50,7 @@ PL-28A — Chỉ tư vấn trên tập tin công khai phù hợp. Kiểm tra l�
 PL-29A — Khi hết quota, tìm bằng từ khóa và bộ lọc trên máy chủ nếu còn mạng. Khi ngoại tuyến, dùng cache và quy tắc cục bộ. Luôn giữ nhập tay.
 
 ## 4.9. Kiểm thử
-PL-30B — Kiểm thử đơn vị, tích hợp và thủ công FE01–FE27. Ghi kết quả từng nền tảng theo SC-001–024 và SC-016a.
+PL-30B — Kiểm thử đơn vị, tích hợp và thủ công FE01–FE30. Ghi kết quả từng nền tảng theo SC-001–024, SC-016a và SC-AI-01–12.
 PL-31A — Jest, React Native Testing Library và Supertest. Dùng các ca kiểm thử theo Specification để phát hiện lỗi hồi quy.
 
 ## 4.10. Triển khai và phối hợp
@@ -95,7 +95,7 @@ PL-50A — Triển khai theo P1, P2, P3. Hoàn thành phụ thuộc trước tí
 1. H04 — Lấy Specification làm chuẩn khi sinh mã mới. Hai bên thỏa thuận qua chat, giao nhận và thanh toán trực tiếp. Không đưa Orders, Offers có quy trình trả giá riêng hoặc Reviews vào phạm vi v1. Không xóa dữ liệu hay mã cũ.
 2. Khởi tạo lược đồ mới và dữ liệu thử riêng. Không chạy migration lên kho dữ liệu cũ.
 3. Kiểm tra hai tài khoản trên staging. Nếu sai lệch, dừng chuyển môi trường và phục hồi bản thử ổn định.
-4. Nối từng hành trình với API theo Flow. Kiểm tra mất mạng, quyền, ML Kit và hiệu năng. Ghi riêng các ca Gemini đang hoãn.
+4. Nối từng hành trình với API theo Flow. Kiểm tra mất mạng, quyền, ML Kit và hiệu năng. Ghi riêng mock và kết quả Gemini thật.
 
 ## 4.12. Kiến trúc tổng thể
 
@@ -134,7 +134,7 @@ PL-43A áp dụng migration trên bản sao trước. Đối soát số bản gh
 
 ## 4.14. Hợp đồng API
 
-H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác.
+H01 — 72 thao tác HTTP thuộc 10 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini gồm 5 thao tác, Socket.IO nằm ngoài HTTP.
 
 Thành công trả data và requestId, kèm meta.nextCursor khi phân trang. Lỗi trả code, message, requestId và fields nếu có lỗi nhập liệu.
 
@@ -266,7 +266,7 @@ Kiểm tra thêm → bỏ → thêm, mất phản hồi sau khi ghi, mở lại 
 
 ## 4.19. Tích hợp AI
 
-Triển khai ML Kit Image Labeling đóng gói sẵn trên thiết bị cho FE17, không tự huấn luyện. Chạy từ ảnh bìa khi tắt mạng, cho sửa hoặc bỏ qua. Chỉ hoãn Gemini qua API cho FR-009a, FR-009b và phần tư vấn của FR-004a. Giữ tìm kiếm thủ công.
+Triển khai ML Kit Image Labeling đóng gói sẵn trên thiết bị cho FE17, không tự huấn luyện. Chạy từ ảnh bìa khi tắt mạng, cho sửa hoặc bỏ qua. Dùng Gemini qua Express cho FR-009a, FR-009b và phần tư vấn của FR-004a. Giữ tìm kiếm thủ công.
 
 ## 4.20. Chat và thông báo
 
@@ -308,7 +308,7 @@ PL-48A chuẩn bị khách, hai người mua, người bán, Admin, tài khoản
 
 PL-50A ưu tiên P1 cho đăng nhập, duyệt, đăng, lưu và trao đổi. P2 mở rộng tài khoản, ngoại tuyến và thông báo. P3 xử lý báo cáo và quản trị. Chuẩn bị kiểm tra quyền và nhật ký trước các luồng phụ thuộc.
 
-Mỗi dòng nối User Story với yêu cầu, tiêu chí và quyết định chính. Kiểm thử FE17 ngoại tuyến. Hoãn phần Gemini của FE09 và FE17. Vẫn kiểm tra tìm kiếm thủ công. FR-011 áp dụng chéo FE16, FE18, FE20 và FE22.
+Mỗi dòng nối User Story với yêu cầu, tiêu chí và quyết định chính. Kiểm thử FE17 ngoại tuyến. Kiểm tra Gemini ở FE09, FE10, FE17 và FE28–30. Vẫn kiểm tra tìm kiếm thủ công. FR-011 áp dụng chéo FE16, FE18, FE20 và FE22.
 
 FE01 (P1) — CL-06 / FR-022 / SC-014 / PL-18
 
@@ -380,11 +380,11 @@ FE và kiểm thử — Nếu không đồng bộ sau 60 giây, lưu mã thao t�
 
 ## Phụ lục A. Constitution Check trước và sau thiết kế
 
-Đối chiếu thiết kế với [đặc tả](spec.md) và [27 hành trình FE](user-stories-fe.md). Cột sau là điều kiện kiểm chứng, chưa phải kết quả chạy.
+Đối chiếu thiết kế với [đặc tả](spec.md) và [30 hành trình FE](user-stories-fe.md). Cột sau là điều kiện kiểm chứng, chưa phải kết quả chạy.
 
 | Nguyên tắc | Trước thiết kế | Sau thiết kế |
 |---|---|---|
-| I | FE01–27 | Mỗi PR có ca thành công và ca lỗi cho vai trò liên quan |
+| I | FE01–30 | Mỗi PR có ca thành công và ca lỗi cho vai trò liên quan |
 | II | Bảng 2.7 | Express kiểm tra quyền và RLS, SC-002/012/017 |
 | III | Môi trường sinh mới | Tách dữ liệu thử theo 4.11, đối soát và thử quay lui |
 | IV | Demo có dữ liệu mẫu | Tách cấu hình, hiển thị trạng thái chờ xác nhận, SC-009 |
@@ -402,25 +402,25 @@ FE và kiểm thử — Nếu không đồng bộ sau 60 giây, lưu mã thao t�
 | XVI | Nhiều người cùng làm | PL-35, nhánh Codex dùng codex/, không commit bí mật |
 | XVII | Chưa nghiệm thu | PR cần bằng chứng dịch vụ thật, lint, typecheck, test và review |
 
-Đã đối chiếu đủ 17 nguyên tắc ở mức thiết kế. Không đề nghị miễn trừ. Mục 1.1 phiên bản 2.4.0 và CL-07/09 áp dụng lựa chọn mới của nhóm. Hướng dẫn FE đã khớp PL-11A.
+Đã đối chiếu đủ 17 nguyên tắc ở mức thiết kế. Không đề nghị miễn trừ. Mục 1.1 phiên bản 2.5.0 và CL-07/09 áp dụng lựa chọn mới của nhóm. Hướng dẫn FE đã khớp PL-11A.
 
 ## Phụ lục B. Tài liệu và cấu trúc dự kiến
 
 - [Nghiên cứu và phương án thay thế](research.md), [mô hình và ERD](data-model.md), [OpenAPI](contracts/openapi.json), [hợp đồng tích hợp](contracts/integration.md), [hướng dẫn kiểm chứng](quickstart.md).
 - frontend/src/ chia theo tính năng với presentation, domain, data. Domain độc lập React Native và SQLite. backend/src/modules/ chứa các module ở 4.1, backend/prisma/ chứa schema và migration dự kiến.
-- Tuần 1–3 chốt sơ đồ, wireframe và hợp đồng. Tuần 4–7 kiểm tra hai tài khoản. Tuần 8–10 đo đồng bộ và ML Kit trên thiết bị. Phần Gemini chờ mở lại. Tuần 11–12 kiểm thử và ký. Tuần 13 đối chiếu bằng chứng VI–X theo phiên bản.
+- Tuần 1–3 chốt sơ đồ, wireframe và hợp đồng. Tuần 4–7 kiểm tra hai tài khoản. Tuần 8–10 đo đồng bộ và ML Kit trên thiết bị. Gemini theo F07-AI. Tuần 11–12 kiểm thử và ký. Tuần 13 đối chiếu bằng chứng VI–X theo phiên bản.
 
 
 ## Phụ lục C. Quyết định khi phân rã công việc
 
 - TK-01 — Quản lý vòng đời danh mục theo FR-020 và SC-013. T065.22–23, T067.12–18, T069.05 và T070.15 dùng chung quy tắc này.
 - TK-02 — Lưu và xóa lịch sử tìm kiếm theo tài khoản trên thiết bị, FR-014 và SC-020. Thực hiện T032.11, kiểm tra T034.01.
-- TK-03 — [Tasks](tasks.md) có 76 task cha, 589 subtask. T058 và T061 tạm hoãn. T059, T060 và T062 thực hiện ngoại tuyến.
+- TK-03 — [Tasks](tasks.md) có 76 task cha, 649 subtask. TV1 phụ trách T058 và T061. T059, T060 và T062 thực hiện ngoại tuyến.
 - TK-04 — Google Docs có 12 tab theo phase, Dependencies và Task Tracking. UX/UI đã có theo Flow. T002 đối chiếu và ánh xạ khi tích hợp.
 
 ## Điều kiện triển khai theo module
 
-Trước khi viết mã từng module, duyệt operationId, method, path, xác thực, quyền, tham số, request, validation, phản hồi thành công, lỗi, ví dụ, BR và x-task-ids trong contracts/openapi.json. 67 thao tác gồm 13 bản nháp và 54 mục danh mục. Dùng meta.nextCursor khi phân trang. Cảnh báo FR-018 là hành động trong hợp đồng kiểm duyệt, không mở API riêng.
+Trước khi viết mã từng module, duyệt operationId, method, path, xác thực, quyền, tham số, request, validation, phản hồi thành công, lỗi, ví dụ, BR và x-task-ids trong contracts/openapi.json. 72 thao tác gồm 67 thao tác gốc và 5 thao tác AI. Dùng meta.nextCursor khi phân trang. Cảnh báo FR-018 là hành động trong hợp đồng kiểm duyệt, không mở API riêng.
 
 School(id, name, shortName, city, active, createdAt, updatedAt) và Area(id, name, city, active, sortOrder) độc lập. Bộ lọc school đối chiếu Account.schoolId của người bán, area đối chiếu Listing.areaId.
 MediaAsset(id, ownerId, purpose, providerAssetId, mimeType, sizeBytes, width, height, status, createdAt, deletedAt) dùng chung cho Account.avatarAssetId, Photo.assetId, Message.assetId và Report.evidenceId. Khi gắn ảnh phải kiểm tra chủ và mục đích.
@@ -431,7 +431,7 @@ revision tăng theo tài khoản, gồm cả dấu xóa. GET /favorites/changes 
 
 FR-018 • DISABLED khóa đăng nhập, phiên cũ và mọi thao tác tài khoản, kể cả chat. Ẩn toàn bộ tin của người bán khỏi truy cập công khai mà không đổi trạng thái tin. Chỉ Admin được kích hoạt lại. Chỉ công khai tin ACTIVE khi chủ tin ACTIVE và vẫn áp dụng các hạn chế còn hiệu lực. Không kích hoạt lại PENDING_DELETE hoặc DELETED theo luồng này.
 
-task-matrix.json theo dõi 589 subtask. Đường dẫn đích và phụ thuộc là kế hoạch khi sinh mã. Mỗi subtask có một commit riêng kèm mã và minh chứng. Một PR có thể chứa nhiều commit. Chỉ định một người review hợp đồng chung cho schema.prisma và openapi.json trước khi merge.
+task-matrix.json theo dõi 649 subtask. Đường dẫn đích và phụ thuộc là kế hoạch khi sinh mã. Mỗi subtask có một commit riêng kèm mã và minh chứng. Một PR có thể chứa nhiều commit. Chỉ định một người review hợp đồng chung cho schema.prisma và openapi.json trước khi merge.
 
 Thứ tự đề xuất theo phụ thuộc
 
@@ -452,3 +452,28 @@ Thứ tự đề xuất theo phụ thuộc
 8. Phase 11 kiểm duyệt.
 
 9. Phase 12 tích hợp và phát hành. QA xuyên suốt. T074.17 cần duyệt production riêng.
+
+## F07-AI · Quyết định D01–D16 ngày 13/12/2026
+
+| Quyết định | Phạm vi đã duyệt |
+|---|---|
+| D01–D03 | B, Gemini 3.1 Flash-Lite, mở T058 và T061 |
+| D04–D07 | Constitution 2.5.0, năm chức năng online và ML Kit, 30 FE trong 9 US, CL-AI-01–18 |
+| D08–D11 | 5 API, quota PostgreSQL dự kiến 017, phiên trong RAM, 20 yêu cầu mỗi ngày |
+| D12–D14 | Hai màn hình mới, modal và trạng thái, 60 subtask AI do TV1 phụ trách |
+| D15–D16 | tv1-gemini-ai, một commit cho mỗi subtask thực thi. Spec Kit → Analyze → duyệt implement → review → duyệt deploy |
+
+- PL-AI-01 · Express dùng @google/genai và gemini-3.1-flash-lite. Zod kiểm tra Structured Outputs, loại trường lạ. Không cho thực thi lệnh hay dùng SQL do AI tạo. Xem [hợp đồng](contracts/openapi.json).
+- PL-AI-02 · FE giữ tối đa 6 cặp hỏi đáp trợ lý trong RAM. Xóa khi reset, đổi phiên hoặc đăng xuất. Lọc dữ liệu riêng trước khi gửi. Không nhận lịch sử chat mua bán. Coi cả ngữ cảnh và nội dung tin là dữ liệu không đáng tin.
+- PL-AI-03 · Sau xác thực và validation, đặt chỗ quota nguyên tử trước lượt gọi. Chặn đồng thời vượt 20 yêu cầu/ngày và trần provider riêng. Đếm mỗi lần gửi provider, kể cả lần hai. Không tính GET usage, từ chối gửi ảnh, đầu vào sai hoặc chặn trước khi gửi. Không retry tự động. Tổng thời gian tối đa 15 giây. Xem [quy tắc dữ liệu](data-model.md).
+- PL-AI-04 · Dùng Catalog Service và Prisma. Search cần một lượt phân tích. Advice có thể cần hai lượt. Ánh xạ schoolId → school, areaId → area, keyword → q, kiểm tra UUID và enum, giá VND nguyên, dưới X → maxPrice X−1. Nếu X=0 trả rỗng. Chỉ dùng tối đa 5 ứng viên công khai. Kiểm tra lại ID, ACTIVE, giá và thông số trước phản hồi. Tin đổi thì bỏ hoặc yêu cầu chọn lại, không giữ nhận xét cũ. Trả dữ liệu rỗng khi không có kết quả.
+- PL-AI-05 · Mặc định tắt. Backend giữ khóa, xác minh miễn phí và giới hạn tổng trước khi bật. Không truyền khóa sang FE. Thiếu cấu hình thì duy trì tìm thủ công và đăng tin. Không thay đổi ML Kit, không tự gửi ảnh.
+- PL-AI-06 · Ghi requestId, tác vụ, thời gian, mã lỗi, số lượt. Không ghi prompt, ảnh, token, hồ sơ hay nội dung tư vấn. Đo P95 và tỷ lệ lỗi riêng từng nền tảng.
+
+| FE | Hành trình | Yêu cầu | Task |
+|---|---|---|---|
+| FE09, FE28 | US3 | FR-009b/c/e/f | T058.04–05, T061.13–17, 23–29 |
+| FE10, FE29 | US3 | FR-009d/f | T058.06, T061.18–19, 30–31 |
+| FE17, FE30 | US6 | FR-009, FR-009a, FR-009f | T058.07, T061.20–22, 32–34 |
+
+Kiểm thử chung T061.37–48. Giữ mốc lịch sử 27 FE và 67 API trong 589 dòng cũ. Dùng 30 FE và 72 API khi tổng nghiệm thu. T061.45–46 cần dịch vụ được duyệt ở F08 và bản dựng F09, không chặn soạn hợp đồng hay kiểm thử mock.

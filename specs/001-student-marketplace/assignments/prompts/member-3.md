@@ -6,4 +6,4 @@ Tôi là TV3. Dùng $speckit-implement cho feature 001-student-marketplace. Đ�
 
 Soạn T063 trong modules/administration. Sau duyệt, làm T065 với mock. Tự tích hợp T069 rồi kiểm thử T070 khi có tài khoản, chat, sản phẩm và chính sách thật.
 
-Không mở Gemini. Phân biệt mock với dữ liệu thật. Không thay đổi tệp chung ngoài phân công. Nếu thiếu phụ thuộc, nêu rõ ai cần bàn giao và chuyển sang việc độc lập. Mỗi subtask một commit có mã, báo kết quả kiểm tra và minh chứng cho TV1. Không tự merge hay triển khai production.
+Gemini thuộc TV1. Chỉ triển khai sau khi duyệt Analyze. Phân biệt mock với dữ liệu thật. Không thay đổi tệp chung ngoài phân công. Nếu thiếu phụ thuộc, nêu rõ ai cần bàn giao và chuyển sang việc độc lập. Mỗi subtask một commit có mã, báo kết quả kiểm tra và minh chứng cho TV1. Không tự merge hay triển khai production.

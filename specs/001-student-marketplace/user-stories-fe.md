@@ -31,8 +31,8 @@ CL-01 và CL-02 áp dụng cho toàn bộ giao diện và dịch vụ. Theo CL-1
 | Mã | Ưu tiên | User Story | Màn hình và tiêu chí nghiệm thu | Đối chiếu |
 |---|---|---|---|---|
 | FE08 | P1 | Là người mua, tôi muốn duyệt theo danh mục để thu hẹp danh sách đồ cũ. | 1683 → 1734 → 1757. Chọn danh mục mở nhóm sản phẩm tương ứng. Chỉ hiển thị tin ACTIVE. Danh mục mới dùng được khi lọc và đăng thủ công. | CL-05, CL-12 · FR-004, FR-020 · SC-003, SC-013 |
-| FE09 | P1 | Là người mua, tôi muốn tìm theo từ khóa và lọc kết quả để chọn món phù hợp ngân sách. | 1790 → 1805. Thay bộ lọc cập nhật kết quả. Khi trống, chọn tìm kiếm lại trở về 1790. Kết hợp trường với khu vực mà không cần GPS. Lịch sử tìm kiếm lưu trên máy theo tài khoản và cho phép xóa. Tư vấn theo ngân sách thuộc T058 và T061 đang HOLD. Khi mở lại chỉ trả tin phù hợp. Khi AI lỗi, vẫn tìm thủ công được. | CL-03, CL-11 · FR-004a, FR-009b, FR-014 · SC-010, SC-020 |
-| FE10 | P1 | Là người mua, tôi muốn xem ảnh và thông tin món đồ để đánh giá trước khi liên hệ. | 2172 → 2192. Chọn ảnh nhỏ đổi ảnh chính, đóng trình xem vẫn ở đúng sản phẩm. Hiện đúng ảnh bìa và thứ tự ảnh. Khi tin ngừng bán, ngăn tạo hội thoại mới từ màn hình cũ. | CL-09, CL-12 · FR-005, FR-015 · SC-008, SC-018 |
+| FE09 | P1 | Là người mua, tôi muốn tìm theo từ khóa và lọc kết quả để chọn món phù hợp ngân sách. | 1790 → 1805. Thay bộ lọc cập nhật kết quả. Khi trống, chọn tìm kiếm lại trở về 1790. Kết hợp trường với khu vực mà không cần GPS. Lịch sử tìm kiếm lưu trên máy theo tài khoản và cho phép xóa. Nhập câu tự nhiên, xem và sửa điều kiện AI hiểu. Chỉ trả tin phù hợp. Khi AI lỗi, vẫn tìm thủ công được. | CL-03, CL-11 · FR-004a, FR-009b, FR-014 · SC-010, SC-020 |
+| FE10 | P1 | Là người mua, tôi muốn xem ảnh và thông tin món đồ để đánh giá trước khi liên hệ. | 2172 → 2192. Mở FE28 để hỏi về tin hoặc thêm vào FE29. Chọn ảnh nhỏ đổi ảnh chính, đóng trình xem vẫn ở đúng sản phẩm. Hiện đúng ảnh bìa và thứ tự ảnh. Khi tin ngừng bán, ngăn tạo hội thoại mới từ màn hình cũ. | CL-09, CL-12 · FR-005, FR-015 · SC-008, SC-018 |
 | FE11 | P1 | Là người mua, tôi muốn xem hồ sơ người bán để biết mình đang liên hệ với ai. | 2172 → 2209. Hồ sơ trùng người đăng, quay lại đúng món đang xem. Chỉ hiển thị thông tin công khai. Hồ sơ chờ xóa không còn truy cập công khai được. | CL-06, CL-15 · FR-024, FR-026 · SC-016, SC-024 |
 | FE12 | P1 | Là người mua, tôi muốn lưu và bỏ yêu thích để so sánh các món. | 9734. Món đã lưu xuất hiện một lần, bỏ lưu thì biến mất khỏi danh sách. Tài khoản bị hạn chế vẫn lưu được. Khi mất mạng, hiển thị trạng thái chờ. Sau kết nối lại, gửi đúng thứ tự và không tạo bản trùng. | CL-02, CL-08 · FR-006, FR-007, FR-016 · SC-004, SC-009 |
 | FE13 | P2 | Là người mua, tôi muốn mở lại những món đã xem khi mất mạng. | 27746 là lịch sử. Trong chế độ ngoại tuyến, 29463 → 29690 mở đúng tin đã lưu và cho biết đang xem dữ liệu cũ. Trên di động, mở lại khi tắt mạng vẫn đọc được tin đã lưu. Khi đồng bộ lỗi cho thử lại. Ghi riêng khả năng ngoại tuyến của web. | CL-01, CL-10 · FR-006, FR-007 · SC-004, SC-019 |
@@ -44,7 +44,7 @@ CL-01 và CL-02 áp dụng cho toàn bộ giao diện và dịch vụ. Theo CL-1
 | Mã | Ưu tiên | User Story | Màn hình và tiêu chí nghiệm thu | Đối chiếu |
 |---|---|---|---|---|
 | FE16 | P1 | Là người bán, tôi muốn tạo tin có ảnh, tên, giá, mô tả, danh mục và tình trạng để giới thiệu món đồ. | 2927. Mở chọn ảnh 3717, danh mục 4174 và tình trạng 4821. Đóng bảng chọn giữ thông tin đã nhập. Chọn khu vực giao dịch và 1–5 ảnh JPEG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh trước khi nén. Cho đổi bìa, sửa thứ tự và mở lại nháp ngoại tuyến. Ảnh lỗi không làm mất dữ liệu. | CL-09, CL-11 · FR-002, FR-012, FR-013 · SC-007, SC-018 |
-| FE17 | P2 | Là người bán, tôi muốn nhận gợi ý danh mục từ ảnh và sửa nếu AI đoán sai. | 4020 → 4122. Dùng gợi ý hoặc chọn khác tại 4174. Hủy nhận diện trở về biểu mẫu. Mặc định dùng ảnh bìa. Phân loại trên máy khi mất mạng. Chỉ gửi ảnh phân tích và gợi ý mô tả trực tuyến khi được đồng ý. Từ chối vẫn nhập tay được. | CL-03, CL-09 · FR-009, FR-009a · SC-005, SC-011 |
+| FE17 | P2 | Là người bán, tôi muốn nhận gợi ý danh mục từ ảnh và sửa nếu AI đoán sai. | 4020 → 4122. Dùng gợi ý hoặc chọn khác tại 4174. Hủy nhận diện trở về biểu mẫu. Mặc định dùng ảnh bìa. Phân loại trên máy khi mất mạng. Mở FE30. Chỉ gửi ảnh phân tích và gợi ý mô tả trực tuyến khi được đồng ý. Từ chối vẫn nhập tay được. | CL-03, CL-09 · FR-009, FR-009a · SC-005, SC-011 |
 | FE18 | P1 | Là người bán, tôi muốn xem trước để sửa sai trước khi công bố tin. | 4913. Chỉnh sửa trở về biểu mẫu. Đăng bán mở bước xác nhận 5502. Sau thành công có thể mở quản lý tin 13720. Tin hợp lệ chuyển sang ACTIVE sau khi đăng thành công, không chờ duyệt. Chặn tài khoản bị hạn chế. Thử lại không tạo bản sao. | CL-08, CL-12 · FR-003, FR-016, FR-018a · SC-009, SC-021 |
 | FE19 | P1 | Là người bán, tôi muốn xem tin theo trạng thái để biết món nào còn bán. | 13720, 13958, 14196, 14434. Các thẻ lần lượt hiển thị tất cả, đang bán, đã bán và đã ẩn. Phân biệt DRAFT, ACTIVE, SOLD, HIDDEN, REMOVED và DELETED theo quy tắc vòng đời. Chỉ ACTIVE xuất hiện công khai. Không yêu cầu sáu thẻ riêng. | CL-12 · FR-003 · SC-021 |
 | FE20 | P1 | Là người bán, tôi muốn sửa thông tin hoặc đánh dấu đã bán để tránh nhận thêm yêu cầu mua. | 16117 và 16771. Xác nhận tác động đúng tin. Tin đã bán chuyển sang nhóm đã bán. Chỉ chủ tin chủ động mở bán lại SOLD. Lưu từ màn hình cũ không tự khôi phục tin. | CL-04, CL-12 · FR-003, FR-015 · SC-008, SC-021 |
@@ -68,8 +68,8 @@ CL-01 và CL-02 áp dụng cho toàn bộ giao diện và dịch vụ. Theo CL-1
 
 ## Đối chiếu với đặc tả chính
 
-- US01 tương ứng FE02–FE07. US02 tương ứng FE16 và FE18–FE21. US03 tương ứng FE08–FE11.
-- US04 tương ứng FE12–FE13 ở mức giao diện. US05 tương ứng FE14 và FE22. US06 tương ứng FE17.
+- US01 tương ứng FE02–FE07. US02 tương ứng FE16 và FE18–FE21. US03 tương ứng FE08–FE11 và FE28–FE29.
+- US04 tương ứng FE12–FE13 ở mức giao diện. US05 tương ứng FE14 và FE22. US06 tương ứng FE17 và FE30.
 - US07 (FE16–FE18) về khôi phục bản nháp và US08 (FE10, FE14, FE20) về xung đột giữa hai thiết bị cần kiểm thử bổ sung.
   Không thể xác nhận lưu bền, đồng bộ, AI thật hay phân quyền từ chuyển màn hình mẫu.
 - US09 gồm FE15 và FE24–FE27. FE23 nhận thông báo từ US05 và US09. FE01 cho khách truy cập US03.
@@ -77,3 +77,11 @@ CL-01 và CL-02 áp dụng cho toàn bộ giao diện và dịch vụ. Theo CL-1
 ## Ca cần kiểm tra lại
 
 Ca hồi quy cho bản sinh mới theo Specification. Thử lại ở D11, mở Báo cáo từ K02, bắt đầu xem xét ở K07 và xác minh báo cáo P14 mở đúng P14. Chỉ kết luận sau khi chạy thử.
+
+## F07-AI · Bổ sung vào US3 và US6
+
+| Mã | Ưu tiên | User Story | Điều kiện nghiệm thu | Truy vết |
+|---|---|---|---|---|
+| FE28 | P1 | Là người mua, tôi muốn hỏi trợ lý bằng tiếng Việt để tìm món phù hợp ngân sách. | Hiện đang xử lý, thẻ tin thật có lý do và liên kết, hỏi tiếp, làm mới phiên. Không hiện tin đã bán. Giữ câu hỏi khi lỗi. | US3 · FR-009b/c/e/f · SC-010, SC-AI-01–05, 08–12 |
+| FE29 | P2 | Là người mua, tôi muốn so sánh theo nhu cầu để quyết định nên liên hệ ai. | Thêm/bỏ 2–3 tin, xem bảng tiêu chí, nhận xét và thông tin thiếu, cập nhật trạng thái, mở đúng tin. | US3 · FR-009d/f · SC-AI-02–06 |
+| FE30 | P2 | Là người bán, tôi muốn soạn tiêu đề và mô tả từ ảnh nhanh hơn. | Chọn ảnh, xác nhận, xem trước, chọn từng trường hoặc tất cả, sửa, hủy. Không ghi đè hay mất nháp khi lỗi. | US6 · FR-009a/f · SC-011, SC-AI-07/12 |

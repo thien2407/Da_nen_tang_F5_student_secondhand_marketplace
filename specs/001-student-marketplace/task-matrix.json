@@ -23,7 +23,7 @@
       "phase": 1,
       "us": null,
       "priority": "shared",
-      "title": "[P] Đối chiếu docs/FIGMA_HANDOFF.md với tab Flow. Ánh xạ 27 FE với màn hình, route và vị trí thay mock data, giữ bốn liên kết đúng ở mục 14–16 và giữ luồng chọn danh mục bằng ML Kit. Hoãn riêng nhánh Gemini ở 08–09.",
+      "title": "[P] Đối chiếu docs/FIGMA_HANDOFF.md với tab Flow. Ánh xạ 30 FE với màn hình, route và vị trí thay mock data, giữ bốn liên kết đúng ở mục 14–16 và giữ luồng chọn danh mục bằng ML Kit. Đối chiếu bổ sung Gemini theo F07-AI.",
       "status": "TODO",
       "trace": [],
       "files": [
@@ -1653,8 +1653,8 @@
       "phase": 10,
       "us": "US6",
       "priority": "P2",
-      "title": "[US6] [HOLD] Khi mở lại Gemini, đặc tả tìm kiếm, tư vấn, gửi ảnh có đồng ý từng lần và gợi ý mô tả trong specs/001-student-marketplace/contracts/openapi.json. FR-009a, FR-009b.",
-      "status": "HOLD",
+      "title": "[US6] Chốt phạm vi và hợp đồng Gemini cho US3 và US6",
+      "status": "TODO",
       "trace": [
         "FE09",
         "FE17",
@@ -1667,9 +1667,42 @@
         "PL-27",
         "PL-28",
         "PL-29",
-        "BR-06"
+        "BR-06",
+        "US3",
+        "FE10",
+        "FE28",
+        "FE29",
+        "FE30",
+        "FR-009c",
+        "FR-009d",
+        "FR-009e",
+        "FR-009f",
+        "SC-019",
+        "SC-020",
+        "SC-AI-01",
+        "SC-AI-02",
+        "SC-AI-03",
+        "SC-AI-04",
+        "SC-AI-05",
+        "SC-AI-06",
+        "SC-AI-07",
+        "SC-AI-08",
+        "SC-AI-09",
+        "SC-AI-10",
+        "SC-AI-11",
+        "SC-AI-12",
+        "NFR-04",
+        "NFR-06",
+        "PL-AI-01",
+        "PL-AI-02",
+        "PL-AI-03",
+        "PL-AI-04",
+        "PL-AI-05",
+        "PL-AI-06"
       ],
       "files": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json",
+        "specs/001-student-marketplace/contracts/shared/components.json",
         "specs/001-student-marketplace/contracts/openapi.json"
       ]
     },
@@ -1712,8 +1745,8 @@
       "phase": 10,
       "us": "US6",
       "priority": "P2",
-      "title": "[US6] [HOLD] Khi mở lại Gemini, nối backend/src/modules/ai/service.ts và frontend/src/features/ai/data/api.ts. Kiểm tra chỉ gửi ảnh sau xác nhận, đối chiếu tin ACTIVE, thử SC-010, SC-011 và nhánh AI của SC-020, SC-019.",
-      "status": "HOLD",
+      "title": "[US6] Tích hợp và nghiệm thu Gemini qua Express cho US3 và US6",
+      "status": "TODO",
       "trace": [
         "FE09",
         "FE17",
@@ -1726,11 +1759,44 @@
         "PL-27",
         "PL-28",
         "PL-29",
-        "BR-06"
+        "BR-06",
+        "US3",
+        "FE10",
+        "FE28",
+        "FE29",
+        "FE30",
+        "FR-009c",
+        "FR-009d",
+        "FR-009e",
+        "FR-009f",
+        "SC-019",
+        "SC-020",
+        "SC-AI-01",
+        "SC-AI-02",
+        "SC-AI-03",
+        "SC-AI-04",
+        "SC-AI-05",
+        "SC-AI-06",
+        "SC-AI-07",
+        "SC-AI-08",
+        "SC-AI-09",
+        "SC-AI-10",
+        "SC-AI-11",
+        "SC-AI-12",
+        "NFR-04",
+        "NFR-06",
+        "PL-AI-01",
+        "PL-AI-02",
+        "PL-AI-03",
+        "PL-AI-04",
+        "PL-AI-05",
+        "PL-AI-06"
       ],
       "files": [
         "backend/src/modules/ai/service.ts",
-        "frontend/src/features/ai/data/api.ts"
+        "frontend/src/features/ai/data/api.ts",
+        "backend/prisma/schema.prisma",
+        "docs/qa/US6.md"
       ]
     },
     "T062": {
@@ -2039,7 +2105,7 @@
       "phase": 12,
       "us": null,
       "priority": "shared",
-      "title": "Đối chiếu 27 FE với 32 FR và toàn bộ SC trong docs/qa/traceability.md. Bổ sung FR-011 cho FE16, FE18, FE20, FE22. Ghi riêng phần AI chưa kiểm thử.",
+      "title": "Đối chiếu 30 FE với 36 FR và toàn bộ SC trong docs/qa/traceability.md. Bổ sung FR-011 cho FE16, FE18, FE20, FE22. Ghi riêng phần AI chưa kiểm thử.",
       "status": "TODO",
       "trace": [
         "FR-011",
@@ -2108,7 +2174,7 @@
       "phase": 12,
       "us": null,
       "priority": "shared",
-      "title": "Đối chiếu chữ ký, thử cài APK, kiểm tra web và iOS khi đủ điều kiện theo SC-019. Ghi commit, điều kiện chưa đạt và kết quả thật trong docs/qa/release.md. Không kết luận đạt toàn bộ khi Gemini còn hoãn.",
+      "title": "Đối chiếu chữ ký, thử cài APK, kiểm tra web và iOS khi đủ điều kiện theo SC-019. Ghi commit, điều kiện chưa đạt và kết quả thật trong docs/qa/release.md. Phải ghi nhận kết quả Gemini thật.",
       "status": "TODO",
       "trace": [
         "SC-019"
@@ -2122,7 +2188,7 @@
     {
       "id": "T001.01",
       "parent": "T001",
-      "title": "Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã",
+      "title": "Đối chiếu FE01–FE30 với Flow làm đầu vào sinh mã",
       "role": "FE",
       "wave": 1,
       "dependsOn": [],
@@ -2131,7 +2197,7 @@
       ],
       "api": [],
       "status": "IN_REVIEW",
-      "acceptance": "Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
+      "acceptance": "Đối chiếu FE01–FE30 với Flow làm đầu vào sinh mã — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T001.01] Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã",
       "sha": "c3967275344367ba6c191def45cb835fe6e47cff",
       "pr": null,
@@ -2143,7 +2209,7 @@
     {
       "id": "T001.02",
       "parent": "T001",
-      "title": "Đối chiếu 67 thao tác API v1 theo module",
+      "title": "Đối chiếu 72 thao tác API v1 theo module",
       "role": "BE",
       "wave": 1,
       "dependsOn": [],
@@ -2152,7 +2218,7 @@
       ],
       "api": [],
       "status": "IN_REVIEW",
-      "acceptance": "Đối chiếu 67 thao tác API v1 theo module — kiểm thử thành công và trường hợp bị từ chối",
+      "acceptance": "Đối chiếu 72 thao tác API v1 theo module — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T001.02] Đối chiếu 67 thao tác API v1 theo module",
       "sha": "f00076243a431a0a778d24b846c6888ec833e6bb",
       "pr": null,
@@ -2210,7 +2276,7 @@
     {
       "id": "T002.01",
       "parent": "T002",
-      "title": "Ánh xạ 27 FE với màn hình Figma và Flow",
+      "title": "Ánh xạ 30 FE với màn hình Figma và Flow",
       "role": "FE",
       "wave": 1,
       "dependsOn": [],
@@ -2219,7 +2285,7 @@
       ],
       "api": [],
       "status": "IN_REVIEW",
-      "acceptance": "Ánh xạ 27 FE với màn hình Figma và Flow — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
+      "acceptance": "Ánh xạ 30 FE với màn hình Figma và Flow — kiểm tra giao diện và trạng thái lỗi trên bản dựng",
       "commit": "feat(fe): [T002.01] Ánh xạ 27 FE với màn hình Figma và Flow",
       "sha": "e153858e2e3f80914f0ed53ace8d2e8891132e37",
       "pr": null,
@@ -3459,7 +3525,7 @@
     {
       "id": "T013.08",
       "parent": "T013",
-      "title": "H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác.",
+      "title": "H01 — 72 thao tác HTTP thuộc 10 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini gồm 5 thao tác, Socket.IO nằm ngoài HTTP.",
       "role": "BE",
       "wave": 2,
       "dependsOn": [],
@@ -3468,7 +3534,7 @@
       ],
       "api": [],
       "status": "IN_REVIEW",
-      "acceptance": "H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác. — kiểm thử thành công và trường hợp bị từ chối",
+      "acceptance": "H01 — 72 thao tác HTTP thuộc 10 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini gồm 5 thao tác, Socket.IO nằm ngoài HTTP. — kiểm thử thành công và trường hợp bị từ chối",
       "commit": "feat(be): [T013.08] H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và re",
       "sha": "1ef15e5858a64bf5b0897108aec9196608219801",
       "pr": null,
@@ -12241,6 +12307,320 @@
       "startNote": "T053 chốt kho nháp. Cần SQLite và biểu mẫu thật khi tích hợp."
     },
     {
+      "id": "T058.01",
+      "parent": "T058",
+      "title": "Chốt phạm vi Gemini và ML Kit",
+      "role": "DOC",
+      "wave": 6,
+      "dependsOn": [],
+      "targetFiles": [
+        "specs/001-student-marketplace/spec.md"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Tách 5 tác vụ online khỏi SC-005, giữ tìm thủ công",
+      "commit": "docs(ai): [T058.01] Chốt phạm vi Gemini và ML Kit",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "INDEPENDENT",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.02",
+      "parent": "T058",
+      "title": "Chốt quyền và quyền riêng tư",
+      "role": "DOC",
+      "wave": 6,
+      "dependsOn": [
+        "T058.01"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/plan.md"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Đối chiếu vai trò, đồng ý từng ảnh và xóa phiên",
+      "commit": "docs(ai): [T058.02] Chốt quyền và quyền riêng tư",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.03",
+      "parent": "T058",
+      "title": "Chuẩn hóa DTO AI",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.02"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/data-model.md",
+        "specs/001-student-marketplace/contracts/shared/components.json"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Kiểm tra đủ trường, enum, giới hạn và ví dụ",
+      "commit": "feat(ai): [T058.03] Chuẩn hóa DTO AI",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.04",
+      "parent": "T058",
+      "title": "Đặc tả tìm kiếm",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.03"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Phân biệt dưới, tối đa, school và area",
+      "commit": "feat(ai): [T058.04] Đặc tả tìm kiếm",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.05",
+      "parent": "T058",
+      "title": "Đặc tả tư vấn",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.04"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "post /ai/advice"
+      ],
+      "status": "TODO",
+      "acceptance": "Tối đa 5 tin, lý do và trường thiếu",
+      "commit": "feat(ai): [T058.05] Đặc tả tư vấn",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.06",
+      "parent": "T058",
+      "title": "Đặc tả so sánh",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.03"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "post /ai/compare"
+      ],
+      "status": "TODO",
+      "acceptance": "Chỉ 2–3 mã khác nhau và ACTIVE",
+      "commit": "feat(ai): [T058.06] Đặc tả so sánh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.07",
+      "parent": "T058",
+      "title": "Đặc tả phân tích ảnh",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.03"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Từ chối thiếu đồng ý hoặc nhiều ảnh",
+      "commit": "feat(ai): [T058.07] Đặc tả phân tích ảnh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.08",
+      "parent": "T058",
+      "title": "Đặc tả quota",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.03"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Lượt còn lại đúng tài khoản và giờ reset",
+      "commit": "feat(ai): [T058.08] Đặc tả quota",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.09",
+      "parent": "T058",
+      "title": "Chuẩn hóa lỗi",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.04",
+        "T058.05",
+        "T058.06",
+        "T058.07",
+        "T058.08"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Đủ 400,401,403,404,413,422,429,502,503,504 theo endpoint",
+      "commit": "feat(ai): [T058.09] Chuẩn hóa lỗi",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.10",
+      "parent": "T058",
+      "title": "Quy định timeout và fallback",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.09"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/modules/core/ai.json"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "15 giây cho cả yêu cầu, không tự retry",
+      "commit": "feat(ai): [T058.10] Quy định timeout và fallback",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.11",
+      "parent": "T058",
+      "title": "Ghép OpenAPI và kiểm tra schema",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.10"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/openapi.json",
+        "specs/001-student-marketplace/contracts/build.cjs",
+        "specs/001-student-marketplace/assignments/check.cjs"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Đủ 72 ID duy nhất, tham chiếu nội bộ và ánh xạ hai chiều · Cập nhật kiểm tra số lượng trong assignments/check.cjs và contracts/build.cjs sau duyệt code, giữ kiểm tra trùng và phụ thuộc.",
+      "commit": "feat(ai): [T058.11] Ghép OpenAPI và kiểm tra schema",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T058.12",
+      "parent": "T058",
+      "title": "Kiểm thử hồi quy hợp đồng",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T058.11"
+      ],
+      "targetFiles": [
+        "specs/001-student-marketplace/contracts/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Mẫu hợp lệ qua và mẫu sai bị từ chối, 67 API nền giữ nguyên",
+      "commit": "test(ai): [T058.12] Kiểm thử hồi quy hợp đồng",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
       "id": "T059.01",
       "parent": "T059",
       "title": "Kiểm tra tương thích ML Kit với Expo và native build",
@@ -12261,7 +12641,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md | F02 · frontend/scripts/check-labeler.cjs · Cần nghiệm thu đúng môi trường.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T059.02",
@@ -12284,7 +12664,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T059.03",
@@ -12307,7 +12687,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T059.04",
@@ -12330,7 +12710,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T059.05",
@@ -12353,7 +12733,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T059.06",
@@ -12376,7 +12756,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T059.07",
@@ -12399,7 +12779,7 @@
       "evidence": "Android ML Kit 17.0.9, Expo SDK 58. Chưa đo trên thiết bị. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T060.01",
@@ -12423,7 +12803,7 @@
       "evidence": "Test nhãn giả lập, trễ và đổi ảnh. Chưa thử camera thật. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "MOCK_READY",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T060.02",
@@ -12448,7 +12828,7 @@
       "evidence": "Test nhãn giả lập, trễ và đổi ảnh. Chưa thử camera thật. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "MOCK_READY",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T060.03",
@@ -12473,7 +12853,7 @@
       "evidence": "Test nhãn giả lập, trễ và đổi ảnh. Chưa thử camera thật. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "MOCK_READY",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T060.04",
@@ -12498,7 +12878,1246 @@
       "evidence": "Test nhãn giả lập, trễ và đổi ảnh. Chưa thử camera thật. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "MOCK_READY",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
+    },
+    {
+      "id": "T061.01",
+      "parent": "T061",
+      "title": "Cài SDK @google/genai",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.12"
+      ],
+      "targetFiles": [
+        "backend/package.json",
+        "backend/package-lock.json"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Build backend với lockfile, FE không chứa SDK",
+      "commit": "feat(ai): [T061.01] Cài SDK @google/genai",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.02",
+      "parent": "T061",
+      "title": "Kiểm tra biến môi trường",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.01"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/config.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Chặn bật khi thiếu khóa, model hoặc trần provider",
+      "commit": "feat(ai): [T061.02] Kiểm tra biến môi trường",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.03",
+      "parent": "T061",
+      "title": "Khởi tạo Gemini Client",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.02"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/geminiClient.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Chỉ server gọi model đã chốt, test bằng provider giả",
+      "commit": "feat(ai): [T061.03] Khởi tạo Gemini Client",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.04",
+      "parent": "T061",
+      "title": "Cờ bật AI theo môi trường",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.03"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/config.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Tắt thì không gọi provider, nghiệp vụ thường còn dùng được",
+      "commit": "feat(ai): [T061.04] Cờ bật AI theo môi trường",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.05",
+      "parent": "T061",
+      "title": "Giới hạn thời gian và hủy yêu cầu",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.04"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/timeout.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Hủy cả chuỗi ở 15 giây, không retry tự động",
+      "commit": "feat(ai): [T061.05] Giới hạn thời gian và hủy yêu cầu",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.06",
+      "parent": "T061",
+      "title": "Structured Outputs với Zod",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.03"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/schemas.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Loại trường lạ và ID sai trước khi dùng",
+      "commit": "feat(ai): [T061.06] Structured Outputs với Zod",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.07",
+      "parent": "T061",
+      "title": "Tách prompt và dữ liệu",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.06"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/prompts.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Không gửi hồ sơ, chat, bí mật hay chạy lệnh từ tin",
+      "commit": "feat(ai): [T061.07] Tách prompt và dữ liệu",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.08",
+      "parent": "T061",
+      "title": "Thiết kế schema quota",
+      "role": "DB",
+      "wave": 6,
+      "dependsOn": [
+        "T058.12"
+      ],
+      "targetFiles": [
+        "backend/prisma/schema.prisma"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Kiểm tra khóa ghép, FK và bộ đếm không âm · data-model.md#AiDailyUsage.accountId, data-model.md#AiDailyUsage.usageDate, data-model.md#AiDailyUsage.requestCount, data-model.md#AiDailyUsage.providerCallCount, data-model.md#AiDailyUsage.updatedAt",
+      "commit": "feat(ai): [T061.08] Thiết kế schema quota",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.09",
+      "parent": "T061",
+      "title": "Migration 017 và RLS",
+      "role": "DB",
+      "wave": 6,
+      "dependsOn": [
+        "T061.08"
+      ],
+      "targetFiles": [
+        "backend/prisma/migrations/017 (dự kiến)"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Thử nâng cấp, cách ly và rollback local, xin duyệt riêng Staging",
+      "commit": "feat(ai): [T061.09] Migration 017 và RLS",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.10",
+      "parent": "T061",
+      "title": "Giới hạn lượt tài khoản",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.09",
+        "T061.04"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/quota.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Đồng thời không vượt 20 và reset đúng ngày",
+      "commit": "feat(ai): [T061.10] Giới hạn lượt tài khoản",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.11",
+      "parent": "T061",
+      "title": "Giới hạn lượt provider",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.10"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/quota.ts"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Kiểm tra tổng nguyên tử cả khi gọi lần hai",
+      "commit": "feat(ai): [T061.11] Giới hạn lượt provider",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.12",
+      "parent": "T061",
+      "title": "Đọc lượt còn lại",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.11"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/controller.ts"
+      ],
+      "api": [
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Đúng chủ tài khoản, GET không trừ lượt",
+      "commit": "feat(ai): [T061.12] Đọc lượt còn lại",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.13",
+      "parent": "T061",
+      "title": "Phân tích ý định tiếng Việt",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.07",
+        "T061.05",
+        "T061.11"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/intent.ts"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Chuẩn hóa từ khóa và điều kiện theo bộ mẫu",
+      "commit": "feat(ai): [T061.13] Phân tích ý định tiếng Việt",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.14",
+      "parent": "T061",
+      "title": "Chuẩn hóa giá VND",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.13"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/price.ts"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Tách nhỏ hơn và nhỏ hơn hoặc bằng, 200k–500k",
+      "commit": "feat(ai): [T061.14] Chuẩn hóa giá VND",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.15",
+      "parent": "T061",
+      "title": "Ánh xạ danh mục, trường và khu vực",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.14"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/filters.ts"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Không suy ra vị trí từ trường, thử SC-020",
+      "commit": "feat(ai): [T061.15] Ánh xạ danh mục, trường và khu vực",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.16",
+      "parent": "T061",
+      "title": "Tích hợp Catalog Service",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.15"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/catalog.ts"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Chỉ ACTIVE, kết quả rỗng hợp lệ và không tạo SQL từ prompt",
+      "commit": "feat(ai): [T061.16] Tích hợp Catalog Service",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.17",
+      "parent": "T061",
+      "title": "Tư vấn sản phẩm",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.16"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/advice.ts"
+      ],
+      "api": [
+        "post /ai/advice"
+      ],
+      "status": "TODO",
+      "acceptance": "Mỗi lý do gắn một ID nguồn, tối đa 5 tin",
+      "commit": "feat(ai): [T061.17] Tư vấn sản phẩm",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.18",
+      "parent": "T061",
+      "title": "So sánh theo mục đích",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.16"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/compare.ts"
+      ],
+      "api": [
+        "post /ai/compare"
+      ],
+      "status": "TODO",
+      "acceptance": "Bảng 2–3 tin, nêu rõ dữ liệu thiếu",
+      "commit": "feat(ai): [T061.18] So sánh theo mục đích",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.19",
+      "parent": "T061",
+      "title": "Đối chiếu trước phản hồi",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.17",
+        "T061.18"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/verify.ts"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare"
+      ],
+      "status": "TODO",
+      "acceptance": "Loại tin vừa ẩn, giá cũ và thông số không có nguồn",
+      "commit": "feat(ai): [T061.19] Đối chiếu trước phản hồi",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.20",
+      "parent": "T061",
+      "title": "Kiểm tra ảnh đầu vào",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.07",
+        "T061.05",
+        "T061.11"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/image.ts"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Một ảnh đọc được, có xác nhận, chặn sai định dạng hoặc quá cỡ",
+      "commit": "feat(ai): [T061.20] Kiểm tra ảnh đầu vào",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.21",
+      "parent": "T061",
+      "title": "Phân tích ảnh Gemini",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.20"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/vision.ts"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Chỉ gửi ảnh đã chọn, không gửi toàn bộ nháp",
+      "commit": "feat(ai): [T061.21] Phân tích ảnh Gemini",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.22",
+      "parent": "T061",
+      "title": "Gợi ý tiêu đề và mô tả",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.21"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/describe.ts"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Không tự định giá hoặc đoán tình trạng, kiểm tra danh mục",
+      "commit": "feat(ai): [T061.22] Gợi ý tiêu đề và mô tả",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.23",
+      "parent": "T061",
+      "title": "Giới hạn ngữ cảnh tư vấn",
+      "role": "BE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.19"
+      ],
+      "targetFiles": [
+        "backend/src/modules/ai/context.ts"
+      ],
+      "api": [
+        "post /ai/advice"
+      ],
+      "status": "TODO",
+      "acceptance": "Tối đa 6 cặp, xác minh lại ID, không lưu DB",
+      "commit": "feat(ai): [T061.23] Giới hạn ngữ cảnh tư vấn",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.24",
+      "parent": "T061",
+      "title": "AI Repository",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T058.12"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/data/api.ts"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Dùng JWT theo phiên và kiểm tra envelope, không nhúng khóa",
+      "commit": "feat(ai): [T061.24] AI Repository",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.25",
+      "parent": "T061",
+      "title": "AI Mock Repository",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.24"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/data/mock.ts"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Mô phỏng đủ thành công, chậm, lỗi và hết lượt",
+      "commit": "feat(ai): [T061.25] AI Mock Repository",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.26",
+      "parent": "T061",
+      "title": "Tìm kiếm AI",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.25"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/AiSearchBar.tsx"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Sửa chip, giữ từ khóa và tìm tay khi tắt AI",
+      "commit": "feat(ai): [T061.26] Tìm kiếm AI",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.27",
+      "parent": "T061",
+      "title": "Màn trợ lý",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.25"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/AiAssistantScreen.tsx"
+      ],
+      "api": [
+        "post /ai/advice"
+      ],
+      "status": "TODO",
+      "acceptance": "Đi từ Home, Search, chi tiết, tách chat mua bán",
+      "commit": "feat(ai): [T061.27] Màn trợ lý",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.28",
+      "parent": "T061",
+      "title": "Trạng thái hội thoại",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.27"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/useConversation.ts"
+      ],
+      "api": [
+        "post /ai/advice"
+      ],
+      "status": "TODO",
+      "acceptance": "Hỏi tiếp, xóa phiên và bỏ phản hồi cũ khi đổi tài khoản",
+      "commit": "feat(ai): [T061.28] Trạng thái hội thoại",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.29",
+      "parent": "T061",
+      "title": "Thẻ đề xuất",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.28"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/RecommendationCard.tsx"
+      ],
+      "api": [
+        "post /ai/advice"
+      ],
+      "status": "TODO",
+      "acceptance": "Mở đúng chi tiết và liên hệ theo quyền",
+      "commit": "feat(ai): [T061.29] Thẻ đề xuất",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.30",
+      "parent": "T061",
+      "title": "Màn so sánh",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.25"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/AiCompareScreen.tsx"
+      ],
+      "api": [
+        "post /ai/compare"
+      ],
+      "status": "TODO",
+      "acceptance": "Hiện từng tiêu chí và dữ liệu thiếu, chọn lại khi tin hết hiệu lực",
+      "commit": "feat(ai): [T061.30] Màn so sánh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.31",
+      "parent": "T061",
+      "title": "Chọn sản phẩm so sánh",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.30"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/SelectProducts.tsx"
+      ],
+      "api": [
+        "post /ai/compare"
+      ],
+      "status": "TODO",
+      "acceptance": "Thêm bỏ 2–3 ID, chặn trùng",
+      "commit": "feat(ai): [T061.31] Chọn sản phẩm so sánh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.32",
+      "parent": "T061",
+      "title": "Xác nhận gửi ảnh",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.25"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/ImageConsent.tsx"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Từ chối tạo 0 request, đổi ảnh phải xin lại",
+      "commit": "feat(ai): [T061.32] Xác nhận gửi ảnh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.33",
+      "parent": "T061",
+      "title": "Xem trước nội dung AI",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.32"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/DescriptionPreview.tsx"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Xem các trường trước khi áp dụng, hủy giữ nháp",
+      "commit": "feat(ai): [T061.33] Xem trước nội dung AI",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.34",
+      "parent": "T061",
+      "title": "Áp dụng trường vào biểu mẫu",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.33"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/useDescription.ts"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Chọn riêng hoặc tất cả, sửa lại trước khi đăng",
+      "commit": "feat(ai): [T061.34] Áp dụng trường vào biểu mẫu",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.35",
+      "parent": "T061",
+      "title": "Hiển thị quota",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.25"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/AiUsage.tsx"
+      ],
+      "api": [
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Settings hiện còn lại và giờ reset, không lộ thông tin riêng",
+      "commit": "feat(ai): [T061.35] Hiển thị quota",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.36",
+      "parent": "T061",
+      "title": "Offline, loading và lỗi",
+      "role": "FE",
+      "wave": 6,
+      "dependsOn": [
+        "T061.26",
+        "T061.29",
+        "T061.31",
+        "T061.34",
+        "T061.35"
+      ],
+      "targetFiles": [
+        "frontend/src/features/ai/presentation/AiState.tsx"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Giữ nội dung, không tự gửi lại, dùng cache và ML Kit",
+      "commit": "feat(ai): [T061.36] Offline, loading và lỗi",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "MOCK_READY",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.37",
+      "parent": "T061",
+      "title": "Unit test backend AI",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.12",
+        "T061.23",
+        "T061.22"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Kiểm tra controller, service và provider giả, không gọi mạng",
+      "commit": "test(ai): [T061.37] Unit test backend AI",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.38",
+      "parent": "T061",
+      "title": "Unit test frontend AI",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.36"
+      ],
+      "targetFiles": [
+        "frontend/tests/ai.native.test.js"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Kiểm tra loading, thẻ, modal, reset và fallback",
+      "commit": "test(ai): [T061.38] Unit test frontend AI",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.39",
+      "parent": "T061",
+      "title": "Phân quyền và cách ly tài khoản",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.37",
+        "T061.38"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Thử khách, chưa xác minh, user, Restricted, Admin, khóa và đổi phiên",
+      "commit": "test(ai): [T061.39] Phân quyền và cách ly tài khoản",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.40",
+      "parent": "T061",
+      "title": "Kiểm tra đầu ra sai",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.39"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Loại ID lạ, giá sai và thông số bịa, không lộ khóa",
+      "commit": "test(ai): [T061.40] Kiểm tra đầu ra sai",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.41",
+      "parent": "T061",
+      "title": "Kiểm thử 30 câu tìm kiếm",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.40"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/search"
+      ],
+      "status": "TODO",
+      "acceptance": "Đúng ít nhất 27, kiểm tra SC-010 và SC-020",
+      "commit": "test(ai): [T061.41] Kiểm thử 30 câu tìm kiếm",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.42",
+      "parent": "T061",
+      "title": "Kiểm thử tư vấn và so sánh",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.40"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/advice",
+        "post /ai/compare"
+      ],
+      "status": "TODO",
+      "acceptance": "10/10 bộ so sánh, kiểm tra ACTIVE và giá lần cuối",
+      "commit": "test(ai): [T061.42] Kiểm thử tư vấn và so sánh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.43",
+      "parent": "T061",
+      "title": "Kiểm thử đồng ý gửi ảnh",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.40"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/describe"
+      ],
+      "status": "TODO",
+      "acceptance": "Đủ từ chối, thành công, lỗi và thay ảnh theo SC-011",
+      "commit": "test(ai): [T061.43] Kiểm thử đồng ý gửi ảnh",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.44",
+      "parent": "T061",
+      "title": "Kiểm thử quota và timeout",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.40"
+      ],
+      "targetFiles": [
+        "backend/tests/ai.test.cjs"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Chạy đồng thời, lượt 21, reset ngày và fallback 15 giây",
+      "commit": "test(ai): [T061.44] Kiểm thử quota và timeout",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "DEPENDENCY_REQUIRED",
+      "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
+    },
+    {
+      "id": "T061.45",
+      "parent": "T061",
+      "title": "Kiểm thử Gemini thật trên Staging",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.41",
+        "T061.42",
+        "T061.43",
+        "T061.44"
+      ],
+      "targetFiles": [
+        "docs/qa/US6.md"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Sau duyệt triển khai, ghi model, quota và kết quả thật riêng mock",
+      "commit": "test(ai): [T061.45] Kiểm thử Gemini thật trên Staging",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "INTEGRATION",
+      "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
+    },
+    {
+      "id": "T061.46",
+      "parent": "T061",
+      "title": "Nghiệm thu Android và Web",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.45"
+      ],
+      "targetFiles": [
+        "docs/qa/US6.md"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Thử SC-019 trên APK và web, iOS khi đủ điều kiện",
+      "commit": "test(ai): [T061.46] Nghiệm thu Android và Web",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "INTEGRATION",
+      "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
+    },
+    {
+      "id": "T061.47",
+      "parent": "T061",
+      "title": "Đo thời gian và lượt dùng",
+      "role": "QA",
+      "wave": 6,
+      "dependsOn": [
+        "T061.46"
+      ],
+      "targetFiles": [
+        "docs/qa/US6.md"
+      ],
+      "api": [
+        "post /ai/search",
+        "post /ai/advice",
+        "post /ai/compare",
+        "post /ai/describe",
+        "get /ai/usage"
+      ],
+      "status": "TODO",
+      "acceptance": "Báo P95, lỗi, cold start và số lượt theo nền tảng",
+      "commit": "test(ai): [T061.47] Đo thời gian và lượt dùng",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "INTEGRATION",
+      "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
+    },
+    {
+      "id": "T061.48",
+      "parent": "T061",
+      "title": "Tổng hợp minh chứng AI",
+      "role": "DOC",
+      "wave": 6,
+      "dependsOn": [
+        "T061.47"
+      ],
+      "targetFiles": [
+        "docs/qa/US6.md"
+      ],
+      "api": [],
+      "status": "TODO",
+      "acceptance": "Đối chiếu SC-AI-01–12, ghi SHA, môi trường và phần chưa đạt",
+      "commit": "docs(ai): [T061.48] Tổng hợp minh chứng AI",
+      "sha": null,
+      "pr": null,
+      "evidence": null,
+      "assignee": "TV1",
+      "classification": "INTEGRATION",
+      "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
     },
     {
       "id": "T062.01",
@@ -12565,7 +14184,7 @@
       "evidence": "Chưa có lượt chạy offline trên thiết bị thật. Đã chuẩn bị quy trình và bộ chấm. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T062.03",
@@ -12599,7 +14218,7 @@
       "evidence": "Chưa có lượt chạy offline trên thiết bị thật. Đã chuẩn bị quy trình và bộ chấm. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T062.04",
@@ -12633,7 +14252,7 @@
       "evidence": "Chưa có lượt chạy offline trên thiết bị thật. Đã chuẩn bị quy trình và bộ chấm. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
-      "startNote": "Development build có ML Kit chạy trên máy thật. Gemini vẫn HOLD."
+      "startNote": "Development build có ML Kit chạy trên máy thật. ML Kit độc lập với Gemini."
     },
     {
       "id": "T063.01",
@@ -17598,7 +19217,7 @@
     {
       "id": "T071.01",
       "parent": "T071",
-      "title": "Đối chiếu 27 FE với task",
+      "title": "Đối chiếu 30 FE với task",
       "role": "QA",
       "wave": 9,
       "dependsOn": [],
@@ -17607,7 +19226,7 @@
       ],
       "api": [],
       "status": "IN_REVIEW",
-      "acceptance": "Đối chiếu 27 FE với task — ghi đầu vào, kỳ vọng, thực tế và kết quả",
+      "acceptance": "Đối chiếu 30 FE với task — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T071.01] Đối chiếu 27 FE với task",
       "sha": "0579240eb10309f14e76feec2801a567eaa6a5a5",
       "pr": null,
@@ -17619,7 +19238,7 @@
     {
       "id": "T071.02",
       "parent": "T071",
-      "title": "Đối chiếu 32 FR",
+      "title": "Đối chiếu 36 FR",
       "role": "QA",
       "wave": 9,
       "dependsOn": [],
@@ -17628,7 +19247,7 @@
       ],
       "api": [],
       "status": "IN_REVIEW",
-      "acceptance": "Đối chiếu 32 FR — ghi đầu vào, kỳ vọng, thực tế và kết quả",
+      "acceptance": "Đối chiếu 36 FR — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T071.02] Đối chiếu 32 FR",
       "sha": "bdb9c2906a3cea8104aac94440ebc7ec39e0ee3c",
       "pr": null,

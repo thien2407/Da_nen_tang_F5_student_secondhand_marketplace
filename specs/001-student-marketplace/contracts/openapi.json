@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Chợ Sinh Viên — danh mục API v1",
-    "version": "0.3.0",
-    "description": "67 thao tác đã duyệt về phạm vi. Hoàn thiện schema, quyền, lỗi và ví dụ từng module trước khi tích hợp. {id} trong /conversations là conversationId. Hai API Gemini tạm hoãn nằm ngoài danh mục."
+    "version": "0.4.0",
+    "description": "72 thao tác đã duyệt, gồm 5 hợp đồng AI chưa triển khai. {id} trong /conversations là conversationId."
   },
   "servers": [
     {
@@ -15,104 +15,6 @@
       "jwt": []
     }
   ],
-  "x-deferred-gemini": {
-    "/ai/search": {
-      "post": {
-        "summary": "Phân tích truy vấn và tìm tin",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "query"
-                ],
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-status": "deferred"
-      }
-    },
-    "/ai/advice": {
-      "post": {
-        "summary": "Tư vấn dựa trên tin hiện hành",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Thành công",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Success"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Lỗi nghiệp vụ",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "query"
-                ],
-                "properties": {
-                  "query": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                }
-              }
-            }
-          }
-        },
-        "x-status": "deferred"
-      }
-    }
-  },
   "x-listing-policy": {
     "stage": "draft",
     "publish": "ACTIVE",
@@ -815,10 +717,1324 @@
           "status"
         ],
         "additionalProperties": false
+      },
+      "AiSearchIntent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minPrice": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxPrice": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ProductCondition"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "areaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "price_asc",
+              "price_desc"
+            ]
+          }
+        }
+      },
+      "AiSearchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "AiSearchResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/AiSearchIntent"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListingCard"
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "notice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "filters",
+          "items"
+        ]
+      },
+      "AiConsultRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "context": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1500
+                }
+              },
+              "required": [
+                "question",
+                "answer"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 6
+          },
+          "selectedListingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 0,
+            "maxItems": 5,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "question"
+        ]
+      },
+      "AiRecommendation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "listingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "minItems": 0,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "listingId",
+          "reasons",
+          "limitations"
+        ]
+      },
+      "AiAdviceResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListingCard"
+            },
+            "minItems": 0,
+            "maxItems": 5
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiRecommendation"
+            },
+            "minItems": 0,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "answer",
+          "items",
+          "recommendations"
+        ]
+      },
+      "AiCompareRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "listingIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 2,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "listingIds"
+        ]
+      },
+      "AiComparison": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListingCard"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "listingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    },
+                    "required": [
+                      "listingId",
+                      "value"
+                    ]
+                  },
+                  "minItems": 2,
+                  "maxItems": 3
+                }
+              },
+              "required": [
+                "name",
+                "values"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "minItems": 0,
+            "maxItems": 10
+          },
+          "recommendation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          }
+        },
+        "required": [
+          "items",
+          "criteria",
+          "differences",
+          "recommendation"
+        ]
+      },
+      "AiDescribeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "image": {
+            "type": "string",
+            "format": "binary",
+            "description": "Một JPEG, PNG hoặc WebP, tối đa 5 MB trước nén theo BR-02."
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Chỉ hợp lệ cho ảnh và lần gửi hiện tại."
+          }
+        },
+        "required": [
+          "image",
+          "consent"
+        ]
+      },
+      "AiDescription": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "minItems": 0,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "warnings"
+        ]
+      },
+      "AiUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              20
+            ]
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "resetAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "limit",
+          "remaining",
+          "resetAt"
+        ]
+      },
+      "AiError": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "retryAfter": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Giây chờ khi biết thời điểm thử lại."
+              }
+            }
+          }
+        ]
       }
     }
   },
   "paths": {
+    "/ai/search": {
+      "post": {
+        "operationId": "aiSearch",
+        "tags": [
+          "AI"
+        ],
+        "summary": "Tìm tin ACTIVE theo câu tiếng Việt",
+        "description": "BR-06 · Phiên đã xác minh và còn quyền đọc. Không gửi dữ liệu riêng.",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSearchRequest"
+              },
+              "example": {
+                "question": "Laptop dưới 7 triệu"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công. Không có tin phù hợp trả items rỗng cho search và advice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiSearchResult"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "AI_INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_INPUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_ACCESS_DENIED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_QUOTA_EXCEEDED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI_INVALID_RESPONSE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_RESPONSE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_TIMEOUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          }
+        },
+        "x-task-ids": [
+          "T058.04",
+          "T058.09",
+          "T058.10",
+          "T058.11",
+          "T058.12",
+          "T061.13",
+          "T061.14",
+          "T061.15",
+          "T061.16",
+          "T061.19",
+          "T061.24",
+          "T061.25",
+          "T061.26",
+          "T061.36",
+          "T061.37",
+          "T061.38",
+          "T061.39",
+          "T061.40",
+          "T061.41",
+          "T061.44",
+          "T061.45",
+          "T061.46",
+          "T061.47"
+        ],
+        "x-status": "planned"
+      }
+    },
+    "/ai/advice": {
+      "post": {
+        "operationId": "aiAdvice",
+        "tags": [
+          "AI"
+        ],
+        "summary": "Tư vấn tối đa 5 tin công khai, kiểm tra lại ID và giá",
+        "description": "BR-06 · Phiên đã xác minh và còn quyền đọc. Không gửi dữ liệu riêng.",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiConsultRequest"
+              },
+              "example": {
+                "question": "Máy nào phù hợp học lập trình?",
+                "selectedListingIds": [
+                  "00000000-0000-4000-8000-000000000001"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công. Không có tin phù hợp trả items rỗng cho search và advice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiAdviceResult"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "AI_INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_INPUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_ACCESS_DENIED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_LISTING_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_LISTING_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_QUOTA_EXCEEDED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI_INVALID_RESPONSE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_RESPONSE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_TIMEOUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          }
+        },
+        "x-task-ids": [
+          "T058.05",
+          "T058.09",
+          "T058.10",
+          "T058.11",
+          "T058.12",
+          "T061.17",
+          "T061.19",
+          "T061.23",
+          "T061.24",
+          "T061.25",
+          "T061.27",
+          "T061.28",
+          "T061.29",
+          "T061.36",
+          "T061.37",
+          "T061.38",
+          "T061.39",
+          "T061.40",
+          "T061.42",
+          "T061.44",
+          "T061.45",
+          "T061.46",
+          "T061.47"
+        ],
+        "x-status": "planned"
+      }
+    },
+    "/ai/compare": {
+      "post": {
+        "operationId": "aiCompare",
+        "tags": [
+          "AI"
+        ],
+        "summary": "So sánh các tin còn bán, ghi rõ thông số thiếu",
+        "description": "BR-06 · Phiên đã xác minh và còn quyền đọc. Không gửi dữ liệu riêng.",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiCompareRequest"
+              },
+              "example": {
+                "listingIds": [
+                  "00000000-0000-4000-8000-000000000001",
+                  "00000000-0000-4000-8000-000000000002"
+                ],
+                "purpose": "Học lập trình"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công. Không có tin phù hợp trả items rỗng cho search và advice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiComparison"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "AI_INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_INPUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_ACCESS_DENIED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "AI_LISTING_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_LISTING_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_QUOTA_EXCEEDED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI_INVALID_RESPONSE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_RESPONSE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_TIMEOUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          }
+        },
+        "x-task-ids": [
+          "T058.06",
+          "T058.09",
+          "T058.10",
+          "T058.11",
+          "T058.12",
+          "T061.18",
+          "T061.19",
+          "T061.24",
+          "T061.25",
+          "T061.30",
+          "T061.31",
+          "T061.36",
+          "T061.37",
+          "T061.38",
+          "T061.39",
+          "T061.40",
+          "T061.42",
+          "T061.44",
+          "T061.45",
+          "T061.46",
+          "T061.47"
+        ],
+        "x-status": "planned"
+      }
+    },
+    "/ai/describe": {
+      "post": {
+        "operationId": "aiDescribe",
+        "tags": [
+          "AI"
+        ],
+        "summary": "Gợi ý nội dung sau đồng ý từng lần, không tự đăng",
+        "description": "BR-06 · Phiên đã xác minh và còn quyền đăng tin. Từ chối khi thiếu xác nhận.",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AiDescribeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Thành công. Không có tin phù hợp trả items rỗng cho search và advice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiDescription"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "AI_INVALID_INPUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_INPUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_ACCESS_DENIED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "AI_IMAGE_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_IMAGE_TOO_LARGE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "AI_IMAGE_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_IMAGE_INVALID",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_QUOTA_EXCEEDED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_QUOTA_EXCEEDED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI_INVALID_RESPONSE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_INVALID_RESPONSE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_TIMEOUT",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          }
+        },
+        "x-task-ids": [
+          "T058.07",
+          "T058.09",
+          "T058.10",
+          "T058.11",
+          "T058.12",
+          "T061.20",
+          "T061.21",
+          "T061.22",
+          "T061.24",
+          "T061.25",
+          "T061.32",
+          "T061.33",
+          "T061.34",
+          "T061.36",
+          "T061.37",
+          "T061.38",
+          "T061.39",
+          "T061.40",
+          "T061.43",
+          "T061.44",
+          "T061.45",
+          "T061.46",
+          "T061.47"
+        ],
+        "x-status": "planned"
+      }
+    },
+    "/ai/usage": {
+      "get": {
+        "operationId": "aiUsage",
+        "tags": [
+          "AI"
+        ],
+        "summary": "Đọc quota của chính tài khoản, không trừ lượt",
+        "description": "BR-06 · Phiên đã xác minh và còn quyền đọc. Không gửi dữ liệu riêng.",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công. Không có tin phù hợp trả items rỗng cho search và advice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiUsage"
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "requestId"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_ACCESS_DENIED",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "AI_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiError"
+                },
+                "example": {
+                  "code": "AI_UNAVAILABLE",
+                  "message": "Không thể xử lý yêu cầu.",
+                  "requestId": "demo"
+                }
+              }
+            }
+          }
+        },
+        "x-task-ids": [
+          "T058.08",
+          "T058.09",
+          "T058.11",
+          "T058.12",
+          "T061.12",
+          "T061.24",
+          "T061.25",
+          "T061.35",
+          "T061.36",
+          "T061.37",
+          "T061.38",
+          "T061.39",
+          "T061.44",
+          "T061.45",
+          "T061.46",
+          "T061.47"
+        ],
+        "x-status": "planned"
+      }
+    },
     "/auth/register": {
       "post": {
         "parameters": [],
