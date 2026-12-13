@@ -14,11 +14,19 @@ export function bindCommunicationQueries(
   const chat = chatQueryKey(session.accountId, session.sessionId);
   const notice = notificationQueryKey(session.accountId, session.sessionId);
   return followCommunication(transport, session.accountId, session.signal, {
-    inbox: () => cache.invalidateQueries({ queryKey: [...chat, "inbox"] }),
+    inbox: () =>
+      cache.invalidateQueries(
+        { queryKey: [...chat, "inbox"] },
+        { throwOnError: true },
+      ),
     thread: (id) =>
-      cache.invalidateQueries({
-        queryKey: id ? [...chat, "thread", id] : [...chat, "thread"],
-      }),
-    notifications: () => cache.invalidateQueries({ queryKey: notice }),
+      cache.invalidateQueries(
+        {
+          queryKey: id ? [...chat, "thread", id] : [...chat, "thread"],
+        },
+        { throwOnError: true },
+      ),
+    notifications: () =>
+      cache.invalidateQueries({ queryKey: notice }, { throwOnError: true }),
   });
 }

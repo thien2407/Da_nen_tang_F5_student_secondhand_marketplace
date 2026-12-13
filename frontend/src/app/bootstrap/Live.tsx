@@ -1,3 +1,5 @@
+import { onlineManager } from "@tanstack/react-query";
+import { recoverSocket } from "../../features/chat/data/realtime";
 import { clearChatDrafts } from "../../features/chat/domain/useCases";
 import { usePush } from "./usePush";
 import { useEffect } from "react";
@@ -30,23 +32,22 @@ export function Live() {
             "notification.created",
           ] as const)
             socket.on(name, (payload) => receive({ name, payload }));
-          let renewed = false;
+          const recovery = recoverSocket(
+            scope.signal,
+            auth.renew,
+            () => socket.connect(),
+            () => onlineManager.isOnline(),
+          );
+          const unsubscribe = onlineManager.subscribe((online) => {
+            if (online) recovery.resume();
+          });
           socket.on("connect_error", (e) => {
-            if (e.message === "UNAUTHENTICATED" && !renewed) {
-              renewed = true;
-              void auth
-                .renew()
-                .then(() => {
-                  if (!scope.signal.aborted) socket.connect();
-                })
-                .catch(() => {});
-            }
+            if (e.message === "UNAUTHENTICATED") recovery.rejected();
           });
-          socket.on("connect", () => {
-            renewed = false;
-          });
+          socket.on("connect", recovery.reset);
           socket.connect();
           return () => {
+            unsubscribe();
             socket.removeAllListeners();
             socket.disconnect();
           };

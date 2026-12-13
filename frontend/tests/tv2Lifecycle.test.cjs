@@ -248,3 +248,39 @@ test("failed delta reads back off, reset on success and stop on expired session"
   );
   life.dispose();
 });
+
+test("socket renew recovers transient failure but stops on revoked session or logout", async () => {
+  const { recoverSocket } = require("../src/features/chat/data/realtime.ts");
+  let attempts = 0,
+    calls = 0,
+    timer;
+  const scope = new AbortController();
+  const r = recoverSocket(
+    scope.signal,
+    async () => {
+      if (++attempts === 1) throw Error("offline");
+      if (attempts === 3) throw { status: 401 };
+    },
+    () => calls++,
+    () => true,
+    (fn) => {
+      timer = fn;
+      return () => {};
+    },
+  );
+  r.rejected();
+  await tick();
+  timer();
+  await tick();
+  assert.equal(calls, 1);
+  r.reset();
+  r.rejected();
+  await tick();
+  r.resume();
+  await tick();
+  assert.equal(attempts, 3);
+  scope.abort();
+  timer();
+  await tick();
+  assert.equal(calls, 1);
+});
