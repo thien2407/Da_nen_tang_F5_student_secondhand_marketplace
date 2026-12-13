@@ -2055,6 +2055,11 @@
                       "properties": {
                         "accepted": {
                           "type": "boolean"
+                        },
+                        "verificationRef": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "Mã đối chiếu thông báo giữa các tab cho một lần cấp liên kết. Không dùng để xác thực."
                         }
                       },
                       "required": [
@@ -2210,6 +2215,11 @@
                       "properties": {
                         "accepted": {
                           "type": "boolean"
+                        },
+                        "verificationRef": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "Mã đối chiếu thông báo giữa các tab cho một lần cấp liên kết. Không dùng để xác thực."
                         }
                       },
                       "required": [
@@ -2351,6 +2361,11 @@
                       "properties": {
                         "accepted": {
                           "type": "boolean"
+                        },
+                        "verificationRef": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "Mã đối chiếu thông báo giữa các tab cho một lần cấp liên kết. Không dùng để xác thực."
                         }
                       },
                       "required": [

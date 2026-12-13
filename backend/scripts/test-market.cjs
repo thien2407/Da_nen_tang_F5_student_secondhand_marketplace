@@ -70,14 +70,16 @@ async function test() {
     data: { createdAt: new Date(+boundary - 86400000), expiresAt: boundary },
   });
   await post("verify-email", { token: verify }).expect(400);
-  await post("resend-verification", { email }).expect(200);
+  const ref = (await post("resend-verification", { email }).expect(200)).body.data.verificationRef;
+  assert.match(ref, /^[a-f0-9]{64}$/);
+  await post("verify-email", { token: ref }).expect(400);
   verify = sent.at(-1).token;
   // H10.21.04 a failed replacement must not burn a working link.
 
   failMail = true;
   await post("resend-verification", { email }).expect(200);
   failMail = false;
-  await post("verify-email", { token: verify }).expect(200);
+  assert.equal((await post("verify-email", { token: verify }).expect(200)).body.data.verificationRef, ref);
   await post("verify-email", { token: verify }).expect(400);
   const { accessToken, refreshToken, accountId } = (
     await post("login", credentials).expect(200)

@@ -21,6 +21,11 @@ import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
+function verificationChannel() {
+  if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined") return;
+  try { return new BroadcastChannel("vku:email-verified"); }
+  catch { return; }
+}
 const titles: Record<string, string> = {
   resetDone: "Đổi mật khẩu thành công",
   waiting: "Kiểm tra hộp thư",
@@ -91,6 +96,11 @@ export function Account({
         ? initial
         : "login",
   );
+  const [waiting, setWaiting] = useState<{ref: string; address: string}>();
+  const waitForReceipt = (ref: unknown, email: string) => {
+    if (typeof ref === "string" && /^[a-f0-9]{64}$/.test(ref))
+      setWaiting({ref, address: email.trim().toLowerCase()});
+  };
   const [linkToken, setLinkToken] = useState(
     !signed && initial === "verify" ? route.params?.token : undefined,
   );
@@ -100,16 +110,31 @@ export function Account({
         ? (route.params?.token ?? "")
         : "",
   });
+  const incoming = route.params?.mode === "verify" ? route.params.token : undefined;
+  if (!signed && incoming && incoming !== linkToken) {
+    change("verify");
+    setLinkToken(incoming);
+  }
   useEffect(() => {
     const link = route.params;
     if (!link?.token) return;
 
-    if (!signed && link.mode === "verify") {
-      change("verify");
-      setLinkToken(link.token);
-    }
     navigation.setParams({ token: undefined });
   }, [navigation, route.params, signed]);
+  useEffect(() => {
+    if (signed || linkToken || mode !== "verify" || !waiting ||
+        values.email?.trim().toLowerCase() !== waiting.address) return;
+    const channel = verificationChannel();
+    if (!channel) return;
+    channel.onmessage = event => {
+      if (event.data !== waiting.ref) return;
+      setWaiting(undefined);
+      update({email: waiting.address});
+      change("login");
+      void run(async () => "Đã xác minh email. Hãy đăng nhập.");
+    };
+    return () => channel.close();
+  }, [signed, linkToken, mode, waiting, values.email, run]);
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
@@ -124,6 +149,7 @@ export function Account({
     askRemove(false);
     warn(false);
     setLinkToken(undefined);
+    if (screen !== "verify") setWaiting(undefined);
     change(screen);
     update(signed ? {} : { email: values.email });
   };
@@ -229,7 +255,8 @@ export function Account({
             await registration.handleSubmit(
               async (data) => {
                 try {
-                  await api.post("/auth/register", data);
+                  const result = await api.post("/auth/register", data);
+                  waitForReceipt(result.data?.data?.verificationRef, String(data.email));
                 } catch (error) {
                   if ((error as { status?: number })?.status === 500)
                     throw Error("Chưa thể hoàn tất đăng ký. Vui lòng thử lại sau.");
@@ -281,7 +308,14 @@ export function Account({
             if (!token)
               throw Error("Thiếu mã xác minh. Mở liên kết trong email.");
             try {
-              await api.post("/auth/verify-email", { token });
+              const result = await api.post("/auth/verify-email", { token });
+              const ref = result.data?.data?.verificationRef;
+              if (typeof ref === "string" && /^[a-f0-9]{64}$/.test(ref)) {
+                const channel = verificationChannel();
+                try { channel?.postMessage(ref); }
+                catch { /* Other tabs may be unavailable. Verification still succeeded. */ }
+                finally { channel?.close(); }
+              }
             } catch (e) {
               if ([400, 410].includes((e as { status: number }).status)) {
                 setLinkToken(undefined);
@@ -298,9 +332,10 @@ export function Account({
           {!linkToken && submit("Gửi lại liên kết", async () => {
             if (!values.email?.trim())
               throw Error("Nhập email để gửi lại liên kết.");
-            await api.post("/auth/resend-verification", {
+            const result = await api.post("/auth/resend-verification", {
               email: values.email,
             });
+            waitForReceipt(result.data?.data?.verificationRef, values.email);
             update({ email: values.email });
             return "Nếu tài khoản cần xác minh, hãy kiểm tra hộp thư và thư rác. Nếu chưa nhận được, thử lại sau 15 phút.";
           })}

@@ -62,6 +62,11 @@ async function run() {
   const row = await db.accountVerification.findUnique({where:{tokenHash:hash(token)},include:{account:true}});
   assert.ok(row && row.account.email===email && !row.usedAt);
   console.log("PASS A registration, Gmail MIME matches committed hash",real?"live":"mock");
+  await a.evaluate(() => {
+    const bus = new BroadcastChannel("vku:email-verified");
+    bus.postMessage("0".repeat(64));
+    bus.close();
+  });
   const b = await context.newPage();
   await b.setViewportSize({width:320,height:568});
   let submissions=0;
@@ -69,12 +74,15 @@ async function run() {
   await b.goto(origin+link.pathname+link.search);
   await b.getByRole("button",{name:"Xác minh email",exact:true}).waitFor();
   assert.equal(submissions,0);
+  assert.ok(await a.getByLabel("Mã xác minh",{exact:true}).isVisible());
   const response=b.waitForResponse(r=>r.url().endsWith("/auth/verify-email") && r.request().method()==="POST");
   await button(b,"Xác minh email");
   const result=await response;
   assert.ok(hash(result.request().postDataJSON().token)===row.tokenHash);
   assert.equal(result.status(),200);
   await b.getByText("Đã xác minh email.",{exact:true}).waitFor();
+  await a.getByText("Đã xác minh email. Hãy đăng nhập.",{exact:true}).waitFor();
+  assert.ok(await a.getByLabel("Email",{exact:true}).inputValue()===email);
   assert.equal(submissions,1);
   assert.ok((await db.account.findUnique({where:{email}})).verifiedAt);
   console.log("PASS B exact hash and verification; no auto-submit");

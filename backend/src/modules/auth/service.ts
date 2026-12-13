@@ -8,7 +8,7 @@ import {
   type Account,
   type VerificationPurpose,
 } from "@prisma/client";
-import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { createHmac, createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
 import { success, failure } from "../../shared/http";
@@ -158,6 +158,12 @@ export async function actor(db: PrismaClient, secret: string, req: Request) {
   return s;
 }
 export function authService(db: PrismaClient, mail: Mail, secret: string) {
+  // Opaque per-issuance receipt for same-origin tabs. It cannot redeem a link.
+  const receipt = (token?: string | null) => ({
+    accepted: true,
+    verificationRef: createHmac("sha256", secret)
+      .update("verification-ref:" + (token || random())).digest("hex"),
+  });
   async function consume(tx: Tx, token: string, purpose: VerificationPurpose) {
     const tokenHash = digest(token),
       now = new Date();
@@ -179,6 +185,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
   function resend(purpose: VerificationPurpose) {
     return route(async (req) => {
       const address = email.parse(req.body?.email);
+      let issued: string | null = null;
       const a = await serviceQuery(db, "auth", (tx) =>
         tx.account.findUnique({ where: { email: address } }),
       );
@@ -190,18 +197,19 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         // as an unknown address. Never hide database failures.
         const deliveryFailed = new Error("Mail submission rejected");
         try {
-          await serviceQuery(db, "auth", async (tx) => {
+          issued = await serviceQuery(db, "auth", async (tx) => {
             const token = await issue(tx, a.id, purpose);
             if (token) {
               try { await mail(address, purpose, token); }
               catch { throw deliveryFailed; }
             }
+            return token;
           });
         } catch (error) {
           if (error !== deliveryFailed) throw error;
         }
       }
-      return accepted;
+      return purpose === "EMAIL_VERIFICATION" ? receipt(issued) : accepted;
     });
   }
   function sessionResponse(
@@ -298,7 +306,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .strictObject({ email, password, publicName: name })
         .parse(req.body);
       const passwordHash = await hash(input.password);
-      await serviceQuery(db, "auth", async (tx) => {
+      const issued = await serviceQuery(db, "auth", async (tx) => {
         const existing = await tx.account.findUnique({ where: { email: input.email } });
         if (existing && (existing.status !== "ACTIVE" || existing.verifiedAt ||
             !(await matches(existing, input.password)))) return;
@@ -311,8 +319,9 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         });
         const token = await issue(tx, a.id, "EMAIL_VERIFICATION");
         if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
+        return token;
       });
-      return accepted;
+      return receipt(issued);
     }),
     postAuthVerifyEmail: route(async (req) => {
       const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
@@ -323,7 +332,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
           data: { verifiedAt: new Date() },
         });
       });
-      return accepted;
+      return receipt(token);
     }),
     postAuthResendVerification: resend("EMAIL_VERIFICATION"),
     postAuthLogin: route(async (req, res) => {
