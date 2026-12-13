@@ -47,7 +47,20 @@ async function setup(saved = { key: null, uploads: {} }, offline = false) {
   useAppState.mockReturnValue({
     ...state,
     draftWriter: createWriteBarrier().writer,
-    api: { get: async () => ({ data: { data: { items: [] } } }), post },
+    api: {
+      delete: post,
+      get: async (url) => ({
+        data: {
+          data: {
+            items:
+              url === "/me/listings"
+                ? [{ id: "x", title: "Desk", status: "ACTIVE", version: 3 }]
+                : [],
+          },
+        },
+      }),
+      post,
+    },
     catalog: { categories: async () => [] },
     drafts: async () => ({
       list: async () => [draft],
@@ -117,5 +130,18 @@ test("offline owner can restore and preview a draft without access to publish", 
   expect(ui.getByText("Xác thực lại để đăng tin.")).toBeTruthy();
   expect(ui.queryByRole("button", { name: "Đăng tin" })).toBeNull();
   expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
+
+test("F02-01 deletion requires explicit confirmation", async () => {
+  const { ui, press, post } = await setup();
+  post.mockReset().mockResolvedValue({});
+  await press("Xóa tin");
+  await press("Hủy");
+  expect(post).not.toHaveBeenCalled();
+  await press("Xóa tin");
+  await press("Xác nhận");
+  expect(post).toHaveBeenCalledWith("/listings/x", { params: { version: 3 } });
+  expect(post).toHaveBeenCalledTimes(1);
   await ui.unmount();
 });

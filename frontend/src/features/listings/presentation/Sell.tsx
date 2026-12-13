@@ -9,7 +9,13 @@ import { useState } from "react";
 import { Alert, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
+import {
+  Confirm,
+  Action,
+  Field,
+  Panel,
+  useAction,
+} from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
@@ -222,6 +228,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
       price: String(priceVnd),
     });
   }
+  const [request, setRequest] = useState<{ row: Row; status: string }>();
   async function transition(row: Row, status: string) {
     if (status === "DELETED")
       await api.delete("/listings/" + row.id, {
@@ -577,17 +584,42 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
               <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
             )}
             {row.status === "ACTIVE" &&
-              action("Đã bán", () => transition(row, "SOLD"))}
+              action("Đã bán", async () => setRequest({ row, status: "SOLD" }))}
             {row.status === "ACTIVE" &&
-              action("Ẩn tin", () => transition(row, "HIDDEN"))}
+              action("Ẩn tin", async () =>
+                setRequest({ row, status: "HIDDEN" }),
+              )}
             {["HIDDEN", "SOLD"].includes(row.status) &&
-              action("Đăng lại", () => transition(row, "ACTIVE"))}
+              action("Đăng lại", async () =>
+                setRequest({ row, status: "ACTIVE" }),
+              )}
             {!["REMOVED", "DELETED"].includes(row.status) &&
-              action("Xóa tin", () => transition(row, "DELETED"))}
+              action("Xóa tin", async () =>
+                setRequest({ row, status: "DELETED" }),
+              )}
             {/* manage */}
           </View>
         ))}
-      {/* mine */}
+      {request && (
+        <Confirm
+          message={
+            ({
+              DELETED: "Xóa vĩnh viễn",
+              HIDDEN: "Ẩn",
+              ACTIVE: "Đăng lại",
+              SOLD: "Đánh dấu đã bán",
+            }[request.status] ?? "Cập nhật") +
+            " tin “" +
+            request.row.title +
+            "”?"
+          }
+          cancel={() => setRequest(undefined)}
+          confirm={() => {
+            setRequest(undefined);
+            void run(() => transition(request.row, request.status));
+          }}
+        />
+      )}
     </Panel>
   );
 }
