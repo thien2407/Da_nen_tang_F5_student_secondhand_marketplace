@@ -5,6 +5,7 @@ import { usePalette } from "../../../shared/theme/usePalette";
 import { favoriteSync, type FavoritesRemote } from "../domain/useCases";
 import { favoriteQueryKey, useFavoriteQueries } from "../data/queries";
 import { createFavoriteLifecycle } from "../data/lifecycle";
+import { invalidateCover } from "../data/covers";
 import type { sqliteFavorites } from "../data/sqlite";
 import { FavoritesScreen } from "./Screen";
 
@@ -140,12 +141,14 @@ export function ConnectedFavorites(props: Props) {
                 accessibilityRole="button"
                 onPress={async () => {
                   try {
-                    if (detail.cachedUri)
+                    if (detail.cachedUri) {
+                      await invalidateCover(store, accountId, detail.cachedUri);
                       await store.clearMissingCover(
                         accountId,
                         detail.id,
                         detail.cachedUri,
                       );
+                    }
                     select(null);
                     setBroken(undefined);
                     refresh();

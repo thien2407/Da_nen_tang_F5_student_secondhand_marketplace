@@ -1,6 +1,6 @@
 import { File, Paths, Directory } from "expo-file-system";
 import { appConfig } from "../../../core/config/environment";
-import { trimFavoritePhotoCache } from "./photoCache";
+import { damagedCover, trimFavoritePhotoCache } from "./photoCache";
 
 import type { sqliteFavorites } from "./sqlite";
 type Index = Pick<
@@ -46,4 +46,24 @@ async function load(store: Index, accountId: string, key?: string) {
     },
   });
   return file.exists ? file.uri : undefined;
+}
+
+export function invalidateCover(store: Index, account: string, uri: string) {
+  const next = tail
+    .catch(() => {})
+    .then(async () => {
+      const dir = new Directory(Paths.cache, "market-covers");
+      if (!dir.exists) return;
+      const file = damagedCover(
+        dir.list().filter((f) => f instanceof File),
+        account,
+        uri,
+      );
+      if (file?.exists) {
+        file.delete();
+        await store.forgetCover(account, uri);
+      }
+    });
+  tail = next;
+  return next;
 }

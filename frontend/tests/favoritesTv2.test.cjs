@@ -384,3 +384,17 @@ test("H13.38 permanent operation collision retries with fresh ID or cancels with
   await s.acceptServer("a", "fresh");
   assert.equal((await s.claim("a", 1)).operationId, "two");
 });
+
+test("H13.41 invalidate the damaged photo only for its owner and exact URI", () => {
+  const {
+      damagedCover,
+    } = require("../src/features/favorites/data/photoCache.ts"),
+    a = crypto.randomUUID(),
+    file = {
+      name: a + "_" + crypto.randomUUID() + ".jpg",
+      uri: "cache/broken",
+    };
+  assert.equal(damagedCover([file], a, file.uri), file);
+  assert.equal(damagedCover([file], crypto.randomUUID(), file.uri), undefined);
+  assert.equal(damagedCover([file], a, "cache/valid"), undefined);
+});

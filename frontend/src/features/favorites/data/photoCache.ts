@@ -67,3 +67,17 @@ export function favoritePhotoCache(storage: PhotoStorage, now = Date.now) {
     },
   };
 }
+
+// Only invalidate the exact cover in the current account's cache directory.
+export function damagedCover<T extends { name: string; uri: string }>(
+  files: T[],
+  account: string,
+  uri: string,
+) {
+  return files.find(
+    (f) =>
+      f.uri === uri &&
+      f.name.startsWith(account + "_") &&
+      /^[0-9a-f-]{36}_[0-9a-f-]{36}\.jpg$/i.test(f.name),
+  );
+}
