@@ -1,5 +1,5 @@
 import { releaseUpload, missingUpload, rejectedMedia } from "./mediaLifecycle";
-import { initialEdit, ownedError, toForm } from "./owned";
+import { latestInventory, initialEdit, ownedError, toForm } from "./owned";
 import { LeaveGuard } from "./LeaveGuard";
 import { Related } from "./Related";
 import { orders, matching } from "./sort";
@@ -301,12 +301,10 @@ function Editor({
       search("");
     }
   }
-  const inventory =
-    targetRow &&
-    intent === "notification" &&
-    !mine.data?.some((row) => row.id === targetRow.id)
-      ? [targetRow, ...(mine.data ?? [])]
-      : mine.data;
+  const inventory = latestInventory(
+    mine.data,
+    intent === "notification" ? targetRow : undefined,
+  );
   const visibleRows = matching(inventory ?? [], filter, query, order, focus);
   function begin(row: Row | null) {
     retry(false);
@@ -328,7 +326,8 @@ function Editor({
     set(toForm(row));
   }
   const [related, threads] = useState<string>();
-  const [options, menu] = useState<Row>();
+  const [optionId, menu] = useState<string>();
+  const options = inventory?.find((row) => row.id === optionId);
   const [request, setRequest] = useState<{ row: Row; status: string }>();
   async function transition(row: Row, status: string) {
     if (status === "DELETED")
@@ -1494,7 +1493,7 @@ function Editor({
                   <Action
                     kind="light"
                     label="Tùy chọn tin đăng"
-                    onPress={() => menu(row)}
+                    onPress={() => menu(row.id)}
                   />
                 )}
               </Line>

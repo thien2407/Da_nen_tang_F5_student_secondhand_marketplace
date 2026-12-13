@@ -35,3 +35,11 @@ export function toForm(row: Row) {
     price: String(priceVnd),
   };
 }
+
+export function latestInventory(rows: Row[] | undefined, detail?: Row) {
+  if (!detail) return rows;
+  const index = rows?.findIndex((x) => x.id === detail.id) ?? -1;
+  if (!rows || index < 0) return [detail, ...(rows ?? [])];
+  if (rows[index].version >= detail.version) return rows;
+  return rows.map((row, i) => (i === index ? detail : row));
+}
