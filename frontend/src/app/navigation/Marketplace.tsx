@@ -1,3 +1,4 @@
+import { ConnectionError } from "../../features/catalog/presentation/ConnectionError";
 import { LookupSheet } from "../../features/catalog/presentation/LookupSheet";
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
 import { SortSheet } from "../../features/catalog/presentation/SortSheet";
@@ -140,6 +141,7 @@ export function Home({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParams, "Home" | "Results">) {
+  const visibleFeed = useIsFocused();
   const results = route.name === "Results";
   const { api, browse, filters, session, catalog, scroll, queryClient } =
       useAppState(),
@@ -594,14 +596,12 @@ export function Home({
                 }}
               />
             </View>
-          ) : (
-            <Feedback
-              status={
-                feed.isError ? "error" : feed.isPending ? "loading" : "empty"
-              }
-              retry={() => feed.refetch()}
+          ) : visibleFeed && feed.isError ? (
+            <ConnectionError
+              key={feed.errorUpdatedAt}
+              retry={() => void feed.refetch()}
             />
-          )
+          ) : null
         }
         renderItem={({ item }) => (
           <View
