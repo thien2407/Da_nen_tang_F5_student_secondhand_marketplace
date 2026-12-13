@@ -8,6 +8,10 @@ Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm th
 
 Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). T058 và T061 tiếp tục HOLD. Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
 
+## F03 · Phân loại đã duyệt
+
+Xem [10 nhóm và điều kiện nghiệm thu](../../docs/qa/F03.md) cho 65 BLOCKED và 2 IN_PROGRESS tại mốc ef0bb28. Giữ nguyên trạng thái từng subtask.
+
 ## Giai đoạn 1. Chuẩn bị
 
 TV1 đã gửi 19 subtask vào trạng thái IN_REVIEW cục bộ. Xem [minh chứng](../../docs/qa/phase-1.md) và SHA trong task-matrix.json. Chỉ đánh dấu hoàn thành khi đạt điều kiện review.
