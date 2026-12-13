@@ -38,7 +38,7 @@ export function conversationRows(
         AND item."senderId"<>m."accountId"
         AND (watermark.id IS NULL OR (item."createdAt", item.id) > (watermark."createdAt", watermark.id))
     ) unread
-    WHERE m."accountId"=${accountId}::uuid AND m."hiddenAt" IS NULL ${boundary}
+    WHERE m."accountId"=${accountId}::uuid AND (m."hiddenAt" IS NULL OR activity."createdAt" > m."hiddenAt") ${boundary}
     ORDER BY "activityAt" DESC, c.id DESC LIMIT ${take}
   `);
 }

@@ -176,6 +176,15 @@ async function main(runtime) {
     });
     await call(b, "/devices/" + device.deviceId, "delete");
     assert.equal(events.length, 2);
+    await call(b, chat + "/hide", "patch", {});
+    assert.equal((await call(b, "/conversations")).items.length, 0);
+    assert.equal((await call(a, "/conversations")).items.length, 1);
+    await call(a, chat + "/messages", "post", {
+      clientMessageId: uuid(),
+      text: "reopen",
+    });
+    assert.equal((await call(b, "/conversations")).items[0].conversationId, id);
+    assert.equal((await call(b, chat + "/messages")).items.length, 3);
     const saved = await call(a, fav, "put", {
       operationId: uuid(),
       present: true,
