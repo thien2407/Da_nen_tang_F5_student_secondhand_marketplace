@@ -13,6 +13,7 @@ const titles: Record<string, string> = {
   profile: "Chỉnh sửa hồ sơ",
   delete: "Xóa tài khoản",
   change: "Đổi mật khẩu",
+  support: "Trợ giúp và hỗ trợ",
   help: "Cài đặt",
 };
 import { AiUsage } from "../../ai/presentation/AiUsage";
@@ -487,6 +488,22 @@ export function Account({
       )}
       {mode === "login" && (
         <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      )}
+      {mode === "support" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Không nhận được email? Kiểm tra thư rác và dùng liên kết mới nhất.
+            Nếu quên mật khẩu, yêu cầu liên kết mới tại trang đăng nhập.
+          </Text>
+          <Text style={{ color: c.ink }}>
+            Mua bán an toàn · Xem kỹ sản phẩm, trao đổi trong ứng dụng và hẹn
+            gặp ở nơi công cộng. Không cung cấp mật khẩu hoặc mã xác minh.
+          </Text>
+          <Text style={{ color: c.ink }}>
+            Báo cáo tin · Mở sản phẩm, chọn ⋮ rồi chọn Báo cáo vi phạm. Bạn có
+            thể đính kèm một ảnh minh chứng.
+          </Text>
+        </>
       )}
       {mode === "help" && (
         <>
