@@ -1,3 +1,5 @@
+import { Gallery } from "../../features/catalog/presentation/Gallery";
+export { Gallery };
 import {
   DetailFrame,
   CardSection,
@@ -27,15 +29,13 @@ import { listingState } from "../../features/ai/data/availability";
 import { viewedHistory } from "./viewed";
 import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
-import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
+import { rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
 import { Image } from "expo-image";
 import { useRef, useState, useEffect, memo, useCallback } from "react";
 import {
   useWindowDimensions,
-  Modal,
   FlatList,
-  ScrollView,
   View,
   Text,
   Pressable,
@@ -965,71 +965,5 @@ export function Seller({
         if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
       }}
     />
-  );
-}
-
-export function Gallery({
-  product,
-}: {
-  product: import("../../features/catalog/domain/Browse").Product;
-}) {
-  const c = usePalette();
-  const [chosen, choose] = useState<string>(),
-    [zoom, setZoom] = useState(false);
-  const photos = galleryFor(product);
-  const active = chosen && photos.includes(chosen) ? chosen : photos[0];
-  return (
-    <>
-      {active && (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Xem ảnh lớn"
-            onPress={() => setZoom(true)}
-          >
-            <Image
-              source={imageUrl(active)}
-              contentFit="contain"
-              style={{ width: "100%", height: 280 }}
-              accessibilityLabel={product.title}
-            />
-          </Pressable>
-          <ScrollView horizontal>
-            {photos.map((photo, i) => (
-              <Pressable
-                key={photo}
-                accessibilityLabel={"Ảnh " + (i + 1)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: photo === active }}
-                onPress={() => choose(photo)}
-                style={{
-                  marginRight: 8,
-                  borderWidth: 2,
-                  borderRadius: 8,
-                  borderColor: active === photo ? c.primary : c.tint,
-                }}
-              >
-                <Image
-                  source={imageUrl(photo)}
-                  style={{ width: 60, height: 60, borderRadius: 6 }}
-                />
-              </Pressable>
-            ))}
-          </ScrollView>
-          <Modal visible={zoom} onRequestClose={() => setZoom(false)}>
-            <View
-              style={{ flex: 1, paddingVertical: 60, backgroundColor: c.paper }}
-            >
-              <Image
-                source={imageUrl(active)}
-                contentFit="contain"
-                style={{ flex: 1 }}
-              />
-              <Chip label="Đóng ảnh" press={() => setZoom(false)} />
-            </View>
-          </Modal>
-        </>
-      )}
-    </>
   );
 }
