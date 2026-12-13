@@ -126,6 +126,30 @@ export async function requireUnrestricted(tx: Tx, accountId: string) {
     "Bạn đang bị hạn chế đăng tin và gửi tin nhắn.",
   );
 }
+async function target(
+  tx: Tx,
+  id: string,
+  expected: "ACTIVE" | "DISABLED" = "ACTIVE",
+) {
+  await tx.$queryRaw`SELECT id FROM "Account" WHERE id=${id}::uuid FOR UPDATE`;
+  const account = found(
+    await tx.account.findUnique({
+      where: { id },
+      select: { role: true as const, status: true as const },
+    }),
+  );
+  check(
+    account.role === "USER",
+    403,
+    "FORBIDDEN",
+    "Chỉ áp dụng cho tài khoản người dùng.",
+  );
+  conflict(
+    account.status === expected,
+    "Trạng thái tài khoản không cho phép thao tác này.",
+  );
+  return account.status;
+}
 export async function restrict(
   ctx: Context,
   accountId: string,
