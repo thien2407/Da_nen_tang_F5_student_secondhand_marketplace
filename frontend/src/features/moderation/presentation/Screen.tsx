@@ -731,4 +731,68 @@ function Decision({ api, row }: { api: Api; row: Case }) {
         {notice}
       </>
     );
+  if (row.status !== "IN_REVIEW")
+    return (
+      <Box>
+        <Line title>{labels[row.status]}</Line>
+        <Line>{row.decisionReason}</Line>
+        {notice}
+      </Box>
+    );
+  return (
+    <Box>
+      <Line title>Kết luận báo cáo</Line>
+      <Choices
+        value={status}
+        options={{ RESOLVED: "Đã xử lý", REJECTED: "Bác bỏ" }}
+        select={(v) => decide(v === "RESOLVED" ? "RESOLVED" : "REJECTED")}
+      />
+      {needsAction && (
+        <>
+          <Choices
+            value={action}
+            options={{ WARN: "Cảnh báo", REMOVE: "Gỡ tin" }}
+            select={(v) => chooseAction(v === "WARN" ? "WARN" : "REMOVE")}
+          />
+          <Field
+            label="Lý do riêng gửi chủ tin"
+            value={sellerReason}
+            onChange={setSellerReason}
+          />
+          <Line>Giữ kín danh tính người báo cáo và minh chứng.</Line>
+        </>
+      )}
+      <Field
+        label="Lý do gửi cho người báo cáo"
+        value={reason}
+        onChange={set}
+      />
+      {status && <Preview status={status} reason={reason} />}
+      {moderation && (
+        <Line>
+          Chủ tin · {action === "WARN" ? "Cảnh báo" : "Gỡ tin"} · {sellerReason}
+        </Line>
+      )}
+      <Action
+        label="Xác nhận quyết định"
+        disabled={
+          busy ||
+          !status ||
+          (needsAction &&
+            (!action ||
+              !sellerReason.trim() ||
+              Array.from(sellerReason).length > 500)) ||
+          !reason.trim() ||
+          Array.from(reason).length > 500
+        }
+        onPress={() =>
+          void run(
+            () => api.resolve(row.id, status!, reason, moderation),
+            "Đã thông báo kết quả.",
+          )
+        }
+      />
+      {notice}
+    </Box>
+  );
 }
