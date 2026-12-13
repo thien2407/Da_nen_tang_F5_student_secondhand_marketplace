@@ -35,6 +35,7 @@ export interface FavoritesStore {
     operationId: string,
     value: FavoriteServerState,
   ): Promise<void>;
+  discardMissing(accountId:string, item:QueuedFavorite): Promise<void>;
   reject(
     accountId: string,
     operationId: string,
@@ -123,6 +124,10 @@ export function favoriteSync(
       } catch (error) {
         if (signal.aborted) return;
         const failure = errorInfo(error);
+        if (failure.status === 404 && failure.code === "NOT_FOUND" && item.present) {
+          await store.discardMissing(accountId,item);
+          continue;
+        }
         const transient =
           failure.code === "NETWORK" ||
           failure.status === 429 ||

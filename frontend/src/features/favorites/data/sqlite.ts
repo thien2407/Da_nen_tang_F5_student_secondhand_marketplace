@@ -139,6 +139,13 @@ export function sqliteFavorites(db: NativeDb) {
         );
       });
     },
+    async discardMissing(account,item) {
+      await db.withExclusiveTransactionAsync(async tx=>{
+        await tx.runAsync("DELETE FROM tv2_favorite_outbox WHERE account_id=? AND operation_id=?",account,item.operationId);
+        await tx.runAsync("DELETE FROM tv2_viewed WHERE account_id=? AND listing_id=?",account,item.listingId);
+        await tx.runAsync("UPDATE tv2_favorite_cache SET snapshot=NULL,present=0 WHERE account_id=? AND listing_id=?",account,item.listingId);
+      });
+    },
     async reject(account, operationId, failure) {
       await db.withExclusiveTransactionAsync(async (tx) => {
         if (failure.current) await apply(tx, account, failure.current);
