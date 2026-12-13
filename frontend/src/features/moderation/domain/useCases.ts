@@ -105,3 +105,13 @@ export type Category = {
   status: string;
   used: boolean;
 };
+export type Log = {
+  id: string;
+  targetId: string;
+  actorId: string;
+  action: string;
+  reason: string;
+  createdAt: string;
+  before?: Record<string, unknown>;
+  after?: Record<string, unknown>;
+};

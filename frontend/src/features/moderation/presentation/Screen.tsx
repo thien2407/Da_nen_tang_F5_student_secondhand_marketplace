@@ -895,3 +895,82 @@ function CategoryEdit({ api, row }: { api: Api; row: Category }) {
     </>
   );
 }
+function Logs({
+  api,
+  go,
+  id,
+  initial,
+}: Props & { id: string; initial: Filters }) {
+  const [f, set] = useState(initial),
+    [days, select] = useState("0");
+  const q = useQuery({
+    queryKey: ["moderation", "log", id],
+    enabled: !!id,
+    queryFn: () => api.log(id),
+    gcTime: 0,
+  });
+  if (id) {
+    if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+    const r = q.data;
+    if (!r) return <Line>Đang tải…</Line>;
+    return (
+      <Box>
+        <Line title>{r.action}</Line>
+        <Line>{date(r.createdAt)}</Line>
+        <Line>Admin · {r.actorId}</Line>
+        <Line>Đối tượng · {r.targetId}</Line>
+        <Line>Lý do · {r.reason}</Line>
+        <Line title>Trước</Line>
+        <Line>{r.before ? JSON.stringify(r.before, null, 2) : "Chưa có"}</Line>
+        <Line title>Sau</Line>
+        <Line>{r.after ? JSON.stringify(r.after, null, 2) : "Không còn"}</Line>
+      </Box>
+    );
+  }
+  return (
+    <>
+      <Scope
+        filters={f}
+        reset={() => {
+          set({});
+          select("0");
+        }}
+      />
+      <Search
+        label="Mã hành động, ví dụ LISTING_REMOVED"
+        current={f.action}
+        apply={(s) => set({ ...f, action: s.toUpperCase() || undefined })}
+      />
+      <Period
+        value={days}
+        choose={(v) => {
+          select(v);
+          set({
+            ...f,
+            from: undefined,
+            to: undefined,
+            ...timeRange(Number(v)),
+          });
+        }}
+      />
+      <List
+        key={JSON.stringify(f)}
+        name="logs"
+        filters={f}
+        load={api.logs}
+        render={(r) => (
+          <>
+            <Line title>{r.action}</Line>
+            <Line>
+              {date(r.createdAt)} · {r.reason}
+            </Line>
+            <Action
+              label="Xem thay đổi"
+              onPress={() => go({ page: "K11", id: r.id })}
+            />
+          </>
+        )}
+      />
+    </>
+  );
+}
