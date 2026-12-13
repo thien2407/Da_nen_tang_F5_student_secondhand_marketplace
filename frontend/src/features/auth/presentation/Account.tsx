@@ -111,9 +111,13 @@ export function Account({
         : "",
   });
   const incoming = route.params?.mode === "verify" ? route.params.token : undefined;
-  if (!signed && incoming && incoming !== linkToken) {
-    change("verify");
-    setLinkToken(incoming);
+  const [previous, setPrevious] = useState(incoming);
+  if (incoming !== previous) {
+    setPrevious(incoming);
+    if (!signed && incoming) {
+      change("verify");
+      setLinkToken(incoming);
+    }
   }
   useEffect(() => {
     const link = route.params;
@@ -320,9 +324,16 @@ export function Account({
               if ([400, 410].includes((e as { status: number }).status)) {
                 setLinkToken(undefined);
                 update({ email: values.email });
-                throw Error(
-                  "Liên kết hết hạn hoặc không hợp lệ. Hãy yêu cầu liên kết mới.",
-                );
+                const {code, status} = e as {code?: string; status: number};
+                if (code === "VERIFICATION_USED") {
+                  go("login");
+                  return "Liên kết đã được sử dụng. Hãy đăng nhập.";
+                }
+                if (code === "VERIFICATION_REPLACED")
+                  throw Error("Liên kết đã được thay thế. Mở thư xác minh mới nhất.");
+                if (code === "VERIFICATION_EXPIRED" || status === 410)
+                  throw Error("Liên kết đã hết hạn. Hãy yêu cầu liên kết mới.");
+                throw Error("Liên kết không hợp lệ. Kiểm tra đúng trang và mở thư xác minh mới nhất.");
               }
               throw e;
             }

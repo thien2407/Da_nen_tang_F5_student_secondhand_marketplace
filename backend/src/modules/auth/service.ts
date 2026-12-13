@@ -177,6 +177,19 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
       },
       data: { usedAt: now },
     });
+    if (!count && purpose === "EMAIL_VERIFICATION") {
+      const record = await tx.accountVerification.findFirst({
+        where: {tokenHash, purpose},
+        select: {usedAt:true, revokedAt:true, expiresAt:true},
+      });
+      if (record?.usedAt)
+        throw new Problem(400, "VERIFICATION_USED", "Liên kết đã được sử dụng.");
+      if (record?.revokedAt)
+        throw new Problem(400, "VERIFICATION_REPLACED", "Liên kết đã được thay thế.");
+      if (record && record.expiresAt <= now)
+        throw new Problem(400, "VERIFICATION_EXPIRED", "Liên kết đã hết hạn.");
+      throw new Problem(400, "VERIFICATION_INVALID", "Liên kết không hợp lệ.");
+    }
     check(count === 1);
     return (
       await tx.accountVerification.findUniqueOrThrow({ where: { tokenHash } })

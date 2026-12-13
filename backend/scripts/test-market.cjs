@@ -53,7 +53,7 @@ async function test() {
   assert.equal(sent.length, 2);
   assert.notEqual(sent.at(-1).token, first);
   assert.equal((await db.account.findUnique({ where: { email } })).publicName, "Demo");
-  await post("verify-email", { token: first }).expect(400);
+  assert.equal((await post("verify-email", { token: first }).expect(400)).body.code,"VERIFICATION_REPLACED");
   await post("login", credentials).expect(403);
   let verify = sent.at(-1).token;
   await post("reset-password", {
@@ -69,10 +69,10 @@ async function test() {
     where,
     data: { createdAt: new Date(+boundary - 86400000), expiresAt: boundary },
   });
-  await post("verify-email", { token: verify }).expect(400);
+  assert.equal((await post("verify-email", { token: verify }).expect(400)).body.code,"VERIFICATION_EXPIRED");
   const ref = (await post("resend-verification", { email }).expect(200)).body.data.verificationRef;
   assert.match(ref, /^[a-f0-9]{64}$/);
-  await post("verify-email", { token: ref }).expect(400);
+  assert.equal((await post("verify-email", { token: ref }).expect(400)).body.code,"VERIFICATION_INVALID");
   verify = sent.at(-1).token;
   // H10.21.04 a failed replacement must not burn a working link.
 
@@ -80,7 +80,7 @@ async function test() {
   await post("resend-verification", { email }).expect(200);
   failMail = false;
   assert.equal((await post("verify-email", { token: verify }).expect(200)).body.data.verificationRef, ref);
-  await post("verify-email", { token: verify }).expect(400);
+  assert.equal((await post("verify-email", { token: verify }).expect(400)).body.code,"VERIFICATION_USED");
   const { accessToken, refreshToken, accountId } = (
     await post("login", credentials).expect(200)
   ).body.data;

@@ -122,7 +122,7 @@ async function main() {
     );
     await p.getByLabel("Mã xác minh", { exact: true }).fill("example");
     await click("Xác minh email");
-    await p.getByText(/Liên kết hết hạn hoặc/).waitFor();
+    await p.getByText(/Liên kết đã hết hạn/).waitFor();
     await shot(250);
     await go("reset");
     await wait("Đặt lại mật khẩu");

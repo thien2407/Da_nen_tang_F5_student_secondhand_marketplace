@@ -187,3 +187,18 @@ test("H10.26.02 manual verification trims paste whitespace and retains case", as
   expect(post).toHaveBeenCalledWith("/auth/verify-email", {token: "Ab-_C"});
   await ui.unmount();
 });
+
+test.each([
+  ["VERIFICATION_USED", /đã được sử dụng/],
+  ["VERIFICATION_REPLACED", /đã được thay thế/],
+  ["VERIFICATION_EXPIRED", /đã hết hạn/],
+  ["VERIFICATION_INVALID", /không hợp lệ/],
+])("H10.26.05 %s clears the submitted link", async (code, message) => {
+  const {ui, post, press} = await guestForm("verify", "sample");
+  post.mockRejectedValueOnce({status:400,code});
+  await press("Xác minh email");
+  await ui.findByText(message);
+  if (code === "VERIFICATION_USED") expect(ui.getByText("Đăng nhập")).toBeTruthy();
+  else expect(ui.getByLabelText("Mã xác minh").props.value).toBe("");
+  await ui.unmount();
+});

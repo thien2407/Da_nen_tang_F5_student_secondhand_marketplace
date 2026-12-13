@@ -2248,7 +2248,7 @@
             }
           },
           "400": {
-            "description": "VALIDATION_ERROR",
+            "description": "VALIDATION_ERROR cho dữ liệu thiếu. VERIFICATION_INVALID nếu mã không khớp, VERIFICATION_EXPIRED nếu hết hạn, VERIFICATION_REPLACED nếu bị thay thế, VERIFICATION_USED nếu đã dùng.",
             "content": {
               "application/json": {
                 "schema": {
