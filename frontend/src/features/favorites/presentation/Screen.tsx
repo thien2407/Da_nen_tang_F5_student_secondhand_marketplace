@@ -96,6 +96,7 @@ export function FavoritesScreen({
     (i) => (i.blocked || i.error === "VERSION_CONFLICT") && i.operationId,
   );
   const byListing = new Map(items.map((item) => [item.listingId, item]));
+  const [sort, order] = useState(0);
   const rows = (
     tab === "favorites"
       ? items
@@ -112,6 +113,14 @@ export function FavoritesScreen({
       !phrase ||
       snapshot?.title.normalize("NFC").toLocaleLowerCase("vi").includes(phrase),
   );
+  if (sort)
+    rows.sort((a, b) =>
+      !a.snapshot
+        ? Number(!!b.snapshot)
+        : !b.snapshot
+          ? -1
+          : (sort === 1 ? 1 : -1) * (a.snapshot.priceVnd - b.snapshot.priceVnd),
+    );
   const textStyle = { color: colors.ink };
   if (status !== "ready") return <Feedback status={status} retry={refresh} />;
   return (
@@ -167,6 +176,12 @@ export function FavoritesScreen({
                   setManage(!manage);
                   select([]);
                 }}
+              />
+            )}
+            {rows.length > 1 && (
+              <Pill
+                label={["Thứ tự ban đầu", "Giá tăng dần", "Giá giảm dần"][sort]}
+                run={() => order((sort + 1) % 3)}
               />
             )}
             {conflict && (
