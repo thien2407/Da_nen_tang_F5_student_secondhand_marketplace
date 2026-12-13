@@ -9699,7 +9699,8 @@
         "T041.05"
       ],
       "targetFiles": [
-        "backend/src/sockets/events.ts"
+        "backend/src/realtime.ts",
+        "frontend/src/features/chat/data/realtime.ts"
       ],
       "api": [],
       "status": "BLOCKED",
