@@ -667,20 +667,40 @@ function Editor({
                   restoreCount + aiSession + form.coverId + uris[form.coverId]
                 }
                 uri={uris[form.coverId]!}
-                apply={change}
+                apply={(patch) => {
+                  const { categoryId, ...fields } = patch;
+                  change(
+                    categoryId && !form.categoryId
+                      ? { ...fields, categoryId }
+                      : fields,
+                  );
+                }}
                 categories={categories.data ?? []}
               />
             )}
             {option && !form.categoryId && ignored !== form.coverId && (
-              <View>
-                {text("Gợi ý từ ảnh bìa: " + option.name)}
-                <Action
-                  label="Dùng gợi ý"
-                  onPress={() => change({ categoryId: option.id })}
-                />
-                <Action label="Bỏ qua" onPress={() => ignore(form.coverId)} />
-              </View>
-            )}
+              <Box tint>
+                {!!uris[form.coverId] && (
+                  <Image
+                    source={{ uri: uris[form.coverId] }}
+                    style={{ height: 120, borderRadius: 16 }}
+                    resizeMode="contain"
+                  />
+                )}
+                {text("Gợi ý từ ảnh bìa · " + option.name)}
+                <Line>
+                  <Action
+                    label="Dùng gợi ý"
+                    onPress={() => change({ categoryId: option.id })}
+                  />
+                  <Action
+                    kind="plain"
+                    label="Bỏ qua"
+                    onPress={() => ignore(form.coverId)}
+                  />
+                </Line>
+              </Box>
+            )}{" "}
             <Box>
               <Field
                 label="Tên sản phẩm"
