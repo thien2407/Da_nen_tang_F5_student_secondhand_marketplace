@@ -82,6 +82,40 @@ export function ModerationEntry({ go }: { go: Go }) {
     );
   return null;
 }
+function useChange() {
+  const client = useQueryClient();
+  const [message, set] = useState(""),
+    [busy, wait] = useState(false);
+  const lock = useRef(false);
+  async function run(
+    fn: () => Promise<unknown>,
+    success: string,
+    onSuccess?: () => void,
+  ) {
+    if (lock.current) return;
+    lock.current = true;
+    wait(true);
+    set("");
+    try {
+      await fn();
+      await refresh(client);
+      set(success);
+      onSuccess?.();
+    } catch (err) {
+      if ((err as { status?: number }).status === 409) {
+        set(
+          friendly(err) +
+            " Đã tải lại dữ liệu. Hãy kiểm tra trước khi tiếp tục.",
+        );
+        await refresh(client);
+      } else set(friendly(err));
+    } finally {
+      lock.current = false;
+      wait(false);
+    }
+  }
+  return { run, busy, notice: message ? <Line>{message}</Line> : null };
+}
 function Submit({
   api,
   go,

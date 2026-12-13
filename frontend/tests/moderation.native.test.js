@@ -36,3 +36,19 @@ test("K07 mock · open the reported listing, not the report ID", async () => {
   expect(go).toHaveBeenCalledWith({ page: "K05", id });
   await view.unmount();
 });
+test("K07 mock · racing decision causes refetch", async () => {
+  const { api, view } = await open("K07", "ADMIN", owner, {
+    request: jest.fn(async () => {
+      throw Object.assign(Error("Xung đột"), { status: 409 });
+    }),
+  });
+  await fireEvent.press(await view.findByText("Bắt đầu xem xét"));
+  await waitFor(() =>
+    expect(
+      api.get.mock.calls.filter(([url]) => url === "/admin/reports/" + owner)
+        .length,
+    ).toBeGreaterThan(1),
+  );
+  await view.findByText(/Xung đột/);
+  await view.unmount();
+});
