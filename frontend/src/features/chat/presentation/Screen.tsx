@@ -1,3 +1,4 @@
+import { KeyboardAvoidingView, Platform } from "react-native";
 import { useState } from "react";
 import { Banner } from "../../../shared/ui/Flow";
 import {
@@ -196,8 +197,19 @@ export function ChatScreen(props: Props) {
           )}
         />
       ) : (
-        <>
-          {identity(props.context)}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <View
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 16,
+              paddingHorizontal: 10,
+            }}
+          >
+            {identity(props.context)}
+          </View>
           {!props.canSend && <Text style={ink}>Hội thoại chỉ đọc</Text>}
           <FlatList
             testID="thread-messages"
@@ -225,7 +237,8 @@ export function ChatScreen(props: Props) {
                     padding: 12,
                     marginBottom: 10,
                     borderWidth: 1,
-                    borderColor: mine ? colors.primary : colors.ink,
+                    backgroundColor: mine ? colors.tint : colors.card,
+                    borderColor: colors.line,
                     gap: 4,
                   }}
                 >
@@ -251,7 +264,13 @@ export function ChatScreen(props: Props) {
             }}
           />
           {props.canSend && (
-            <View style={{ paddingVertical: 10, gap: 8 }}>
+            <View
+              style={{
+                paddingVertical: 10,
+                gap: 8,
+                backgroundColor: colors.paper,
+              }}
+            >
               {props.draft.photo && (
                 <>
                   <Image
@@ -274,7 +293,16 @@ export function ChatScreen(props: Props) {
                 onChangeText={props.editText}
                 accessibilityLabel="Nhập tin nhắn"
                 placeholder="Nhập tin nhắn"
-                style={ink}
+                placeholderTextColor={colors.muted}
+                multiline
+                style={{
+                  ...ink,
+                  maxHeight: 100,
+                  minHeight: 44,
+                  backgroundColor: colors.card,
+                  borderRadius: 20,
+                  padding: 12,
+                }}
               />
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <Pressable
@@ -305,7 +333,7 @@ export function ChatScreen(props: Props) {
               )}
             </View>
           )}
-        </>
+        </KeyboardAvoidingView>
       )}
     </View>
   );
