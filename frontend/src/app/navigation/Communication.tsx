@@ -36,6 +36,7 @@ import type {
 } from "../../features/favorites/domain/useCases";
 import type { PhotoDraft } from "../../features/chat/domain/useCases";
 type Nav = NativeStackNavigationProp<RootStackParams>;
+import { savedAvailability } from "../../features/favorites/data/api";
 function useIdentity() {
   const { session } = useAppState();
   const { accountId, sessionId, localOwner } = useStore(session);
@@ -72,18 +73,21 @@ function useSaved() {
       const rows: (FavoriteServerState & {
         snapshot: ListingSnapshot | null;
       })[] = [];
-      const current = [...byId.values()];
+      const states = await savedAvailability(api, signal);
+      const current = [...byId.values()].filter(
+        (r) => states.get(r.listingId) !== "DELETED",
+      );
       for (let i = 0; i < current.length && !signal.aborted; i += 5)
         rows.push(
           ...(await Promise.all(
-            current
-              .slice(i, i + 5)
-              .map(async (r) => ({
-                ...r,
-                snapshot: r.present
+            current.slice(i, i + 5).map(async (r) => ({
+              ...r,
+              availability: states.get(r.listingId),
+              snapshot:
+                r.present && states.get(r.listingId) === "ACTIVE"
                   ? await browse.detail(r.listingId).catch(() => null)
                   : null,
-              })),
+            })),
           )),
         );
       return rows;
@@ -182,7 +186,11 @@ export function Favorites() {
       />
     );
   return (
-    <FlatList<{ listingId: string; snapshot: ListingSnapshot | null }>
+    <FlatList<{
+      availability?: string | null;
+      listingId: string;
+      snapshot: ListingSnapshot | null;
+    }>
       data={list.data?.filter((r) => r.present) ?? []}
       keyExtractor={(row) => row.listingId}
       ListEmptyComponent={
@@ -194,7 +202,12 @@ export function Favorites() {
       renderItem={({ item }) => (
         <View>
           <Button
-            title={item.snapshot?.title ?? "Tin không còn khả dụng"}
+            disabled={!item.snapshot}
+            title={
+              item.availability === "SOLD"
+                ? "Đã bán"
+                : (item.snapshot?.title ?? "Tin không còn khả dụng")
+            }
             onPress={() => nav.navigate("Detail", { id: item.listingId })}
           />
           <Button

@@ -7097,6 +7097,15 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "nullable": true
+                              },
+                              "availability": {
+                                "type": "string",
+                                "enum": [
+                                  "ACTIVE",
+                                  "SOLD",
+                                  "UNAVAILABLE",
+                                  "DELETED"
+                                ]
                               }
                             },
                             "required": [
@@ -7104,7 +7113,8 @@
                               "present",
                               "version",
                               "revision",
-                              "deletedAt"
+                              "deletedAt",
+                              "availability"
                             ],
                             "additionalProperties": false
                           }

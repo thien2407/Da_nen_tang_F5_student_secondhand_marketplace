@@ -17,6 +17,38 @@ const page = z.object({
   meta: z.object({ nextCursor: z.string().nullable() }),
 });
 
+export async function savedAvailability(
+  api: AxiosInstance,
+  signal: AbortSignal,
+) {
+  const states = new Map<string, string>();
+  let cursor: string | undefined;
+  do {
+    const result = await api.get("/favorites", {
+      params: { limit: 100, cursor },
+      signal,
+    });
+    const parsed = page
+      .extend({
+        data: z.object({
+          items: z.array(
+            row.extend({
+              availability: z.enum([
+                "ACTIVE",
+                "SOLD",
+                "UNAVAILABLE",
+                "DELETED",
+              ]),
+            }),
+          ),
+        }),
+      })
+      .parse(result.data);
+    for (const r of parsed.data.items) states.set(r.listingId, r.availability);
+    cursor = parsed.meta.nextCursor ?? undefined;
+  } while (cursor && !signal.aborted);
+  return states;
+}
 export function favoritesRemote(
   session: (accountId: string) => AxiosInstance | null,
 ): FavoritesRemote {

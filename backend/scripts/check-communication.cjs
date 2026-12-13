@@ -153,6 +153,21 @@ async function main(runtime) {
     });
     await call(b, "/devices/" + device.deviceId, "delete");
     assert.equal(events.length, 2);
+    const saved = await call(a, fav, "put", {
+      operationId: uuid(),
+      present: true,
+      version: f.version + 1,
+    });
+    for (const status of ["SOLD", "HIDDEN", "DELETED"]) {
+      await db.listing.update({ where: { id: listingId }, data: { status } });
+      const [row] = (await call(a, "/favorites")).items;
+      assert.equal(
+        row.availability,
+        status === "HIDDEN" ? "UNAVAILABLE" : status,
+      );
+      assert.equal(row.revision, saved.revision);
+      assert.equal((await call(c, "/favorites")).items.length, 0);
+    }
     console.log(
       "PASS PostgreSQL + authenticated REST, media ACL and Socket.IO",
     );

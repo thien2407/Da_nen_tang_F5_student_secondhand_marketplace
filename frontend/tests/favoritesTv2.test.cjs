@@ -219,3 +219,22 @@ test("expired session preserves a claim until reauthentication, forbidden is not
   assert.equal((await s.items("a"))[0].error, "FORBIDDEN");
   assert.equal(await s.nextRetryAt("a"), null);
 });
+
+test("saved status refresh without delta clears stale details and respects owner", async (t) => {
+  const s = setup(t),
+    signal = new AbortController().signal;
+  for (const id of ["a", "b"]) {
+    await s.applyPage(id, [change(1, "1")]);
+    await s.saveViewed(id, listing);
+  }
+  for (const state of ["SOLD", "UNAVAILABLE", "DELETED"]) {
+    await s.refreshAvailability("a", new Map([["p", state]]), signal);
+    assert.equal(
+      (await s.items("a"))[0]?.availability,
+      state === "DELETED" ? undefined : state,
+    );
+    assert.equal((await s.viewed("a")).length, 0);
+    assert.equal(await s.checkpoint("a"), "1");
+    assert.equal((await s.viewed("b")).length, 1);
+  }
+});

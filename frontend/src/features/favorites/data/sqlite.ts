@@ -22,6 +22,7 @@ type Queue = {
 };
 
 export const favoritesSchema = `
+CREATE TABLE IF NOT EXISTS tv2_availability(account_id TEXT,listing_id TEXT,state TEXT NOT NULL,PRIMARY KEY(account_id,listing_id));
 CREATE TABLE IF NOT EXISTS tv2_viewed (
  account_id TEXT NOT NULL, listing_id TEXT NOT NULL, snapshot TEXT NOT NULL,
  seen_at TEXT NOT NULL, PRIMARY KEY (account_id, listing_id)
@@ -259,13 +260,42 @@ export function sqliteFavorites(db: NativeDb) {
         operationId,
       );
     },
+    async refreshAvailability(
+      account: string,
+      states: ReadonlyMap<string, string>,
+      signal: AbortSignal,
+    ) {
+      if (signal.aborted) return;
+      await db.withExclusiveTransactionAsync(async (tx) => {
+        for (const [id, state] of states) {
+          await tx.runAsync(
+            "INSERT OR REPLACE INTO tv2_availability VALUES (?,?,?)",
+            account,
+            id,
+            state,
+          );
+          if (state !== "ACTIVE") {
+            await tx.runAsync(
+              "UPDATE tv2_favorite_cache SET snapshot=NULL WHERE account_id=? AND listing_id=?",
+              account,
+              id,
+            );
+            await tx.runAsync(
+              "DELETE FROM tv2_viewed WHERE account_id=? AND listing_id=?",
+              account,
+              id,
+            );
+          }
+        }
+      });
+    },
     async hydrate(
       account: string,
       load: (id: string) => Promise<ListingSnapshot>,
       signal: AbortSignal,
     ) {
       const missing = await db.getAllAsync<{ listing_id: string }>(
-        "SELECT listing_id FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND snapshot IS NULL",
+        "SELECT listing_id FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND snapshot IS NULL AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE')",
         account,
       );
       for (const { listing_id: id } of missing) {
@@ -290,6 +320,7 @@ export function sqliteFavorites(db: NativeDb) {
         listing_id: string;
         present: number;
         snapshot: string | null;
+        availability: string | null;
         seq: number | null;
         last_error: string | null;
         operation_id: string | null;
@@ -299,18 +330,18 @@ export function sqliteFavorites(db: NativeDb) {
            SELECT listing_id FROM tv2_favorite_cache WHERE account_id=?
            UNION SELECT listing_id FROM tv2_favorite_outbox WHERE account_id=?
          )
-         SELECT ids.listing_id,coalesce(o.present,c.present,0) AS present,c.snapshot,o.seq,
+         SELECT ids.listing_id,a.state AS availability,coalesce(o.present,c.present,0) AS present,c.snapshot,o.seq,
             COALESCE(f.last_error,o.last_error) AS last_error,
             COALESCE(f.operation_id,o.operation_id) AS operation_id
          FROM ids LEFT JOIN tv2_favorite_cache c ON c.account_id=? AND c.listing_id=ids.listing_id
-         LEFT JOIN tv2_favorite_outbox o ON o.seq=(
+         LEFT JOIN tv2_availability a ON a.account_id=c.account_id AND a.listing_id=c.listing_id LEFT JOIN tv2_favorite_outbox o ON o.seq=(
            SELECT max(q.seq) FROM tv2_favorite_outbox q WHERE q.account_id=? AND q.listing_id=ids.listing_id
          )
          LEFT JOIN tv2_favorite_outbox f ON f.seq=(
            SELECT min(q.seq) FROM tv2_favorite_outbox q
            WHERE q.account_id=o.account_id AND q.listing_id=ids.listing_id AND q.last_error IS NOT NULL
          )
-         WHERE coalesce(o.present,c.present,0)=1 OR o.seq IS NOT NULL
+         WHERE (coalesce(o.present,c.present,0)=1 AND coalesce(a.state,'ACTIVE')!='DELETED') OR o.seq IS NOT NULL
          ORDER BY o.seq DESC, ids.listing_id`,
         account,
         account,
@@ -319,6 +350,7 @@ export function sqliteFavorites(db: NativeDb) {
       );
       return rows.map((row) => ({
         listingId: row.listing_id,
+        availability: row.availability,
         present: !!row.present,
         snapshot: row.snapshot
           ? (JSON.parse(row.snapshot) as ListingSnapshot)

@@ -4,7 +4,10 @@ import {
   sqliteFavorites,
 } from "../../features/favorites/data/sqlite";
 import { cacheCover } from "../../features/favorites/data/covers";
-import { favoritesRemote } from "../../features/favorites/data/api";
+import {
+  savedAvailability,
+  favoritesRemote,
+} from "../../features/favorites/data/api";
 import { favoriteSync } from "../../features/favorites/domain/useCases";
 import { createFavoriteLifecycle } from "../../features/favorites/data/lifecycle";
 import { sessionManager } from "../../features/auth/data/session";
@@ -47,6 +50,12 @@ export function createServices() {
     const coordinator = createFavoriteLifecycle({
       run: async (id, signal) => {
         await sync(id, signal);
+        if (!signal.aborted && (await store.items(id)).length)
+          await store.refreshAvailability(
+            id,
+            await savedAvailability(api, signal),
+            signal,
+          );
         if (!signal.aborted)
           await store.hydrate(
             id,

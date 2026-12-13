@@ -5,6 +5,7 @@ import { usePalette } from "../../../shared/theme/usePalette";
 import type { ListingSnapshot } from "../domain/useCases";
 
 type Favorite = {
+  availability?: string | null;
   listingId: string;
   present: boolean;
   snapshot: ListingSnapshot | null;
@@ -107,10 +108,15 @@ export function FavoritesScreen({
           <View style={{ minHeight: 58, gap: 6, paddingVertical: 10 }}>
             <Pressable
               accessibilityRole="button"
+              disabled={!!item.availability && item.availability !== "ACTIVE"}
               onPress={() => onOpen(item.listingId)}
             >
               <Text style={textStyle}>
-                {item.snapshot?.title ?? "Tin không còn dữ liệu cục bộ"}
+                {item.availability === "SOLD"
+                  ? "Đã bán"
+                  : item.availability === "UNAVAILABLE"
+                    ? "Tin không còn khả dụng"
+                    : (item.snapshot?.title ?? "Tin không còn dữ liệu cục bộ")}
               </Text>
               {item.snapshot && (
                 <Text style={textStyle}>

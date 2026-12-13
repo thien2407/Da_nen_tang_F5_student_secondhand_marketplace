@@ -98,8 +98,8 @@ export function favoritesService(db: PrismaClient, secret: string) {
     const input = pageInput.parse(req.query);
     const scope = pageScope(accountId, "favorites", input.limit);
     const cursor = decode(input.cursor, scope);
-    const rows = await favoriteRepository(db, accountId).read((tx) =>
-      tx.favorite.findMany({
+    const rows = await favoriteRepository(db, accountId).read(async (tx) => {
+      const saved = await tx.favorite.findMany({
         where: {
           accountId,
           present: true,
@@ -107,9 +107,18 @@ export function favoritesService(db: PrismaClient, secret: string) {
         },
         orderBy: [{ revision: "desc" }, { listingId: "desc" }],
         take: input.limit + 1,
-      }),
-    );
-    return sendPage(res, rows.map(favorite), input.limit, scope, null);
+      });
+      if (!saved.length) return [];
+      const states = await tx.$queryRaw<
+        { listingId: string; availability: string }[]
+      >`SELECT * FROM public.vku_saved_availability WHERE "listingId"=ANY(${saved.map((r) => r.listingId)}::uuid[])`;
+      const lookup = new Map(states.map((r) => [r.listingId, r.availability]));
+      return saved.map((r) => ({
+        ...favorite(r),
+        availability: lookup.get(r.listingId) ?? "UNAVAILABLE",
+      }));
+    });
+    return sendPage(res, rows, input.limit, scope, null);
   });
 
   const changes = route(async (req, res) => {
