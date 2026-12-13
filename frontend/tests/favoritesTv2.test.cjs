@@ -127,3 +127,15 @@ test("viewed listings expire after 30 days and remain account scoped", async (t)
   assert.deepEqual(await store.viewed("bob", 1), []);
   assert.deepEqual(await store.viewed("alice", thirtyDays), []);
 });
+
+test("removing an unavailable listing clears its snapshot without touching another owner or queued intent", async (t) => {
+  const store = setup(t);
+  await store.saveViewed("alice", listing);
+  await store.saveViewed("bob", listing);
+  await store.enqueue("alice", "queued", listing.id, true, listing);
+  await store.removeListingSnapshot("alice", listing.id);
+  assert.deepEqual(await store.viewed("alice"), []);
+  assert.deepEqual(await store.viewed("bob"), [listing]);
+  assert.equal((await store.items("alice"))[0].snapshot, null);
+  assert.equal((await store.claim("alice", Date.now())).operationId, "queued");
+});
