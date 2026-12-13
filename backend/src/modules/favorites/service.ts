@@ -14,7 +14,15 @@ const pageFields = {
   cursor: z.string().max(500).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 };
-const pageInput = z.strictObject(pageFields);
+const pageInput = z.strictObject({
+  ...pageFields,
+  viewed: z
+    .string()
+    .max(1850)
+    .transform((v) => v.split(","))
+    .pipe(z.array(uuid).max(50))
+    .optional(),
+});
 const deltaInput = z.strictObject({
   ...pageFields,
   afterRevision: decimal.default("0"),
@@ -80,6 +88,7 @@ function sendPage<T extends { revision: string }>(
   limit: number,
   scope: string,
   upper: string | null,
+  unavailableViewed?: string[],
 ) {
   const items = rows.slice(0, limit);
   const last = items.at(-1);
@@ -87,7 +96,7 @@ function sendPage<T extends { revision: string }>(
     last && rows.length > limit ? encode(scope, last.revision, upper) : null;
   return res.json({
     data: { items },
-    meta: { nextCursor },
+    meta: { nextCursor, unavailableViewed },
     requestId: res.locals.requestId,
   });
 }
@@ -98,7 +107,16 @@ export function favoritesService(db: PrismaClient, secret: string) {
     const input = pageInput.parse(req.query);
     const scope = pageScope(accountId, "favorites", input.limit);
     const cursor = decode(input.cursor, scope);
+    let unavailableViewed: string[] | undefined;
     const rows = await favoriteRepository(db, accountId).read(async (tx) => {
+      if (input.viewed) {
+        const active = await tx.listing.findMany({
+          where: { id: { in: input.viewed }, status: "ACTIVE" },
+          select: { id: true },
+        });
+        const ids = new Set(active.map((r) => r.id));
+        unavailableViewed = input.viewed.filter((id) => !ids.has(id));
+      }
       const saved = await tx.favorite.findMany({
         where: {
           accountId,
@@ -133,7 +151,7 @@ export function favoritesService(db: PrismaClient, secret: string) {
         availability: lookup.get(r.listingId) ?? "UNAVAILABLE",
       }));
     });
-    return sendPage(res, rows, input.limit, scope, null);
+    return sendPage(res, rows, input.limit, scope, null, unavailableViewed);
   });
 
   const changes = route(async (req, res) => {

@@ -2,11 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePalette } from "../../../shared/theme/usePalette";
-import {
-  favoriteSync,
-  type FavoritesRemote,
-  type ListingSnapshot,
-} from "../domain/useCases";
+import { favoriteSync, type FavoritesRemote } from "../domain/useCases";
 import { favoriteQueryKey, useFavoriteQueries } from "../data/queries";
 import { createFavoriteLifecycle } from "../data/lifecycle";
 import type { sqliteFavorites } from "../data/sqlite";
@@ -39,7 +35,7 @@ export function ConnectedFavorites(props: Props) {
   const colors = usePalette();
   const [selected, select] = useState<{
     account: string;
-    item: ListingSnapshot;
+    id: string;
   } | null>(null);
   const [syncError, setSyncError] = useState(false);
   const favoriteSyncRunner = useMemo(
@@ -88,7 +84,7 @@ export function ConnectedFavorites(props: Props) {
           .removeListingSnapshot(accountId, id)
           .then(async () => {
             select((current) =>
-              current?.account === accountId && current.item.id === id
+              current?.account === accountId && current.id === id
                 ? null
                 : current,
             );
@@ -105,7 +101,16 @@ export function ConnectedFavorites(props: Props) {
       }),
     [accountId, cache, onListingUnavailable, store],
   );
-  const detail = selected?.account === accountId ? selected.item : null;
+  const favorites = items.data ?? [];
+  const recent = viewed.data ?? [];
+  function find(id: string) {
+    const saved = favorites.find((row) => row.listingId === id)?.snapshot;
+    const seen = recent.find((row) => row.id === id);
+    if (saved?.description === undefined && seen?.description !== undefined)
+      return seen;
+    return saved ?? seen;
+  }
+  const detail = selected?.account === accountId ? find(selected.id) : null;
   if (detail)
     return (
       <View
@@ -132,15 +137,6 @@ export function ConnectedFavorites(props: Props) {
       </View>
     );
 
-  const favorites = items.data ?? [];
-  const recent = viewed.data ?? [];
-  function find(id: string) {
-    const saved = favorites.find((row) => row.listingId === id)?.snapshot;
-    const seen = recent.find((row) => row.id === id);
-    if (saved?.description === undefined && seen?.description !== undefined)
-      return seen;
-    return saved ?? seen;
-  }
   return (
     <>
       {(syncError || toggle.isError || retry.isError) && (
@@ -163,7 +159,7 @@ export function ConnectedFavorites(props: Props) {
         onOpen={(id) => {
           const item = find(id);
           if (item) {
-            select({ account: accountId, item });
+            select({ account: accountId, id });
             void store
               .saveViewed(accountId, item)
               .then(() => {

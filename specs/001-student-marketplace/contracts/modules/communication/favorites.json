@@ -21,6 +21,15 @@
             "default": 20
           },
           "description": "Số mục tối đa trong một trang."
+        },
+        {
+          "name": "viewed",
+          "in": "query",
+          "description": "Tối đa 50 ID tin đã xem, ngăn cách bằng dấu phẩy.",
+          "schema": {
+            "type": "string",
+            "maxLength": 1850
+          }
         }
       ],
       "responses": {
@@ -122,6 +131,14 @@
                         "type": "string",
                         "minLength": 1,
                         "nullable": true
+                      },
+                      "unavailableViewed": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "description": "ID không còn công khai trong nhóm đã xem."
                       }
                     },
                     "required": [

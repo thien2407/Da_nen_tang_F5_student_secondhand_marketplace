@@ -50,10 +50,14 @@ export function createServices() {
     const coordinator = createFavoriteLifecycle({
       run: async (id, signal) => {
         await sync(id, signal);
-        if (!signal.aborted && (await store.items(id)).length)
+        if (!signal.aborted)
           await store.refreshAvailability(
             id,
-            await savedAvailability(api, signal),
+            await savedAvailability(
+              api,
+              signal,
+              (await store.viewed(id)).map((r) => r.id),
+            ),
             signal,
           );
         if (!signal.aborted)

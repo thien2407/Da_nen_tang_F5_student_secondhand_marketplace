@@ -319,3 +319,15 @@ test("concurrent favorite taps share one write per owner and listing and release
   await writeFavorite("a", "p", save);
   assert.equal(calls, 4);
 });
+
+test("viewed only unavailable item removed without affecting other accounts", async (t) => {
+  const s = setup(t);
+  for (const id of ["a", "b"]) await s.saveViewed(id, listing);
+  await s.refreshAvailability(
+    "a",
+    new Map([["p", "UNAVAILABLE"]]),
+    new AbortController().signal,
+  );
+  assert.equal((await s.viewed("a")).length, 0);
+  assert.equal((await s.viewed("b")).length, 1);
+});

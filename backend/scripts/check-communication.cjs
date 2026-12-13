@@ -121,6 +121,14 @@ async function main(runtime) {
         .present,
       false,
     );
+    const checkViewed = async () => {
+      const res = await request(server)
+        .get("/api/v1/favorites?viewed=" + listingId)
+        .set("Authorization", "Bearer " + c.token)
+        .expect(200);
+      return res.body.meta.unavailableViewed;
+    };
+    assert.deepEqual(await checkViewed(), []);
     const open = () => call(a, "/conversations", "post", { listingId });
     const { conversationId: id } = await open(),
       chat = "/conversations/" + id;
@@ -180,6 +188,7 @@ async function main(runtime) {
         row.availability,
         status === "HIDDEN" ? "UNAVAILABLE" : status,
       );
+      assert.deepEqual(await checkViewed(), [listingId]);
       assert.equal(row.snapshot, null);
       assert.equal(row.revision, saved.revision);
       assert.equal((await call(c, "/favorites")).items.length, 0);

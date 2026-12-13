@@ -20,10 +20,25 @@ const page = z.object({
 export async function savedAvailability(
   api: AxiosInstance,
   signal: AbortSignal,
+  viewed: string[] = [],
 ) {
-  return new Map(
+  const states = new Map<string, string>(
     (await savedRows(api, signal)).map((r) => [r.listingId, r.availability]),
   );
+  const extra = viewed.filter((id) => !states.has(id));
+  for (let i = 0; i < extra.length && !signal.aborted; i += 50) {
+    const batch = extra.slice(i, i + 50);
+    const { data } = await api.get("/favorites", {
+      params: { limit: 1, viewed: batch.join(",") },
+      signal,
+    });
+    const absent = new Set(
+      z.array(z.uuid()).parse(data.meta.unavailableViewed),
+    );
+    for (const id of batch)
+      states.set(id, absent.has(id) ? "UNAVAILABLE" : "ACTIVE");
+  }
+  return states;
 }
 export async function savedRows(api: AxiosInstance, signal: AbortSignal) {
   const states = [];
