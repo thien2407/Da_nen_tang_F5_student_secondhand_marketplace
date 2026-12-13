@@ -81,3 +81,16 @@ function userFilters(q: z.infer<typeof userQuery>, at: Date) {
           : { none: active(at) },
   };
 }
+export async function account(tx: Tx, id: string) {
+  const row = found(
+    await tx.account.findUnique({
+      where: { id },
+      select: selection(new Date()),
+    }),
+  );
+  const listings = await tx.listing.count({ where: { sellerId: id } });
+  const reports = await tx.report.count({
+    where: { listing: { sellerId: id } },
+  });
+  return { ...user(row), listings, reports };
+}
