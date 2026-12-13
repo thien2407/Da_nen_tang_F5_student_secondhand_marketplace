@@ -1,3 +1,4 @@
+import { HomeSkeleton } from "../../features/catalog/presentation/HomeSkeleton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMarketFonts, type } from "../../shared/theme/typography";
 import { MarketIcon } from "../../shared/components/MarketIcon";
@@ -233,6 +234,7 @@ export function Home({
   );
 
   const list = useRef<FlatList<Card>>(null);
+  const online = useStore(useAppState().network, (s) => s.online);
   const [fonts, fontError] = useMarketFonts();
   const [exploring, explore] = useState(false);
   const active = !!(
@@ -336,9 +338,9 @@ export function Home({
           }}
         />
       )}
-      {feed.isPaused && (
+      {(online === false || feed.isPaused) && (
         <Text style={{ color: c.muted }}>
-          Đang ngoại tuyến. Kéo xuống để tải lại khi có mạng.
+          Đang ngoại tuyến. Dữ liệu có thể chưa cập nhật.
         </Text>
       )}
       {expanded && (
@@ -426,6 +428,12 @@ export function Home({
       {showIntro && (
         <>
           <HomeBanner explore={() => explore(true)} />
+          {cats.isError && (
+            <Chip
+              label="Thử tải lại danh mục"
+              press={() => void cats.refetch()}
+            />
+          )}
           <CategoryGrid
             items={cats.data ?? []}
             select={(categoryId) => filters.setState({ categoryId })}
@@ -496,7 +504,12 @@ export function Home({
             void feed.fetchNextPage();
         }}
         ListFooterComponent={
-          feed.isFetchNextPageError ? (
+          feed.isRefetchError && items.length && !feed.isFetchNextPageError ? (
+            <Chip
+              label="Không thể làm mới · Thử lại"
+              press={() => void feed.refetch()}
+            />
+          ) : feed.isFetchNextPageError ? (
             <Chip label="Thử tải thêm" press={() => feed.fetchNextPage()} />
           ) : feed.isFetchingNextPage ? (
             <Feedback status="loading" />
@@ -509,7 +522,13 @@ export function Home({
           paddingBottom: 20,
         }}
         ListEmptyComponent={
-          !feed.isError && !feed.isPending ? (
+          feed.isPending && !feed.isPaused && online !== false ? (
+            <HomeSkeleton count={2} />
+          ) : feed.isPaused || online === false ? (
+            <Text style={{ color: c.muted, padding: 16 }}>
+              Chưa có dữ liệu. Kết nối lại để tải sản phẩm.
+            </Text>
+          ) : !feed.isError && !feed.isPending ? (
             <View>
               <Feedback status="empty" />
               <Chip
