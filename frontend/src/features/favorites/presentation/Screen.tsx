@@ -102,6 +102,8 @@ export function FavoritesScreen({
       busyId !== i.listingId,
   );
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const [queue, showQueue] = useState(false);
+  const unsynced = items.filter((i) => i.status !== "SYNCED");
   const waiting = items.filter((i) => i.status === "PENDING");
   const conflict = items.find(
     (i) => (i.blocked || i.error === "VERSION_CONFLICT") && i.operationId,
@@ -244,6 +246,23 @@ export function FavoritesScreen({
                   .join(" · ")}
               />
             )}
+            {!!unsynced.length && (
+              <Pill
+                label={queue ? "Thu gọn" : "Xem hàng đợi"}
+                run={() => showQueue(!queue)}
+              />
+            )}
+            {queue &&
+              unsynced.map((i) => (
+                <Text key={i.listingId} style={textStyle}>
+                  {i.snapshot?.title ?? "Tin đăng"} ·
+                  {i.status === "ERROR"
+                    ? "Cần xử lý"
+                    : i.present
+                      ? "Đang lưu"
+                      : "Đang bỏ lưu"}
+                </Text>
+              ))}
             {conflict && (
               <View style={{ gap: 10 }}>
                 <Text accessibilityRole="alert" style={textStyle}>
