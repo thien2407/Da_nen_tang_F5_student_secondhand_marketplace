@@ -112,3 +112,19 @@ export function moderationApi(api: AxiosInstance) {
   };
 }
 export type Api = ReturnType<typeof moderationApi>;
+export function refresh(client: QueryClient) {
+  return client.invalidateQueries({
+    predicate: (q) =>
+      [
+        "moderation",
+        "public",
+        "categories",
+        "me",
+        "my-listings",
+        "favorites",
+        "chat",
+        "notifications",
+        "listings",
+      ].includes(String(q.queryKey[0])),
+  });
+}
