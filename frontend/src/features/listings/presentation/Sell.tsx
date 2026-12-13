@@ -13,7 +13,7 @@ import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { Alert, Text, View, Image } from "react-native";
+import { Alert, Platform, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Confirm, Panel, useAction } from "../../../shared/ui/Controls";
@@ -250,6 +250,7 @@ function Editor({
     durationMs,
     status: labelStatus,
   } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
+  const [permission, explain] = useState<boolean>();
   const [source, chooseSource] = useState<string>();
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
@@ -463,7 +464,25 @@ function Editor({
                   onPress={() => chooseSource("")}
                 />
               )}
-              {source !== undefined && (
+              {permission !== undefined && (
+                <Sheet
+                  title="Cho phép chụp ảnh?"
+                  close={() => explain(undefined)}
+                >
+                  {text("Camera giúp bạn chụp sản phẩm cho tin đăng.")}
+                  <Action
+                    label="Cho phép"
+                    onPress={() => {
+                      chooseSource(undefined);
+                      explain(undefined);
+                      void run(() =>
+                        addPhoto(!!permission, source || undefined),
+                      );
+                    }}
+                  />
+                </Sheet>
+              )}
+              {source !== undefined && permission === undefined && (
                 <Sheet
                   title="Thêm hình ảnh"
                   close={() => chooseSource(undefined)}
@@ -474,6 +493,10 @@ function Editor({
                       kind="light"
                       label={camera ? "Chụp ảnh" : "Chọn từ thư viện"}
                       onPress={() => {
+                        if (camera && Platform.OS !== "web") {
+                          explain(camera);
+                          return;
+                        }
                         chooseSource(undefined);
                         void run(() => addPhoto(camera, source || undefined));
                       }}
