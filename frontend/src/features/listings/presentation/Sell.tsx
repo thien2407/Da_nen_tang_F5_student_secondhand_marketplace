@@ -13,7 +13,7 @@ import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useState } from "react";
-import { Alert, Platform, Text, View, Image } from "react-native";
+import { Alert, Linking, Platform, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Confirm, Panel, useAction } from "../../../shared/ui/Controls";
@@ -250,6 +250,18 @@ function Editor({
     durationMs,
     status: labelStatus,
   } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
+  const [denied, deny] = useState(false);
+  async function pickPhoto(camera: boolean, replace?: string) {
+    try {
+      await addPhoto(camera, replace);
+    } catch (e) {
+      if (e instanceof Error && /quyền|permission/i.test(e.message)) {
+        deny(true);
+        return;
+      }
+      throw e;
+    }
+  }
   const [permission, explain] = useState<boolean>();
   const [source, chooseSource] = useState<string>();
   async function addPhoto(camera: boolean, replace?: string) {
@@ -464,6 +476,22 @@ function Editor({
                   onPress={() => chooseSource("")}
                 />
               )}
+              {denied && (
+                <Sheet title="Chưa có quyền truy cập" close={() => deny(false)}>
+                  {text(
+                    "Cho phép truy cập trong cài đặt hoặc chọn nguồn ảnh khác.",
+                  )}
+                  {Platform.OS !== "web" && (
+                    <Action
+                      label="Mở cài đặt"
+                      onPress={() => {
+                        deny(false);
+                        void run(() => Linking.openSettings());
+                      }}
+                    />
+                  )}
+                </Sheet>
+              )}
               {permission !== undefined && (
                 <Sheet
                   title={
@@ -482,7 +510,7 @@ function Editor({
                       chooseSource(undefined);
                       explain(undefined);
                       void run(() =>
-                        addPhoto(!!permission, source || undefined),
+                        pickPhoto(!!permission, source || undefined),
                       );
                     }}
                   />
@@ -504,7 +532,7 @@ function Editor({
                           return;
                         }
                         chooseSource(undefined);
-                        void run(() => addPhoto(camera, source || undefined));
+                        void run(() => pickPhoto(camera, source || undefined));
                       }}
                     />
                   ))}
