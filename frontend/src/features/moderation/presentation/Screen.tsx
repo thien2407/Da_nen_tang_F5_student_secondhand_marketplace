@@ -603,3 +603,34 @@ function Moderate({ api, row }: { api: Api; row: Detail }) {
     </Box>
   );
 }
+function Reports({ api, go, initial }: Props & { initial: Filters }) {
+  const [f, set] = useState(initial);
+  return (
+    <>
+      <Scope filters={f} reset={() => set({})} />
+      <Choices
+        options={reportStates}
+        value={f.status || ""}
+        select={(status) => set({ ...f, status: status || undefined })}
+      />
+      <List
+        name="reports"
+        key={JSON.stringify(f)}
+        filters={f}
+        load={api.reports}
+        render={(r) => (
+          <>
+            <Line title>{r.title}</Line>
+            <Line>
+              {reasons[r.reason]} · {date(r.createdAt)}
+            </Line>
+            <Action
+              label={labels[r.status] + " · Chi tiết"}
+              onPress={() => go({ page: "K07", id: r.id })}
+            />
+          </>
+        )}
+      />
+    </>
+  );
+}
