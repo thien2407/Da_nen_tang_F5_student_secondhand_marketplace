@@ -538,3 +538,68 @@ function ListingPage({ api, go, id }: Props & { id: string }) {
     </>
   );
 }
+function Moderate({ api, row }: { api: Api; row: Detail }) {
+  const { busy, run, notice } = useChange();
+  const [reason, set] = useState("");
+  const [selection, select] = useState<{
+    action: "WARN" | "REMOVE" | "RESTORE";
+    version: number;
+  }>();
+  const pending =
+    selection?.version === row.version ? selection.action : undefined;
+  const confirm = (action?: "WARN" | "REMOVE" | "RESTORE") =>
+    select(action ? { action, version: row.version } : undefined);
+  const button = (label: string, action: "WARN" | "REMOVE" | "RESTORE") => (
+    <Action
+      label={label}
+      disabled={busy || !reason.trim()}
+      onPress={() => confirm(action)}
+    />
+  );
+  return (
+    <Box>
+      <Field label="Lý do kiểm duyệt" value={reason} onChange={set} />
+      {row.status === "REMOVED" ? (
+        row.previousStatus &&
+        button("Khôi phục · " + labels[row.previousStatus], "RESTORE")
+      ) : (
+        <>
+          {button("Cảnh báo người bán", "WARN")}
+          {button("Gỡ tin", "REMOVE")}
+        </>
+      )}
+      {pending && (
+        <>
+          <Line>
+            {row.title} · {reason}
+          </Line>
+          <Action
+            label={
+              "Xác nhận " +
+              { WARN: "cảnh báo", REMOVE: "gỡ tin", RESTORE: "khôi phục" }[
+                pending
+              ]
+            }
+            disabled={busy || !reason.trim()}
+            onPress={() =>
+              void run(
+                () => api.moderate(row, pending, reason),
+                "Đã lưu quyết định và thông báo cho người bán.",
+                () => {
+                  set("");
+                  confirm(undefined);
+                },
+              )
+            }
+          />
+          <Action
+            label="Hủy"
+            disabled={busy}
+            onPress={() => confirm(undefined)}
+          />
+        </>
+      )}
+      {notice}
+    </Box>
+  );
+}
