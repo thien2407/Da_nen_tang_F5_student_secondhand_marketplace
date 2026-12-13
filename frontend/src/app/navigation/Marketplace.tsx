@@ -149,7 +149,8 @@ export const MemoTile = memo(Tile);
 export function Home({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Home">) {
-  const { api, browse, filters, session, catalog, scroll } = useAppState(),
+  const { api, browse, filters, session, catalog, scroll, queryClient } =
+      useAppState(),
     c = usePalette();
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
@@ -453,7 +454,34 @@ export function Home({
               <Chip
                 label="Bỏ bộ lọc và tìm lại"
                 press={() => {
-                  const search = filters.getState().search;
+                  const current = filters.getState(),
+                    search = current.search;
+                  const defaults = filters.getInitialState();
+                  if (
+                    term === search &&
+                    !preferred &&
+                    Object.keys(defaults).every(
+                      (k) =>
+                        k === "search" ||
+                        current[k as keyof typeof current] ===
+                          defaults[k as keyof typeof defaults],
+                    )
+                  ) {
+                    void feed.refetch();
+                    return;
+                  }
+                  // The unfiltered query can still be fresh from the previous search.
+                  void queryClient.invalidateQueries({
+                    queryKey: [
+                      "public",
+                      "listings",
+                      { q: search.trim() || undefined, sort: defaults.sort },
+                      undefined,
+                    ],
+                    exact: true,
+                    refetchType: "none",
+                  });
+                  rank(undefined);
                   filters.setState(
                     { ...filters.getInitialState(), search },
                     true,
