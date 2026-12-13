@@ -1,3 +1,4 @@
+import { useRef as useContactLock } from "react";
 import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
 import { MarketIcon } from "../../shared/components/MarketIcon";
 import { viewedHistory } from "./viewed";
@@ -460,7 +461,12 @@ export function Contact({ id }: { id: string }) {
   const { api, queryClient } = useAppState();
   const { accountId, signal } = useIdentity();
   const nav = useNavigation<Nav>();
+  const locked = useContactLock(false);
+  const online = useStore(useAppState().network, (s) => s.online);
   const open = useMutation({
+    onSettled: () => {
+      locked.current = false;
+    },
     mutationFn: () => chatApi(api).open(id, signal),
     onError: async (error) => {
       if (
@@ -479,11 +485,22 @@ export function Contact({ id }: { id: string }) {
   });
   return (
     <ContactAction
-      disabled={open.isPending}
+      disabled={online === false || open.isPending}
       label={
-        open.isError ? "Không thể liên hệ · Thử lại" : "Nhắn tin cho người bán"
+        online === false
+          ? "Ngoại tuyến"
+          : open.isPending
+            ? "Đang mở…"
+            : open.isError
+              ? "Không thể liên hệ · Thử lại"
+              : "Nhắn tin cho người bán"
       }
-      press={() => (accountId ? open.mutate() : nav.navigate("Account"))}
+      press={() => {
+        if (locked.current || online === false) return;
+        if (!accountId) return nav.navigate("Account");
+        locked.current = true;
+        open.mutate();
+      }}
     />
   );
 }
