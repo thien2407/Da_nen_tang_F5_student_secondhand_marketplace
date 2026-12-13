@@ -73,7 +73,16 @@ fs.mkdirSync(out, { recursive: true });
           status: "ACTIVE",
           role: "USER",
           createdAt: now,
-          restriction: null,
+          restriction:
+            mode === "restricted"
+              ? {
+                  id,
+                  endsAt: "2030-12-01T00:00:00Z",
+                  violationType: "Đăng trùng",
+                  severity: "Nhẹ",
+                  reason: "Nhiều tin trùng nội dung",
+                }
+              : null,
           listings: 3,
           reports: 1,
         },
@@ -295,6 +304,41 @@ fs.mkdirSync(out, { recursive: true });
     await snap("K00");
     if (!(await body()).includes("không có quyền")) throw Error("gate");
     role = "ADMIN";
+    await go("/favorites");
+    await click("Thứ tự ban đầu");
+    await snap("E-O01");
+    await click("Đã xem");
+    await snap("J03");
+    await go("/moderation/K01");
+    await click("7 ngày");
+    await snap("K-O02");
+    await go("/moderation/K02");
+    await click("Đang hạn chế");
+    await snap("K-O04");
+    await go("/moderation/K03/" + items[1].id);
+    await p
+      .getByText("Quyền tài khoản", { exact: true })
+      .last()
+      .evaluate((el) => el.scrollIntoView());
+    await snap("K-O05");
+    let inputs = p.locator("input,textarea");
+    if ((await inputs.count()) !== 4) throw Error("Expected restriction form");
+    for (let [i, t] of [
+      "Lặp nội dung",
+      "Đăng trùng",
+      "Nhẹ",
+      "2030-12-01 18:00",
+    ].entries())
+      await inputs.nth(i).fill(t);
+    await snap("K-O07");
+    await click("Hạn chế đăng bán và gửi tin");
+    await snap("K-O08");
+    mode = "restricted";
+    await go("/moderation/K03/" + items[1].id);
+    await p.locator("input,textarea").first().fill("Đã giải quyết");
+    await click("Khôi phục quyền sớm");
+    await snap("K-O09");
+    mode = "data";
     const dims = [
       [320, 568],
       [360, 800],
