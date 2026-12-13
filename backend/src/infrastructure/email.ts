@@ -8,7 +8,7 @@ type Send = (
   options: { idempotencyKey: string; signal: AbortSignal },
 ) => Promise<{ error: unknown; data: { id: string } | null }>;
 
-export function emailService(from: string, origin: string, send: Send) {
+export function emailService(from: string, origin: string, send: Send, idempotent = true) {
   const base = new URL(origin);
   if (base.protocol !== "https:" || base.username || base.password)
     throw new Error("Invalid link origin");
@@ -32,13 +32,13 @@ export function emailService(from: string, origin: string, send: Send) {
     const idempotencyKey = randomUUID();
     for (let attempt = 1; attempt <= 2; attempt++) {
       const result = await send(message, {
-        idempotencyKey, signal: AbortSignal.timeout(1700),
+        idempotencyKey, signal: AbortSignal.timeout(idempotent ? 1700 : 3600),
       }).catch(() => ({ error: null, data: null }));
       if (!result.error && result.data?.id) return result.data.id;
       const code = (result.error as { statusCode?: number } | null)?.statusCode;
       const status = typeof code === "number" && Number.isInteger(code) && code >= 400 && code <= 599 ? code : 0;
       console.warn("mail_submission_failed", { purpose, status, attempt });
-      if (attempt === 2 || (status && status < 500)) break;
+      if (!idempotent || attempt === 2 || (status && status < 500)) break;
       await new Promise(resolve => setTimeout(resolve, 150));
     }
     throw new Error("Email delivery failed");

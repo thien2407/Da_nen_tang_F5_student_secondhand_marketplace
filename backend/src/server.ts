@@ -14,18 +14,14 @@ import { serverConfig } from "./config/environment";
 import { PrismaClient } from "@prisma/client";
 import { authRouter } from "./modules/auth/controller";
 import { expireAccounts } from "./modules/auth/expiry";
-import { resendEmail } from "./infrastructure/email";
+import { configuredMail } from "./infrastructure/gmail";
 
 const { port, stage } = serverConfig(process.env);
 const secret = process.env.JWT_SECRET;
 const db = new PrismaClient();
 if (!secret || secret.length < 32)
   throw Error("JWT_SECRET must have at least 32 characters");
-const mail = resendEmail(
-  process.env.RESEND_API_KEY ?? "",
-  process.env.MAIL_FROM ?? "",
-  process.env.APP_ORIGIN ?? "",
-);
+const mail = configuredMail(process.env, process.env.APP_ORIGIN ?? "");
 const live = realtime(db, secret, process.env.APP_ORIGIN ?? "");
 const publish = withPush(db, live.publish);
 const onModeration = moderationEvents(db, publish);
