@@ -58,3 +58,19 @@ test("native cold start limits offline access to the saved draft owner, reconnec
   await again.restore();
   assert.equal(fresh.session.getState().localOwner, null);
 });
+
+test("renew on AI 401 never replays a photo",async()=>{
+ let onError,requests=0;
+ const state=createAppState();
+ const data={accountId:randomUUID(),accessToken:"old",sessionId:randomUUID()};
+ const api={
+  defaults:{headers:{common:{}}},interceptors:{response:{use(_,reject){onError=reject}}},
+  post:async()=>({data:{data:{...data,accessToken:"new"}}}),
+  request:async()=>{requests++}
+ };
+ await sessionManager(api,state).accept(data);
+ const failure=Object.assign(new Error(),{status:401,config:{url:"/ai/describe",headers:{get:()=>"Bearer old"}}});
+ await assert.rejects(onError(failure));
+ assert.equal(state.token(),"new");
+ assert.equal(requests,0);
+});
