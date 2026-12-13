@@ -686,7 +686,11 @@ function UserPage({ api, id, go }: Props & { id: string }) {
   return (
     <>
       <Box>
-        <Line title>{u.publicName}</Line>
+        <Banner
+          title={u.publicName}
+          hint={u.restriction ? "Quyền đang bị hạn chế" : labels[u.status]}
+          warn={!!u.restriction}
+        />
         <Line>{u.id}</Line>
         <Line>
           {u.role} · {labels[u.status]} · {date(u.createdAt)}
