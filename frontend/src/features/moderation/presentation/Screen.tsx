@@ -502,3 +502,39 @@ function ListingFilters({ f, set }: { f: Filters; set: (q: Filters) => void }) {
     </>
   );
 }
+function ListingPage({ api, go, id }: Props & { id: string }) {
+  const q = useQuery({
+    queryKey: ["moderation", "listing", id],
+    queryFn: () => api.listing(id),
+    gcTime: 0,
+  });
+  const r = q.data;
+  if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+  if (!r) return <Line>Đang tải…</Line>;
+  return (
+    <>
+      <Box>
+        <Line title>{r.title}</Line>
+        <Line>
+          {r.id} · {labels[r.status]}
+        </Line>
+        <Line>
+          {r.priceVnd.toLocaleString("vi-VN")} ₫ · {r.seller.publicName}
+        </Line>
+        <Line>{r.description}</Line>
+      </Box>
+      {r.photoIds.map((asset) => (
+        <PrivateImage api={api} key={asset} id={asset} />
+      ))}
+      <Action
+        label="Xem người bán"
+        onPress={() => go({ page: "K03", id: r.seller.id })}
+      />
+      <Action
+        label="Báo cáo về tin này"
+        onPress={() => go({ page: "K06", filters: { listingId: id } })}
+      />
+      {r.status !== "DELETED" && <Moderate api={api} row={r} />}
+    </>
+  );
+}
