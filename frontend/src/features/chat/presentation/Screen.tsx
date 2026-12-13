@@ -308,6 +308,12 @@ export function ChatScreen(props: Props) {
                 <Pressable
                   accessibilityRole="button"
                   disabled={props.draft.phase === "sending"}
+                  style={{
+                    padding: 10,
+                    backgroundColor: colors.tint,
+                    borderRadius: 18,
+                    minHeight: 44,
+                  }}
                   onPress={props.choosePhoto}
                 >
                   <Text style={action}>Chọn ảnh</Text>
@@ -315,9 +321,15 @@ export function ChatScreen(props: Props) {
                 <Pressable
                   accessibilityRole="button"
                   disabled={props.draft.phase === "sending"}
+                  style={{
+                    padding: 10,
+                    backgroundColor: colors.primary,
+                    borderRadius: 18,
+                    minHeight: 44,
+                  }}
                   onPress={props.send}
                 >
-                  <Text style={action}>
+                  <Text style={{ color: colors.onPrimary, fontWeight: "700" }}>
                     {props.draft.phase === "failed"
                       ? "Gửi lại"
                       : props.draft.phase === "sending"
