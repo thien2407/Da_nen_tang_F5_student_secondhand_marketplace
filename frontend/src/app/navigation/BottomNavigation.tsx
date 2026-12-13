@@ -62,6 +62,7 @@ export function BottomNavigation({
             <Pressable
               accessibilityRole="tab"
               accessibilityLabel={label}
+              aria-selected={selected}
               accessibilityState={{ selected }}
               key={name}
               onPress={() => go(name)}

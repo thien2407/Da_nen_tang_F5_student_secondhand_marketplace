@@ -45,7 +45,8 @@ export function CategoryGrid({
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ expanded: all }}
+          aria-expanded={items.length > 8 ? all : undefined}
+          accessibilityState={items.length > 8 ? { expanded: all } : undefined}
           onPress={() => (items.length <= 8 ? more() : setAll(!all))}
           style={{ minHeight: 48, justifyContent: "center" }}
         >
@@ -79,6 +80,7 @@ export function CategoryGrid({
                   ...surface(c.shadow),
                   borderRadius: radius.card,
                   minHeight: 112,
+                  justifyContent: "center",
                   alignItems: "center",
                   paddingHorizontal: 3,
                   paddingVertical: 10,
@@ -90,8 +92,8 @@ export function CategoryGrid({
               >
                 <View
                   style={{
-                    width: 44,
-                    height: 44,
+                    width: 48,
+                    height: 48,
                     alignItems: "center",
                     justifyContent: "center",
                     backgroundColor: bg,

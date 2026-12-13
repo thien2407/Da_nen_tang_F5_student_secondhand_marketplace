@@ -1,3 +1,6 @@
+jest.mock("@expo-google-fonts/be-vietnam-pro", () => ({
+  useFonts: () => [true, null],
+}));
 import { test, expect, jest } from "@jest/globals";
 import { fireEvent, render } from "@testing-library/react-native";
 jest.mock("@react-native-async-storage/async-storage", () => ({}));

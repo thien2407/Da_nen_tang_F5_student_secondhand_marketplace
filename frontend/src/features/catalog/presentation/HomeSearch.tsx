@@ -29,7 +29,7 @@ export function HomeSearch({
         alignItems: "center",
         paddingLeft: 16,
         paddingRight: 4,
-        gap: 6,
+        gap: 16,
       }}
     >
       <MarketIcon name="Search" tint={c.ink} />
@@ -50,6 +50,7 @@ export function HomeSearch({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Bộ lọc"
+        aria-expanded={expanded}
         accessibilityState={{ expanded }}
         onPress={filter}
         style={{

@@ -3,7 +3,7 @@ import { usePalette } from "../../../shared/theme/usePalette";
 import { MarketIcon } from "../../../shared/components/MarketIcon";
 import { Text, View, Pressable, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
-import { radius, space } from "../../../shared/theme/layout";
+import { radius, space, surface } from "../../../shared/theme/layout";
 export function HomeBanner({ explore }: { explore: () => void }) {
   const c = usePalette(),
     { fontScale, width } = useWindowDimensions();
@@ -14,7 +14,7 @@ export function HomeBanner({ explore }: { explore: () => void }) {
         borderRadius: radius.hero,
         backgroundColor: c.dark ? c.tint : "#c9f5e9",
         overflow: "hidden",
-        gap: 8,
+        gap: 6,
         padding: space.lg,
         minHeight: 192,
         justifyContent: "center",
@@ -54,6 +54,7 @@ export function HomeBanner({ explore }: { explore: () => void }) {
           accessibilityRole="button"
           onPress={explore}
           style={({ pressed }) => ({
+            ...surface(c.shadow),
             opacity: pressed ? 0.8 : 1,
             alignItems: "center",
             justifyContent: "center",
@@ -71,7 +72,8 @@ export function HomeBanner({ explore }: { explore: () => void }) {
         <View
           style={{
             flexDirection: "row",
-            padding: 10,
+            paddingHorizontal: 10,
+            paddingVertical: 16,
             gap: 4,
             borderRadius: 12,
             backgroundColor: c.card,
