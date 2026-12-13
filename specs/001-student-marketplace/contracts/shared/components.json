@@ -440,6 +440,10 @@
         },
         "seller": {
           "$ref": "#/components/schemas/SellerSummary"
+        },
+        "moderationReason": {
+          "type": "string",
+          "nullable": true
         }
       },
       "required": [
@@ -543,6 +547,30 @@
         },
         "status": {
           "$ref": "#/components/schemas/AccountStatus"
+        },
+        "restriction": {
+          "type": "object",
+          "nullable": true,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "endsAt": {
+              "type": "string",
+              "format": "date-time",
+              "nullable": true
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "endsAt",
+            "reason"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
