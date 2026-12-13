@@ -1,3 +1,5 @@
+import { useValidatedForm } from "../../../shared/hooks/formOptions";
+import { listingSchema } from "../../../shared/hooks/marketForms";
 import { useSuggestion } from "../../ai/presentation/useSuggestion";
 import { useLocalDraft } from "../../drafts/useLocalDraft";
 import { recoverPhotos } from "../../drafts/data/sqliteDrafts";
@@ -168,23 +170,21 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
     queryKey: ["areas"],
     queryFn: async () => (await api.get("/areas")).data.data.items,
   });
-  function validated() {
+  const validation = useValidatedForm(listingSchema);
+  async function validated() {
+    validation.reset(form);
+    await validation.handleSubmit(
+      () => {},
+      (errors) => {
+        throw Error(
+          Object.values(errors)
+            .map((e) => e?.message)
+            .filter(Boolean)
+            .join(" · "),
+        );
+      },
+    )();
     const { price, ...data } = form;
-    if (
-      !data.title.trim() ||
-      !data.description.trim() ||
-      !data.categoryId ||
-      !data.area
-    )
-      throw Error("Hãy nhập đủ thông tin.");
-    if (!/^\d+$/.test(price) || !Number.isSafeInteger(Number(price)))
-      throw Error("Giá phải là số nguyên không âm.");
-    if (
-      data.photoIds.length < 1 ||
-      data.photoIds.length > 5 ||
-      !data.photoIds.includes(data.coverId)
-    )
-      throw Error("Chọn 1–5 ảnh và ảnh bìa.");
     return { ...data, priceVnd: Number(price) };
   }
   const client = useQueryClient();
@@ -301,7 +301,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   async function saveListing() {
     if (localOnly || !token())
       throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
-    const payload = validated();
+    const payload = await validated();
     let savedKey: string | undefined;
     if (!editing && draftFiles && drafts) {
       await draft.ensureSaved();
@@ -540,7 +540,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
         ))}
         {/* photos */}
         {action("Xem trước", async () => {
-          validated();
+          await validated();
           show(true);
         })}
         {preview && (

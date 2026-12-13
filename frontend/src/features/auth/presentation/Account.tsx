@@ -1,3 +1,8 @@
+import { useValidatedForm } from "../../../shared/hooks/formOptions";
+import {
+  registerSchema,
+  profileSchema,
+} from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { upload } from "../../../core/api/photo";
 import { useState } from "react";
@@ -21,6 +26,8 @@ export function Account({
 }: NativeStackScreenProps<RootStackParams, "Account">) {
   const [logout, askLogout] = useState(false);
   const appearance = useAppearance();
+  const registration = useValidatedForm(registerSchema),
+    profile = useValidatedForm(profileSchema);
   const services = useAppState(),
     { api } = services;
   const signed = useStore(services.session, (s) => !!s.accountId);
@@ -84,10 +91,23 @@ export function Account({
           {loginFields}
           {field("publicName", "Tên hiển thị")}
           {submit("Tạo tài khoản", async () => {
-            await api.post("/auth/register", {
-              ...credentials,
-              publicName: values.publicName,
+            registration.reset({
+              email: values.email ?? "",
+              password: values.password ?? "",
+              publicName: values.publicName ?? "",
             });
+            await registration.handleSubmit(
+              async (data) => {
+                await api.post("/auth/register", data);
+              },
+              (errors) => {
+                throw Error(
+                  Object.values(errors)
+                    .map((e) => e?.message)
+                    .join(" · "),
+                );
+              },
+            )();
             go("verify");
             return "Kiểm tra email để xác minh tài khoản.";
           })}
@@ -196,10 +216,17 @@ export function Account({
             />
           ))}
           {submit("Lưu hồ sơ", async () => {
-            await api.patch("/me", {
-              publicName: values.publicName,
-              schoolId: values.schoolId || null,
-            });
+            profile.reset({ publicName: values.publicName ?? "" });
+            await profile.handleSubmit(
+              async (data) =>
+                await api.patch("/me", {
+                  publicName: data.publicName,
+                  schoolId: values.schoolId || null,
+                }),
+              (errors) => {
+                throw Error(errors.publicName?.message);
+              },
+            )();
             return "Đã lưu.";
           })}
           {submit("Gỡ ảnh đại diện", async () => {
