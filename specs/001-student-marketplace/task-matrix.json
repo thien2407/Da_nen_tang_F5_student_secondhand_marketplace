@@ -18698,12 +18698,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Triển khai Express lên Render — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.09] Triển khai Express lên Render",
       "sha": "3e98ed1abc3d6c3f63dcdf9ee6ce6a8b1dad1564",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Render Oregon, tv1-database 796ef5b, 13/12/2026 09:50:43 GMT+7. Dashboard báo Deploy succeeded sau 55,4 giây với root backend/ và build cache đã xóa. API https://da-nen-tang-f5-student-secondhand.onrender.com. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."

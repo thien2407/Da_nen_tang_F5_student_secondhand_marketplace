@@ -19,6 +19,10 @@ Mốc so sánh 8f11dc9 trên codex/tv1-database. Giai đoạn TV1 tương ứng 
 ## Điều kiện còn thiếu
 
 - T062.02–04 cần đo nhận diện offline trên thiết bị thật. T071.09 cần duyệt Figma. T072.10 chờ kiểm duyệt từ TV3. T073.02–03, 14–15 còn thiếu cold start, FPS, iOS và tổng hợp số đo thực tế.
-- T074.03–05 đã đối soát DB staging. T074.06 đã thử Cloudinary thật từ backend cục bộ, xem [minh chứng](../deployment.md). T074.07, 09–11, 14–19 còn cần tài nguyên dịch vụ và nghiệm thu môi trường. TV2 cần ghép Socket.IO.
+- T074.03–05 đã đối soát DB staging. T074.06 đã thử Cloudinary thật từ backend cục bộ, xem [minh chứng](../deployment.md). T074.07, 11, 14–19 còn cần tài nguyên dịch vụ và nghiệm thu môi trường. TV2 cần ghép Socket.IO.
 - T075.08, 11, 13–16 chờ Preview, bí mật ký và xác nhận phát hành. T076.01–03, 06–08, 18 chờ thiết bị, môi trường và tài khoản có thể đăng nhập. [Bàn giao](release.md).
 - Báo cáo kỹ thuật đang ở dạng [Markdown](../academic/tv1-report.md). Chưa có video hoặc bản phát hành cuối.
+
+## Render và Vercel · 13/12/2026
+
+- T074.09 Render Oregon, tv1-database 796ef5b, 13/12/2026 09:50:43 GMT+7. Dashboard báo Deploy succeeded sau 55,4 giây với root backend/ và build cache đã xóa. API https://da-nen-tang-f5-student-secondhand.onrender.com.
