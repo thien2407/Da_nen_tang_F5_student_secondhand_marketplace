@@ -1233,7 +1233,12 @@ function Categories({ api }: { api: Api }) {
   return (
     <>
       <Box>
+        <Banner
+          title="Quản lý danh mục"
+          hint="Kiểm tra tên và thứ tự hiển thị trước khi lưu."
+        />
         <Field label="Tên danh mục mới" value={name} onChange={set} />
+        {!!name && !name.trim() && <Line>Nhập tên khác khoảng trắng.</Line>}
         <Action
           label="Tạo danh mục"
           disabled={busy || !name.trim()}
