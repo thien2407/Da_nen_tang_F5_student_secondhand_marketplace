@@ -23,6 +23,10 @@ export function SearchScreen({
     queryKey: ["history", account],
     queryFn: history.list,
   });
+  useEffect(
+    () => navigation.addListener("focus", () => set(filters.getState().search)),
+    [navigation, filters],
+  );
   const [value, set] = useState(filters.getState().search),
     [term, debounce] = useState("");
   const [confirm, ask] = useState(false);

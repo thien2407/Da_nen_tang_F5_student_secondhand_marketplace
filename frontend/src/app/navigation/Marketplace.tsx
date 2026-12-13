@@ -143,8 +143,7 @@ export function Home({
 }: NativeStackScreenProps<RootStackParams, "Home" | "Results">) {
   const visibleFeed = useIsFocused();
   const results = route.name === "Results";
-  const { api, browse, filters, session, catalog, scroll, queryClient } =
-      useAppState(),
+  const { api, browse, filters, session, catalog, queryClient } = useAppState(),
     c = usePalette();
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
@@ -163,11 +162,7 @@ export function Home({
   const [ranked, rank] = useState<{ key: string; area: string }>();
   const appliedKey = JSON.stringify([aiSession, values]);
   if (ranked && ranked.key !== appliedKey) rank(undefined);
-  const [term, setTerm] = useState(values.search);
-  useEffect(() => {
-    const timer = setTimeout(() => setTerm(values.search), 320);
-    return () => clearTimeout(timer);
-  }, [values.search]);
+  const term = values.search;
   const params = {
     q: term.trim() || undefined,
     categoryId: values.categoryId || undefined,
@@ -216,7 +211,7 @@ export function Home({
         ),
       ),
   });
-  const filterKey = JSON.stringify([params, preferred]);
+  const filterKey = JSON.stringify([account, params, preferred]);
   const open = useCallback(
     (id: string) => navigation.navigate("Detail", { id }),
     [navigation],
@@ -243,16 +238,21 @@ export function Home({
     lookups.data?.[1] ?? [];
   const category = cats.data?.find((x) => x.id === values.categoryId);
   const reset = () => {
-    filters.setState(filters.getInitialState(), true);
-    setTerm("");
     if (results) navigation.navigate("Home", undefined, { pop: true });
     toggle(false);
     rank(undefined);
   };
+  const position = useRef({ key: filterKey, y: 0 });
   useEffect(() => {
-    if (scroll.key !== filterKey)
-      list.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [scroll, filterKey]);
+    if (!visibleFeed) return;
+    if (position.current.key !== filterKey)
+      position.current = { key: filterKey, y: 0 };
+    const offset = position.current.y;
+    const frame = requestAnimationFrame(() =>
+      list.current?.scrollToOffset({ offset, animated: false }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [visibleFeed, filterKey, columns]);
   if (!fonts && !fontError) return <Feedback status="loading" />;
   const summary = [
     values.search ? category?.name : undefined,
@@ -322,7 +322,7 @@ export function Home({
           question={values.search}
           edit={(area) => {
             const next = filters.getState();
-            setTerm(next.search);
+
             rank(
               area
                 ? { key: JSON.stringify([aiSession, next]), area }
@@ -484,14 +484,14 @@ export function Home({
         windowSize={7}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={header}
-        contentOffset={{
-          x: 0,
-          y: scroll.key === filterKey ? scroll.offset : 0,
-        }}
         onScroll={(event) => {
-          scroll.save(filterKey, event.nativeEvent.contentOffset.y);
+          if (visibleFeed)
+            position.current = {
+              key: filterKey,
+              y: Math.max(0, event.nativeEvent.contentOffset.y),
+            };
         }}
-        scrollEventThrottle={100}
+        scrollEventThrottle={32}
         refreshing={feed.isRefetching}
         onRefresh={() => void feed.refetch()}
         onEndReachedThreshold={0.4}
@@ -603,7 +603,6 @@ export function Home({
                     { ...filters.getInitialState(), search },
                     true,
                   );
-                  setTerm(search);
                 }}
               />
               <Action
@@ -612,7 +611,6 @@ export function Home({
                 press={() => {
                   enter(filters.getInitialState());
                   rank(undefined);
-                  setTerm("");
                 }}
               />
             </View>
