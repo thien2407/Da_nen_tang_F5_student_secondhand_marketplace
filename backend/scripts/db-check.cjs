@@ -23,8 +23,8 @@ async function check() {
       WHERE m.member=current_user::regrole AND m.set_option AND NOT m.inherit_option
         AND NOT m.admin_option AND NOT r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls
         AND NOT r.rolcreaterole AND NOT r.rolcreatedb
-        AND r.rolname IN ('vku_auth','vku_catalog','vku_media','vku_expiry','vku_runtime')`;
-    if (services.n !== 5) throw new Error("service roles");
+        AND r.rolname IN ('vku_auth','vku_catalog','vku_media','vku_expiry','vku_runtime','vku_report','vku_moderation')`;
+    if (services.n !== 7) throw new Error("service roles");
     await tx.$executeRaw`SET LOCAL ROLE vku_runtime`;
     const [role] = await tx.$queryRaw`
       SELECT current_user = 'vku_runtime' AND NOT rolcanlogin

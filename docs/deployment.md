@@ -89,12 +89,14 @@ Migration 006 tạo bốn role NOLOGIN. Migration 007 cấp thêm quyền đọc
 | vku_auth | Xác thực, phiên, hồ sơ, trường, avatar và thu hồi thiết bị. Không được cập nhật role. |
 | vku_catalog | Đọc dữ liệu công khai và danh mục đang hoạt động. |
 | vku_media | Quản lý ảnh, kiểm tra tham chiếu qua ID. Express kiểm tra chủ sở hữu trước khi trả ảnh riêng tư. |
+| vku_report | Tạo và đọc báo cáo của chính mình. |
+| vku_moderation | Quản trị và xử lý hạn chế hết hạn. |
 | vku_expiry | Ẩn danh tài khoản đến hạn và dọn dữ liệu liên quan đến tài khoản đã xóa. |
 
 Trên PostgreSQL 17 sau khi deploy migration, DBA cấp membership cho login Express riêng của môi trường. Đã thực hiện trên staging. Login phải có NOINHERIT và không được sở hữu bảng.
 
 ```sql
-GRANT vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry
+GRANT vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_report, vku_moderation
 TO vku_app WITH INHERIT FALSE, SET TRUE;
 ```
 

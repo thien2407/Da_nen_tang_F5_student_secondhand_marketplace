@@ -9,14 +9,27 @@ export type Event = { eventId: string; targetId: string } & (
 );
 export type Publish = (event: Event) => Promise<void>;
 export type Context = { tx: Tx; actorId: string; events: Event[] };
+export async function scope(tx: Tx, id: string, admin: boolean) {
+  if (admin) await tx.$executeRaw`SET LOCAL ROLE vku_moderation`;
+  else await tx.$executeRaw`SET LOCAL ROLE vku_report`;
+  await tx.$queryRaw`SELECT set_config('vku.account_id', ${id}, true)`;
+}
+export function jobRead<T>(db: PrismaClient, query: (tx: Tx) => Promise<T>) {
+  return db.$transaction(async (tx) => {
+    await scope(tx, "", true);
+    return query(tx);
+  });
+}
 export async function change<T>(
   db: PrismaClient,
   actorId: string,
   work: (ctx: Context) => Promise<T>,
   publish?: Publish,
+  admin = true,
 ) {
   const events: Event[] = [];
   const result = await db.$transaction(async (tx) => {
+    await scope(tx, actorId, admin);
     const data = await work({ tx, actorId, events });
     // PostgreSQL delivers NOTIFY only on commit. REST remains the durable source.
     for (const e of events)

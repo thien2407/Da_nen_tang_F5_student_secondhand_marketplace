@@ -14,7 +14,8 @@ BEGIN
       '20261213000600_service_roles',
       '20261213000700_expiry_attachment',
       '20261213000800_category_history',
-      '20261213000900_moderation_reason'
+      '20261213000900_moderation_reason',
+      '20261213001000_moderation_roles'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
@@ -54,14 +55,14 @@ DROP TYPE "UserRole",
   "MediaPurpose",
   "VerificationPurpose",
   "DevicePlatform";
-REVOKE USAGE ON SCHEMA public FROM vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry;
-DROP ROLE vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry;
+REVOKE USAGE ON SCHEMA public FROM vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_moderation, vku_report;
+DROP ROLE vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_moderation, vku_report;
 
 DO $$
 BEGIN
   IF EXISTS (SELECT FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations')
     OR EXISTS (SELECT FROM pg_roles WHERE rolname IN
-               ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry')) THEN
+               ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report')) THEN
     RAISE EXCEPTION 'Incomplete reversal';
   END IF;
 END $$;
@@ -71,8 +72,8 @@ DO $$
 BEGIN
   IF (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND rowsecurity) <> 20
     OR (SELECT count(*) FROM pg_roles WHERE rolname IN
-        ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry')
-        AND NOT rolcanlogin AND NOT rolbypassrls) <> 5 THEN
+        ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report')
+        AND NOT rolcanlogin AND NOT rolbypassrls) <> 7 THEN
     RAISE EXCEPTION 'Failed to restore schema and role';
   END IF;
 END $$;

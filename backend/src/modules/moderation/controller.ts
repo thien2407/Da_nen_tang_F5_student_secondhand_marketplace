@@ -2,7 +2,7 @@ import { Router, type Request } from "express";
 
 import { actor, route, check, type Tx } from "../auth/service";
 import { assertActor, uuid } from "./shared";
-import { change, type Context, type Publish } from "./events";
+import { scope, change, type Context, type Publish } from "./events";
 import * as reports from "./service";
 
 import * as accounts from "./restrictions";
@@ -29,7 +29,11 @@ export function moderationRouter(
         "Chỉ dành cho quản trị viên.",
       );
       res.set("Cache-Control", "private, no-store");
-      const result = await db.$transaction((tx) => load(tx, req, accountId), {
+      const result = await db.$transaction(async (tx) => {
+        await scope(tx, accountId, admin);
+        await assertActor(tx, accountId, admin);
+        return load(tx, req, accountId);
+      }, {
         isolationLevel: "RepeatableRead",
       });
       if (
@@ -61,6 +65,7 @@ export function moderationRouter(
           return save(ctx, req);
         },
         publish,
+        admin,
       );
     });
   router.post(
