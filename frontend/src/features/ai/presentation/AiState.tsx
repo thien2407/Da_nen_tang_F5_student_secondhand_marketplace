@@ -11,13 +11,14 @@ export function Button({label,onPress,disabled}:{label:string;onPress:()=>void;d
  <Text style={{fontWeight:'600',color:c.primary}}>{label}</Text></Pressable>;
 }
 export function useAi(){
- const c=usePalette(),{api,session}=useAppState();
+ const c=usePalette(),{api,session,network}=useAppState();
  const pending=useRef<AbortController|null>(null);
  const [busy,wait]=useState(false),[error,show]=useState('');
  useEffect(()=>()=>pending.current?.abort(),[]);
  const reset=()=>{pending.current?.abort();pending.current=null;wait(false);show('')};
  async function run<K extends keyof Result>(mode:K,body:unknown,done:(data:Result[K])=>void){
  if(pending.current)return;
+ if(network?.getState().online===false){show("Đang ngoại tuyến. Hãy dùng dữ liệu đã lưu hoặc gợi ý trên máy.");return;}
  const task=new AbortController(),owner=session.getState().sessionId;
  pending.current=task;wait(true);show('');
  const active=()=>!task.signal.aborted&&session.getState().sessionId===owner;
