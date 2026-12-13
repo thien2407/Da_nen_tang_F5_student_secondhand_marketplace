@@ -411,6 +411,43 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
           />
         </>
       )}
+      {active && r && (
+        <Action
+          label="Khôi phục quyền sớm"
+          disabled={invalid}
+          onPress={() => ask("rights")}
+        />
+      )}
+      <Line title>
+        {active ? "Vô hiệu hóa tài khoản" : "Kích hoạt lại tài khoản"}
+      </Line>
+      <Line>
+        {active
+          ? "Thu hồi mọi phiên và ẩn tin công khai."
+          : "Giữ nguyên các hạn chế còn hiệu lực."}
+      </Line>
+      {confirm === "status" ? (
+        <>
+          <Action
+            label={active ? "Xác nhận vô hiệu hóa" : "Xác nhận kích hoạt lại"}
+            disabled={invalid}
+            onPress={() =>
+              void run(
+                () => api.status(u.id, active ? "DISABLED" : "ACTIVE", reason),
+                "Đã cập nhật tài khoản.",
+                clear,
+              )
+            }
+          />
+          <Action label="Hủy" onPress={() => ask(null)} />
+        </>
+      ) : (
+        <Action
+          label={active ? "Vô hiệu hóa" : "Kích hoạt lại"}
+          disabled={invalid}
+          onPress={() => ask("status")}
+        />
+      )}
       {notice}
     </Box>
   );
