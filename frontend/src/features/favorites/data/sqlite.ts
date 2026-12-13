@@ -200,14 +200,23 @@ export function sqliteFavorites(db: NativeDb) {
       snapshot: ListingSnapshot,
       now = Date.now(),
     ) {
-      await db.runAsync(
-        `INSERT INTO tv2_viewed(account_id,listing_id,snapshot,seen_at) VALUES(?,?,?,?)
+      await db.withExclusiveTransactionAsync(async (tx) => {
+        await tx.runAsync(
+          `INSERT INTO tv2_viewed(account_id,listing_id,snapshot,seen_at) VALUES(?,?,?,?)
          ON CONFLICT(account_id,listing_id) DO UPDATE SET snapshot=excluded.snapshot,seen_at=excluded.seen_at`,
-        account,
-        snapshot.id,
-        JSON.stringify(snapshot),
-        new Date(now).toISOString(),
-      );
+          account,
+          snapshot.id,
+          JSON.stringify(snapshot),
+          new Date(now).toISOString(),
+        );
+        if (snapshot.description !== undefined)
+          await tx.runAsync(
+            "UPDATE tv2_favorite_cache SET snapshot=? WHERE account_id=? AND listing_id=?",
+            JSON.stringify(snapshot),
+            account,
+            snapshot.id,
+          );
+      });
     },
     async viewed(account: string, now = Date.now()) {
       const cutoff = new Date(now - viewRetention).toISOString();
@@ -238,14 +247,24 @@ export function sqliteFavorites(db: NativeDb) {
           Number(present),
           new Date().toISOString(),
         );
-        if (snapshot)
+        if (snapshot) {
+          const viewed =
+            snapshot.description === undefined
+              ? await tx.getFirstAsync<{ snapshot: string }>(
+                  "SELECT snapshot FROM tv2_viewed WHERE account_id=? AND listing_id=? AND seen_at>? AND json_type(snapshot,'$.description')='text'",
+                  account,
+                  listingId,
+                  new Date(Date.now() - viewRetention).toISOString(),
+                )
+              : null;
           await tx.runAsync(
             `INSERT INTO tv2_favorite_cache(account_id,listing_id,present,version,server_revision,snapshot)
-           VALUES(?,?,0,0,'0',?) ON CONFLICT(account_id,listing_id) DO UPDATE SET snapshot=excluded.snapshot`,
+           VALUES(?,?,0,0,'0',?) ON CONFLICT(account_id,listing_id) DO UPDATE SET snapshot=excluded.snapshot WHERE json_type(excluded.snapshot,'$.description')='text' OR json_type(tv2_favorite_cache.snapshot,'$.description') IS NOT 'text'`,
             account,
             listingId,
-            snapshotJson(snapshot),
+            viewed?.snapshot ?? snapshotJson(snapshot),
           );
+        }
       });
     },
     async retry(account: string, operationId: string, replacementId: string) {
@@ -294,21 +313,25 @@ export function sqliteFavorites(db: NativeDb) {
       load: (id: string) => Promise<ListingSnapshot>,
       signal: AbortSignal,
     ) {
-      const missing = await db.getAllAsync<{ listing_id: string }>(
-        "SELECT listing_id FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND snapshot IS NULL AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE')",
+      const missing = await db.getAllAsync<{
+        listing_id: string;
+        snapshot: string | null;
+      }>(
+        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND json_type(snapshot,'$.description') IS NOT 'text' AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE')",
         account,
       );
-      for (const { listing_id: id } of missing) {
+      for (const { listing_id: id, snapshot } of missing) {
         if (signal.aborted) return;
         try {
           const item = await load(id);
           if (signal.aborted) return;
           if (item.id === id)
             await db.runAsync(
-              "UPDATE tv2_favorite_cache SET snapshot=? WHERE listing_id=? AND account_id=? AND present=1 AND snapshot IS NULL",
+              "UPDATE tv2_favorite_cache SET snapshot=? WHERE listing_id=? AND account_id=? AND present=1 AND snapshot IS ?",
               snapshotJson(item),
               id,
               account,
+              snapshot,
             );
         } catch (e) {
           if ((e as { status?: number }).status !== 404) throw e;

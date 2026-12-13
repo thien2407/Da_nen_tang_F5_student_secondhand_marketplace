@@ -167,12 +167,15 @@ test("new device hydrates missing snapshot only once", async (t) => {
       "alice",
       async () => {
         calls++;
-        return listing;
+        return { ...listing, description: "details" };
       },
       new AbortController().signal,
     );
   assert.equal(calls, 1);
-  assert.deepEqual((await store.items("alice"))[0].snapshot, listing);
+  assert.deepEqual((await store.items("alice"))[0].snapshot, {
+    ...listing,
+    description: "details",
+  });
   assert.deepEqual(await store.items("bob"), []);
 });
 
@@ -237,4 +240,25 @@ test("saved status refresh without delta clears stale details and respects owner
     assert.equal(await s.checkpoint("a"), "1");
     assert.equal((await s.viewed("b")).length, 1);
   }
+});
+
+test("card hydration preserves newer viewed details and repeated toggles", async (t) => {
+  const s = setup(t),
+    full = { ...listing, description: "full", cachedUri: "file://photo" };
+  await s.enqueue("a", "1", "p", true, listing);
+  await s.applyPage("a", [change(1, "1")]);
+  let count = 0;
+  await s.hydrate(
+    "a",
+    async () => {
+      count++;
+      await s.saveViewed("a", full);
+      return { ...full, description: "old" };
+    },
+    new AbortController().signal,
+  );
+  assert.equal(count, 1);
+  await s.enqueue("a", "2", "p", false, listing);
+  await s.enqueue("a", "3", "p", true, listing);
+  assert.deepEqual((await s.items("a"))[0].snapshot, full);
 });
