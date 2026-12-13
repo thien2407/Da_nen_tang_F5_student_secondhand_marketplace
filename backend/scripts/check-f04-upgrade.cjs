@@ -21,13 +21,22 @@ async function run() {
         );
       if (i === 10) {
         assert.match(name, /category_name_unique/);
+        const check = async () =>
+          (
+            await db.query(
+              readFileSync(join(__dirname, "preflight-category.sql"), "utf8"),
+            )
+          ).rows[0].safe_to_continue;
+        assert.equal(await check(), true);
         await db.exec(
           `INSERT INTO public."Category" (name) VALUES ('f04   sample')`,
         );
+        assert.equal(await check(), false);
         await assert.rejects(db.exec(sql), { code: "23505" });
         await db.exec(
           `ROLLBACK; DELETE FROM public."Category" WHERE name='f04   sample'`,
         );
+        assert.equal(await check(), true);
         console.log("Duplicate detected before index creation");
       }
       await db.exec(sql);
