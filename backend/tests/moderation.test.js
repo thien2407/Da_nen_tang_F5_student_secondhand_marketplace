@@ -346,5 +346,53 @@ jest.setTimeout(60000);
       const { body } = await api(buyer, "/me/reports/" + id).expect(200);
       expect(body.data).not.toHaveProperty("reporterId");
     });
+    test("T070.10 CL-08 active session, new session, history, sale, chat policy and control", async () => {
+      const u = await createUser(),
+        input = await data(u);
+      const c = await db.chat.create({
+        data: { buyerId: u.id, listingId: product.id, sellerId: seller.id },
+      });
+      for (const invalid of [
+        { severity: " " },
+        { violationType: "" },
+        { reason: "" },
+        { endsAt: undefined },
+        { endsAt: new Date(0).toISOString() },
+      ])
+        await restrict(u, invalid).expect(400);
+      const { id, endsAt } = (await restrict(u).expect(200)).body.data;
+      expect(
+        (await api(u, "/me").expect(200)).body.data.restriction.endsAt,
+      ).toBe(endsAt);
+      const session = {
+        ...u,
+        token: (await login(u).expect(200)).body.data.accessToken,
+      };
+      for (const logged of [u, session]) {
+        await api(logged, "/listings", "post", input).expect(403);
+        await expect(chat(logged, c.id, "read")).resolves.toBe("read");
+        for (const kind of ["text", "image"])
+          await expect(chat(logged, c.id, kind)).rejects.toMatchObject({
+            status: 403,
+          });
+        await expect(
+          db.$transaction((tx) =>
+            withChatAccess(
+              tx,
+              u.id,
+              { operation: "create", listingId: product.id },
+              async () => true,
+            ),
+          ),
+        ).rejects.toMatchObject({ status: 403 });
+      }
+      await post(u).expect(200);
+      await api(u, "/listings").expect(200);
+      await api(second, "/listings", "post", await data(second)).expect(201);
+      await restore(u, id).expect(200);
+      await api(u, "/listings", "post", input).expect(201);
+      for (const kind of ["text", "image"])
+        await expect(chat(u, c.id, kind)).resolves.toBe(kind);
+    });
   },
 );
