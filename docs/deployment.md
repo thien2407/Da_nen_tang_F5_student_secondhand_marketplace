@@ -47,4 +47,28 @@ Từ backend trên máy TV1, chạy `node --env-file=.env scripts/db-check.cjs -
 
 Trong một transaction quản trị, tạm cấp SET cho postgres, tạo ba tài khoản và thông báo giả, kiểm tra email trùng bị chặn. Dưới vku_runtime, mỗi USER (người mua, người bán) và ADMIN chỉ đọc được tài khoản và thông báo của mình, khách thấy 0 dòng. Đã kiểm tra lại người mua sau khi đổi phiên. Rollback trả quyền SET của postgres về false. Tổng số dòng của 19 bảng ứng dụng trước và sau bằng 0.
 
-Chặn triển khai Express cho đến khi kiểm thử quyền nghiệp vụ. Ví dụ auth/service.ts và auth/expiry.ts truy vấn Account trực tiếp ngoài withActor nên login hiện tại sẽ bị từ chối. Cần thiết kế quyền theo thao tác và kiểm thử đăng nhập, ghi dữ liệu và tác vụ nền trước khi deploy. Chưa nghiệm thu API đầu cuối.
+Tại thời điểm T074.05, quyền nghiệp vụ Express còn thiếu. Xem cập nhật H06.1 bên dưới. Ví dụ auth/service.ts và auth/expiry.ts truy vấn Account trực tiếp ngoài withActor nên login hiện tại sẽ bị từ chối. Cần thiết kế quyền theo thao tác và kiểm thử đăng nhập, ghi dữ liệu và tác vụ nền trước khi deploy. Chưa nghiệm thu API đầu cuối.
+
+## H06.1 · Quyền dịch vụ Express trên staging
+
+Migration 006 tạo bốn role NOLOGIN. Migration 007 cấp thêm quyền đọc id và purpose của MediaAsset cho trigger kiểm tra avatar khi ẩn danh tài khoản. Giữ vku_runtime cho các thao tác theo người dùng. Mỗi truy vấn dịch vụ dùng SET LOCAL ROLE trong transaction riêng hoặc cùng transaction nghiệp vụ. Vai trò chỉ do mã server chọn.
+
+| Role | Phạm vi |
+| --- | --- |
+| vku_auth | Xác thực, phiên, hồ sơ, trường, avatar và thu hồi thiết bị. Không được cập nhật role. |
+| vku_catalog | Đọc dữ liệu công khai và danh mục đang hoạt động. |
+| vku_media | Quản lý ảnh, kiểm tra tham chiếu qua ID. Express kiểm tra chủ sở hữu trước khi trả ảnh riêng tư. |
+| vku_expiry | Ẩn danh tài khoản đến hạn và dọn dữ liệu liên quan đến tài khoản đã xóa. |
+
+Trên PostgreSQL 17 sau khi deploy migration, DBA cấp membership cho login Express riêng của môi trường. Đã thực hiện trên staging. Login phải có NOINHERIT và không được sở hữu bảng.
+
+```sql
+GRANT vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry
+TO vku_app WITH INHERIT FALSE, SET TRUE;
+```
+
+Từ backend, chạy npm run build rồi node --env-file=.env scripts/db-check.cjs --runtime. Với staging trống, chạy node --env-file=.env scripts/service-smoke.cjs. Script kiểm tra quyền, chạy các truy vấn Prisma và router Express trên PostgreSQL thật rồi rollback toàn bộ fixture. Dùng Supertest trong tiến trình và giả lập gửi email. Không gọi Cloudinary hay Resend, chưa kiểm tra Render. Không chạy script này trên production.
+
+Các role dịch vụ dùng chung một login server. Tách role giới hạn từng transaction, còn kiểm tra người dùng và quyền truy cập từng yêu cầu vẫn thuộc trách nhiệm của Express.
+
+Kết quả staging ngày 13/12/2026 sau H06.1 gồm 7/7 checksum khớp, 52 policy, 19 bảng bật RLS và không có schema drift. Hai lượt smoke liên tiếp với vku_app đạt. Catalog, media và expiry bị từ chối đọc passwordHash. Auth bị từ chối đổi role. Express trả 403 khi chưa xác minh và 401 sau đăng xuất. Sau rollback, tổng số dòng trên 19 bảng ứng dụng bằng 0.

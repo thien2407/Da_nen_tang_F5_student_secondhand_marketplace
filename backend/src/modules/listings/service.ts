@@ -1,3 +1,4 @@
+import { serviceQuery } from "../../db/service";
 import {
   editable,
   currentVersion,
@@ -262,17 +263,21 @@ export function listingsService(db: PrismaClient, secret: string) {
       );
     }),
     getCategories: route(async () => ({
-      items: await db.category.findMany({
-        where: { status: "ACTIVE" },
-        select: { id: true, name: true },
-      }),
+      items: await serviceQuery(db, "catalog", (tx) =>
+        tx.category.findMany({
+          where: { status: "ACTIVE" },
+          select: { id: true, name: true },
+        }),
+      ),
     })),
     getAreas: route(async () => ({
-      items: await db.area.findMany({
-        where: { active: true },
-        select: { id: true, name: true },
-        orderBy: { sortOrder: "asc" },
-      }),
+      items: await serviceQuery(db, "catalog", (tx) =>
+        tx.area.findMany({
+          where: { active: true },
+          select: { id: true, name: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+      ),
     })),
     deleteListingsId: route(async (req) => {
       const { accountId } = await actor(db, secret, req);

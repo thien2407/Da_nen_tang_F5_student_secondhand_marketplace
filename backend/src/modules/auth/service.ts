@@ -1,3 +1,4 @@
+import { serviceQuery } from "../../db/service";
 import { type Request, type Response } from "express";
 import {
   PrismaClient,
@@ -135,16 +136,18 @@ export async function actor(db: PrismaClient, secret: string, req: Request) {
     !payload.sub
   )
     throw invalid();
-  const s = await db.session.findFirst({
-    where: {
-      id: payload.sid,
-      accountId: payload.sub,
-      revokedAt: null,
-      expiresAt: { gt: new Date() },
-      account: { status: "ACTIVE", verifiedAt: { not: null } },
-    },
-    include: { account: true },
-  });
+  const s = await serviceQuery(db, "auth", (tx) =>
+    tx.session.findFirst({
+      where: {
+        id: payload.sid,
+        accountId: payload.sub,
+        revokedAt: null,
+        expiresAt: { gt: new Date() },
+        account: { status: "ACTIVE", verifiedAt: { not: null } },
+      },
+      include: { account: true },
+    }),
+  );
   if (!s) throw invalid();
   return s;
 }
@@ -170,12 +173,16 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
   function resend(purpose: VerificationPurpose) {
     return route(async (req) => {
       const address = email.parse(req.body?.email);
-      const a = await db.account.findUnique({ where: { email: address } });
+      const a = await serviceQuery(db, "auth", (tx) =>
+        tx.account.findUnique({ where: { email: address } }),
+      );
       if (
         a?.status === "ACTIVE" &&
         Boolean(a.verifiedAt) === (purpose === "PASSWORD_RESET")
       ) {
-        const token = await db.$transaction((tx) => issue(tx, a.id, purpose));
+        const token = await serviceQuery(db, "auth", (tx) =>
+          issue(tx, a.id, purpose),
+        );
         await mail(address, purpose, token);
       }
       return accepted;
@@ -249,21 +256,25 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
       req.method === "DELETE" ? null : z.uuid().parse(req.body?.assetId);
     if (avatarAssetId)
       check(
-        await db.mediaAsset.findFirst({
-          where: {
-            id: avatarAssetId,
-            ownerId: accountId,
-            purpose: "AVATAR",
-            deletedAt: null,
-            status: "READY",
-          },
-        }),
+        await serviceQuery(db, "auth", (tx) =>
+          tx.mediaAsset.findFirst({
+            where: {
+              id: avatarAssetId,
+              ownerId: accountId,
+              purpose: "AVATAR",
+              deletedAt: null,
+              status: "READY",
+            },
+          }),
+        ),
       );
-    return db.account.update({
-      where: { id: accountId },
-      data: { avatarAssetId },
-      select: profile,
-    });
+    return serviceQuery(db, "auth", (tx) =>
+      tx.account.update({
+        where: { id: accountId },
+        data: { avatarAssetId },
+        select: profile,
+      }),
+    );
   });
   return {
     postAuthRegister: route(async (req) => {
@@ -271,7 +282,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .strictObject({ email, password, publicName: name })
         .parse(req.body);
       const passwordHash = await hash(input.password);
-      const token = await db.$transaction(async (tx) => {
+      const token = await serviceQuery(db, "auth", async (tx) => {
         if (await tx.account.findUnique({ where: { email: input.email } }))
           return null;
         const a = await tx.account.create({
@@ -288,7 +299,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
     }),
     postAuthVerifyEmail: route(async (req) => {
       const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
-      await db.$transaction(async (tx) => {
+      await serviceQuery(db, "auth", async (tx) => {
         const id = await consume(tx, token, "EMAIL_VERIFICATION");
         await tx.account.update({
           where: { id, status: "ACTIVE" },
@@ -300,7 +311,9 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
     postAuthResendVerification: resend("EMAIL_VERIFICATION"),
     postAuthLogin: route(async (req, res) => {
       const input = z.object({ email, password }).parse(req.body);
-      const a = await db.account.findUnique({ where: { email: input.email } });
+      const a = await serviceQuery(db, "auth", (tx) =>
+        tx.account.findUnique({ where: { email: input.email } }),
+      );
       if (!(await matches(a, input.password)) || !a) throw invalid();
       check(
         a.status === "ACTIVE" && a.verifiedAt,
@@ -309,21 +322,25 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         "Hãy kiểm tra trạng thái và xác minh email.",
       );
       const refresh = random();
-      const s = await db.session.create({
-        data: {
-          accountId: a.id,
-          refreshHash: digest(refresh),
-          expiresAt: new Date(Date.now() + 30 * day),
-        },
-      });
+      const s = await serviceQuery(db, "auth", (tx) =>
+        tx.session.create({
+          data: {
+            accountId: a.id,
+            refreshHash: digest(refresh),
+            expiresAt: new Date(Date.now() + 30 * day),
+          },
+        }),
+      );
       return sessionResponse(req, res, a.id, s.id, refresh);
     }),
     postAuthLogout: route(async (req, res) => {
       const s = await actor(db, secret, req);
-      await db.session.update({
-        where: { id: s.id },
-        data: { revokedAt: new Date() },
-      });
+      await serviceQuery(db, "auth", (tx) =>
+        tx.session.update({
+          where: { id: s.id },
+          data: { revokedAt: new Date() },
+        }),
+      );
       res.clearCookie("vku_refresh", {
         path: "/api/v1/auth",
         httpOnly: true,
@@ -339,18 +356,22 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
       if (typeof token !== "string") throw invalid();
       const refreshHash = digest(token),
         refresh = random();
-      const s = await db.session.findUnique({ where: { refreshHash } });
+      const s = await serviceQuery(db, "auth", (tx) =>
+        tx.session.findUnique({ where: { refreshHash } }),
+      );
       if (!s) throw invalid();
-      const updated = await db.session.updateMany({
-        where: {
-          id: s.id,
-          refreshHash,
-          revokedAt: null,
-          expiresAt: { gt: new Date() },
-          account: { status: "ACTIVE" },
-        },
-        data: { refreshHash: digest(refresh) },
-      });
+      const updated = await serviceQuery(db, "auth", (tx) =>
+        tx.session.updateMany({
+          where: {
+            id: s.id,
+            refreshHash,
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+            account: { status: "ACTIVE" },
+          },
+          data: { refreshHash: digest(refresh) },
+        }),
+      );
       if (!updated.count) throw invalid();
       return sessionResponse(req, res, s.accountId, s.id, refresh);
     }),
@@ -360,7 +381,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .object({ token: z.string(), newPassword: password })
         .parse(req.body);
       const hashed = await hash(input.newPassword);
-      await db.$transaction(async (tx) =>
+      await serviceQuery(db, "auth", async (tx) =>
         replacePassword(
           tx,
           await consume(tx, input.token, "PASSWORD_RESET"),
@@ -376,21 +397,28 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .parse(req.body);
       if (!(await matches(account, input.currentPassword))) throw invalid();
       const hashed = await hash(input.newPassword);
-      await db.$transaction((tx) => replacePassword(tx, account.id, hashed));
+      await serviceQuery(db, "auth", (tx) =>
+        replacePassword(tx, account.id, hashed),
+      );
       return { changed: true };
     }),
-    getMe: route(async (req) =>
-      db.account.findUniqueOrThrow({
-        where: { id: (await actor(db, secret, req)).accountId },
-        select: profile,
-      }),
-    ),
+    getMe: route(async (req) => {
+      const { accountId } = await actor(db, secret, req);
+      return serviceQuery(db, "auth", (tx) =>
+        tx.account.findUniqueOrThrow({
+          where: { id: accountId },
+          select: profile,
+        }),
+      );
+    }),
     getSchools: route(async () => ({
-      items: await db.school.findMany({
-        where: { active: true },
-        select: { id: true, name: true },
-        orderBy: { name: "asc" },
-      }),
+      items: await serviceQuery(db, "auth", (tx) =>
+        tx.school.findMany({
+          where: { active: true },
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        }),
+      ),
     })),
     patchMe: route(async (req) => {
       const { accountId } = await actor(db, secret, req);
@@ -401,17 +429,22 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         })
         .parse(req.body);
       check(Object.keys(data).length);
-      if (data.schoolId)
+      const { schoolId } = data;
+      if (schoolId)
         check(
-          await db.school.findFirst({
-            where: { id: data.schoolId, active: true },
-          }),
+          await serviceQuery(db, "auth", (tx) =>
+            tx.school.findFirst({
+              where: { id: schoolId, active: true },
+            }),
+          ),
         );
-      return db.account.update({
-        where: { id: accountId },
-        data,
-        select: profile,
-      });
+      return serviceQuery(db, "auth", (tx) =>
+        tx.account.update({
+          where: { id: accountId },
+          data,
+          select: profile,
+        }),
+      );
     }),
     avatar,
     postMeDeletion: route(async (req, res) => {
@@ -419,7 +452,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
       if (!(await matches(account, password.parse(req.body?.password))))
         throw invalid();
       const deleteAt = new Date(Date.now() + 30 * day);
-      await db.$transaction(async (tx) => {
+      await serviceQuery(db, "auth", async (tx) => {
         await tx.account.update({
           where: {
             id: account.id,
@@ -442,16 +475,20 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
     }),
     postAuthRestoreAccount: route(async (req) => {
       const input = z.object({ email, password }).parse(req.body);
-      const a = await db.account.findUnique({ where: { email: input.email } });
+      const a = await serviceQuery(db, "auth", (tx) =>
+        tx.account.findUnique({ where: { email: input.email } }),
+      );
       if (!a || !(await matches(a, input.password))) throw invalid();
-      const changed = await db.account.updateMany({
-        where: {
-          id: a.id,
-          status: "PENDING_DELETE",
-          deleteAt: { gt: new Date() },
-        },
-        data: { status: "ACTIVE", deleteAt: null },
-      });
+      const changed = await serviceQuery(db, "auth", (tx) =>
+        tx.account.updateMany({
+          where: {
+            id: a.id,
+            status: "PENDING_DELETE",
+            deleteAt: { gt: new Date() },
+          },
+          data: { status: "ACTIVE", deleteAt: null },
+        }),
+      );
       check(changed.count, 403, "FORBIDDEN", "Không thể khôi phục tài khoản.");
       return { status: "ACTIVE" };
     }),

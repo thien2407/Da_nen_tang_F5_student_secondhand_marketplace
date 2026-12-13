@@ -18,6 +18,13 @@ async function check() {
         OR has_table_privilege('public."Account"','SELECT') AS elevated
       FROM pg_roles WHERE rolname=current_user`;
     if (login.elevated) throw new Error('login privileges');
+    const [services] = await tx.$queryRaw`
+      SELECT count(*)::int AS n FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid
+      WHERE m.member=current_user::regrole AND m.set_option AND NOT m.inherit_option
+        AND NOT m.admin_option AND NOT r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls
+        AND NOT r.rolcreaterole AND NOT r.rolcreatedb
+        AND r.rolname IN ('vku_auth','vku_catalog','vku_media','vku_expiry','vku_runtime')`;
+    if (services.n !== 5) throw new Error("service roles");
     await tx.$executeRaw`SET LOCAL ROLE vku_runtime`;
     const [role] = await tx.$queryRaw`
       SELECT current_user = 'vku_runtime' AND NOT rolcanlogin

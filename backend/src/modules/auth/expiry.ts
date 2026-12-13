@@ -1,11 +1,14 @@
+import { serviceQuery } from "../../db/service";
 import type { PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 
 export async function expireAccounts(db: PrismaClient, now = new Date()) {
   const due = { status: "PENDING_DELETE" as const, deleteAt: { lte: now } };
-  const rows = await db.account.findMany({ where: due, select: { id: true } });
+  const rows = await serviceQuery(db, "expiry", (tx) =>
+    tx.account.findMany({ where: due, select: { id: true } }),
+  );
   for (const { id } of rows)
-    await db.$transaction(async (tx) => {
+    await serviceQuery(db, "expiry", async (tx) => {
       const claimed = await tx.account.updateMany({
         where: { ...due, id },
         data: {
