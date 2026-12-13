@@ -29,6 +29,8 @@ export async function record(
       actorId: uuid.parse(actorId),
       action,
       targetId: uuid.parse(targetId),
+      reason: redact(reason.parse(why)),
+      createdAt: new Date(),
     },
     select: { id: true },
   });
