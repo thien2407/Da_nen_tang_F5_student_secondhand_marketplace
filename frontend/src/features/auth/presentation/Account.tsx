@@ -485,13 +485,18 @@ export function Account({
       {account && mode === "recent" && (
         <Recent id={account} open={(id) => navigation.push("Detail", { id })} />
       )}
-      <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      {mode === "login" && (
+        <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      )}
       {mode === "help" && (
         <>
-          <Text style={{ color: c.ink }}>
-            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Để lấy lại tài
-            khoản, chọn Quên mật khẩu và kiểm tra cả thư rác.
-          </Text>
+          <Action label="Trợ giúp và hỗ trợ" onPress={() => go("support")} />
+          <Action label="Điều khoản sử dụng" onPress={() => go("terms")} />
+          <Action
+            label="Chính sách quyền riêng tư"
+            onPress={() => go("privacy")}
+          />
+          <Text style={{ color: c.ink }}>Giao diện</Text>
           {(["system", "light", "dark"] as const).map((key) => (
             <Action
               key={key}
@@ -502,10 +507,9 @@ export function Account({
               onPress={() => appearance.choose(key)}
             />
           ))}
-          <Action label="Quay lại" onPress={() => go("login")} />
         </>
       )}
-      {signed && (
+      {signed && (mode === "login" || mode === "help") && (
         <Action label="Yêu cầu xóa tài khoản" onPress={() => go("delete")} />
       )}
       {signed && mode === "delete" && (
