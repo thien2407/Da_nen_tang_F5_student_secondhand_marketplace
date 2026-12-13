@@ -38,13 +38,15 @@ export function FavoritesScreen({
   const [tab, setTab] = useState<"favorites" | "viewed">("favorites");
   const [query, setQuery] = useState("");
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const byListing = new Map(items.map((item) => [item.listingId, item]));
   const rows = (
     tab === "favorites"
       ? items
       : viewed.map((snapshot) => ({
+          ...byListing.get(snapshot.id),
           listingId: snapshot.id,
           snapshot,
-          present: false,
+          present: byListing.get(snapshot.id)?.present ?? false,
         }))
   ).filter(
     ({ snapshot }) =>

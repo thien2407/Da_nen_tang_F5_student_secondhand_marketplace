@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ListingSnapshot } from "../domain/useCases";
 import type { sqliteFavorites } from "./sqlite";
 
+export function favoriteQueryKey(accountId: string) {
+  return ["tv2", "favorites", accountId] as const;
+}
+
 type Store = ReturnType<typeof sqliteFavorites>;
 
 export function useFavoriteQueries(
@@ -11,12 +15,14 @@ export function useFavoriteQueries(
   scheduleSync: () => void,
 ) {
   const queryClient = useQueryClient();
-  const key = ["tv2", "favorites", accountId] as const;
+  const key = favoriteQueryKey(accountId);
   const items = useQuery({
+    networkMode: "always",
     queryKey: key,
     queryFn: () => store.items(accountId),
   });
   const viewed = useQuery({
+    networkMode: "always",
     queryKey: ["tv2", "viewed", accountId],
     queryFn: () => store.viewed(accountId),
   });
@@ -26,6 +32,7 @@ export function useFavoriteQueries(
     scheduleSync();
   }
   const toggle = useMutation({
+    networkMode: "always",
     mutationFn: ({
       listingId,
       present,
@@ -38,6 +45,7 @@ export function useFavoriteQueries(
     onSuccess: scheduled,
   });
   const retry = useMutation({
+    networkMode: "always",
     mutationFn: (id: string) => store.retry(accountId, id, operationId()),
     onSuccess: scheduled,
   });
