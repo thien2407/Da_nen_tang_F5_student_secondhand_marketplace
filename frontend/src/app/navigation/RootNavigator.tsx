@@ -1,3 +1,4 @@
+import { Live } from "../bootstrap/Live";
 import { ModerationScreen } from "../../features/moderation/presentation/Screen";
 import { pages, validRoute } from "../../features/moderation/domain/useCases";
 import { uploadUri } from "../../core/api/photo";
@@ -16,7 +17,7 @@ export function RootNavigator() {
   const { session, api } = useAppState();
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
-    <Stack.Navigator initialRouteName="Launch">
+    <><Live/><Stack.Navigator initialRouteName="Launch">
       <Stack.Screen
         name="Moderation"
         options={({ route }) => ({
@@ -71,6 +72,6 @@ export function RootNavigator() {
         component={Detail}
         options={{ title: "Chi tiết tin" }}
       />
-    </Stack.Navigator>
+    </Stack.Navigator></>
   );
 }

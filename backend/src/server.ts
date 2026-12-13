@@ -1,3 +1,4 @@
+import { realtime } from "./realtime";
 import { communication } from "./communication";
 import { moderationRouter } from "./modules/moderation/controller";
 import { expireRestrictions } from "./modules/moderation/restrictions";
@@ -22,8 +23,9 @@ const mail = resendEmail(
   process.env.MAIL_FROM ?? "",
   process.env.APP_ORIGIN ?? "",
 );
+const live=realtime(db,secret,process.env.APP_ORIGIN ?? "");
 const app = createApp(logger, {
-  ...communication(db, secret),
+  ...communication(db, secret,live.publish),
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
@@ -40,6 +42,7 @@ void restore();
 setInterval(restore, 60000).unref();
 void expire();
 setInterval(expire, 3600000).unref();
-app.listen(port, () =>
+const http=app.listen(port, () =>
   logger.info({ module: "server", port, stage }, "listening"),
 );
+live.io.attach(http);
