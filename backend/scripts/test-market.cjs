@@ -202,12 +202,23 @@ async function test() {
       200,
     )
   ).body.data;
-  await expireAccounts(db, new Date(Date.parse(removal.deleteAt) - 1));
+  // A fast application clock must not bypass the database's expiry policy.
+  await expireAccounts(db, new Date(removal.deleteAt));
   assert.equal(
     (await db.account.findUnique({ where: { id: accountId } })).status,
     "PENDING_DELETE",
   );
-  await expireAccounts(db, new Date(removal.deleteAt));
+  // Move only this fixture into the past, relative to PostgreSQL's clock.
+  const [due] = await db.$queryRaw`
+    UPDATE "Account" SET "deleteAt" = now() - interval '1 second'
+    WHERE id = ${accountId}::uuid AND status = 'PENDING_DELETE'
+    RETURNING "deleteAt"`;
+  await expireAccounts(db, new Date(due.deleteAt.getTime() - 1));
+  assert.equal(
+    (await db.account.findUnique({ where: { id: accountId } })).status,
+    "PENDING_DELETE",
+  );
+  await expireAccounts(db, due.deleteAt);
   assert.equal(
     (await db.account.findUnique({ where: { id: accountId } })).status,
     "DELETED",
