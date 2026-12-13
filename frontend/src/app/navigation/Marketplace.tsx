@@ -1,3 +1,4 @@
+import { Sheet } from "../../features/catalog/presentation/Sheet";
 import { Gallery } from "../../features/catalog/presentation/Gallery";
 export { Gallery };
 import {
@@ -676,6 +677,7 @@ export function Detail({
         name: string;
       }[],
   });
+  const [menu, setMenu] = useState(false);
   const comparisonKey = ["comparison", aiSession];
   const focused = useIsFocused();
   const { data: selected } = useQuery({
@@ -748,6 +750,13 @@ export function Detail({
   )?.name;
   return (
     <DetailFrame
+      tools={
+        <IconButton
+          label="Tùy chọn tin"
+          symbol="⋮"
+          press={() => setMenu(true)}
+        />
+      }
       actions={
         <View
           style={{
@@ -921,11 +930,24 @@ export function Detail({
             )}
         </View>
       )}
-      {product.seller && product.seller.id !== owner && (
-        <Chip
-          label="Báo cáo vi phạm"
-          press={() => navigation.navigate("Moderation", { page: "C05", id })}
-        />
+      {menu && (
+        <Sheet title="Tùy chọn tin" close={() => setMenu(false)}>
+          <Text style={[type.label, { color: c.ink }]}>{product.title}</Text>
+          {product.seller && product.seller.id !== owner && (
+            <Chip
+              label="Báo cáo vi phạm"
+              press={() => {
+                setMenu(false);
+                navigation.navigate("Moderation", { page: "C05", id });
+              }}
+            />
+          )}
+          <Action
+            kind="plain"
+            label="Đóng tùy chọn"
+            press={() => setMenu(false)}
+          />
+        </Sheet>
       )}
     </DetailFrame>
   );
