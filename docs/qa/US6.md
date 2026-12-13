@@ -1,0 +1,34 @@
+# US6 · Gemini và tìm kiếm US3
+
+## TV1 · kiểm tra local ngày 13/12/2026
+
+Mốc kiểm tra `d651736` trên `tv1-gemini-ai`. Node 26.15.0, PostgreSQL 17 Alpine tách biệt, Chrome headless 412 × 870, Expo 58. Model dự kiến `gemini-3.1-flash-lite`. Chưa gọi Google, chưa đo quota Google, chưa deploy. T058.01–12 và T061.01–44 chuyển sang review local. T061.45 chờ điều kiện dịch vụ. T061.46–48 có minh chứng từng phần.
+
+| Tiêu chí | Minh chứng và giới hạn |
+|---|---|
+| SC-AI-01 | 5 tên sản phẩm × 6 cách ghi giá, đúng 30/30 ca chuẩn hóa giá. Đây chỉ kiểm tra lớp chuẩn hóa VND. Chưa có điểm 27/30 cho toàn bộ bộ lọc Gemini. |
+| SC-AI-02 | Chrome nhận tin qua Express và PostgreSQL. Test thẻ gọi mở chi tiết. Chưa xác nhận toàn bộ ID trên thiết bị. |
+| SC-AI-03 | Test loại tin bị ẩn ở lần đọc cuối, truy vấn yêu cầu tin và người bán ACTIVE. |
+| SC-AI-04 | 10 ca so sánh lấy giá tại lần đọc cuối. |
+| SC-AI-05 | Từ chối ID ngoài danh sách, giá và thông số chèn thêm. Hiển thị cảnh báo thiếu thông số. Cần rà ảnh và văn bản thật. |
+| SC-AI-06 | 10/10 bộ so sánh với thứ tự giả lập, kiểm tra ánh xạ ID và giá. Chrome chọn 2 tin từ gợi ý. |
+| SC-AI-07 | Từ chối tạo 0 request. Đổi ảnh, thiếu đồng ý, ảnh lỗi, nhiều ảnh bị chặn. Refresh 401 không gửi lại ảnh. |
+| SC-AI-08 | Test deadline 15 giây bằng đồng hồ giả. PostgreSQL 17, sau một lượt tư vấn, 22 tìm kiếm đồng thời có 19 lần thành công và 3 lần HTTP 429. Trần 23 lần gọi giả lập trên hai tài khoản chặn cả lần gọi thứ hai. |
+| SC-AI-09 | Giữ 6 cặp, reset, bỏ phản hồi khi đổi session. Cần xác nhận đổi phiên trên APK. |
+| SC-AI-10 | Kiểm tra bundle JS Web và Hermes Android không tìm thấy khóa local, tên biến khóa hoặc SDK server. Test HTTP SDK giả lập loại email và không retry 429. Chưa kiểm tra log trên Staging. |
+| SC-AI-11 | Lần cuối trên máy, tư vấn đầu tiên 156 ms, P95 của 19 tìm kiếm thành công đồng thời 320 ms. Chrome báo thời gian phía Express 67/59/52 ms cho search/advice/compare. Provider giả, không suy ra độ trễ thật hoặc cold start Render. |
+| SC-AI-12 | Health vẫn 200 khi AI tắt. Kiểm thử catalog, đăng tin, chat, offline, session và ML Kit hiện có chạy local. Cần diễn tập thủ công trên thiết bị. |
+
+## Chạy lại
+
+- Kiểm tra assignments, contracts/build.cjs ở cả hai chế độ và 26 test hợp đồng. Kiểm tra 72 cặp route qua backend/scripts/check-routes.cjs.
+- Backend chạy npm run db:generate, npm run lint, npm run typecheck, npm test và npm run test:schema. 103 test thường đạt, 21 test cần DB được chạy riêng bằng scripts/test-moderation.cjs với database CI. Test SDK bằng node scripts/test-ai-sdk.cjs.
+- Chỉ dùng PostgreSQL local dùng một lần, tên marketplace_test, theo workflow CI. Đặt DATABASE_URL và TEST_DATABASE_URL cùng trỏ database này. Sau migrate và seed chạy node scripts/test-ai.cjs. Test full rollback trong prisma/test-rollback.sql chỉ chạy trên cluster dùng một lần. Migration 017 và phục hồi đã kiểm tra local.
+- Frontend chạy npm run check:expo, npm run lint, npm run typecheck, npm test (80 Node và 61 Jest Expo), npm run build:web và Expo export Android. Bundle Android chưa phải APK.
+- Chrome local dùng bản Web development có EXPO_PUBLIC_API_ORIGIN=http://127.0.0.1:31671 và EXPO_PUBLIC_DATA_SOURCE=http. Từ backend đã build, cài playwright-core trong thư mục tạm, đặt NODE_PATH đến node_modules của thư mục đó và chạy node scripts/test-ai-web.cjs. Cần Chrome, hai cổng loopback 31671–31672 và DB local ở trên. Script tạo phiên test, gọi auth/refresh, search, advice và compare.
+
+## Điều kiện còn lại
+
+1. Thay khóa cũ qua AI Studio, xác minh Free Tier, đặt trần theo dự án. Giữ AI tắt trong khi chuẩn bị. Chạy node --env-file=.env scripts/check-ai-ready.cjs từ backend để kiểm tra cấu hình. Script không xác thực khóa hay mức miễn phí với Google.
+2. Review diff và CI của PR trước khi chuyển môi trường. Xác minh đúng Staging, lịch sử migration 001–016, quyền runtime, bản sao lưu và kế hoạch phục hồi. Không chạy test-rollback.sql trên Staging.
+3. Kiểm tra trực tiếp Gemini, migration 017 và bản triển khai theo phạm vi được phép. Ghi riêng các lần gọi Google, lỗi, P95 nóng và cold start trên web và APK. Thử SC-010/011/019/020 và SC-AI-01–12. Nếu lỗi, tắt AI và giữ luồng thủ công. Không lưu khóa, ảnh hoặc nội dung phiên.
