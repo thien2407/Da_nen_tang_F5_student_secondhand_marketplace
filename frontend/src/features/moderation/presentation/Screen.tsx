@@ -634,3 +634,10 @@ function Reports({ api, go, initial }: Props & { initial: Filters }) {
     </>
   );
 }
+const reportStates = {
+  "": "Tất cả",
+  PENDING: "Chờ xử lý",
+  IN_REVIEW: "Đang xem xét",
+  RESOLVED: "Đã xử lý",
+  REJECTED: "Bác bỏ",
+};
