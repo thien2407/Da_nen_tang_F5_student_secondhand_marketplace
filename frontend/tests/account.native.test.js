@@ -128,6 +128,7 @@ test("UI04 register confirms locally and does not carry credentials to login", a
 });
 test("UI04 verification requires explicit consent and strips route token", async () => {
   const { navigation, ui, post, press } = await guestForm("verify", "sample");
+  expect(ui.queryByLabelText("Mã xác minh")).toBeNull();
   expect(navigation.setParams).toHaveBeenCalledWith({ token: undefined });
   expect(post).not.toHaveBeenCalled();
   await press("Xác minh email");
@@ -174,5 +175,13 @@ test("H10.21.06 login offers recovery without resending automatically", async ()
     email: "test@example.test",
   });
   await ui.findByText(/Nếu tài khoản cần xác minh/);
+  await ui.unmount();
+});
+
+test("H10.26.02 manual verification trims paste whitespace and retains case", async () => {
+  const {ui, post, fill, press} = await guestForm("verify");
+  await fill("Mã xác minh", "  Ab-_C  ");
+  await press("Xác minh email");
+  expect(post).toHaveBeenCalledWith("/auth/verify-email", {token: "Ab-_C"});
   await ui.unmount();
 });

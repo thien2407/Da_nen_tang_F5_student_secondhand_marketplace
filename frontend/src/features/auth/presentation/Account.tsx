@@ -91,9 +91,12 @@ export function Account({
         ? initial
         : "login",
   );
+  const [linkToken, setLinkToken] = useState(
+    !signed && initial === "verify" ? route.params?.token : undefined,
+  );
   const [values, update] = useState<Record<string, string>>({
     token:
-      !signed && ["verify", "reset"].includes(initial)
+      !signed && initial === "reset"
         ? (route.params?.token ?? "")
         : "",
   });
@@ -101,8 +104,12 @@ export function Account({
     const link = route.params;
     if (!link?.token) return;
 
+    if (!signed && link.mode === "verify") {
+      change("verify");
+      setLinkToken(link.token);
+    }
     navigation.setParams({ token: undefined });
-  }, [navigation, route.params]);
+  }, [navigation, route.params, signed]);
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
@@ -116,6 +123,7 @@ export function Account({
     registration.reset({ email: "", password: "", publicName: "" });
     askRemove(false);
     warn(false);
+    setLinkToken(undefined);
     change(screen);
     update(signed ? {} : { email: values.email });
   };
@@ -259,14 +267,16 @@ export function Account({
               }
             />
           )}
-          {field("token", "Mã xác minh", true)}
+          {!linkToken && field("token", "Mã xác minh", true)}
           {submit("Xác minh email", async () => {
-            if (!values.token)
+            const token = linkToken ?? values.token?.trim();
+            if (!token)
               throw Error("Thiếu mã xác minh. Mở liên kết trong email.");
             try {
-              await api.post("/auth/verify-email", { token: values.token });
+              await api.post("/auth/verify-email", { token });
             } catch (e) {
               if ([400, 410].includes((e as { status: number }).status)) {
+                setLinkToken(undefined);
                 update({ email: values.email });
                 throw Error(
                   "Liên kết hết hạn hoặc không hợp lệ. Hãy yêu cầu liên kết mới.",
