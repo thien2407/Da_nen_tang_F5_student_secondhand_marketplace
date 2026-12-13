@@ -350,7 +350,11 @@ export function FavoritesScreen({
               }
             >
               <Text style={{ color: colors.primary }}>
-                {item.present ? "Bỏ yêu thích" : "Lưu yêu thích"}
+                {webHistory && item.error
+                  ? item.error
+                  : item.present
+                    ? "Bỏ yêu thích"
+                    : "Lưu yêu thích"}
               </Text>
             </Pressable>
             {"status" in item &&
