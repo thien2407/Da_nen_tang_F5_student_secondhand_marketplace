@@ -680,5 +680,23 @@ jest.setTimeout(60000);
         }),
       ).toBe(2);
     });
+    test("T070.18 two admins: one review, one decision, one notification", async () => {
+      const { id } = (await post(second, { listingId: (await listing()).id }))
+        .body.data;
+      const statuses = (rs) => rs.map((r) => r.status).sort();
+      expect(
+        statuses(await Promise.all([review(id), review(id, other)])),
+      ).toEqual([200, 409]);
+      expect(
+        statuses(
+          await Promise.all([
+            decide(id, "RESOLVED"),
+            decide(id, "REJECTED", "Không vi phạm", other),
+          ]),
+        ),
+      ).toEqual([200, 409]);
+      expect(await db.audit.count({ where: { targetId: id } })).toBe(2);
+      expect(await db.notification.count({ where: { targetId: id } })).toBe(1);
+    });
   },
 );
