@@ -30,7 +30,7 @@ const listing = {
   priceVnd: 200000,
   version: 2,
   createdAt,
-  seller: user,
+  seller: { ...user, id },
   photoIds: [],
 };
 const report = {

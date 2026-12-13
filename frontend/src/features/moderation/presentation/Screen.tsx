@@ -214,6 +214,8 @@ function Submit({
   id,
   upload,
 }: Props & { back?: () => void; id: string; upload: Upload }) {
+  const { session } = useAppState();
+  const account = useStore(session, (s) => s.accountId);
   const [reason, choose] = useState<Reason>(),
     [description, describe] = useState("");
   const count = Array.from(description).length;
@@ -264,6 +266,8 @@ function Submit({
   if (listing.error)
     return <Failure error={listing.error} retry={listing.refetch} />;
 
+  if (account && listing.data?.seller?.id === account)
+    return <Line>Bạn không thể báo cáo tin của mình.</Line>;
   const send = () =>
     run(async () => {
       if (!reason || count > 500 || !listing.data || receipt) return;
@@ -274,9 +278,15 @@ function Submit({
           evidenceId = await upload(photo.uri);
           setPhoto({ ...photo, id: evidenceId });
         }
-        const result = await api.submit(
-          draft(id, reason, description, evidenceId),
-        );
+        const result = await api
+          .submit(draft(id, reason, description, evidenceId))
+          .catch((e) => {
+            if (e?.status === 409)
+              throw Error(
+                "Báo cáo bị trùng hoặc tin đã thay đổi. Vui lòng kiểm tra trước khi gửi lại.",
+              );
+            throw e;
+          });
         sent(result);
       } finally {
         setSending(false);
