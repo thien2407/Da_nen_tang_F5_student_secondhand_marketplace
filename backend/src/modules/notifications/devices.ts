@@ -84,7 +84,7 @@ export async function registerDevice(
     data: { enabled: false, revokedAt: now },
   });
   const existing = await tx.pushDevice.findFirst({
-    where: same,
+    where: { ...same, revokedAt: null },
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
   const data = {

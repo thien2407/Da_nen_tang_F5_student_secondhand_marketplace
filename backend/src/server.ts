@@ -1,3 +1,4 @@
+import { communication } from "./communication";
 import { moderationRouter } from "./modules/moderation/controller";
 import { expireRestrictions } from "./modules/moderation/restrictions";
 import { mediaRouter, purgeMedia } from "./modules/listings/media";
@@ -22,6 +23,7 @@ const mail = resendEmail(
   process.env.APP_ORIGIN ?? "",
 );
 const app = createApp(logger, {
+  ...communication(db, secret),
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
