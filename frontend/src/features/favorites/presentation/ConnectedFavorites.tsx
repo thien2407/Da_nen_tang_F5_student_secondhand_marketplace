@@ -1,7 +1,8 @@
+import { ScrollView, Image, Pressable, Text, View } from "react-native";
 import { Banner } from "../../../shared/ui/Flow";
-import { ScrollView } from "react-native";
+
 import { useEffect, useMemo, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { favoriteSync, type FavoritesRemote } from "../domain/useCases";

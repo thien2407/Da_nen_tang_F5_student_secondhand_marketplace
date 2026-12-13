@@ -1,5 +1,14 @@
+import {
+  View,
+  Pressable,
+  Text,
+  Image,
+  Platform,
+  Linking,
+  ActivityIndicator,
+} from "react-native";
 import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
-import { View, Pressable, Text } from "react-native";
+
 import { usePalette } from "../../../shared/theme/usePalette";
 import {
   usePreventRemove,
@@ -10,7 +19,7 @@ import { Sheet, Radios } from "../../catalog/presentation/Sheet";
 import { CardSection } from "../../catalog/presentation/DetailFrame";
 import { appConfig } from "../../../core/config/environment";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Image, Platform, Linking, ActivityIndicator } from "react-native";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";

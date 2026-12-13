@@ -1,4 +1,14 @@
-import { TextInput } from "react-native";
+import {
+  TextInput,
+  Button,
+  Text,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+  Image,
+} from "react-native";
+
 import { Banner, Pill } from "../../shared/ui/Flow";
 import { FavoritesScreen } from "../../features/favorites/presentation/Screen";
 import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
@@ -16,15 +26,7 @@ import {
   savedRows,
   savedAvailability,
 } from "../../features/favorites/data/api";
-import {
-  Button,
-  Text,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-  Image,
-} from "react-native";
+
 import { useStore } from "zustand";
 import { useNavigation, useIsFocused } from "@react-navigation/native";
 import type {
@@ -52,10 +54,7 @@ import { ConnectedFavorites } from "../../features/favorites/presentation/Connec
 import { favoriteQueryKey } from "../../features/favorites/data/queries";
 import { cacheCover } from "../../features/favorites/data/covers";
 import type { Card, Product } from "../../features/catalog/domain/Browse";
-import type {
-  FavoriteServerState,
-  ListingSnapshot,
-} from "../../features/favorites/domain/useCases";
+import type { FavoriteServerState } from "../../features/favorites/domain/useCases";
 import type { PhotoDraft } from "../../features/chat/domain/useCases";
 type Nav = NativeStackNavigationProp<RootStackParams>;
 function useIdentity() {

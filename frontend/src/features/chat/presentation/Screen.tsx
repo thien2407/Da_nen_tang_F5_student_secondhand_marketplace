@@ -1,7 +1,6 @@
-import { KeyboardAvoidingView, Platform } from "react-native";
-import { useState } from "react";
-import { Banner, Ask, Pill } from "../../../shared/ui/Flow";
 import {
+  KeyboardAvoidingView,
+  Platform,
   FlatList,
   Image,
   Pressable,
@@ -9,6 +8,10 @@ import {
   TextInput,
   View,
 } from "react-native";
+
+import { useState } from "react";
+import { Banner, Ask, Pill } from "../../../shared/ui/Flow";
+
 import { Feedback } from "../../../shared/ui/Feedback";
 import { usePalette } from "../../../shared/theme/usePalette";
 import type { ChatMessage, ChatSummary, DraftState } from "../domain/useCases";

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
 import {
   onlineManager,
   useInfiniteQuery,

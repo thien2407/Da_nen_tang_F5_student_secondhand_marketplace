@@ -1,7 +1,8 @@
-import { ScrollView } from "react-native";
+import { ScrollView, FlatList, Pressable, Text, View } from "react-native";
+
 import { useState } from "react";
 import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
-import { FlatList, Pressable, Text, View } from "react-native";
+
 import { usePalette } from "../../../shared/theme/usePalette";
 import { Feedback } from "../../../shared/ui/Feedback";
 import { noticeTitle, type Notice } from "../domain/useCases";
@@ -125,7 +126,7 @@ export function NotificationScreen(props: Props) {
                 .map((k) => (
                   <Pill
                     key={k}
-                    label={noticeTitle(k)}
+                    label={"Lọc · " + noticeTitle(k)}
                     active={k === kind}
                     run={() => filter(k === kind ? "" : k)}
                   />

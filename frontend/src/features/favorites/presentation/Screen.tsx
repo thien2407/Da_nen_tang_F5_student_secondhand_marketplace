@@ -1,5 +1,20 @@
-import { Image, useWindowDimensions } from "react-native";
+import {
+  Image,
+  useWindowDimensions,
+  FlatList,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+
 import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
+import { useState } from "react";
+
+import { Feedback } from "../../../shared/ui/Feedback";
+import { usePalette } from "../../../shared/theme/usePalette";
+import type { ListingSnapshot } from "../domain/useCases";
+
 function Cover({ uri }: { uri?: string }) {
   const [failed, fail] = useState("");
   const c = usePalette();
@@ -26,12 +41,6 @@ function Cover({ uri }: { uri?: string }) {
     </View>
   );
 }
-import { useState } from "react";
-import { FlatList, Pressable, Text, TextInput, View } from "react-native";
-import { Feedback } from "../../../shared/ui/Feedback";
-import { usePalette } from "../../../shared/theme/usePalette";
-import type { ListingSnapshot } from "../domain/useCases";
-
 type Favorite = {
   blocked?: boolean;
   availability?: string | null;
@@ -249,11 +258,7 @@ export function FavoritesScreen({
             {!!waiting.length && (
               <Banner
                 title={"Chờ đồng bộ · " + waiting.length}
-                hint={waiting
-                  .map((i) => i.snapshot?.title)
-                  .filter(Boolean)
-                  .slice(0, 3)
-                  .join(" · ")}
+                hint="Xem hàng đợi để kiểm tra từng tin."
               />
             )}
             {!!unsynced.length && (
