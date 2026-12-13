@@ -438,14 +438,195 @@
   },
   "/favorites/changes": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "afterRevision",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "description": "Revision của tài khoản dưới dạng chuỗi thập phân để giữ chính xác BigInt.",
+            "default": "0"
+          },
+          "description": "Chỉ lấy revision lớn hơn giá trị này."
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Dùng nguyên meta.nextCursor với cùng bộ lọc và phiên."
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "description": "Số mục tối đa trong một trang."
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "listingId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "present": {
+                              "type": "boolean"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "revision": {
+                              "type": "string",
+                              "pattern": "^(0|[1-9][0-9]*)$",
+                              "description": "Revision của tài khoản dưới dạng chuỗi thập phân để giữ chính xác BigInt."
+                            },
+                            "deletedAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "listingId",
+                            "present",
+                            "version",
+                            "revision",
+                            "deletedAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "minLength": 1,
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "items": [
+                    {
+                      "listingId": "00000000-0000-4000-8000-000000000001",
+                      "present": false,
+                      "version": 2,
+                      "revision": "9",
+                      "deletedAt": "2026-12-13T01:00:00Z"
+                    }
+                  ]
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006",
+                "meta": {
+                  "nextCursor": null
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -465,11 +646,26 @@
       "tags": [
         "Favorite & Sync"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_favorites_changes",
       "x-task-ids": [
         "T036.04"
-      ]
+      ],
+      "description": "Trả các thay đổi đã xác nhận của tài khoản theo revision tăng dần, gồm present=false và deletedAt. afterRevision là mốc loại trừ; giữ nguyên afterRevision cho các trang của cùng cursor. Cursor giữ biên đọc ổn định và chỉ dùng với cùng tài khoản. Ghi dữ liệu và mốc revision lớn nhất của trang trong cùng giao dịch SQLite sau khi áp dụng toàn bộ trang; trang rỗng giữ mốc. Lần đồng bộ mới tiếp tục từ mốc đã ghi, không nhảy tới revision hiện tại của tài khoản. Dừng khi phiên hết hạn cho đến khi chính tài khoản đó đăng nhập lại.",
+      "x-review-task": "T035.02",
+      "x-acceptance": [
+        "FR-006",
+        "FR-007",
+        "FR-016",
+        "SC-004",
+        "SC-019"
+      ],
+      "x-sync-order": {
+        "scope": "account",
+        "order": "revision ASC",
+        "includesTombstones": true,
+        "updateCheckpoint": "after-page-transaction"
+      }
     }
   }
 }
