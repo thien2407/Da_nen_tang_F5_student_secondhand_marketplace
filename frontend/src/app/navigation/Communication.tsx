@@ -21,7 +21,12 @@ import type {
 } from "@react-navigation/native-stack";
 import { randomUUID } from "expo-crypto";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  useMutationState,
+  useMutation,
+} from "@tanstack/react-query";
 import { useAppState } from "../providers/AppProviders";
 import type { RootStackParams } from "./routes";
 import { usePalette } from "../../shared/theme/usePalette";
@@ -89,10 +94,22 @@ function useSaved() {
         .filter((r) => r.availability !== "DELETED");
     },
   });
+  const mutationKey = ["favorite-write", account];
+  const pending = useMutationState({
+    filters: { mutationKey, exact: true, status: "pending" },
+    select: (m) => ({
+      id: (m.state.variables as Card).id,
+      paused: m.state.isPaused,
+    }),
+  });
   const toggle = useMutation({
+    mutationKey,
     networkMode: favorites ? "always" : "online",
     mutationFn: (item: Card) =>
       writeFavorite(account, item.id, async () => {
+        const current = session.getState();
+        if ((current.accountId ?? current.localOwner) !== account)
+          throw Error("Tài khoản đã thay đổi");
         const row = cache
           .getQueryData<typeof list.data>(key)
           ?.find((r) => r.listingId === item.id);
@@ -116,7 +133,7 @@ function useSaved() {
       }),
     onError: () => cache.invalidateQueries({ queryKey: key }),
   });
-  return { account, list, toggle };
+  return { account, list, toggle, pending };
 }
 export function Heart({
   item,
@@ -125,7 +142,8 @@ export function Heart({
   item: Card | Product;
   viewed?: boolean;
 }) {
-  const { account, list, toggle } = useSaved();
+  const { account, list, toggle, pending } = useSaved();
+  const writing = pending.find((x) => x.id === item.id);
   const { favorites, queryClient } = useAppState();
   const nav = useNavigation<Nav>();
   const colors = usePalette();
@@ -161,7 +179,7 @@ export function Heart({
     <Pressable
       accessibilityRole="button"
       hitSlop={6}
-      disabled={!!account && (list.isPending || toggle.isPending)}
+      disabled={!!account && (list.isPending || !!writing)}
       onPress={(e) => {
         e.stopPropagation();
         if (!account) nav.navigate("Account");
@@ -170,11 +188,11 @@ export function Heart({
       }}
     >
       <Text style={{ color: colors.primary }}>
-        {toggle.isPaused
+        {writing?.paused
           ? saved
             ? "Chờ đồng bộ · Bỏ lưu"
             : "Chờ đồng bộ · Lưu tin"
-          : toggle.isPending
+          : writing
             ? "Đang đồng bộ…"
             : toggle.isError || list.isError
               ? "Thử lại"
@@ -223,7 +241,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
 export function Favorites() {
   const { favorites, network } = useAppState();
   const online = useStore(network, (s) => !!s.online);
-  const { account, list, toggle } = useSaved();
+  const { account, list, toggle, pending } = useSaved();
   const nav = useNavigation<Nav>();
   if (!account)
     return <Button title="Đăng nhập" onPress={() => nav.navigate("Account")} />;
@@ -278,13 +296,11 @@ export function Favorites() {
           />
           <Button
             title={
-              toggle.variables?.id === item.listingId && toggle.isPaused
+              pending.some((x) => x.id === item.listingId && x.paused)
                 ? "Chờ đồng bộ · Bỏ lưu"
                 : "Bỏ lưu"
             }
-            disabled={
-              toggle.isPending && toggle.variables?.id === item.listingId
-            }
+            disabled={pending.some((x) => x.id === item.listingId)}
             onPress={() =>
               toggle.mutate(
                 item.snapshot ?? { id: item.listingId, title: "", priceVnd: 0 },
