@@ -16,14 +16,14 @@ import { moderationParams, type RootStackParams } from "./routes";
 
 import { View } from "react-native";
 import { BottomNavigation } from "./BottomNavigation";
-import { usePalette, useAppearance } from "../../shared/theme/usePalette";
+import { useAppearance } from "../../shared/theme/usePalette";
 import { useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const Stack = createNativeStackNavigator<RootStackParams>();
 
 export function RootNavigator() {
   const { session, api } = useAppState();
-  const c = usePalette();
+
   useEffect(() => {
     let changed = false;
     const stop = useAppearance.subscribe(({ mode }) => {
@@ -155,7 +155,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="Home"
           component={Home}
-          options={{ title: "Chợ Sinh Viên" }}
+          options={{ title: "Chợ Sinh Viên", headerShown: false }}
         />
         <Stack.Screen
           name="Detail"

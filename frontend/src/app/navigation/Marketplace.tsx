@@ -1,3 +1,11 @@
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useMarketFonts, type } from "../../shared/theme/typography";
+import { MarketIcon } from "../../shared/components/MarketIcon";
+import { HomeHeader } from "../../features/catalog/presentation/HomeHeader";
+import { HomeSearch } from "../../features/catalog/presentation/HomeSearch";
+import { HomeBanner } from "../../features/catalog/presentation/HomeBanner";
+import { CategoryGrid } from "../../features/catalog/presentation/CategoryGrid";
+import { ProductCard } from "../../features/catalog/presentation/ProductCard";
 import { listingState } from "../../features/ai/data/availability";
 import { viewedHistory } from "./viewed";
 import { toggleComparison } from "./compare";
@@ -7,7 +15,7 @@ import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
-import { useState, useEffect, memo, useCallback } from "react";
+import { useRef, useState, useEffect, memo, useCallback } from "react";
 import {
   Modal,
   FlatList,
@@ -136,7 +144,7 @@ function Options({
 const conditions: Record<string, string> = {
   NEW: "Mới",
   LIKE_NEW: "Như mới",
-  GOOD: "Tốt",
+  GOOD: "Còn tốt",
   FAIR: "Đã qua sử dụng",
   POOR: "Cần sửa chữa",
 };
@@ -154,7 +162,7 @@ export function Home({
     c = usePalette();
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
-  const localOwner = useStore(session, (s) => s.localOwner);
+
   const values = useStore(filters);
   const [expanded, toggle] = useState(false);
   const [ranked, rank] = useState<{ key: string; area: string }>();
@@ -223,99 +231,102 @@ export function Home({
     (id: string) => navigation.navigate("Detail", { id }),
     [navigation],
   );
-  // hooks
-  return (
-    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Chip
-          label="Yêu thích"
-          press={() =>
-            account || localOwner
-              ? navigation.navigate("Favorites")
-              : navigation.navigate("Account")
-          }
+
+  const list = useRef<FlatList<Card>>(null);
+  const [fonts, fontError] = useMarketFonts();
+  const [exploring, explore] = useState(false);
+  const active = !!(
+    values.search.trim() ||
+    values.area ||
+    values.school ||
+    values.condition ||
+    values.minPrice ||
+    values.maxPrice ||
+    values.categoryId ||
+    values.sort !== "newest"
+  );
+  const showIntro = !expanded && !active && !exploring;
+  const areas: readonly { id: string; name: string }[] =
+    lookups.data?.[1] ?? [];
+  const category = cats.data?.find((x) => x.id === values.categoryId);
+  const reset = () => {
+    filters.setState(filters.getInitialState(), true);
+    setTerm("");
+    explore(false);
+    toggle(false);
+    rank(undefined);
+  };
+  useEffect(() => {
+    if (scroll.key !== filterKey)
+      list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [scroll, filterKey]);
+  if (!fonts && !fontError) return <Feedback status="loading" />;
+  const header = (
+    <View
+      style={{
+        paddingHorizontal: 8,
+        gap: 24,
+        paddingTop: 16,
+        paddingBottom: 16,
+      }}
+    >
+      <HomeHeader
+        area={areas.find((x) => x.id === values.area)?.name}
+        location={() => toggle(true)}
+        notices={() =>
+          account
+            ? navigation.navigate("Notices")
+            : navigation.navigate("Account")
+        }
+      />
+      <HomeSearch
+        value={values.search}
+        change={(search) => filters.setState({ search })}
+        expanded={expanded}
+        filter={() => toggle(!expanded)}
+        submit={() =>
+          void history
+            .add(values.search)
+            .then(() => recent.refetch())
+            .catch(() => recent.refetch())
+        }
+      >
+        {aiSession && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Trợ lý mua sắm"
+            onPress={() => navigation.navigate("Assistant")}
+            style={{
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ fontSize: 23, color: c.primary }}>✦</Text>
+          </Pressable>
+        )}
+      </HomeSearch>
+      {aiSession && values.search.trim() !== "" && (
+        <AiSearchBar
+          key={aiSession + values.search}
+          question={values.search}
+          edit={(area) => {
+            const next = filters.getState();
+            setTerm(next.search);
+            rank(
+              area
+                ? { key: JSON.stringify([aiSession, next]), area }
+                : undefined,
+            );
+            toggle(true);
+          }}
         />
-        <Chip
-          label="Tin nhắn"
-          press={() =>
-            account
-              ? navigation.navigate("Chat")
-              : navigation.navigate("Account")
-          }
-        />
-        <Chip
-          label="Thông báo"
-          press={() =>
-            account
-              ? navigation.navigate("Notices")
-              : navigation.navigate("Account")
-          }
-        />
-        <Chip label="Tài khoản" press={() => navigation.navigate("Account")} />
-        <Chip
-          label="Đăng tin và quản lý"
-          active
-          press={() =>
-            account || localOwner
-              ? navigation.navigate("Sell")
-              : navigation.navigate("Account")
-          }
-        />
-      </View>
-      {aiSession && (
-        <>
-          <Chip
-            label="Trợ lý mua sắm"
-            press={() => navigation.navigate("Assistant")}
-          />
-          {values.search.trim() !== "" && (
-            <AiSearchBar
-              key={aiSession + values.search}
-              question={values.search}
-              edit={(area) => {
-                const next = filters.getState();
-                setTerm(next.search);
-                rank(
-                  area
-                    ? { key: JSON.stringify([aiSession, next]), area }
-                    : undefined,
-                );
-                toggle(true);
-              }}
-            />
-          )}
-        </>
       )}
+
       {appConfig.source === "mock" && (
         <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
       )}
-      <View style={{ flexDirection: "row", gap: 8 }}>
-        <TextInput
-          accessibilityLabel="Tìm sản phẩm"
-          style={{
-            flex: 1,
-            color: c.ink,
-            backgroundColor: c.card,
-            padding: 12,
-            borderRadius: 14,
-          }}
-          placeholder="Tìm sản phẩm"
-          placeholderTextColor={c.muted}
-          value={values.search}
-          onSubmitEditing={() =>
-            history
-              .add(values.search)
-              .then(() => recent.refetch())
-              .catch(() => recent.refetch())
-          }
-          onChangeText={(search) => filters.setState({ search })}
-        />
-        <Chip
-          active={expanded}
-          press={() => toggle(!expanded)}
-          label="Bộ lọc"
-        />
-      </View>
       {expanded && (cats.isError || lookups.isError) && (
         <Chip
           label="Thử tải lại bộ lọc"
@@ -332,6 +343,8 @@ export function Home({
       )}
       {expanded && (
         <ScrollView
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
           style={{ maxHeight: 250 }}
           contentContainerStyle={{ gap: 12 }}
         >
@@ -409,16 +422,60 @@ export function Home({
           />
         </ScrollView>
       )}
+
+      {showIntro && (
+        <>
+          <HomeBanner explore={() => explore(true)} />
+          <CategoryGrid
+            items={cats.data ?? []}
+            select={(categoryId) => filters.setState({ categoryId })}
+          />
+        </>
+      )}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text
+          accessibilityRole="header"
+          style={[type.title, { flex: 1, color: c.ink }]}
+        >
+          {category?.name ??
+            (active
+              ? "Kết quả tìm kiếm"
+              : exploring
+                ? "Tất cả sản phẩm"
+                : "Sản phẩm mới nhất")}
+        </Text>
+        {(active || exploring) && !expanded && (
+          <Chip label="Về trang chủ" press={reset} />
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sắp xếp sản phẩm"
+          onPress={() => toggle(!expanded)}
+          style={{
+            minWidth: 44,
+            minHeight: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <MarketIcon name="Sort" tint={c.ink} />
+        </Pressable>
+      </View>
+    </View>
+  );
+  return (
+    <SafeAreaView
+      edges={["top", "left", "right"]}
+      style={{ flex: 1, backgroundColor: c.paper }}
+    >
       <FlatList
-        key={filterKey}
+        ref={list}
         data={items}
-        initialNumToRender={7}
+        numColumns={2}
+        initialNumToRender={6}
         windowSize={7}
-        getItemLayout={(_, index) => ({
-          length: 122,
-          offset: 122 * index,
-          index,
-        })}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={header}
         contentOffset={{
           x: 0,
           y: scroll.key === filterKey ? scroll.offset : 0,
@@ -446,7 +503,11 @@ export function Home({
           ) : undefined
         }
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 8,
+          paddingBottom: 20,
+        }}
         ListEmptyComponent={
           !feed.isError && !feed.isPending ? (
             <View>
@@ -506,9 +567,21 @@ export function Home({
             />
           )
         }
-        renderItem={({ item }) => <MemoTile save item={item} open={open} />}
+        renderItem={({ item }) => (
+          <View style={{ width: "50%", padding: 8 }}>
+            <ProductCard
+              item={item}
+              open={open}
+              photo={item.coverId ? imageUrl(item.coverId) : undefined}
+              condition={conditions[item.condition ?? ""]}
+              area={areas.find((x) => x.id === item.areaId)?.name}
+            >
+              <Heart item={item} compact />
+            </ProductCard>
+          </View>
+        )}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 export function Detail({
