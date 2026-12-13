@@ -254,6 +254,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
     categories: available,
     option,
     durationMs,
+    status: labelStatus,
   } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
@@ -454,7 +455,15 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
             "Đo nhận diện · " +
               durationMs.toFixed(1) +
               " ms · " +
-              (option?.name ?? "Không gợi ý"),
+              (option?.name ??
+                (labelStatus && labelStatus !== "ok"
+                  ? {
+                      "invalid-image": "Ảnh không hợp lệ",
+                      unavailable: "Thiếu mô-đun ML Kit",
+                      failed: "Lỗi nhận diện",
+                      empty: "Ảnh không có nhãn",
+                    }[labelStatus]
+                  : "Không khớp danh mục")),
           )}
         {option && !form.categoryId && ignored !== form.coverId && (
           <View>

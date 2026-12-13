@@ -21,14 +21,15 @@ export function useSuggestion(
   const [result, set] = useState<{
     uri: string;
     durationMs: number;
-    labels: Awaited<ReturnType<typeof classify>>;
+    outcome: Awaited<ReturnType<typeof classify>>;
   }>();
   useEffect(() => {
     let active = true;
     const start = performance.now();
     if (uri)
-      void classify(uri).then((labels) => {
-        if (active) set({ uri, labels, durationMs: performance.now() - start });
+      void classify(uri).then((outcome) => {
+        if (active)
+          set({ uri, outcome, durationMs: performance.now() - start });
       });
     return () => {
       active = false;
@@ -37,6 +38,8 @@ export function useSuggestion(
   return {
     categories,
     durationMs: result?.uri === uri ? result.durationMs : null,
-    option: result?.uri === uri ? suggest(result.labels, categories) : null,
+    status: result?.uri === uri ? result.outcome.status : null,
+    option:
+      result?.uri === uri ? suggest(result.outcome.labels, categories) : null,
   };
 }

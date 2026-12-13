@@ -6,15 +6,29 @@ export function localCover(uri: string) {
 }
 
 type Label = { text: string; confidence: number };
-export async function classify(uri: string): Promise<Label[]> {
+export type LabelResult = {
+  status: "invalid-image" | "unavailable" | "failed" | "empty" | "ok";
+  labels: Label[];
+};
+export async function classify(uri: string): Promise<LabelResult> {
   const path = localCover(uri);
-  if (!path) return [];
+  if (!path) return { status: "invalid-image", labels: [] };
   try {
     const model = requireOptionalNativeModule<{
       labels(path: string): Promise<Label[]>;
     }>("VkuLabeler");
-    return model ? await model.labels(path) : [];
+    if (!model) return { status: "unavailable", labels: [] };
+    const labels = await model.labels(path);
+    if (
+      !Array.isArray(labels) ||
+      !labels.every(
+        (label) =>
+          typeof label?.text === "string" && Number.isFinite(label.confidence),
+      )
+    )
+      throw Error("Invalid label response");
+    return { status: labels.length ? "ok" : "empty", labels };
   } catch {
-    return [];
+    return { status: "failed", labels: [] };
   }
 }
