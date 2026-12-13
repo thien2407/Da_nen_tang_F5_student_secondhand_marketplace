@@ -276,5 +276,19 @@ jest.setTimeout(60000);
       await post(buyer, { listingId }).expect(409);
     });
     test("T070.04 owner cannot report", () => post(seller).expect(403));
+    test("T070.05 independent reporters, exact target P14", async () => {
+      const listingId = (await listing()).id;
+      for (const u of [buyer, second]) {
+        const { id } = (await post(u, { listingId }).expect(200)).body.data;
+        const r = (await api(admin, "/admin/reports/" + id).expect(200)).body
+          .data;
+        expect(r.reporter.id).toBe(u.id);
+        expect(r.listing.id).toBe(listingId);
+      }
+      expect(
+        (await api(admin, "/admin/reports?listingId=" + listingId).expect(200))
+          .body.data.items,
+      ).toHaveLength(2);
+    });
   },
 );
