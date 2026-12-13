@@ -71,6 +71,81 @@
               }
             }
           }
+        },
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
+              }
+            }
+          }
         }
       },
       "requestBody": {
@@ -119,9 +194,15 @@
         "T064.02"
       ],
       "x-review-task": "T063.05",
-      "description": "BR-08. Cấm tự báo cáo và gửi trùng khi PENDING hoặc IN_REVIEW. Mỗi người gửi độc lập.",
+      "description": "BR-08. Cấm tự báo cáo và gửi trùng khi PENDING hoặc IN_REVIEW. Mỗi người gửi độc lập. Phiên đã xác thực, kể cả khi bị hạn chế.",
       "x-acceptance": [
-        "BR-08. Cấm tự báo cáo và gửi trùng khi PENDING hoặc IN_REVIEW. Mỗi người gửi độc lập."
+        "SC-023, BR-08 · BR-08. Cấm tự báo cáo và gửi trùng khi PENDING hoặc IN_REVIEW. Mỗi người gửi độc lập.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -206,6 +287,66 @@
               }
             }
           }
+        },
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
         }
       },
       "summary": "Xem kết quả của mình",
@@ -218,9 +359,15 @@
         "T064.16"
       ],
       "x-review-task": "T063.05",
-      "description": "H03. Chỉ người gửi được xem kết quả của chính mình. Trả 404 nếu sai chủ.",
+      "description": "H03. Chỉ người gửi được xem kết quả của chính mình. Trả 404 nếu sai chủ. Phiên đã xác thực, kể cả khi bị hạn chế.",
       "x-acceptance": [
-        "H03. Chỉ người gửi được xem kết quả của chính mình. Trả 404 nếu sai chủ."
+        "SC-023, BR-08 · H03. Chỉ người gửi được xem kết quả của chính mình. Trả 404 nếu sai chủ.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   }
