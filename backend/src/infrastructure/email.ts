@@ -17,16 +17,20 @@ export function emailService(from: string, origin: string, send: Send, idempoten
     const reset = purpose === "PASSWORD_RESET";
     const link = new URL(reset ? "/account/reset" : "/account/verify", base);
     link.searchParams.set("token", token);
-    const subject = reset ? "Đặt lại mật khẩu" : "Xác minh email";
+    const action = reset ? "Đặt lại mật khẩu" : "Xác minh email";
+    // Separate local rehearsals and repeat sends in conversation views.
+    const stamp = new Date().toISOString().slice(11, 19);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname);
+    const subject = action + (local ? " (local)" : "") + " · " + stamp + " UTC";
     const message = {
       from,
       to,
       subject,
       text:
-        subject +
+        action +
         " tại Chợ Sinh Viên. Liên kết dùng một lần trong " +
         (reset ? "15 phút" : "24 giờ") +
-        ".\n" +
+        ".\nTrang: " + base.host + ". Dùng thư mới nhất.\n" +
         link.href,
     };
     const idempotencyKey = randomUUID();

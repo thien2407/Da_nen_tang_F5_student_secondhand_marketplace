@@ -174,3 +174,16 @@ test("H10.21.05 bounded retry, same key, redacted failures and no replay on 403"
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/secret|private/);
   } finally { log.mockRestore(); }
 });
+
+test("H10.26.01 distinguish environments and preserve the exact verification URL", async () => {
+  const { emailService } = require("../dist/infrastructure/email");
+  const send = jest.fn(async () => ({data: {id:"sent"}}));
+  const token = "A_-".repeat(14) + "c";
+  for (const origin of ["https://localhost", "https://example.test"]) {
+    await emailService("test@example.test",origin,send)("to@example.test","EMAIL_VERIFICATION",token);
+    const message = send.mock.calls.at(-1)[0];
+    expect(message.subject.includes("(local)")).toBe(origin.endsWith("localhost"));
+    expect(message.text).toContain(new URL(origin).host);
+    expect(message.text.split("\n").at(-1)).toBe(origin+"/account/verify?token="+token);
+  }
+});
