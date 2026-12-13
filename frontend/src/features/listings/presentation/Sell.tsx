@@ -250,6 +250,7 @@ function Editor({
     durationMs,
     status: labelStatus,
   } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
+  const [source, chooseSource] = useState<string>();
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
     async function local() {
@@ -455,8 +456,31 @@ function Editor({
               <Text style={{ color: c.muted }}>
                 Chọn ảnh rõ nét. Ảnh bìa sẽ xuất hiện trong danh sách.
               </Text>
-              {action("Chụp ảnh", () => addPhoto(true))}
-              {action("Chọn từ thư viện", () => addPhoto(false))}
+              {form.photoIds.length < 5 && (
+                <Action
+                  label="+  Thêm ảnh"
+                  kind="light"
+                  onPress={() => chooseSource("")}
+                />
+              )}
+              {source !== undefined && (
+                <Sheet
+                  title="Thêm hình ảnh"
+                  close={() => chooseSource(undefined)}
+                >
+                  {[true, false].map((camera) => (
+                    <Action
+                      key={String(camera)}
+                      kind="light"
+                      label={camera ? "Chụp ảnh" : "Chọn từ thư viện"}
+                      onPress={() => {
+                        chooseSource(undefined);
+                        void run(() => addPhoto(camera, source || undefined));
+                      }}
+                    />
+                  ))}
+                </Sheet>
+              )}
               {form.photoIds.map((id, i) => (
                 <View key={id} style={{ gap: 8 }}>
                   <Image
