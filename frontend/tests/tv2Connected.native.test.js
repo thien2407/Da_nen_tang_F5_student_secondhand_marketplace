@@ -206,6 +206,8 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   expect(api.read).toHaveBeenCalledWith("chat", "old", expect.anything());
   await fireEvent.press(view.getByText("Quay lại"));
   await fireEvent.press(view.getByText("Ẩn hội thoại"));
+  expect(api.hide).not.toHaveBeenCalled();
+  await fireEvent.press(view.getByText("Xác nhận ẩn"));
   expect(api.hide).toHaveBeenCalledWith("chat", expect.anything());
 });
 

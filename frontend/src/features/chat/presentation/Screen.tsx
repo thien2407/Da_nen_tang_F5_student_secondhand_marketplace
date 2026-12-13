@@ -74,6 +74,7 @@ export function ChatScreen(props: Props) {
   const [zoom, preview] = useState(false);
   const [menu, options] = useState(false);
   const [picker, pick] = useState(false);
+  const [hiding, hide] = useState("");
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -128,6 +129,22 @@ export function ChatScreen(props: Props) {
       }}
     >
       {props.source === "mock" && <Text style={ink}>Dữ liệu mẫu</Text>}
+      {props.mode === "inbox" && hiding !== "" && (
+        <Ask title="Ẩn hội thoại?" close={() => hide("")}>
+          <Text style={ink}>
+            Chỉ ẩn khỏi hộp thư của bạn. Người kia vẫn giữ lịch sử.
+          </Text>
+          <Pill
+            active
+            label="Xác nhận ẩn"
+            run={() => {
+              if (props.items.some((i) => i.conversationId === hiding))
+                props.hide(hiding);
+              hide("");
+            }}
+          />
+        </Ask>
+      )}
       {props.mode === "inbox" ? (
         <FlatList
           ListHeaderComponent={
@@ -208,7 +225,7 @@ export function ChatScreen(props: Props) {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                onPress={() => props.hide(item.conversationId)}
+                onPress={() => hide(item.conversationId)}
               >
                 <Text style={action}>Ẩn hội thoại</Text>
               </Pressable>
