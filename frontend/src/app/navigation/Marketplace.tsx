@@ -1,3 +1,5 @@
+import { viewedHistory } from "./viewed";
+import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
 import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
@@ -483,11 +485,26 @@ export function Detail({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
-  const { session, browse, catalog: browseCatalog } = useAppState(),
+  const {
+      session,
+      browse,
+      queryClient,
+      catalog: browseCatalog,
+    } = useAppState(),
     aiSession = useStore(session, (s) => s.sessionId),
     owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
+  const comparisonKey = ["comparison", aiSession];
+  const { data: chosen } = useQuery({
+    queryKey: comparisonKey,
+    queryFn: async (): Promise<
+      import("../../features/catalog/domain/Browse").Card[]
+    > => [],
+    initialData: [],
+    enabled: false,
+    staleTime: Infinity,
+  });
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
@@ -496,7 +513,21 @@ export function Detail({
     queryKey: ["categories"],
     queryFn: () => browseCatalog.categories(),
   });
-  if ((query.error as { status?: number } | null)?.status === 404)
+  const unavailable =
+    (query.error as { status?: number } | null)?.status === 404;
+  useEffect(() => {
+    if (!unavailable || !owner) return;
+    queryClient.setQueryData<
+      import("../../features/catalog/domain/Browse").Card[]
+    >(["comparison", aiSession], (rows) => rows?.filter((x) => x.id !== id));
+    if (typeof indexedDB !== "undefined")
+      void viewedHistory(owner, id)
+        .then(() =>
+          queryClient.invalidateQueries({ queryKey: ["webViewed", owner] }),
+        )
+        .catch(() => {});
+  }, [unavailable, owner, aiSession, id, queryClient]);
+  if (unavailable)
     return (
       <View style={{ padding: 24, gap: 16 }}>
         <Text style={{ color: c.ink }}>Tin không còn khả dụng.</Text>
@@ -532,6 +563,53 @@ export function Detail({
           label="Hỏi trợ lý về tin này"
           press={() => navigation.push("Assistant", { id })}
         />
+      )}
+      {aiSession && (
+        <View>
+          {chosen.length < 3 && !chosen.some((x) => x.id === id) && (
+            <Chip
+              label="Thêm vào so sánh"
+              press={() =>
+                queryClient.setQueryData(
+                  comparisonKey,
+                  toggleComparison(chosen, product),
+                )
+              }
+            />
+          )}
+          {chosen.length > 0 && (
+            <Text style={{ color: c.ink }}>
+              So sánh · Thông tin lúc chọn ({chosen.length}/3)
+            </Text>
+          )}
+          {chosen.map((row) => (
+            <View key={row.id}>
+              <Text style={{ color: c.ink }}>
+                {row.title} · {money(row.priceVnd)} ·{" "}
+                {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"} ·{" "}
+                {categories.data?.find((x) => x.id === row.categoryId)?.name ??
+                  "Chưa rõ danh mục"}
+              </Text>
+              <Chip
+                label={"Bỏ · " + row.title}
+                press={() =>
+                  queryClient.setQueryData(
+                    comparisonKey,
+                    toggleComparison(chosen, row),
+                  )
+                }
+              />
+            </View>
+          ))}
+          {chosen.length >= 2 && (
+            <Chip
+              label="Nhận xét thêm bằng AI"
+              press={() =>
+                navigation.push("Compare", { ids: chosen.map((row) => row.id) })
+              }
+            />
+          )}
+        </View>
       )}
       <Heart item={product} viewed />
       {owner !== product.seller?.id && <Contact id={id} />}

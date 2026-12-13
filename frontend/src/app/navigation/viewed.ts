@@ -10,7 +10,7 @@ export function recentViews(rows: Snapshot[], item: Snapshot) {
 }
 export function viewedHistory(
   account: string,
-  item?: Snapshot,
+  item?: Snapshot | string,
 ): Promise<Snapshot[]> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("vku-viewed", 1);
@@ -25,7 +25,10 @@ export function viewedHistory(
       read.onsuccess = () => {
         rows = read.result ?? [];
         if (item) {
-          rows = recentViews(rows, item);
+          rows =
+            typeof item === "string"
+              ? rows.filter((x) => x.id !== item)
+              : recentViews(rows, item);
           store.put(rows, account);
         }
       };
