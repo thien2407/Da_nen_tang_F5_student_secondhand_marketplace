@@ -212,7 +212,7 @@ for (let i = 0; i < 10; i++)
     const order = input.slice().reverse();
     const result = await consult(
       "compare",
-      { listingIds: input },
+      { listingIds: input, purpose: "Giá cao nhất" },
       { refs, find },
       async () => ({ order, priority: "price" }),
       signal,
@@ -616,9 +616,34 @@ test("H10.20.04 use only explicit specs and refresh after ranking", async () => 
   });
   const result = await consult("compare", { listingIds: selected, purpose: "Lập trình" },
     catalog, call, signal);
-  expect(result.recommendation).toContain("RAM 16 GB, SSD 512 GB");
-  expect(result.recommendation).toContain("500.000 ₫");
-  expect(result.recommendation).toContain("chưa được xác minh");
+  expect(result.recommendation).toContain("Tin đã thay đổi");
+  expect(result.criteria[3].values[1].value).toContain("RAM 16 GB, SSD 512 GB");
+  expect(result.differences[0]).toContain("500.000 ₫");
+  expect(result.criteria[5].values[1].value).toContain("chưa được xác minh");
   expect(JSON.stringify(result)).not.toMatch(/32 GB|private|description|sellerSpecs/);
-  expect(advise(result.items).recommendations[1].reasons).toContain("Theo người bán: RAM 8 GB, SSD 256 GB.");
+  expect(advise(result.items).recommendations[0].reasons).toContain("Theo người bán: RAM 8 GB, SSD 256 GB.");
+});
+
+test.each(["compare", "advice"])("H10.20B.02 refresh %s without extra provider calls", async (mode) => {
+  const pair = cards.slice(0, 2);
+  const selected = pair.map((row) => row.id);
+  for (const purpose of ["Chọn máy rẻ nhất", "Học lập trình", "Không chọn máy rẻ nhất"]) {
+    const find = jest.fn().mockResolvedValueOnce(pair).mockResolvedValueOnce([
+      { ...pair[0], priceVnd: 9000000, version: 2 }, pair[1],
+    ]);
+    const call = jest.fn(async () => ({ order: selected, priority: "price" }));
+    const input = mode === "compare" ? { listingIds: selected, purpose }
+      : { selectedListingIds: selected, question: purpose };
+    const data = await consult(mode, input, { refs, find }, call, signal);
+    expect(call).toHaveBeenCalledTimes(1);
+    if (purpose === "Chọn máy rẻ nhất") expect(data.items[0].id).toBe(selected[1]);
+    else expect(data.answer ?? data.recommendation).toContain("Tin đã thay đổi");
+  }
+});
+
+test("H10.20B.02 hidden comparison member invalidates ranking", async () => {
+  const find = jest.fn().mockResolvedValueOnce(cards).mockResolvedValueOnce(cards.slice(1));
+  const listingIds = ids.slice(0, 2);
+  await expect(consult("compare", { listingIds }, { refs, find },
+    async () => ({ order: listingIds, priority: "price" }), signal)).rejects.toMatchObject({status:404});
 });

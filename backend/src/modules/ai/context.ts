@@ -1,5 +1,5 @@
 import { search, advice, compare } from "./schemas";
-import { verify } from "./verify";
+import { changedNotice, reconcile, verify } from "./verify";
 import type { Store } from "./catalog";
 import { rank, advise } from "./advice";
 import { comparison } from "./compare";
@@ -30,7 +30,11 @@ export async function consult(
     );
 
     signal.throwIfAborted();
-    return comparison(await verify(store, order, true), areas);
+    const fresh = await verify(store, order, true);
+    const uncertain = reconcile(items, fresh, purpose);
+    const response = comparison(fresh, areas);
+    if (uncertain) response.recommendation = changedNotice;
+    return response;
   }
   const body =
     mode === "search" ? advice.parse(search.parse(input)) : advice.parse(input);
@@ -89,11 +93,14 @@ export async function consult(
     refs.areas,
   );
   const fresh = await verify(store, order, selected.length > 0, result);
+  const uncertain = reconcile(rows, fresh, body.question);
   if (preferred)
     fresh.sort(
       (a, b) => Number(b.area === preferred) - Number(a.area === preferred),
     );
-  return advise(fresh);
+  const response = advise(fresh);
+  if (uncertain) response.answer = changedNotice;
+  return response;
 }
 
 async function prioritized(
