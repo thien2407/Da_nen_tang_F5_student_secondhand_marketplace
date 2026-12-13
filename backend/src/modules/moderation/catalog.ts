@@ -71,6 +71,11 @@ export async function listing(tx: Tx, id: string) {
   );
   return { ...toCard(row), photoIds: photos.map((p) => p.assetId) };
 }
+const moderation = z.strictObject({
+  action: z.enum(["WARN", "REMOVE", "RESTORE"]),
+  reason,
+  version: z.number().int().positive(),
+});
 export async function moderate(ctx: Context, id: string, input: unknown) {
   const { action, reason: why, version } = moderation.parse(input);
   const { tx, actorId } = ctx;
