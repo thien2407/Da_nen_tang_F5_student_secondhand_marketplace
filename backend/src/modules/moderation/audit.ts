@@ -27,7 +27,25 @@ export async function record(
   return tx.audit.create({
     data: {
       actorId: uuid.parse(actorId),
+      action,
+      targetId: uuid.parse(targetId),
     },
     select: { id: true },
   });
 }
+type Action =
+  | "REPORT_REVIEW_STARTED"
+  | "REPORT_RESOLVED"
+  | "REPORT_REJECTED"
+  | "USER_RESTRICTED"
+  | "USER_RESTORED"
+  | "USER_DISABLED"
+  | "USER_ENABLED"
+  | "LISTING_WARNED"
+  | "LISTING_REMOVED"
+  | "LISTING_RESTORED"
+  | "CATEGORY_CREATED"
+  | "CATEGORY_UPDATED"
+  | "CATEGORY_ENABLED"
+  | "CATEGORY_DISABLED"
+  | "CATEGORY_DELETED";
