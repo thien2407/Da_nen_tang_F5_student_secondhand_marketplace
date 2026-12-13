@@ -40,6 +40,7 @@
     "eslint": "^9.39.0",
     "jest": "^30.2.0",
     "prisma": "6.19.2",
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.1.4",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",

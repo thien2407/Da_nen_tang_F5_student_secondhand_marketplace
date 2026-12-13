@@ -10,8 +10,19 @@ const routers = [
   "moderation/controller",
 ].map((name, i) =>
   require("../dist/modules/" + name)[
-    ["authRouter", "catalogRouter", "listingRouter", "mediaRouter", "moderationRouter"][i]
+    [
+      "authRouter",
+      "catalogRouter",
+      "listingRouter",
+      "mediaRouter",
+      "moderationRouter",
+    ][i]
   ]({}, () => {}, "test-only"),
+);
+routers.push(
+  ...Object.values(
+    require("../dist/communication").communication({}, "test-only"),
+  ),
 );
 const seen = new Set();
 for (const router of routers)

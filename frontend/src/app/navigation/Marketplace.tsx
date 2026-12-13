@@ -1,4 +1,4 @@
-import {Heart,Contact} from "./Communication";
+import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
@@ -50,7 +50,15 @@ function Chip({
     </Pressable>
   );
 }
-function Tile({ item, open,save=false }: { save?:boolean;item: Card; open: (id: string) => void }) {
+function Tile({
+  item,
+  open,
+  save = false,
+}: {
+  save?: boolean;
+  item: Card;
+  open: (id: string) => void;
+}) {
   const c = usePalette();
   return (
     <Pressable
@@ -85,7 +93,7 @@ function Tile({ item, open,save=false }: { save?:boolean;item: Card; open: (id: 
         <Text style={{ color: c.primary, fontWeight: "700" }}>
           {money(item.priceVnd)}
         </Text>
-        {save&&<Heart item={item}/>}
+        {save && <Heart item={item} />}
       </View>
     </Pressable>
   );
@@ -205,9 +213,30 @@ export function Home({
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Chip label="Yêu thích" press={()=>account||localOwner?navigation.navigate("Favorites"):navigation.navigate("Account")}/>
-        <Chip label="Tin nhắn" press={()=>account?navigation.navigate("Chat"):navigation.navigate("Account")}/>
-        <Chip label="Thông báo" press={()=>account?navigation.navigate("Notices"):navigation.navigate("Account")}/>
+        <Chip
+          label="Yêu thích"
+          press={() =>
+            account || localOwner
+              ? navigation.navigate("Favorites")
+              : navigation.navigate("Account")
+          }
+        />
+        <Chip
+          label="Tin nhắn"
+          press={() =>
+            account
+              ? navigation.navigate("Chat")
+              : navigation.navigate("Account")
+          }
+        />
+        <Chip
+          label="Thông báo"
+          press={() =>
+            account
+              ? navigation.navigate("Notices")
+              : navigation.navigate("Account")
+          }
+        />
         <Chip label="Tài khoản" press={() => navigation.navigate("Account")} />
         <Chip
           label="Đăng tin và quản lý"
@@ -450,8 +479,8 @@ export function Detail({
       <Text style={{ fontWeight: "700", color: c.primary }}>
         {money(product.priceVnd)}
       </Text>
-      <Heart item={product} viewed/>
-      {owner!==product.seller?.id && <Contact id={id}/>}
+      <Heart item={product} viewed />
+      {owner !== product.seller?.id && <Contact id={id} />}
       <Text style={{ color: c.ink }}>{product.description}</Text>
       <Text style={{ color: c.muted }}>
         Đang bán ·{" "}
@@ -529,7 +558,11 @@ export function Seller({
       }
       ListEmptyComponent={<Feedback status="empty" />}
       renderItem={({ item }) => (
-        <Tile save item={item} open={(id) => navigation.push("Detail", { id })} />
+        <Tile
+          save
+          item={item}
+          open={(id) => navigation.push("Detail", { id })}
+        />
       )}
       onEndReached={() => {
         if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();

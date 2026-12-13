@@ -61,7 +61,7 @@ export function ConnectedFavorites(props: Props) {
       }),
     [cache, store, favoriteSyncRunner],
   );
-  const lifecycle=props.coordinator??fallback;
+  const lifecycle = props.coordinator ?? fallback;
   function refresh() {
     void items.refetch();
     void viewed.refetch();
@@ -75,10 +75,10 @@ export function ConnectedFavorites(props: Props) {
   );
 
   useEffect(() => {
-    if(props.coordinator)return;
+    if (props.coordinator) return;
     lifecycle.update(accountId, online);
     return lifecycle.dispose;
-  }, [lifecycle, accountId, online,props.coordinator]);
+  }, [lifecycle, accountId, online, props.coordinator]);
   useEffect(() => onResume?.(lifecycle.resume), [lifecycle, onResume]);
 
   useEffect(
@@ -120,7 +120,12 @@ export function ConnectedFavorites(props: Props) {
         <Text style={{ color: colors.ink }}>
           {detail.priceVnd.toLocaleString("vi-VN")} đ
         </Text>
-        {detail.cachedUri && <Image source={{uri:detail.cachedUri}} style={{width:220,height:160}}/>}
+        {detail.cachedUri && (
+          <Image
+            source={{ uri: detail.cachedUri }}
+            style={{ width: 220, height: 160 }}
+          />
+        )}
         {!!detail.description && (
           <Text style={{ color: colors.ink }}>{detail.description}</Text>
         )}

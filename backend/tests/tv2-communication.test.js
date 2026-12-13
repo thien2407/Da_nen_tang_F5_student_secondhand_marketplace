@@ -426,11 +426,22 @@ test("favorites delta walks the same bounded revision window and rejects another
 });
 
 test("persist recipient notice without realtime", async () => {
- const db=fixture();
- const api=request(appFor(chatRouter(db,"test")));
- const inbox=request(appFor(notificationsRouter(db,"test")));
- const count=async()=> (await inbox.get("/notifications/unread-count").set("x-test-account",bob).expect(200)).body.data.unreadCount;
- const before=await count();
- for(let i=0;i<2;i++) await api.post("/conversations/"+chatId+"/messages").set("x-test-account",alice).send({clientMessageId:operationId,text:"Xin chào"}).expect(200);
- expect(await count()).toBe(before+1);
+  const db = fixture();
+  const api = request(appFor(chatRouter(db, "test")));
+  const inbox = request(appFor(notificationsRouter(db, "test")));
+  const count = async () =>
+    (
+      await inbox
+        .get("/notifications/unread-count")
+        .set("x-test-account", bob)
+        .expect(200)
+    ).body.data.unreadCount;
+  const before = await count();
+  for (let i = 0; i < 2; i++)
+    await api
+      .post("/conversations/" + chatId + "/messages")
+      .set("x-test-account", alice)
+      .send({ clientMessageId: operationId, text: "Xin chào" })
+      .expect(200);
+  expect(await count()).toBe(before + 1);
 });

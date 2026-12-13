@@ -47,7 +47,9 @@ function SessionChat({
   upload,
   openPhoto,
 }: Props) {
-  const [selected, select] = useState<string | null>(initialConversation ?? null);
+  const [selected, select] = useState<string | null>(
+    initialConversation ?? null,
+  );
   const [warning, setWarning] = useState("");
   const [, renderDraft] = useState<DraftState>();
   const cache = useQueryClient();
@@ -90,7 +92,8 @@ function SessionChat({
   ];
   const latest = uniqueMessages[0]?.messageId;
   const conversation = summaries.find((row) => row.conversationId === selected);
-  const canSend = history.data?.pages[0]?.meta.canSend ?? (conversation?.canSend === true);
+  const canSend =
+    history.data?.pages[0]?.meta.canSend ?? conversation?.canSend === true;
 
   useEffect(() => {
     const cancel = () => {

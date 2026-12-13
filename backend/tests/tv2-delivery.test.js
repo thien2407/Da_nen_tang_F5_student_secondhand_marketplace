@@ -192,10 +192,13 @@ test("push dispatch limits recipient and disables just the provider-rejected tok
 });
 
 test("disconnect cancels only the matching in-flight handshake", async () => {
-  const hub = accountConnections(async id => ({accountId: id, sessionId:id}), async () => true);
-  const socket = {close: jest.fn(), send: jest.fn()};
-  const a = hub.attach("a",socket);
-  const b = hub.attach("b",socket);
+  const hub = accountConnections(
+    async (id) => ({ accountId: id, sessionId: id }),
+    async () => true,
+  );
+  const socket = { close: jest.fn(), send: jest.fn() };
+  const a = hub.attach("a", socket);
+  const b = hub.attach("b", socket);
   hub.disconnect("b");
   await expect(a).resolves.toEqual(expect.any(Function));
   await expect(b).rejects.toThrow();

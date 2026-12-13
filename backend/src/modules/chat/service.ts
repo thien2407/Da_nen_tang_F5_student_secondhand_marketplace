@@ -156,8 +156,11 @@ export function chatService(
           accountId,
           { operation: "read", chatId: previous.id },
           async () => {
-            await tx.membership.updateMany({where:{chatId:previous.id,accountId},data:{hiddenAt:null}});
-            return {conversationId:previous.id};
+            await tx.membership.updateMany({
+              where: { chatId: previous.id, accountId },
+              data: { hiddenAt: null },
+            });
+            return { conversationId: previous.id };
           },
         );
       return withChatAccess(
@@ -194,23 +197,28 @@ export function chatService(
     const cursor = decode(input.cursor, scope);
     let canSend = false;
     const rows = await withActor(db, accountId, (tx) =>
-      withChatAccess(tx, accountId, { operation: "read", chatId }, (_,allowed) => {
-        canSend = allowed;
-        return tx.message.findMany({
-          where: {
-            chatId,
-            ...(cursor
-              ? {
-                  OR: [
-                    { createdAt: { lt: cursor.time } },
-                    { createdAt: cursor.time, id: { lt: cursor.id } },
-                  ],
-                }
-              : {}),
-          },
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          take: input.limit + 1,
-        }); },
+      withChatAccess(
+        tx,
+        accountId,
+        { operation: "read", chatId },
+        (_, allowed) => {
+          canSend = allowed;
+          return tx.message.findMany({
+            where: {
+              chatId,
+              ...(cursor
+                ? {
+                    OR: [
+                      { createdAt: { lt: cursor.time } },
+                      { createdAt: cursor.time, id: { lt: cursor.id } },
+                    ],
+                  }
+                : {}),
+            },
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: input.limit + 1,
+          });
+        },
       ),
     );
     const page = rows.slice(0, input.limit);

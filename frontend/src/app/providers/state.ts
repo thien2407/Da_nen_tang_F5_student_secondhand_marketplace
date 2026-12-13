@@ -8,7 +8,7 @@ export function createAppState() {
   const session = createStore(() => ({
     accountId: null as string | null,
     localOwner: null as string | null,
-    sessionId: null as string|null,
+    sessionId: null as string | null,
   }));
   const filters = createStore(() => ({
     search: "",
@@ -32,10 +32,10 @@ export function createAppState() {
 
   const network = createStore(() => ({ online: null as boolean | null }));
   let access: string | null = null;
-  function setSession(accountId: string, token: string, sessionId?:string) {
+  function setSession(accountId: string, token: string, sessionId?: string) {
     changeAccount(accountId);
     access = token;
-    session.setState({sessionId:sessionId??null});
+    session.setState({ sessionId: sessionId ?? null });
   }
 
   function changeAccount(accountId: string | null) {
@@ -50,7 +50,7 @@ export function createAppState() {
     scroll.key = "";
     scroll.offset = 0;
     selection.setState(selection.getInitialState(), true);
-    session.setState({ accountId, localOwner: null, sessionId:null });
+    session.setState({ accountId, localOwner: null, sessionId: null });
   }
   return {
     network,

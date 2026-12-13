@@ -109,3 +109,4 @@ jobs:
           npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql
           npm run test:rls
           node scripts/test-moderation.cjs
+          node scripts/check-communication.cjs

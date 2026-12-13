@@ -140,25 +140,38 @@ test("removing an unavailable listing clears its snapshot without touching anoth
   assert.equal((await store.claim("alice", Date.now())).operationId, "queued");
 });
 
-test("removed listing cannot block a later valid favorite",async t=>{
- const store=setup(t), sent=[];
- await store.enqueue("a","one","gone",true);
- await store.enqueue("a","two","valid",true);
- await favoriteSync(store,{changes:async()=>({items:[],nextCursor:null}),set:async(_,id)=>{
-   sent.push(id);
-   if(id==="gone")throw Object.assign(new Error(),{code:"NOT_FOUND",status:404});
-   return {present:true,revision:"1",version:1};
- }})("a",new AbortController().signal);
- assert.deepEqual(sent,["gone","valid"]);
- assert.equal(await store.claim("a",1),null);
+test("removed listing cannot block a later valid favorite", async (t) => {
+  const store = setup(t),
+    sent = [];
+  await store.enqueue("a", "one", "gone", true);
+  await store.enqueue("a", "two", "valid", true);
+  await favoriteSync(store, {
+    changes: async () => ({ items: [], nextCursor: null }),
+    set: async (_, id) => {
+      sent.push(id);
+      if (id === "gone")
+        throw Object.assign(new Error(), { code: "NOT_FOUND", status: 404 });
+      return { present: true, revision: "1", version: 1 };
+    },
+  })("a", new AbortController().signal);
+  assert.deepEqual(sent, ["gone", "valid"]);
+  assert.equal(await store.claim("a", 1), null);
 });
 
-test("new device hydrates missing snapshot only once",async t=>{
- const store=setup(t);
- await store.applyPage("alice",[change(1,"1")]);
- let calls=0;
- for(let i=0;i<2;i++)await store.hydrate("alice",async()=>{calls++;return listing},new AbortController().signal);
- assert.equal(calls,1);
- assert.deepEqual((await store.items("alice"))[0].snapshot,listing);
- assert.deepEqual(await store.items("bob"),[]);
+test("new device hydrates missing snapshot only once", async (t) => {
+  const store = setup(t);
+  await store.applyPage("alice", [change(1, "1")]);
+  let calls = 0;
+  for (let i = 0; i < 2; i++)
+    await store.hydrate(
+      "alice",
+      async () => {
+        calls++;
+        return listing;
+      },
+      new AbortController().signal,
+    );
+  assert.equal(calls, 1);
+  assert.deepEqual((await store.items("alice"))[0].snapshot, listing);
+  assert.deepEqual(await store.items("bob"), []);
 });
