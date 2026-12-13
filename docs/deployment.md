@@ -15,6 +15,19 @@ Trước khi chuyển lưu lượng, sao lưu và thử phục hồi trên bản
 
 Cloudinary dùng CLOUDINARY_URL chỉ trên server. Tách cloud theo môi trường, tắt upload không ký, thử ảnh authenticated qua API, kiểm tra xóa ảnh và đối chiếu dung lượng.
 
+### T074.06 · Cloudinary Staging · 13/12/2026
+
+TV1 chạy Node với backend/.env trên máy phát triển, dùng mediaService kết nối Cloudinary thật. Đã kiểm tra một biến CLOUDINARY_URL cho staging và xác nhận Git bỏ qua tệp. Chưa kiểm tra tuyến HTTP trên Render hoặc cấu hình Production.
+
+```text
+Run 1   PNG 1x1 authenticated | signed read 200 | bytes match | destroy OK
+        Kiểm tra sau xóa đọc sai trường mã lỗi của SDK.
+Run 2   PNG 1x1 authenticated | signed read 200 | bytes match | destroy OK
+        Admin API resource -> error.http_code 404
+        marketplace/AVATAR/ -> 0 authenticated images
+        unsigned presets -> 0 | storage reported -> 0 bytes
+```
+
 Resend cần tên miền gửi đã xác minh, MAIL_FROM và RESEND_API_KEY riêng. Dùng hộp thư thử kiểm tra /account/verify và /account/reset. Không ghi token trong log hay ảnh chụp.
 
 ## Render

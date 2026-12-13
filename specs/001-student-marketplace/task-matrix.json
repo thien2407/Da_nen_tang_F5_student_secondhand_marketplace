@@ -18635,12 +18635,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình Cloudinary theo môi trường — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.06] Cấu hình Cloudinary theo môi trường",
       "sha": "fac2fe2ef49c983d4757c2ff3e0f68063eaf51bb",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Cloudinary staging thật qua mediaService local, đọc 200 khớp byte, sau xóa 404, 0 unsigned presets. docs/deployment.md T074.06",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
