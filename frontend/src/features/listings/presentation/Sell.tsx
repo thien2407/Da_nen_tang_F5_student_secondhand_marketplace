@@ -629,6 +629,19 @@ function Editor({
                 />
               </Sheet>
             )}
+            {form.coverId.startsWith("file:") &&
+              durationMs === null &&
+              !form.categoryId &&
+              ignored !== form.coverId && (
+                <Box tint>
+                  {text("Đang nhận diện sản phẩm…")}
+                  <Action
+                    kind="plain"
+                    label="Bỏ qua"
+                    onPress={() => ignore(form.coverId)}
+                  />
+                </Box>
+              )}
             {__DEV__ &&
               durationMs !== null &&
               !form.categoryId &&
