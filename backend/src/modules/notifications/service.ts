@@ -1,0 +1,100 @@
+import { createHash } from "node:crypto";
+import type { Prisma, PrismaClient } from "@prisma/client";
+import { z } from "zod";
+import { withActor } from "../../db/withActor";
+import { actor, check, route } from "../auth/service";
+import { noticeView } from "./repository";
+
+const listInput = z.strictObject({
+  cursor: z.string().max(500).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  unreadOnly: z.enum(["true", "false"]).default("false"),
+  type: z.string().trim().min(1).max(100).optional(),
+});
+const cursorInput = z.strictObject({
+  scope: z.string(),
+  id: z.uuid(),
+  time: z.iso.datetime(),
+});
+
+function queryBoundary(
+  cursor: string,
+  scope: string,
+): Prisma.NotificationWhereInput {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(Buffer.from(cursor, "base64url").toString());
+  } catch {
+    check(false);
+  }
+  const value = cursorInput.parse(raw);
+  check(value.scope === scope);
+  const time = new Date(value.time);
+  return {
+    OR: [
+      { createdAt: { lt: time } },
+      { createdAt: time, id: { lt: value.id } },
+    ],
+  };
+}
+
+function countUnread(tx: Prisma.TransactionClient, recipientId: string) {
+  return tx.notification.count({ where: { recipientId, readAt: null } });
+}
+
+export function notificationsService(db: PrismaClient, secret: string) {
+  const list = route(async (req, res) => {
+    const session = await actor(db, secret, req);
+    const input = listInput.parse(req.query);
+    const recipientId = session.accountId;
+    const scope = createHash("sha256")
+      .update(
+        JSON.stringify([
+          recipientId,
+          input.limit,
+          input.unreadOnly,
+          input.type,
+        ]),
+      )
+      .digest("hex");
+    const where: Prisma.NotificationWhereInput = {
+      recipientId,
+      type: input.type,
+      readAt: input.unreadOnly === "true" ? null : undefined,
+      ...(input.cursor ? queryBoundary(input.cursor, scope) : {}),
+    };
+    const rows = await withActor(db, recipientId, (tx) =>
+      tx.notification.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: input.limit + 1,
+      }),
+    );
+    const items = rows.slice(0, input.limit);
+    const last = items.at(-1);
+    const nextCursor =
+      rows.length > input.limit && last
+        ? Buffer.from(
+            JSON.stringify({
+              scope,
+              time: last.createdAt.toISOString(),
+              id: last.id,
+            }),
+          ).toString("base64url")
+        : null;
+    return res.json({
+      data: { items: items.map(noticeView) },
+      meta: { nextCursor },
+      requestId: res.locals.requestId,
+    });
+  });
+
+  const unreadCount = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    return withActor(db, accountId, async (tx) => ({
+      unreadCount: await countUnread(tx, accountId),
+    }));
+  });
+
+  return { list, unreadCount };
+}
