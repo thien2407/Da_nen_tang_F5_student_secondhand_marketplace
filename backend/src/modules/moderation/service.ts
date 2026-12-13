@@ -17,6 +17,15 @@ export const reasons = z.enum([
   "R06",
   "R07",
 ]);
+const reportInput = z.strictObject({
+  listingId: uuid,
+  reason: reasons,
+  description: z
+    .string()
+    .refine((v) => !v.includes("\0") && Array.from(v).length <= 500)
+    .optional(),
+  evidenceId: uuid.optional(),
+});
 export async function submit(
   { tx, actorId: reporterId }: Context,
   input: unknown,
