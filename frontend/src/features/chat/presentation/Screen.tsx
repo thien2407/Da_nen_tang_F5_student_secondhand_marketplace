@@ -458,7 +458,16 @@ export function ChatScreen(props: Props) {
                 </Pressable>
               </View>
               {props.draft.phase === "failed" && (
-                <Text accessibilityRole="alert" style={ink}>
+                <Text
+                  accessibilityRole="alert"
+                  style={{
+                    ...ink,
+                    padding: 12,
+                    borderRadius: 14,
+                    backgroundColor: colors.tint,
+                    alignSelf: "flex-end",
+                  }}
+                >
                   Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại.
                 </Text>
               )}
