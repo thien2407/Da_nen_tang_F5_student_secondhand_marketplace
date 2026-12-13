@@ -118,4 +118,5 @@ export async function resolve(ctx: Context, id: string, input: unknown) {
     if (body.moderation) await moderate(ctx, report.listingId, body.moderation);
     return report;
   }
+  return transition(ctx, id, "REJECTED", body.reason);
 }
