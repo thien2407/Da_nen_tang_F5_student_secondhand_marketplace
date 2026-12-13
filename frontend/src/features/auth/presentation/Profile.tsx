@@ -1,3 +1,7 @@
+import { viewedHistory } from "../../../app/navigation/viewed";
+import { savedAvailability } from "../../favorites/data/api";
+import { useStore } from "zustand";
+import { useWindowDimensions } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { View, Image } from "react-native";
 import { appConfig } from "../../../core/config/environment";
@@ -127,5 +131,91 @@ export function Identity({ id }: { id: string }) {
         )}
       </View>
     </View>
+  );
+}
+
+export function Recent({
+  id,
+  open,
+}: {
+  id: string;
+  open: (key: string) => void;
+}) {
+  const { api, network, favorites } = useAppState(),
+    online = useStore(network, (s) => s.online),
+    c = usePalette(),
+    { width, fontScale } = useWindowDimensions();
+  const q = useQuery({
+    queryKey: ["accountRecent", id, online],
+    gcTime: 0,
+    networkMode: "always",
+    retry: false,
+    queryFn: async ({ signal }) => {
+      let rows: {
+        id: string;
+        title: string;
+        at?: number;
+        sold?: boolean;
+        priceVnd?: number;
+      }[] = favorites
+        ? (await favorites.store.viewed(id)).map((r) => ({
+            ...r,
+            sold: r.availability === "SOLD",
+          }))
+        : await viewedHistory(id);
+      if (online && rows.length) {
+        const states = await savedAvailability(
+          api,
+          signal,
+          rows.map((r) => r.id),
+        );
+        rows = rows
+          .map((r) => ({
+            ...r,
+            sold: r.sold || states.get(r.id) === "SOLD",
+            hidden: states.get(r.id) === "UNAVAILABLE",
+          }))
+          .filter((r) => !r.hidden);
+      }
+      return rows;
+    },
+  });
+  if (q.isError)
+    return (
+      <Action label="Thử tải lại lịch sử" onPress={() => void q.refetch()} />
+    );
+  return (
+    <>
+      <Text style={{ color: c.muted }}>
+        {q.isPending
+          ? "Đang tải…"
+          : q.data?.length
+            ? "Lịch sử trên thiết bị · 30 ngày"
+            : "Chưa có sản phẩm đã xem"}
+      </Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {q.data?.map((r) => (
+          <View
+            key={r.id}
+            style={{
+              width: width / fontScale < 390 ? "100%" : "50%",
+              padding: 4,
+            }}
+          >
+            <Action
+              disabled={!online || r.sold}
+              label={[
+                r.title,
+                r.sold ? "Đã bán" : r.priceVnd?.toLocaleString("vi-VN") + " ₫",
+                r.at ? new Date(r.at).toLocaleDateString("vi-VN") : "",
+              ]
+                .filter(Boolean)
+                .join("\n")}
+              onPress={() => open(r.id)}
+            />
+          </View>
+        ))}
+      </View>
+    </>
   );
 }

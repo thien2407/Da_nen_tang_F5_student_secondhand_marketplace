@@ -1,4 +1,4 @@
-import { Identity, School } from "./Profile";
+import { Recent, Identity, School } from "./Profile";
 import { Frame, Action, Input } from "./AccountUI";
 const titles: Record<string, string> = {
   resetDone: "Đổi mật khẩu thành công",
@@ -8,6 +8,7 @@ const titles: Record<string, string> = {
   verify: "Xác minh email",
   forgot: "Quên mật khẩu",
   reset: "Đặt lại mật khẩu",
+  recent: "Đã xem gần đây",
   info: "Thông tin cá nhân",
   profile: "Chỉnh sửa hồ sơ",
   delete: "Xóa tài khoản",
@@ -467,6 +468,22 @@ export function Account({
             return "Vui lòng đăng nhập lại.";
           })}
         </>
+      )}
+      {account && mode === "login" && (
+        <>
+          <Action label="Đã xem gần đây" onPress={() => go("recent")} />
+          <Action
+            label="Tin đăng của tôi"
+            onPress={() => navigation.navigate("Sell")}
+          />
+          <Action
+            label="Yêu thích"
+            onPress={() => navigation.navigate("Favorites")}
+          />
+        </>
+      )}
+      {account && mode === "recent" && (
+        <Recent id={account} open={(id) => navigation.push("Detail", { id })} />
       )}
       <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
       {mode === "help" && (
