@@ -51,3 +51,10 @@ test('endpoint errors',()=>{
     if(['aiCompare','aiAdvice'].includes(op.operationId)) assert.ok(op.responses[404])
   }
 })
+
+test('timeout and fallback',()=>{
+  for(const op of ai.filter(o=>o.requestBody)) for(const code of [429,502,504]) assert.ok(op.responses[code])
+  const spec=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../spec.md'),'utf8')
+  assert.match(spec,/CL-AI-06 .*15 giây/)
+  assert.match(spec,/CL-AI-14 .*nhập tay/)
+})
