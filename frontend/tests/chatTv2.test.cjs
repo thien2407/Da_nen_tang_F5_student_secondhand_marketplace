@@ -70,3 +70,43 @@ test("an image draft rejects oversized files and preserves unsent text", async (
   );
   assert.equal(draft.get("thread").text, " Bản soạn giữ lại ");
 });
+
+test("same session remount retains retry ID and uploaded photo until logout", async () => {
+  const {
+    chatDrafts,
+    clearChatDrafts,
+  } = require("../src/features/chat/domain/useCases.ts");
+  let n = 0,
+    uploads = 0;
+  const ids = [];
+  const init = () =>
+    chatDrafts(
+      "owner",
+      () => String(++n),
+      async (a, c, d) => {
+        ids.push(d.clientMessageId);
+        throw Error("lost");
+      },
+      async () => {
+        uploads++;
+        return "asset";
+      },
+      "s",
+    );
+  const signal = new AbortController().signal;
+  for (const text of ["hello", "hello ", "changed"]) {
+    const d = init();
+    d.edit("c", { text, photo: null });
+    await d.submit("c", true, signal);
+  }
+  const photo = { uri: "file://a", sizeBytes: 15, mimeType: "image/jpeg" };
+  for (const text of ["a", "b"]) {
+    const d = init();
+    d.edit("c", { photo, text });
+    await d.submit("c", true, signal);
+  }
+  assert.deepEqual(ids, ["1", "1", "2", "3", "3"]);
+  assert.equal(uploads, 1);
+  clearChatDrafts("owner", "s");
+  assert.equal(init().get("c").text, "");
+});

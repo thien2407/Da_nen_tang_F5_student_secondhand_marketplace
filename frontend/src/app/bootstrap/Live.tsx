@@ -1,3 +1,4 @@
+import { clearChatDrafts } from "../../features/chat/domain/useCases";
 import { usePush } from "./usePush";
 import { useEffect } from "react";
 import { io } from "socket.io-client";
@@ -53,6 +54,7 @@ export function Live() {
       },
     );
     return () => {
+      clearChatDrafts(accountId, sessionId);
       scope.abort();
       stop();
     };

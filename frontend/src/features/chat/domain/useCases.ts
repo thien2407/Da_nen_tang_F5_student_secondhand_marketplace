@@ -58,6 +58,10 @@ export function validateChatPhoto(photo: PhotoDraft) {
     throw new Error("Ảnh phải nhỏ hơn hoặc bằng 5 MB trước khi nén.");
 }
 
+const sessions = new Map<string, Map<string, DraftState>>();
+export function clearChatDrafts(account: string, session: string) {
+  sessions.delete(JSON.stringify([account, session]));
+}
 export function chatDrafts(
   accountId: string,
   makeId: () => string,
@@ -73,8 +77,11 @@ export function chatDrafts(
     photo: PhotoDraft,
     signal: AbortSignal,
   ) => Promise<string>,
+  sessionId?: string,
 ) {
-  const entries = new Map<string, DraftState>();
+  const key = JSON.stringify([accountId, sessionId]);
+  const entries = sessions.get(key) ?? new Map<string, DraftState>();
+  if (sessionId) sessions.set(key, entries);
   const idle = (): DraftState => ({ text: "", photo: null, phase: "idle" });
   const get = (id: string) => entries.get(id) ?? idle();
   return {
@@ -82,7 +89,18 @@ export function chatDrafts(
     edit(id: string, draft: DraftContent) {
       if (get(id).phase === "sending") return get(id);
       if (draft.photo) validateChatPhoto(draft.photo);
-      const next: DraftState = { ...draft, phase: "idle" };
+      const prior = get(id);
+      const same = draft.photo
+        ? draft.photo.uri === prior.photo?.uri &&
+          draft.photo.sizeBytes === prior.photo.sizeBytes &&
+          draft.photo.mimeType === prior.photo.mimeType
+        : !prior.photo && prior.text.trim() === draft.text.trim();
+      const next: DraftState = {
+        text: draft.text,
+        photo: draft.photo,
+        phase: "idle",
+        ...(same && prior.attempt ? { attempt: prior.attempt } : {}),
+      };
       entries.set(id, next);
       return next;
     },

@@ -70,8 +70,9 @@ function SessionChat({
           await api.send(id, data, session);
         },
         upload,
+        sessionId,
       ),
-    [accountId, makeId, api, upload],
+    [accountId, makeId, api, upload, sessionId],
   );
   const inbox = useInfiniteQuery({
     queryKey: [...root, "inbox"],
