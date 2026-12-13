@@ -402,6 +402,7 @@ export function Favorites() {
     );
   return (
     <FavoritesScreen
+      explore={() => nav.navigate("Home")}
       key={account}
       online={online}
       source="local"

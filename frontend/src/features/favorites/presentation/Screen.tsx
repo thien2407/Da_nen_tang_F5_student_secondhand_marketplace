@@ -44,6 +44,7 @@ type Favorite = {
 };
 
 type Props = {
+  explore?: () => void;
   webHistory?: React.ReactNode;
   imageUrl?: (id: string) => string;
   online?: boolean;
@@ -60,6 +61,7 @@ type Props = {
 };
 
 export function FavoritesScreen({
+  explore,
   webHistory,
   imageUrl,
   online = true,
@@ -186,13 +188,22 @@ export function FavoritesScreen({
         keyExtractor={(item) => item.listingId}
         ListEmptyComponent={
           webHistory && tab === "viewed" ? null : (
-            <Text style={textStyle}>
-              {phrase
-                ? "Không tìm thấy tin phù hợp."
-                : !online
-                  ? "Cần kết nối Internet lần đầu để tải dữ liệu."
-                  : "Chưa có tin trong danh sách."}
-            </Text>
+            <View style={{ gap: 12 }}>
+              <Text style={textStyle}>
+                {phrase
+                  ? "Không tìm thấy tin phù hợp."
+                  : !online
+                    ? "Cần kết nối Internet lần đầu để tải dữ liệu."
+                    : "Chưa có tin trong danh sách."}
+              </Text>
+              <Pill
+                label={phrase ? "Xóa tìm kiếm" : "Làm mới"}
+                run={phrase ? () => setQuery("") : refresh}
+              />
+              {online && !phrase && explore && (
+                <Pill active label="Khám phá sản phẩm" run={explore} />
+              )}
+            </View>
           )
         }
         renderItem={({ item }) => (
