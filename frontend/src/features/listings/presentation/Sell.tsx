@@ -1,3 +1,6 @@
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParams } from "../../../app/navigation/routes";
+type Nav = NativeStackNavigationProp<RootStackParams, "Sell">;
 import { conditions } from "./conditions";
 import { Selector } from "./Selector";
 import { Entry as Field } from "./Entry";
@@ -14,7 +17,7 @@ import { draftFiles } from "../../drafts/data/draftFiles";
 import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,13 +27,18 @@ import { usePalette } from "../../../shared/theme/usePalette";
 
 import { labels, empty, type Form, type Row } from "./model";
 export function Sell({
+  navigation,
   route,
-}: { route?: { params?: { listingId?: string; manage?: boolean } } } = {}) {
+}: {
+  navigation?: Nav;
+  route?: { params?: { listingId?: string; manage?: boolean } };
+} = {}) {
   const { session } = useAppState();
   const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
   return owner ? (
     <Editor
       key={owner}
+      navigation={navigation}
       owner={owner}
       initial={route?.params?.manage}
       focus={route?.params?.listingId}
@@ -44,8 +52,10 @@ export function Sell({
 function Editor({
   owner,
   focus,
+  navigation,
   initial,
 }: {
+  navigation?: Nav;
   initial?: boolean;
   owner: string;
   focus?: string;
@@ -66,7 +76,39 @@ function Editor({
   const resultCheck = checked ? listingSchema.safeParse(form) : null;
   const problem = (field: string) =>
     resultCheck?.error?.issues.find((x) => x.path[0] === field)?.message;
+  const [dirty, mark] = useState(false),
+    [exit, leave] = useState<(() => void) | null>(null);
+  function guard(next: () => void) {
+    if (dirty) leave(() => next);
+    else next();
+  }
+  useEffect(() => {
+    if (!dirty || Platform.OS !== "web" || typeof window === "undefined")
+      return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  useEffect(
+    () =>
+      navigation?.addListener("beforeRemove", (e) => {
+        if (busy || preview || dirty) {
+          e.preventDefault();
+          if (busy) return;
+          if (preview) {
+            show(false);
+            return;
+          }
+          leave(() => () => navigation.dispatch(e.data.action));
+        }
+      }),
+    [navigation, busy, dirty, preview],
+  );
   const change = (patch: Partial<Form>) => {
+    mark(true);
     const next = { ...form, ...patch };
     set(next);
     if (!editing)
@@ -189,6 +231,7 @@ function Editor({
   function begin(row: Row | null) {
     mode(false);
     if (row) draft.reset();
+    mark(false);
     check(false);
     edit(row);
     show(false);
@@ -393,10 +436,51 @@ function Editor({
             kind="light"
             disabled={busy}
             label={manage ? "Đăng bán sản phẩm" : "Tin của tôi"}
-            onPress={() => mode(!manage)}
+            onPress={() =>
+              manage
+                ? mode(false)
+                : guard(() => {
+                    if (editing) begin(null);
+                    mode(true);
+                  })
+            }
           />
         )}
       </Line>{" "}
+      {exit && (
+        <Sheet
+          title={
+            draft.enabled && !editing
+              ? "Lưu nháp trước khi thoát?"
+              : "Rời màn hình đang sửa?"
+          }
+          close={() => leave(null)}
+        >
+          {text(
+            draft.enabled && !editing
+              ? "Có thể tiếp tục trên thiết bị này."
+              : "Thay đổi chưa lưu có thể bị mất.",
+          )}
+          <Action
+            label="Tiếp tục chỉnh sửa"
+            kind="light"
+            onPress={() => leave(null)}
+          />
+          <Action
+            disabled={busy}
+            label={draft.enabled && !editing ? "Lưu và thoát" : "Rời màn hình"}
+            onPress={() =>
+              void run(async () => {
+                if (!editing) await draft.ensureSaved();
+                mark(false);
+                leave(null);
+                setTimeout(exit, 0);
+              })
+            }
+          />
+          {!!notice && text(notice)}
+        </Sheet>
+      )}
       {manage && !!notice && text(notice)}
       {localOnly && (
         <View>
@@ -772,6 +856,14 @@ function Editor({
               )}
               {/* controls */}
             </Box>
+            {!editing &&
+              draft.enabled &&
+              dirty &&
+              action("Lưu nháp", async () => {
+                await draft.ensureSaved();
+                mark(false);
+                return "Đã lưu nháp trên máy";
+              })}
             {action("Xem trước", async () => {
               await validated();
               show(true);
