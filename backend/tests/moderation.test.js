@@ -251,5 +251,17 @@ jest.setTimeout(60000);
       expect(page.data.items[0].id).not.toBe(next.data.items[0].id);
       expect(JSON.stringify(page)).not.toMatch(/passwordHash|refreshHash/);
     });
+    test("T070.02 R01–R07 and Unicode boundary", async () => {
+      for (let i = 1; i <= 7; i++) {
+        const { body } = await post(buyer, {
+          listingId: (await listing()).id,
+          reason: "R0" + i,
+          description: "📷".repeat(500),
+        }).expect(200);
+        expect(body.data.status).toBe("PENDING");
+      }
+      await post(buyer, { reason: "R08" }).expect(400);
+      await post(buyer, { description: "x".repeat(501) }).expect(400);
+    });
   },
 );
