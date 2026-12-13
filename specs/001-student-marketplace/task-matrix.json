@@ -9881,7 +9881,8 @@
         "T010.04"
       ],
       "targetFiles": [
-        "backend/src/modules/notifications/push.ts"
+        "docs/qa/tv2-communication.md",
+        "backend/src/modules/notifications/devices.ts"
       ],
       "api": [
         "post /devices"
