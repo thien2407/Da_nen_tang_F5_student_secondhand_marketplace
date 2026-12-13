@@ -15,6 +15,7 @@ import {
 import { ChatScreen } from "./Screen";
 
 type Props = {
+  detail?: (id: string) => void;
   focused?: boolean;
   media?: (id: string, size: number) => React.ReactNode;
   initialConversation?: string;
@@ -46,6 +47,7 @@ export function ConnectedChat(props: Props) {
 }
 
 function SessionChat({
+  detail,
   focused = false,
   media,
   initialConversation,
@@ -262,6 +264,11 @@ function SessionChat({
         )}
       <ChatScreen
         mode="thread"
+        detail={
+          conversation && detail && conversation.listingStatus === "ACTIVE"
+            ? () => detail(conversation.listingId)
+            : undefined
+        }
         key={selected}
         accountId={accountId}
         media={media}

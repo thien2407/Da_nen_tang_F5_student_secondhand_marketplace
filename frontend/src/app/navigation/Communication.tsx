@@ -553,6 +553,7 @@ export function Chat({
   const { accountId, sessionId, signal } = useIdentity();
   const focused = useIsFocused();
   const [image, show] = useState<string>();
+  const nav = useNavigation<Nav>();
   const client = useMemo(() => chatApi(api), [api]);
   const upload = useMemo(
     () =>
@@ -577,6 +578,7 @@ export function Chat({
   return (
     <View style={{ flex: 1 }}>
       <ConnectedChat
+        detail={(id) => nav.navigate("Detail", { id })}
         focused={focused && !image}
         initialConversation={route.params?.id}
         accountId={accountId}

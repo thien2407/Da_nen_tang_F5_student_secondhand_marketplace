@@ -43,6 +43,7 @@ type Props = SharedProps &
       }
     | {
         mode: "thread";
+        detail?: () => void;
         accountId?: string;
         context?: ChatSummary["context"];
         onVisible?: (info: {
@@ -69,6 +70,7 @@ export function ChatScreen(props: Props) {
   const [query, search] = useState("");
   const match = query.trim().normalize("NFC").toLocaleLowerCase("vi");
   const [zoom, preview] = useState(false);
+  const [menu, options] = useState(false);
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -209,7 +211,28 @@ export function ChatScreen(props: Props) {
               paddingHorizontal: 10,
             }}
           >
-            {identity(props.context)}
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <View style={{ flex: 1 }}>{identity(props.context)}</View>
+              <Pill label="•••" run={() => options(true)} />
+            </View>
+            {menu && (
+              <Ask title="Tùy chọn hội thoại" close={() => options(false)}>
+                {props.detail ? (
+                  <Pill
+                    label="Xem tin đăng"
+                    run={() => {
+                      options(false);
+                      props.detail?.();
+                    }}
+                  />
+                ) : (
+                  <Text style={ink}>Chưa có tin khả dụng</Text>
+                )}
+                <Text style={ink}>
+                  Bạn có thể ẩn hội thoại từ danh sách tin nhắn.
+                </Text>
+              </Ask>
+            )}
           </View>
           {!props.canSend && <Text style={ink}>Hội thoại chỉ đọc</Text>}
           <FlatList
