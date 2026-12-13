@@ -1356,11 +1356,14 @@ function Editor({
         >
           {text(request.row.title)}
           {text(
-            request.status === "ACTIVE"
-              ? "Tin sẽ hiển thị lại với người mua."
-              : "Tin sẽ không còn xuất hiện trong danh sách đang bán.",
+            request.status === "DELETED"
+              ? "Bạn không thể khôi phục tin từ ứng dụng sau khi xóa."
+              : request.status === "ACTIVE"
+                ? "Tin sẽ hiển thị lại với người mua."
+                : "Tin sẽ không còn xuất hiện trong danh sách đang bán.",
           )}
           <Action
+            kind={request.status === "DELETED" ? "danger" : "primary"}
             label="Xác nhận"
             disabled={busy}
             onPress={() => {
