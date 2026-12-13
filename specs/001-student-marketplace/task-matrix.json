@@ -20190,15 +20190,16 @@
       "wave": 9,
       "dependsOn": [],
       "targetFiles": [
-        "docs/deployment.md"
+        "docs/deployment.md",
+        "docs/qa/US6.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Thiết lập Supabase PostgreSQL — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.03] Thiết lập Supabase PostgreSQL",
-      "sha": "990be59271a0ab84609efb304845fa832f701b4d",
+      "sha": "3c121dc5c101dafcd5c5bf3313400a24a10eb7ed",
       "pr": null,
-      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05 | F02 · scripts/deploy-check.cjs · Cần nghiệm thu đúng môi trường.",
+      "evidence": "F06.09 · docs/qa/US6.md · Supabase vku-marketplace-staging hoạt động trên PostgreSQL 17.12, kết nối TLS và kiểm tra runtime đạt.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
