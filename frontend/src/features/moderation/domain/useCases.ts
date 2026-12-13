@@ -63,3 +63,19 @@ export type User = Person & {
   createdAt: string;
 };
 export type UserDetail = User & { listings: number; reports: number };
+export function until(input: string) {
+  const value = input.trim();
+  if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)) return;
+  const d = new Date(value.replace(" ", "T") + ":00");
+  const fmt = (n: number) => String(n).padStart(2, "0");
+  if (
+    d.getTime() > Date.now() &&
+    [d.getFullYear(), fmt(d.getMonth() + 1), fmt(d.getDate())].join("-") +
+      " " +
+      fmt(d.getHours()) +
+      ":" +
+      fmt(d.getMinutes()) ===
+      value
+  )
+    return d.toISOString();
+}

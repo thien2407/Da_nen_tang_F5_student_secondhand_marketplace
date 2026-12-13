@@ -310,3 +310,108 @@ function UserPage({ api, id, go }: Props & { id: string }) {
     </>
   );
 }
+function Rights({ api, u }: { api: Api; u: UserDetail }) {
+  const [reason, setReason] = useState(""),
+    [severity, setSeverity] = useState(""),
+    [violationType, setType] = useState(""),
+    [end, setEnd] = useState("");
+  const { run, busy, notice } = useChange();
+  const r = u.restriction,
+    endsAt = until(end),
+    active = u.status === "ACTIVE";
+  const [confirmation, setConfirmation] = useState<{
+    mode: "status" | "rights";
+    snapshot: string;
+  } | null>(null);
+  const snapshot = u.status + ":" + (r?.id ?? "");
+  const confirm =
+    confirmation?.snapshot === snapshot ? confirmation.mode : null;
+  const ask = (mode: "status" | "rights" | null) =>
+    setConfirmation(mode ? { mode, snapshot } : null);
+  const invalid = busy || !reason.trim() || Array.from(reason).length > 500;
+  const clear = () => {
+    setReason("");
+    setEnd("");
+    setSeverity("");
+    setType("");
+    ask(null);
+  };
+  if (confirm === "rights" && active)
+    return (
+      <Box>
+        <Line title>{r ? "Xác nhận khôi phục sớm" : "Xác nhận hạn chế"}</Line>
+        <Line>
+          {u.publicName} · {u.id}
+        </Line>
+        {!r && (
+          <Line>
+            {violationType} · {severity} · đến{" "}
+            {endsAt ? date(endsAt) : "Hạn đã qua"}
+          </Line>
+        )}
+        <Line>{reason}</Line>
+        <Action
+          label="Xác nhận"
+          disabled={invalid || (!r && !endsAt)}
+          onPress={() =>
+            void run(
+              () =>
+                r
+                  ? api.restore(u.id, r.id, reason)
+                  : api.restrict(u.id, {
+                      reason,
+                      violationType,
+                      severity,
+                      endsAt: endsAt!,
+                    }),
+              r ? "Đã khôi phục quyền." : "Đã hạn chế quyền.",
+              clear,
+            )
+          }
+        />
+        <Action label="Quay lại" disabled={busy} onPress={() => ask(null)} />
+        {notice}
+      </Box>
+    );
+  return (
+    <Box>
+      <Line title>Quyền tài khoản</Line>
+      {r && (
+        <>
+          <Line>
+            {r.violationType} · {r.severity} · đến {date(r.endsAt)}
+          </Line>
+          <Line>{r.reason}</Line>
+        </>
+      )}
+      <Field label="Lý do quyết định" value={reason} onChange={setReason} />
+      {active && !r && (
+        <>
+          <Field
+            label="Loại vi phạm"
+            value={violationType}
+            onChange={setType}
+          />
+          <Field label="Mức độ" value={severity} onChange={setSeverity} />
+          <Field
+            label="Hết hạn theo giờ địa phương (YYYY-MM-DD HH:mm)"
+            value={end}
+            onChange={setEnd}
+          />
+          {!violationType.trim() && <Line>Hãy nhập loại vi phạm.</Line>}
+          {!severity.trim() && <Line>Hãy nhập mức độ.</Line>}
+          {!reason.trim() && <Line>Cần có lý do trước khi xác nhận.</Line>}
+          {!endsAt && <Line>Nhập đúng ngày giờ trong tương lai.</Line>}
+          <Action
+            label="Hạn chế đăng bán và gửi tin"
+            disabled={
+              invalid || !severity.trim() || !violationType.trim() || !endsAt
+            }
+            onPress={() => ask("rights")}
+          />
+        </>
+      )}
+      {notice}
+    </Box>
+  );
+}
