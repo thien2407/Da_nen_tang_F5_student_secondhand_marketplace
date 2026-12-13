@@ -117,6 +117,15 @@ const limit = z.strictObject({
 function validUntil(at: Date, endsAt: Date) {
   check(endsAt > at, 400, "VALIDATION_ERROR", "Hạn kết thúc phải ở tương lai.");
 }
+// The same gate is used for text, images and starting conversations.
+export async function requireUnrestricted(tx: Tx, accountId: string) {
+  check(
+    !(await currentRestriction(tx, accountId)),
+    403,
+    "FORBIDDEN",
+    "Bạn đang bị hạn chế đăng tin và gửi tin nhắn.",
+  );
+}
 export async function restrict(
   ctx: Context,
   accountId: string,
