@@ -9,5 +9,6 @@ export function notificationsRouter(
   router.get("/notifications", service.list);
   router.get("/notifications/unread-count", service.unreadCount);
   router.patch("/notifications/:id/read", service.read);
+  router.patch("/notifications/read-all", service.readAll);
   return router;
 }

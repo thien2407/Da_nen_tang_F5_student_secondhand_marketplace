@@ -117,5 +117,19 @@ export function notificationsService(db: PrismaClient, secret: string) {
     });
   });
 
-  return { list, unreadCount, read };
+  const readAll = route(async (req) => {
+    const { accountId: recipientId } = await actor(db, secret, req);
+    return withActor(db, recipientId, async (tx) => {
+      const { count } = await tx.notification.updateMany({
+        where: { recipientId, readAt: null },
+        data: { readAt: new Date() },
+      });
+      return {
+        updatedCount: count,
+        unreadCount: await countUnread(tx, recipientId),
+      };
+    });
+  });
+
+  return { list, unreadCount, read, readAll };
 }
