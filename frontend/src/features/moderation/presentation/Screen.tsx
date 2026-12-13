@@ -625,7 +625,11 @@ function Users({ api, go, initial }: Props & { initial: Filters }) {
         load={api.users}
         render={(u) => (
           <>
-            <Line title>{u.publicName}</Line>
+            <Banner
+              title={u.publicName}
+              hint={labels[u.status]}
+              warn={u.status !== "ACTIVE" || !!u.restriction}
+            />
             <Line>
               {labels[u.status]}
               {u.restriction ? " · Đang hạn chế" : ""} · {date(u.createdAt)}
