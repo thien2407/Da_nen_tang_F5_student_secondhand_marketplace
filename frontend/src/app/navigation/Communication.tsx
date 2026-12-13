@@ -1,3 +1,4 @@
+import { marketTime, offlineCaption } from "../../shared/marketFormat";
 import {
   TextInput,
   Button,
@@ -404,7 +405,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
           }}
         >
           <Text style={{ color: colors.muted }}>
-            Đã xem · {new Date(row.at).toLocaleString("vi-VN")}
+            Đã xem · {marketTime(row.at)}
           </Text>
           <Button
             title={row.title}
@@ -431,8 +432,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
             !row.sold &&
             selected === row.id && (
               <Text>
-                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
-                {new Date(row.savedAt ?? row.at).toLocaleString()}
+                {offlineCaption(row.priceVnd, row.savedAt ?? row.at)}
                 {"\n"}
                 {row.description}
               </Text>

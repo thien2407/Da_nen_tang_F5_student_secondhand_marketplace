@@ -52,9 +52,9 @@ import type { RootStackParams } from "./routes";
 import { appConfig } from "../../core/config/environment";
 import type { Card } from "../../features/catalog/domain/Browse";
 import { Feedback } from "../../shared/ui/Feedback";
+import { marketTime, money } from "../../shared/marketFormat";
 
 export { Gallery };
-const money = (v: number) => v.toLocaleString("vi-VN") + " ₫";
 function Chip({
   label,
   active = false,
@@ -959,10 +959,10 @@ export function Detail({
                 <View key={row.id}>
                   <Text style={{ color: c.ink }}>
                     {row.title} · {money(row.priceVnd)} ·{" "}
-                    {new Date(
+                    {marketTime(
                       details.find((r) => r.data?.id === row.id)
                         ?.dataUpdatedAt ?? 0,
-                    ).toLocaleString()}{" "}
+                    )}{" "}
                     · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"}{" "}
                     ·{" "}
                     {categories.data?.find((x) => x.id === row.categoryId)
