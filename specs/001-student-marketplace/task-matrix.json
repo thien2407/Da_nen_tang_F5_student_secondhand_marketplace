@@ -11326,7 +11326,8 @@
         "T051.04"
       ],
       "targetFiles": [
-        "docs/qa/US8.md"
+        "docs/qa/F04-09.md",
+        "backend/scripts/test-market.cjs"
       ],
       "api": [],
       "status": "BLOCKED",
