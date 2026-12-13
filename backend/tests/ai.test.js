@@ -300,8 +300,36 @@ test("no negative ceiling or charge below zero", async () => {
 });
 
 test("allow Vietnamese textbook and bookshelf names but reject price claims", () => {
-  const {describe} = require("../dist/modules/ai/describe");
-  const input = {title:"Giá sách",description:"Giáo trình đặt trên kệ."};
-  expect(describe(input,[]).title).toBe(input.title);
-  expect(()=>describe({...input,description:"Giá bán 200k"},[])).toThrow();
+  const { describe } = require("../dist/modules/ai/describe");
+  const input = { title: "Giá sách", description: "Giáo trình đặt trên kệ." };
+  expect(describe(input, []).title).toBe(input.title);
+  expect(() =>
+    describe({ ...input, description: "Giá bán 200k" }, []),
+  ).toThrow();
+});
+
+test("SC-AI-01 grades complete filters and rejects missing or swapped IDs", () => {
+  const { cases, grade } = require("../scripts/grade-ai-search.cjs");
+  const refs = { schoolId: ids[0], areaId: ids[1] };
+  const records = cases.map(({ id, question, expected }) => ({
+    id,
+    question,
+    filters: {
+      ...expected,
+      ...(expected.areaId ? { areaId: ids[1] } : {}),
+      ...(expected.schoolId ? { schoolId: ids[0] } : {}),
+    },
+  }));
+  expect(grade(records, refs).correct).toBe(30);
+  records[0].filters.maxPrice++;
+  records[20].filters.schoolId = ids[1];
+  records[21].filters.areaId = ids[0];
+  expect(grade(records, refs)).toEqual({
+    correct: 27,
+    failed: [1, 21, 22],
+    pass: true,
+  });
+  records[12].filters.condition = "NEW";
+  expect(grade(records, refs).pass).toBe(false);
+  expect(() => grade(records.slice(1), refs)).toThrow();
 });
