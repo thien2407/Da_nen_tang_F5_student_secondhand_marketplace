@@ -45,7 +45,7 @@ type Favorite = {
 
 type Props = {
   explore?: () => void;
-  webHistory?: React.ReactNode;
+  webHistory?: React.ReactElement;
   imageUrl?: (id: string) => string;
   online?: boolean;
   items: readonly Favorite[];
@@ -179,7 +179,13 @@ export function FavoritesScreen({
               title="Sản phẩm bạn quan tâm"
               hint={items.filter((i) => i.present).length + " tin đã lưu"}
             />
-            {!online && <Text style={textStyle}>Đang ngoại tuyến</Text>}
+            {!online && (
+              <Banner
+                warn
+                title="Đang ngoại tuyến"
+                hint="Dữ liệu trên thiết bị có thể chưa cập nhật."
+              />
+            )}
             {source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
             <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
               <Pill
@@ -267,11 +273,11 @@ export function FavoritesScreen({
             )}
           </View>
         }
-        ListFooterComponent={tab === "viewed" ? webHistory : null}
+        ListFooterComponent={tab === "viewed" ? webHistory : undefined}
         data={rows}
         keyExtractor={(item) => item.listingId}
         ListEmptyComponent={
-          webHistory && tab === "viewed" ? null : (
+          webHistory && tab === "viewed" ? undefined : (
             <View style={{ gap: 12 }}>
               <Text style={textStyle}>
                 {phrase
