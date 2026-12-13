@@ -5,11 +5,13 @@ import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
 
 import { usePalette } from "../../../shared/theme/usePalette";
 import { Feedback } from "../../../shared/ui/Feedback";
-import { noticeTitle, type Notice } from "../domain/useCases";
+import { noticeTypes, noticeTitle, type Notice } from "../domain/useCases";
 
 type Props = {
   items: readonly Notice[];
   selected: Notice | null;
+  kind?: string;
+  filter?: (kind: string) => void;
   unreadOnly: boolean;
   status: "ready" | "loading" | "error";
   source: "mock" | "remote";
@@ -24,7 +26,10 @@ type Props = {
 };
 
 export function NotificationScreen(props: Props) {
-  const [kind, filter] = useState("");
+  const [localKind, setLocal] = useState("");
+  const [expanded, expand] = useState(false);
+  const kind = props.kind ?? localKind,
+    filter = props.filter ?? setLocal;
   const rows = props.items.filter((i) => !kind || i.type === kind);
   const [confirm, ask] = useState(false);
   const colors = usePalette();
@@ -125,7 +130,19 @@ export function NotificationScreen(props: Props) {
               <Pill label="Đọc tất cả" run={() => ask(true)} />
             </View>
             <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
-              {[...new Set([kind, ...props.items.map((i) => i.type)])]
+              {!!props.filter && (
+                <Pill
+                  label={expanded ? "Thu gọn bộ lọc" : "Tất cả loại"}
+                  run={() => expand(!expanded)}
+                />
+              )}
+              {[
+                ...new Set([
+                  kind,
+                  ...props.items.map((i) => i.type),
+                  ...(expanded ? noticeTypes : []),
+                ]),
+              ]
                 .filter(Boolean)
                 .map((k) => (
                   <Pill
@@ -143,7 +160,7 @@ export function NotificationScreen(props: Props) {
         ListEmptyComponent={
           <Text style={textStyle}>
             {kind
-              ? "Không có kết quả trong trang đã tải."
+              ? "Không có thông báo thuộc loại này."
               : props.unreadOnly
                 ? "Bạn đã đọc hết thông báo."
                 : "Không có thông báo."}

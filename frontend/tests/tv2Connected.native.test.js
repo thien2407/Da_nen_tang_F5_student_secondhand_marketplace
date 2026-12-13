@@ -367,3 +367,24 @@ test("H11.03 · reopen during a slow read only sends once", async () => {
   expect(read).toHaveBeenCalledTimes(1);
   await act(async () => finish({ readAt: item.createdAt }));
 });
+test("H11.04 · server type and unread filter start a new page", async () => {
+  const list = jest.fn(async () => ({ items: [], nextCursor: "next" }));
+  const v = await host(
+    <ConnectedNotifications
+      accountId="a"
+      session={{ id: "s", signal: new AbortController().signal }}
+      source="mock"
+      api={{ list, unreadCount: async () => 0 }}
+    />,
+  );
+  await fireEvent.press(await v.findByText("Tất cả loại"));
+  await fireEvent.press(v.getByText("Lọc · Tin đăng nhận cảnh báo"));
+  await fireEvent.press(await v.findByText("Chưa đọc"));
+  await waitFor(() =>
+    expect(list.mock.calls.at(-1)[0]).toEqual({
+      type: "LISTING_WARNED",
+      unreadOnly: true,
+      cursor: undefined,
+    }),
+  );
+});

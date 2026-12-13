@@ -27,6 +27,7 @@ export function ConnectedNotifications(props: Props) {
 function SessionInbox({ accountId, session, api, source, navigate }: Props) {
   const activeReads = useRef(new Set<string>());
   const [failed, fail] = useState<string>();
+  const [kind, filter] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, select] = useState<Notice | null>(null);
   const colors = usePalette();
@@ -34,7 +35,7 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
     accountId,
     api,
     unreadOnly,
-    undefined,
+    kind || undefined,
     session,
   );
   const destination = selected && noticeDestination(selected);
@@ -72,6 +73,8 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
         selected={selected}
         retryRead={!!selected && failed === selected.notificationId}
         unreadOnly={unreadOnly}
+        kind={kind}
+        filter={filter}
         status={feed.isError ? "error" : feed.isPending ? "loading" : "ready"}
         more={feed.hasNextPage}
         setUnreadOnly={setUnreadOnly}

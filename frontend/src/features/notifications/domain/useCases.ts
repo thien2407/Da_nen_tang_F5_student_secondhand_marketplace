@@ -20,6 +20,7 @@ const labels: Record<string, string> = {
   USER_RESTORED: "Tài khoản được khôi phục",
 };
 
+export const noticeTypes = Object.keys(labels);
 export function noticeTitle(type: string) {
   return labels[type] ?? "Thông báo";
 }
