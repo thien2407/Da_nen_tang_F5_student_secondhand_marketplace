@@ -666,6 +666,12 @@ export function Detail({
                 {categories.data?.find((x) => x.id === row.categoryId)?.name ??
                   "Chưa rõ danh mục"}
               </Text>
+              {row.id !== id && (
+                <Chip
+                  label={"Xem tin · " + row.title}
+                  press={() => navigation.push("Detail", { id: row.id })}
+                />
+              )}
               <Chip
                 label={"Bỏ · " + row.title}
                 press={() =>
