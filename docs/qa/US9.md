@@ -71,3 +71,11 @@ Bộ kiểm thử PostgreSQL nằm tại `backend/tests/moderation.test.js`. N�
 3. Admin chọn Chờ xử lý tại K01, vào K06 và K07, bắt đầu xem xét, mở thẻ tin rồi quay lại. Xác nhận URL K05 chứa đúng mã tin và K07 giữ trạng thái đang xem xét.
 4. Chọn cảnh báo, nhập hai nội dung khác nhau, kiểm tra xem trước rồi xác nhận. Kiểm tra K11, H03 và G01 bằng đúng tài khoản. Chủ tin chỉ thấy cảnh báo dành cho mình.
 5. Tìm đúng người bán tại K02. Tại K03 nhập loại, mức độ, lý do và hạn kết thúc. Quay lại kiểm tra dữ liệu còn nguyên rồi xác nhận. Khôi phục sớm và đối chiếu K11. Kiểm tra K04 và tạo danh mục tại K08.
+
+## H12.09 · Bàn giao realtime cho TV2
+
+Chưa nối Socket.IO. Khi có callback, chỉ gọi callback sau commit. Khi thiếu callback, PostgreSQL phát trên moderation_events khi commit. Không đăng ký cả hai nguồn cho cùng luồng.
+
+- notification.created và account.status.changed chỉ đến recipientId tương ứng. Đọc lại REST theo quyền, mở moderation/H03/{reportId} cho kết quả báo cáo và sell cho thông báo của người bán.
+- listing.changed mang targetId và version để làm mới tin. Không gửi lý do, thông tin người báo cáo hoặc ảnh minh chứng.
+- Khử trùng bằng eventId và đọc lại lịch sử khi kết nối lại. TV2 kiểm tra hai thiết bị, mất mạng và nhận trùng trước khi chốt SC-016a.

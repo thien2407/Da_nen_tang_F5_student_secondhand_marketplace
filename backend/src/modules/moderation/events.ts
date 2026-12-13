@@ -32,7 +32,7 @@ export async function change<T>(
     await scope(tx, actorId, admin);
     const data = await work({ tx, actorId, events });
     // PostgreSQL delivers NOTIFY only on commit. REST remains the durable source.
-    for (const e of events)
+    if (!publish) for (const e of events)
       await tx.$queryRaw`SELECT pg_notify('moderation_events',${JSON.stringify(e)})::text`;
     return data;
   });
