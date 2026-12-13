@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Banner, Pill } from "../../../shared/ui/Flow";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { Feedback } from "../../../shared/ui/Feedback";
@@ -19,6 +21,8 @@ type Props = {
 };
 
 export function NotificationScreen(props: Props) {
+  const [kind, filter] = useState("");
+  const rows = props.items.filter((i) => !kind || i.type === kind);
   const colors = usePalette();
   const textStyle = { color: colors.ink };
   const { selected } = props;
@@ -53,31 +57,51 @@ export function NotificationScreen(props: Props) {
     <View
       style={{ backgroundColor: colors.paper, flex: 1, padding: 16, gap: 12 }}
     >
-      <Text accessibilityRole="header" style={textStyle}>
-        Thông báo
-      </Text>
-      {props.source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
-      <View style={{ flexDirection: "row", gap: 14 }}>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: !props.unreadOnly }}
-          onPress={() => props.setUnreadOnly(false)}
-        >
-          <Text style={textStyle}>Tất cả</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: props.unreadOnly }}
-          onPress={() => props.setUnreadOnly(true)}
-        >
-          <Text style={textStyle}>Chưa đọc</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={props.readAll}>
-          <Text style={textStyle}>Đọc tất cả</Text>
-        </Pressable>
-      </View>
       <FlatList
-        data={props.items}
+        contentContainerStyle={{
+          width: "100%",
+          maxWidth: 780,
+          alignSelf: "center",
+          gap: 10,
+          paddingBottom: 20,
+        }}
+        ListHeaderComponent={
+          <View style={{ gap: 10 }}>
+            <Banner
+              title="Thông báo"
+              hint={props.source === "mock" ? "Dữ liệu mẫu" : undefined}
+            />
+            <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+              <Pill
+                label="Tất cả"
+                active={!props.unreadOnly}
+                run={() => {
+                  filter("");
+                  props.setUnreadOnly(false);
+                }}
+              />
+              <Pill
+                label="Chưa đọc"
+                active={props.unreadOnly}
+                run={() => props.setUnreadOnly(true)}
+              />
+              <Pill label="Đọc tất cả" run={props.readAll} />
+            </View>
+            <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
+              {[...new Set([kind, ...props.items.map((i) => i.type)])]
+                .filter(Boolean)
+                .map((k) => (
+                  <Pill
+                    key={k}
+                    label={noticeTitle(k)}
+                    active={k === kind}
+                    run={() => filter(k === kind ? "" : k)}
+                  />
+                ))}
+            </View>
+          </View>
+        }
+        data={rows}
         keyExtractor={(item) => item.notificationId}
         ListEmptyComponent={<Text style={textStyle}>Không có thông báo.</Text>}
         ListFooterComponent={
@@ -87,20 +111,35 @@ export function NotificationScreen(props: Props) {
             </Pressable>
           ) : undefined
         }
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => props.select(item)}
-            style={{ minHeight: 48, justifyContent: "center" }}
-          >
-            <Text style={textStyle}>
-              {noticeTitle(item.type)}
-              {item.readAt ? "" : " · Chưa đọc"}
-            </Text>
-            <Text style={textStyle}>
-              {new Date(item.createdAt).toLocaleString("vi-VN")}
-            </Text>
-          </Pressable>
+        renderItem={({ item, index }) => (
+          <View style={{ gap: 6 }}>
+            {(!index ||
+              new Date(rows[index - 1].createdAt).toDateString() !==
+                new Date(item.createdAt).toDateString()) && (
+              <Text style={{ color: colors.muted, fontWeight: "600" }}>
+                {new Date(item.createdAt).toLocaleDateString("vi-VN")}
+              </Text>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => props.select(item)}
+              style={{
+                backgroundColor: item.readAt ? colors.card : colors.tint,
+                padding: 15,
+                borderRadius: 16,
+                minHeight: 48,
+                justifyContent: "center",
+              }}
+            >
+              <Text style={textStyle}>
+                {noticeTitle(item.type)}
+                {item.readAt ? "" : " · Chưa đọc"}
+              </Text>
+              <Text style={textStyle}>
+                {new Date(item.createdAt).toLocaleString("vi-VN")}
+              </Text>
+            </Pressable>
+          </View>
         )}
       />
     </View>
