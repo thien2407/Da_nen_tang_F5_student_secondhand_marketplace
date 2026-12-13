@@ -796,3 +796,13 @@ function Decision({ api, row }: { api: Api; row: Case }) {
     </Box>
   );
 }
+function Preview({ status, reason }: { status: string; reason: string }) {
+  return (
+    <>
+      <Line title>Xem trước thông báo riêng</Line>
+      <Line>
+        {labels[status]} · {reason.trim() || "Chưa nhập lý do"}
+      </Line>
+    </>
+  );
+}
