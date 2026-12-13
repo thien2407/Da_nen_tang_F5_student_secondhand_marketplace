@@ -1,3 +1,4 @@
+import { FilterSheet } from "../../features/catalog/presentation/FilterSheet";
 import {
   BrowseTitle,
   IconButton,
@@ -19,8 +20,6 @@ import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
 import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
 import { useRef, useState, useEffect, memo, useCallback } from "react";
 import {
@@ -28,7 +27,6 @@ import {
   Modal,
   FlatList,
   ScrollView,
-  TextInput,
   View,
   Text,
   Pressable,
@@ -121,34 +119,6 @@ function Tile({
     </Pressable>
   );
 }
-function Options({
-  title,
-  items,
-  value,
-  onSelect,
-}: {
-  title: string;
-  items: readonly { id: string; name: string }[];
-  value?: string | null;
-  onSelect: (id: string) => void;
-}) {
-  const c = usePalette();
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={{ color: c.muted }}>{title}</Text>
-      <ScrollView horizontal contentContainerStyle={{ gap: 6 }}>
-        {items.map((i) => (
-          <Chip
-            key={i.id}
-            label={i.name}
-            active={i.id === value}
-            press={() => onSelect(i.id === value ? "" : i.id)}
-          />
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
 const conditions: Record<string, string> = {
   NEW: "Mới",
   LIKE_NEW: "Như mới",
@@ -238,11 +208,6 @@ export function Home({
       ),
   });
   const filterKey = JSON.stringify([params, preferred]);
-  const history = searchHistory(AsyncStorage, account ?? "guest");
-  const recent = useQuery({
-    queryKey: ["history", account],
-    queryFn: history.list,
-  });
   const open = useCallback(
     (id: string) => navigation.navigate("Detail", { id }),
     [navigation],
@@ -264,7 +229,7 @@ export function Home({
     values.categoryId ||
     values.sort !== "newest"
   );
-  const showIntro = !expanded && !active && !exploring;
+  const showIntro = !active && !exploring;
   const areas: readonly { id: string; name: string }[] =
     lookups.data?.[1] ?? [];
   const category = cats.data?.find((x) => x.id === values.categoryId);
@@ -364,100 +329,10 @@ export function Home({
       {appConfig.source === "mock" && (
         <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
       )}
-      {expanded && (cats.isError || lookups.isError) && (
-        <Chip
-          label="Thử tải lại bộ lọc"
-          press={() => {
-            cats.refetch();
-            lookups.refetch();
-          }}
-        />
-      )}
       {(online === false || feed.isPaused) && (
         <Text style={{ color: c.muted }}>
           Đang ngoại tuyến. Dữ liệu có thể chưa cập nhật.
         </Text>
-      )}
-      {expanded && (
-        <ScrollView
-          nestedScrollEnabled
-          keyboardShouldPersistTaps="handled"
-          style={{ maxHeight: 250 }}
-          contentContainerStyle={{ gap: 12 }}
-        >
-          <Options
-            title="Danh mục"
-            items={cats.data ?? []}
-            value={values.categoryId}
-            onSelect={(categoryId) => filters.setState({ categoryId })}
-          />
-          <Options
-            title="Tình trạng"
-            items={choices(conditions)}
-            value={values.condition}
-            onSelect={(condition) => filters.setState({ condition })}
-          />
-          {(["school", "area"] as const).map((k, i) => (
-            <Options
-              key={k}
-              title={i ? "Khu vực" : "Trường"}
-              items={lookups.data?.[i] ?? []}
-              value={values[k]}
-              onSelect={(v) => filters.setState({ [k]: v })}
-            />
-          ))}
-          <View style={{ flexDirection: "row", gap: 10 }}>
-            {(["minPrice", "maxPrice"] as const).map((k, i) => (
-              <TextInput
-                key={k}
-                accessibilityLabel={i ? "Giá tối đa" : "Giá tối thiểu"}
-                keyboardType="number-pad"
-                style={{
-                  flex: 1,
-                  padding: 12,
-                  color: c.ink,
-                  backgroundColor: c.card,
-                }}
-                value={values[k]}
-                placeholder={i ? "Đến (₫)" : "Từ (₫)"}
-                placeholderTextColor={c.muted}
-                onChangeText={(v) =>
-                  filters.setState({ [k]: v.replace(/\D/g, "") })
-                }
-              />
-            ))}
-          </View>
-          <Options
-            title="Sắp xếp"
-            items={choices({
-              newest: "Mới nhất",
-              price_asc: "Giá tăng",
-              price_desc: "Giá giảm",
-            })}
-            value={values.sort}
-            onSelect={(sort) => filters.setState({ sort: sort || "newest" })}
-          />
-          {!!recent.data?.length && (
-            <>
-              <Options
-                title="Tìm gần đây"
-                items={recent.data.map(({ query }) => ({
-                  id: query,
-                  name: query,
-                }))}
-                onSelect={(search) => filters.setState({ search })}
-              />
-              <Chip
-                label="Xóa lịch sử"
-                press={() => history.clear().then(() => recent.refetch())}
-              />
-            </>
-          )}
-          <Chip
-            label="Xóa bộ lọc"
-            press={() => filters.setState(filters.getInitialState(), true)}
-          />
-        </ScrollView>
       )}
 
       {!!summary && (
@@ -527,9 +402,41 @@ export function Home({
       {results && (
         <BrowseTitle
           title={
-            category?.name ??
-            (values.search ? "Kết quả tìm kiếm" : "Tất cả sản phẩm")
+            values.search
+              ? "Kết quả tìm kiếm"
+              : (category?.name ?? "Tất cả sản phẩm")
           }
+        >
+          {!values.search && (
+            <IconButton
+              label="Tìm sản phẩm"
+              icon="Search"
+              press={() => navigation.navigate("Search")}
+            />
+          )}
+        </BrowseTitle>
+      )}
+      {expanded && (
+        <FilterSheet
+          initial={values}
+          defaults={filters.getInitialState()}
+          categories={cats.data ?? []}
+          conditions={choices(conditions)}
+          schools={lookups.data?.[0] ?? []}
+          areas={areas}
+          close={() => toggle(false)}
+          retry={
+            cats.isError || lookups.isError
+              ? () => {
+                  void cats.refetch();
+                  void lookups.refetch();
+                }
+              : undefined
+          }
+          apply={(next) => {
+            toggle(false);
+            enter(next);
+          }}
         />
       )}
       <FlatList

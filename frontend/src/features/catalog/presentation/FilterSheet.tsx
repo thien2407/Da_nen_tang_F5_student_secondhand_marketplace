@@ -1,0 +1,124 @@
+import { useState } from "react";
+import { View, Text, TextInput } from "react-native";
+import { usePalette } from "../../../shared/theme/usePalette";
+import { type } from "../../../shared/theme/typography";
+import { Action } from "./BrowseUI";
+import { Sheet, Radios, type Option } from "./Sheet";
+import { type FilterValues, priceProblem } from "../domain/filterDraft";
+export function FilterSheet({
+  initial,
+  defaults,
+  categories,
+  conditions,
+  areas,
+  schools,
+  close,
+  apply,
+  retry,
+}: {
+  initial: FilterValues;
+  defaults: FilterValues;
+  categories: readonly Option[];
+  conditions: Option[];
+  areas: readonly Option[];
+  schools: readonly Option[];
+  close: () => void;
+  apply: (f: FilterValues) => void;
+  retry?: () => void;
+}) {
+  const c = usePalette(),
+    [draft, set] = useState(initial);
+  const reset = () =>
+    set({ ...defaults, search: initial.search, sort: initial.sort });
+  const problem = priceProblem(draft);
+  const heading = (title: string) => (
+    <Text style={[type.label, { color: c.ink }]}>{title}</Text>
+  );
+  return (
+    <Sheet
+      title="Bộ lọc"
+      close={close}
+      extra={<Action label="Đặt lại" kind="plain" press={reset} />}
+      footer={
+        <View style={{ gap: 8 }}>
+          {!!problem && (
+            <Text
+              accessibilityRole="alert"
+              style={[type.label, { color: c.dark ? "#ffafb5" : c.alert }]}
+            >
+              {problem}
+            </Text>
+          )}
+          <View style={{ flexDirection: "row", gap: 16 }}>
+            <View style={{ flex: 3 }}>
+              <Action label="Đặt lại" kind="soft" press={reset} />
+            </View>
+            <View style={{ flex: 5 }}>
+              <Action
+                label="Áp dụng"
+                disabled={!!problem}
+                press={() => apply(draft)}
+              />
+            </View>
+          </View>
+        </View>
+      }
+    >
+      {retry && <Action label="Thử tải lại bộ lọc" kind="soft" press={retry} />}
+      {heading("Danh mục")}
+      <Radios
+        label="Danh mục"
+        items={[{ id: "", name: "Tất cả" }, ...categories]}
+        value={draft.categoryId}
+        choose={(v) => set({ ...draft, categoryId: v || null })}
+      />
+      {heading("Khoảng giá (₫)")}
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        {(["minPrice", "maxPrice"] as const).map((k, i) => (
+          <TextInput
+            key={k}
+            accessibilityLabel={i ? "Giá tối đa" : "Giá tối thiểu"}
+            value={draft[k]}
+            onChangeText={(v) => set({ ...draft, [k]: v })}
+            keyboardType="number-pad"
+            placeholder={i ? "Đến (₫)" : "Từ (₫)"}
+            placeholderTextColor={c.muted}
+            style={[
+              type.body,
+              {
+                flex: 1,
+                minWidth: 0,
+                padding: 12,
+                minHeight: 48,
+                borderRadius: 12,
+                color: c.ink,
+                backgroundColor: c.search,
+              },
+            ]}
+          />
+        ))}
+      </View>
+      {heading("Tình trạng")}
+      <Radios
+        label="Tình trạng"
+        items={[{ id: "", name: "Mọi tình trạng" }, ...conditions]}
+        value={draft.condition}
+        choose={(v) => set({ ...draft, condition: v })}
+      />
+      {heading("Khu vực")}
+      <Radios
+        label="Khu vực"
+        items={[{ id: "", name: "Tất cả khu vực" }, ...areas]}
+        value={draft.area}
+        choose={(v) => set({ ...draft, area: v })}
+      />
+      {heading("Trường học")}
+      <Radios
+        label="Trường học"
+        items={[{ id: "", name: "Tất cả trường" }, ...schools]}
+        value={draft.school}
+        choose={(v) => set({ ...draft, school: v })}
+      />
+    </Sheet>
+  );
+}
