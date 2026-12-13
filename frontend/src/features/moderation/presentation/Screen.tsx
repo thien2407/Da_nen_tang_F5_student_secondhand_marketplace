@@ -834,6 +834,11 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
       <Field label="Lý do quyết định" value={reason} onChange={setReason} />
       {active && !r && (
         <>
+          <Banner
+            warn
+            title="Phạm vi hạn chế"
+            hint="Tạm dừng đăng bán và gửi tin đến thời điểm đã chọn."
+          />
           <Field
             label="Loại vi phạm"
             value={violationType}
