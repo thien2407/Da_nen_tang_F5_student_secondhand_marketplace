@@ -104,6 +104,7 @@ jobs:
           npm run db:seed
           npm run test:rls
           node scripts/check-routes.cjs
+          node scripts/test-ai.cjs
           node scripts/test-catalog.cjs
           node scripts/test-market.cjs
           npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql
