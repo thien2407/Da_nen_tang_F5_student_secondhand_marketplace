@@ -30,3 +30,24 @@ test("CL-08 · reject past and impossible local dates, keep chosen deadline", as
     new Date(2099, 11, 31, 12, 30).toISOString(),
   );
 });
+test("mock adapter · surface HTTP error without replaying writes", async () => {
+  const { moderationApi } =
+    await import("../src/features/moderation/data/api.ts");
+  const calls = [];
+  const api = moderationApi({
+    request: async (r) => {
+      calls.push(r);
+      throw Object.assign(new Error("stale"), { status: 409 });
+    },
+  });
+  await assert.rejects(api.moderate({ id, version: 3 }, "REMOVE", "spam"), {
+    status: 409,
+  });
+  assert.deepEqual(calls, [
+    {
+      method: "post",
+      url: "/admin/listings/" + id + "/moderation",
+      data: { action: "REMOVE", version: 3, reason: "spam" },
+    },
+  ]);
+});

@@ -152,3 +152,27 @@ export function List<T extends { id: string }>({
     </>
   );
 }
+export function friendly(error: unknown) {
+  const e = error as { status?: number; message?: string };
+  if (e?.status === 401) return "Phiên đã hết hạn. Vui lòng đăng nhập lại.";
+  if (e?.status === 403)
+    return e.message || "Bạn không có quyền thực hiện thao tác này.";
+  if (e?.status === 404) return "Nội dung không còn khả dụng.";
+  return !e?.message || e.message === "NETWORK"
+    ? "Mất kết nối. Hãy thử lại."
+    : e.message;
+}
+export function Failure({
+  error,
+  retry,
+}: {
+  error: unknown;
+  retry: () => void;
+}) {
+  return (
+    <Box>
+      <Line>{friendly(error)}</Line>
+      <Action label="Thử lại" onPress={retry} />
+    </Box>
+  );
+}
