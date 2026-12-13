@@ -30,6 +30,8 @@ fs.mkdirSync(out, { recursive: true });
   try {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
     p.setDefaultTimeout(3200);
+    const marked = new Map();
+    let rejectNext = false;
     let errors = [],
       mode = "data",
       visited = new Set(),
@@ -151,12 +153,12 @@ fs.mkdirSync(out, { recursive: true });
                 type,
                 targetId: id,
                 createdAt: now,
-                readAt: i === 1 ? now : null,
+                readAt: i === 1 ? now : (marked.get(items[i].id) ?? null),
               }),
             ),
           },
           "/notifications/unread-count": {
-            unreadCount: mode === "empty" ? 0 : 2,
+            unreadCount: mode === "empty" ? 0 : 2 - marked.size,
           },
           "/admin/dashboard": {
             users: 54,
@@ -227,14 +229,34 @@ fs.mkdirSync(out, { recursive: true });
       }
       if (a.startsWith("/notifications/") && a.endsWith("/read")) {
         reads++;
+        const notificationId = a.split("/")[2];
+        if (r.request().method() !== "PATCH" || notificationId !== items[0].id)
+          return r.fulfill({
+            status: 400,
+            json: { error: { code: "BAD_REQUEST" } },
+          });
+        if (rejectNext) {
+          rejectNext = false;
+          return r.fulfill({
+            status: 503,
+            json: { error: { code: "UNAVAILABLE" } },
+          });
+        }
         return new Promise((resolve) =>
-          setTimeout(
-            () =>
-              resolve(
-                r.fulfill({ json: { data: { readAt: now, unreadCount: 1 } } }),
-              ),
-            850,
-          ),
+          setTimeout(() => {
+            marked.set(notificationId, now);
+            resolve(
+              r.fulfill({
+                json: {
+                  data: {
+                    notificationId,
+                    readAt: now,
+                    unreadCount: 2 - marked.size,
+                  },
+                },
+              }),
+            );
+          }, 850),
         );
       }
       if (a === "/conversations" && mode === "direct") data.items = [];
@@ -289,6 +311,24 @@ fs.mkdirSync(out, { recursive: true });
         K08: "/moderation/K08",
         K11: "/moderation/K11",
       };
+    const message = "Bạn có tin nhắn mới · Chưa đọc",
+      retry = "Thử lại đánh dấu đã đọc",
+      failed = "Chưa cập nhật được dấu đã đọc.";
+    async function confirmRead(expected) {
+      await p.getByText("1 thông báo chưa đọc", { exact: true }).waitFor();
+      const content = await body();
+      if (
+        reads !== expected ||
+        content.includes(retry) ||
+        content.includes(failed)
+      )
+        throw Error("read result");
+      await click("Quay lại");
+      await p
+        .getByText("Báo cáo đã được xử lý · Chưa đọc", { exact: true })
+        .waitFor();
+      if ((await body()).includes(message)) throw Error("stale unread row");
+    }
     for (let [name, url] of Object.entries(pages)) {
       await go(url);
       console.log(
@@ -340,13 +380,28 @@ fs.mkdirSync(out, { recursive: true });
         await snap("H03");
         if (reads !== 1 || (await body()).includes("Đánh dấu đã đọc"))
           throw Error("duplicate read");
-        await wait(950);
+        await confirmRead(1);
       }
       if (name === "K01") {
         await click("Tài khoản quản trị");
         await snap("K-O01");
       }
     }
+    marked.clear();
+    rejectNext = true;
+    await go("/notifications");
+    await click("Chưa đọc");
+    await click(message);
+    await p.getByText(retry, { exact: true }).waitFor();
+    if (
+      reads !== 2 ||
+      !(await body()).includes(failed) ||
+      !(await body()).includes("2 thông báo chưa đọc")
+    )
+      throw Error("failed read changed badge");
+    await click(retry);
+    await confirmRead(3);
+    marked.clear();
     mode = "duplicate";
     await go("/notifications");
     if (
