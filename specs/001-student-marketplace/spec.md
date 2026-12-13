@@ -12,6 +12,13 @@ Sinh viên có thể đăng đồ cũ, tìm món phù hợp, lưu lại và liê
 P1 là luồng giao dịch cốt lõi. P2 bổ sung trải nghiệm và AI. P3 gồm kiểm duyệt
 và quản trị. Cả ba mức đều thuộc bản giao, thứ tự chỉ biểu thị ưu tiên triển khai.
 
+### UI-00 · Quy tắc phục hồi giao diện FE01–FE30 đã duyệt ngày 13/12/2026
+
+- **P0 duy nhất của UI** — bảo toàn nghiệp vụ, dữ liệu, API và bảo mật. FE phải giữ các luồng đang có trên main tại `2443989` và các bản sửa được duyệt về sau, kể cả khi thiết kế chưa thể hiện. Kiểm tra quyền, dữ liệu riêng, trạng thái lỗi, mất mạng và đồng bộ lại.
+- **P1 của UI** — giữ trải nghiệm demo [8c03a1e](../../docs/architecture/legacy.md), tuân thủ [Figma](../../docs/FIGMA_HANDOFF.md) và đáp ứng Web, Android, iOS. Được bổ sung screen, button, tab, thẻ, form, modal, popup, bottom sheet và trạng thái thiếu. Dựa trên thành phần tương tự về màu, tương phản, kiểu chữ, lưới, căn chỉnh, khoảng cách, kích thước, bo góc, icon, sáng/tối, chuyển động, trạng thái nhấn và vô hiệu hóa.
+- **P2 của UI** — cải thiện tính dễ dùng trong bố cục đã chốt. **P3 của UI** — thiết kế mới hoặc thay đổi lớn phải trình duyệt trước. Các mức UI không phân loại lại User Stories.
+- **Điều kiện nghiệm thu** — mỗi phần bổ sung nêu nghiệp vụ, frame tham chiếu và lý do. So ảnh trước/sau ở cùng kích thước và trạng thái. Thử thành công, bị từ chối và lỗi dịch vụ nếu có. Phân biệt dữ liệu thử và kết quả thật. Không dùng dữ liệu giả để lấp chỗ trống trong bản vận hành.
+
 [2.1. User Stories](user-stories-fe.md) · [2.2. Checklist](checklists/requirements.md)
 
 Các tiêu chí kỹ thuật và bằng chứng phát hành nằm trong nguyên tắc VI–XIII của

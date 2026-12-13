@@ -1,5 +1,11 @@
 # 4. Plan — Chợ Sinh Viên
-Ngày 13/12/2026 | 001-student-marketplace | Constitution 2.5.0
+Ngày 13/12/2026 | 001-student-marketplace | Constitution 2.6.0
+
+### UI-00 · Mốc triển khai FE
+
+Áp dụng mục XIV và [quy tắc UI-00](spec.md) cho từng thay đổi. Khôi phục phần trình bày từ mốc `8c03a1e` trên kiến trúc của `2443989`. Dùng component và theme chung, giữ tầng nghiệp vụ, lưu trữ, phiên, API, socket và hàng đợi. Không nhập JSON prototype vào runtime. Ghi khác biệt theo [sổ đối chiếu](../../docs/qa/UI-00.md). Chỉ chuyển sang thực hiện FE sau khi trình kết quả. Khi triển khai, kiểm tra từng nhóm trên Web và ghi riêng phần chờ thiết bị. Không coi bản Web giả lập là kết quả Android/iOS.
+
+### Phạm vi kế hoạch
 Kế hoạch kỹ thuật cho FE01–FE30. UX/UI trong Bàn giao Figma là đầu vào đã có. Có thể chuẩn bị dữ liệu, hợp đồng và kiểm thử độc lập. Cần giảng viên xác nhận React Native thay Flutter trước khi kết luận đạt đề cương.
 
 ## 4.1. Kiến trúc tổng thể
@@ -397,7 +403,7 @@ FE và kiểm thử — Nếu không đồng bộ sau 60 giây, lưu mã thao t�
 | XI | Cần lưu nháp | Ghi bền trước khi báo lưu, SC-007/009 |
 | XII | Có thể thao tác từ màn cũ | So phiên bản trong giao dịch, SC-008/021 |
 | XIII | Ảnh cần đồng ý | Kiểm tra quyền camera, nhập tay, gửi từng ảnh đã duyệt, SC-011/018 |
-| XIV | UX/UI được xem là đã có | Đối chiếu [Bàn giao Figma](../../docs/FIGMA_HANDOFF.md), thử cả quay lại |
+| XIV | Demo 8c03a1e và Figma, P0 theo UI-00 | Kiểm tra phần bổ sung, quyền, lỗi, quay lại, ảnh trước/sau và ngoại lệ |
 | XV | Gemini có thể lỗi | Giới hạn gọi, kiểm tra lại tin, thử SC-010/020 |
 | XVI | Nhiều người cùng làm | PL-35, nhánh Codex dùng codex/, không commit bí mật |
 | XVII | Chưa nghiệm thu | PR cần bằng chứng dịch vụ thật, lint, typecheck, test và review |
