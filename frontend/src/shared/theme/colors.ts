@@ -10,6 +10,10 @@ export const colors = {
 const light = {
   ...colors,
   card: colors.white,
+  search: "#e6efed",
+  line: "#dbe8e5",
+  alert: "#be293b",
+  shadow: "#123831",
   onPrimary: colors.white,
   dark: false,
 };
@@ -20,6 +24,10 @@ const dark = {
   muted: "#b0c8c6",
   paper: "#101c20",
   card: "#192d31",
+  search: "#243d41",
+  line: "#395357",
+  alert: "#b51d37",
+  shadow: "#000000",
   tint: "#23433f",
   onPrimary: "#08332b",
   dark: true,
