@@ -2,7 +2,7 @@ import { Sheet, Radios } from "../../catalog/presentation/Sheet";
 import { CardSection } from "../../catalog/presentation/DetailFrame";
 import { appConfig } from "../../../core/config/environment";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Image, Platform } from "react-native";
+import { Image, Platform, Linking } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -218,7 +218,14 @@ function Submit({
   const [source, selectSource] = useState<"pick" | "camera" | "library">();
   const pick = (camera: boolean) =>
     run(async () => {
-      const uri = await preparePhoto(camera);
+      let uri;
+      try {
+        uri = await preparePhoto(camera);
+      } catch (e) {
+        if (camera && (e as Error).message.includes("quyền camera"))
+          selectSource("camera");
+        throw e;
+      }
       if (uri) setPhoto({ uri });
     }, "");
   const [receipt, sent] = useState<Report>();
@@ -305,6 +312,27 @@ function Submit({
           />
         </>
       )}
+      {source === "camera" && (
+        <Sheet title="Quyền máy ảnh" close={() => selectSource(undefined)}>
+          <Line>
+            Chỉ dùng camera để chụp minh chứng. Nếu đã từ chối, bạn có thể cấp
+            lại quyền trong cài đặt.
+          </Line>
+          <Action
+            label="Mở máy ảnh"
+            onPress={() => {
+              selectSource(undefined);
+              void pick(true);
+            }}
+          />
+          <Action
+            label="Cài đặt thiết bị"
+            onPress={() =>
+              void Linking.openSettings().catch(() => selectSource("pick"))
+            }
+          />
+        </Sheet>
+      )}
       {source === "pick" && (
         <Sheet title="Thêm minh chứng" close={() => selectSource(undefined)}>
           <Action
@@ -318,8 +346,7 @@ function Submit({
             <Action
               label="Chụp ảnh"
               onPress={() => {
-                selectSource(undefined);
-                void pick(true);
+                selectSource("camera");
               }}
             />
           )}
