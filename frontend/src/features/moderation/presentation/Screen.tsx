@@ -1340,7 +1340,7 @@ function Logs({
     if (!r) return <Line>Đang tải…</Line>;
     return (
       <Box>
-        <Line title>{r.action}</Line>
+        <Banner title={r.action} hint="Chi tiết nhật ký · Chỉ đọc" />
         <Line>{date(r.createdAt)}</Line>
         <Line>Admin · {r.actorId}</Line>
         <Line>Đối tượng · {r.targetId}</Line>
@@ -1360,6 +1360,10 @@ function Logs({
           set({});
           select("0");
         }}
+      />
+      <Banner
+        title="Lịch sử thao tác"
+        hint="Lọc theo mã hành động và thời gian."
       />
       <Search
         label="Mã hành động, ví dụ LISTING_REMOVED"
