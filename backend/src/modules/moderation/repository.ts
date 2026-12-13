@@ -1,3 +1,25 @@
+import { ReportStatus } from "@prisma/client";
+import { z } from "zod";
+import { type Tx } from "../auth/service";
+import {
+  uuid,
+  found,
+  paging,
+  dates,
+  page,
+  newest,
+  windowOf,
+  range,
+} from "./shared";
+import { card, toCard } from "./catalog";
+export const receipt = {
+  id: true,
+  listingId: true,
+  reason: true,
+  createdAt: true,
+  status: true,
+  decisionReason: true,
+} as const;
 export async function reports(tx: Tx, input: unknown) {
   const q = z
     .strictObject({
