@@ -8,3 +8,9 @@ TV1, nhánh codex/f10-web từ main 635a804. Chưa phát hành. Các kết quả
 - backend/scripts/test-market.cjs đạt. Cập nhật phiên bản cũ trả 409, người khác sửa và xóa trả 403. Chủ tin chuyển HIDDEN → ACTIVE → SOLD → ACTIVE rồi xóa thành công. Kiểm thử tích hợp xác thực đạt.
 - Khi dùng database thứ hai trong cùng cụm đã có role vku_runtime, migration 003 báo role đã tồn tại. Tái chạy với cụm độc lập thành công. Chưa thay đổi migration.
 - Còn kiểm tra ảnh thật và hai tab mở đồng thời khi giá thay đổi. Tab cũ từng giữ giá cũ đến khi tải lại.
+
+## H10.10 · FE12–FE14, FE22–FE23
+
+- backend/scripts/check-communication.cjs đạt với PostgreSQL, REST, quyền ảnh và Socket.IO. Các test tv2-delivery, chatTv2, notificationsTv2 đạt trên local, bao gồm gửi lại tin, điều hướng thông báo và tách người nhận.
+- Hai phiên độc lập đã nhận tin hai chiều ở vòng kiểm tra ban đầu. Playwright sau sửa hiển thị chờ khi offline, kết nối lại một PUT 200, cập nhật đã lưu. Mở bản lưu khi offline thấy giá, thời gian, mô tả.
+- Chưa xác nhận thông báo từ thiết bị, Expo Push hoặc mở lại ứng dụng từ đầu khi mất mạng. Bản lưu Web là văn bản, không lưu ảnh. Chưa bật push Render.
