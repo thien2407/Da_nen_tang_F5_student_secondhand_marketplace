@@ -10685,7 +10685,8 @@
         "T046.04"
       ],
       "targetFiles": [
-        "docs/qa/US5.md"
+        "docs/qa/tv2-communication.md",
+        "frontend/tests/tv2Lifecycle.test.cjs"
       ],
       "api": [],
       "status": "BLOCKED",
