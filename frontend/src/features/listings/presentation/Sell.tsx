@@ -1,3 +1,4 @@
+import { Related } from "./Related";
 import { orders, matching } from "./sort";
 import { TextInput } from "react-native";
 import { Feedback } from "./Feedback";
@@ -286,6 +287,7 @@ function Editor({
       price: String(priceVnd),
     });
   }
+  const [related, threads] = useState<string>();
   const [options, menu] = useState<Row>();
   const [request, setRequest] = useState<{ row: Row; status: string }>();
   async function transition(row: Row, status: string) {
@@ -1311,6 +1313,11 @@ function Editor({
               {!!row.moderationReason &&
                 text("Lý do xử lý: " + row.moderationReason)}
               <Line>
+                <Action
+                  kind="plain"
+                  label="Trao đổi"
+                  onPress={() => threads(row.id)}
+                />
                 {["ACTIVE", "HIDDEN", "SOLD"].includes(row.status) && (
                   <Action
                     kind="light"
@@ -1322,6 +1329,17 @@ function Editor({
             </View>
           ))}
         </>
+      )}
+      {related && (
+        <Related
+          owner={owner}
+          id={related}
+          close={() => threads(undefined)}
+          open={(id) => {
+            threads(undefined);
+            navigation?.navigate("Chat", { id });
+          }}
+        />
       )}
       {options && (
         <Sheet title="Tùy chọn tin đăng" close={() => menu(undefined)}>
