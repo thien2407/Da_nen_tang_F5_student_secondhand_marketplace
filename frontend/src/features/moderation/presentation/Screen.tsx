@@ -705,3 +705,30 @@ function PrivateImage({ api, id }: { api: Api; id: string }) {
     </>
   );
 }
+function Decision({ api, row }: { api: Api; row: Case }) {
+  const { busy, run, notice } = useChange();
+  const [reason, set] = useState("");
+  const [status, decide] = useState<"RESOLVED" | "REJECTED">();
+  const [action, chooseAction] = useState<"WARN" | "REMOVE">();
+  const [sellerReason, setSellerReason] = useState("");
+  const needsAction =
+    status === "RESOLVED" &&
+    !["REMOVED", "DELETED"].includes(row.listing.status);
+  const moderation =
+    needsAction && action
+      ? { action, version: row.listing.version, reason: sellerReason }
+      : undefined;
+  if (row.status === "PENDING")
+    return (
+      <>
+        <Action
+          label="Bắt đầu xem xét"
+          disabled={busy}
+          onPress={() =>
+            void run(() => api.review(row.id), "Đã bắt đầu xem xét.")
+          }
+        />
+        {notice}
+      </>
+    );
+}
