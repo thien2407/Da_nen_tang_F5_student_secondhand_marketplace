@@ -182,3 +182,26 @@ test("E · tin bị gỡ trong lúc xác nhận không bị ghi lại", async ()
   await fireEvent.press(view.getByText("Xác nhận bỏ lưu"));
   expect(toggle.mock.calls).toEqual([["b", false]]);
 });
+test("J · mất mạng không nhận trạng thái máy chủ thay người dùng", async () => {
+  const accept = jest.fn(),
+    view = await render(
+      <FavoritesScreen
+        online={false}
+        onAccept={accept}
+        status="ready"
+        viewed={[]}
+        items={[
+          {
+            listingId: "x",
+            operationId: "op",
+            present: true,
+            status: "ERROR",
+            error: "VERSION_CONFLICT",
+          },
+        ]}
+      />,
+    );
+  expect(view.getByText("Đang ngoại tuyến")).toBeTruthy();
+  await fireEvent.press(view.getByText("Giữ trạng thái máy chủ"));
+  expect(accept).not.toHaveBeenCalled();
+});
