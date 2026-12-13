@@ -35,6 +35,8 @@ export function aiRouter(db:PrismaClient,secret:string,settings=aiSettings(),pro
     const handler=route(async(req,res)=>{
       const client=new AbortController();
       const abort=()=>client.abort();
+      res.locals.aiTask=mode;
+      res.locals.providerCalls=0;
       res.once("close",abort);
       res.set("Cache-Control","no-store");
       try{
@@ -43,7 +45,10 @@ export function aiRouter(db:PrismaClient,secret:string,settings=aiSettings(),pro
           if(mode==="describe"&&await withActor(db,id,tx=>currentRestriction(tx,id)))throw new AiFailure(403);
           if(!settings||!provider)throw new AiFailure(503);
           if(mode==="usage")return usage(db,id);
-          const call=metered(db,id,settings.AI_PROVIDER_DAILY_LIMIT,provider);
+          const call=metered(db,id,settings.AI_PROVIDER_DAILY_LIMIT,(input,abortSignal)=>{
+            res.locals.providerCalls++;
+            return provider(input,abortSignal);
+          });
           const catalog=store(db);
           if(mode==="describe"){
             const image=await readImage(req,res);

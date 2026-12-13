@@ -108,10 +108,7 @@ export function repository(api: AxiosInstance): Repository {
       method: mode === "usage" ? "GET" : "POST",
       data,
       signal,
-      headers:
-        mode === "describe"
-          ? { "Content-Type": "multipart/form-data" }
-          : undefined,
+      headers: {"X-Platform": Platform.OS, ...(mode==="describe"?{"Content-Type":"multipart/form-data"}:{})},
     });
     const envelope = z
       .object({ requestId: text, data: z.unknown() })
