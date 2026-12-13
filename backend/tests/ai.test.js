@@ -573,6 +573,25 @@ test("H10.20.04 do not infer specs from ambiguous, negative or conflicting text"
   expect(extractFacts("RAM: 16 gb, SSD 512 GB, kèm sạc.")).toEqual(["RAM 16 GB", "SSD 512 GB"]);
 });
 
+test.each([
+  "Không bao gồm: RAM 8 GB, SSD 256 GB.",
+  "Chưa có RAM 8 GB; HDD 1 TB.",
+  "Tùy chọn: RAM 8 GB, SSD 512 GB",
+  "RAM 8 GB, RAM 16 GB nếu nâng cấp",
+  "Hỗ trợ tối đa RAM 16 GB, SSD 512 GB",
+])("H10.20B.01 discard ambiguous lists before ranking: %s", async (text) => {
+  const { extractFacts, sellerFacts } = require("../dist/modules/ai/facts");
+  const { advise, rank } = require("../dist/modules/ai/advice");
+  const { comparison } = require("../dist/modules/ai/compare");
+  const item = { ...cards[0], [sellerFacts]: extractFacts(text + ". HDD 2 TB.") };
+  const call = jest.fn(async () => ({ order: [item.id], priority: "price" }));
+  await rank(call, signal, "Laptop", [item]);
+  expect(call.mock.calls[0][0].data.items[0].sellerSpecs).toEqual(["HDD 2 TB"]);
+  expect(advise([item]).recommendations[0].reasons.join(" ")).not.toMatch(/RAM|SSD|1 TB/);
+  expect(comparison([item, cards[1]], []).criteria[3].values[0].value)
+    .toBe("Theo người bán: HDD 2 TB.");
+});
+
 test("H10.20.04 use only explicit specs and refresh after ranking", async () => {
   const { store } = require("../dist/modules/ai/catalog");
   const { advise } = require("../dist/modules/ai/advice");
