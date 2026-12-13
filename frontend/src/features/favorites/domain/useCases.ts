@@ -1,6 +1,7 @@
 export type ListingSnapshot = Readonly<{
   id: string;
   title: string;
+  availability?: "SOLD";
   priceVnd: number;
   description?: string;
   cachedUri?: string;

@@ -121,11 +121,12 @@ async function main(runtime) {
         .present,
       false,
     );
-    const checkViewed = async () => {
+    const checkViewed = async (sold=false) => {
       const res = await request(server)
         .get("/api/v1/favorites?viewed=" + listingId)
         .set("Authorization", "Bearer " + c.token)
         .expect(200);
+      assert.deepEqual(res.body.meta.soldViewed,sold?[listingId]:[]);
       return res.body.meta.unavailableViewed;
     };
     assert.deepEqual(await checkViewed(), []);
@@ -243,7 +244,7 @@ async function main(runtime) {
         row.availability,
         status === "HIDDEN" ? "UNAVAILABLE" : status,
       );
-      assert.deepEqual(await checkViewed(), [listingId]);
+      assert.deepEqual(await checkViewed(status==="SOLD"), [listingId]);
       assert.equal(row.snapshot, null);
       assert.equal(row.revision, saved.revision);
       assert.equal((await call(c, "/favorites")).items.length, 0);

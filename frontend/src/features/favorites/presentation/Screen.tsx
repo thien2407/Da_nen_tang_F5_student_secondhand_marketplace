@@ -55,6 +55,8 @@ export function FavoritesScreen({
       ? items
       : viewed.map((snapshot) => ({
           ...byListing.get(snapshot.id),
+          availability:
+            snapshot.availability ?? byListing.get(snapshot.id)?.availability,
           listingId: snapshot.id,
           snapshot,
           present: byListing.get(snapshot.id)?.present ?? false,
@@ -150,7 +152,9 @@ export function FavoritesScreen({
             >
               <Text style={textStyle}>
                 {item.availability === "SOLD"
-                  ? "Đã bán"
+                  ? item.snapshot
+                    ? item.snapshot.title + " · Đã bán"
+                    : "Đã bán"
                   : item.availability === "UNAVAILABLE"
                     ? "Tin không còn khả dụng"
                     : (item.snapshot?.title ?? "Tin không còn dữ liệu cục bộ")}
@@ -168,7 +172,10 @@ export function FavoritesScreen({
             )}
             <Pressable
               accessibilityRole="button"
-              disabled={busyId === item.listingId}
+              disabled={
+                busyId === item.listingId ||
+                (!item.present && item.availability === "SOLD")
+              }
               onPress={() => onToggle(item.listingId, !item.present)}
             >
               <Text style={{ color: colors.primary }}>

@@ -266,11 +266,19 @@ export function sqliteFavorites(db: NativeDb) {
         account,
         cutoff,
       );
-      const rows = await db.getAllAsync<{ snapshot: string }>(
-        "SELECT snapshot FROM tv2_viewed WHERE account_id=? ORDER BY seen_at DESC,listing_id",
+      const rows = await db.getAllAsync<{
+        snapshot: string;
+        state: string | null;
+      }>(
+        "SELECT v.snapshot,a.state FROM tv2_viewed v LEFT JOIN tv2_availability a ON a.account_id=v.account_id AND a.listing_id=v.listing_id WHERE v.account_id=? ORDER BY v.seen_at DESC,v.listing_id",
         account,
       );
-      return rows.map((row) => JSON.parse(row.snapshot) as ListingSnapshot);
+      return rows.map((row) => {
+        const snapshot = JSON.parse(row.snapshot) as ListingSnapshot;
+        return row.state === "SOLD"
+          ? { ...snapshot, availability: "SOLD" as const }
+          : snapshot;
+      });
     },
     async enqueue(
       account: string,
@@ -347,6 +355,7 @@ export function sqliteFavorites(db: NativeDb) {
               account,
               id,
             );
+            if (state === "SOLD") continue;
             await tx.runAsync(
               "DELETE FROM tv2_viewed WHERE account_id=? AND listing_id=?",
               account,
@@ -377,7 +386,7 @@ export function sqliteFavorites(db: NativeDb) {
         listing_id: string;
         snapshot: string | null;
       }>(
-        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND (json_type(snapshot,'$.description') IS NOT 'text' OR (coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL)) AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE') UNION SELECT listing_id,snapshot FROM tv2_viewed WHERE account_id=? AND coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL",
+        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND (json_type(snapshot,'$.description') IS NOT 'text' OR (coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL)) AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE') UNION SELECT listing_id,snapshot FROM tv2_viewed WHERE account_id=? AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_viewed.account_id AND a.listing_id=tv2_viewed.listing_id AND state!='ACTIVE') AND coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL",
         account,
         account,
       );

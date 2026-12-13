@@ -89,6 +89,7 @@ function sendPage<T extends { revision: string }>(
   scope: string,
   upper: string | null,
   unavailableViewed?: string[],
+  soldViewed?: string[],
 ) {
   const items = rows.slice(0, limit);
   const last = items.at(-1);
@@ -96,7 +97,7 @@ function sendPage<T extends { revision: string }>(
     last && rows.length > limit ? encode(scope, last.revision, upper) : null;
   return res.json({
     data: { items },
-    meta: { nextCursor, unavailableViewed },
+    meta: { nextCursor, unavailableViewed, soldViewed },
     requestId: res.locals.requestId,
   });
 }
@@ -107,14 +108,19 @@ export function favoritesService(db: PrismaClient, secret: string) {
     const input = pageInput.parse(req.query);
     const scope = pageScope(accountId, "favorites", input.limit);
     const cursor = decode(input.cursor, scope);
+    let soldViewed: string[] | undefined;
     let unavailableViewed: string[] | undefined;
     const rows = await favoriteRepository(db, accountId).read(async (tx) => {
       if (input.viewed) {
-        const active = await tx.listing.findMany({
-          where: { id: { in: input.viewed }, status: "ACTIVE" },
-          select: { id: true },
-        });
-        const ids = new Set(active.map((r) => r.id));
+        const visible = await tx.$queryRaw<
+          { id: string; availability: string }[]
+        >`SELECT * FROM public.vku_viewed_availability(${input.viewed}::uuid[])`;
+        const ids = new Set(
+          visible.filter((r) => r.availability === "ACTIVE").map((r) => r.id),
+        );
+        soldViewed = visible
+          .filter((r) => r.availability === "SOLD")
+          .map((r) => r.id);
         unavailableViewed = input.viewed.filter((id) => !ids.has(id));
       }
       const saved = await tx.favorite.findMany({
@@ -151,7 +157,15 @@ export function favoritesService(db: PrismaClient, secret: string) {
         availability: lookup.get(r.listingId) ?? "UNAVAILABLE",
       }));
     });
-    return sendPage(res, rows, input.limit, scope, null, unavailableViewed);
+    return sendPage(
+      res,
+      rows,
+      input.limit,
+      scope,
+      null,
+      unavailableViewed,
+      soldViewed,
+    );
   });
 
   const changes = route(async (req, res) => {

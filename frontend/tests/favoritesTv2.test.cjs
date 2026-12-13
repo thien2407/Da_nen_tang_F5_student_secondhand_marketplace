@@ -236,7 +236,7 @@ test("saved status refresh without delta clears stale details and respects owner
       (await s.items("a"))[0]?.availability,
       state === "DELETED" ? undefined : state,
     );
-    assert.equal((await s.viewed("a")).length, 0);
+    assert.equal((await s.viewed("a")).length, state === "SOLD" ? 1 : 0);
     assert.equal(await s.checkpoint("a"), "1");
     assert.equal((await s.viewed("b")).length, 1);
   }
@@ -397,4 +397,19 @@ test("H13.41 invalidate the damaged photo only for its owner and exact URI", () 
   assert.equal(damagedCover([file], a, file.uri), file);
   assert.equal(damagedCover([file], crypto.randomUUID(), file.uri), undefined);
   assert.equal(damagedCover([file], a, "cache/valid"), undefined);
+});
+
+test("H13.42 viewed-only sold retains title, returns to active and is purged when hidden", async (t) => {
+  const s = setup(t),
+    signal = new AbortController().signal;
+  await s.saveViewed("a", listing);
+  for (const state of ["SOLD", "ACTIVE", "UNAVAILABLE"]) {
+    await s.refreshAvailability("a", new Map([["p", state]]), signal);
+    const [item] = await s.viewed("a");
+    assert.equal(
+      item?.title,
+      state === "UNAVAILABLE" ? undefined : listing.title,
+    );
+    assert.equal(item?.availability, state === "SOLD" ? "SOLD" : undefined);
+  }
 });

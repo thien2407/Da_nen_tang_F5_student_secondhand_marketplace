@@ -35,8 +35,12 @@ export async function savedAvailability(
     const absent = new Set(
       z.array(z.uuid()).parse(data.meta.unavailableViewed),
     );
+    const sold = new Set(z.array(z.uuid()).parse(data.meta.soldViewed ?? []));
     for (const id of batch)
-      states.set(id, absent.has(id) ? "UNAVAILABLE" : "ACTIVE");
+      states.set(
+        id,
+        sold.has(id) ? "SOLD" : absent.has(id) ? "UNAVAILABLE" : "ACTIVE",
+      );
   }
   return states;
 }
