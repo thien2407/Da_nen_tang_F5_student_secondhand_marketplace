@@ -70,7 +70,17 @@ Theo dõi log qua requestId, tỷ lệ 5xx, p95, kết nối DB, bộ nhớ Rend
 ## Biên bản
 Ghi môi trường, SHA, URL, thời gian, người thực hiện, kết quả health, RLS, web, Android, socket, rollback và log đã che thông tin riêng. Tham khảo [báo cáo nghiệm thu](qa/release.md).
 
-## T074.05 · Đối soát staging 13/12/2026
+## F06.09-H04 · Kế hoạch đổi nhánh Render sau khi tích hợp
+
+Giữ nguyên cấu hình Render trong F06.09. Bản Staging được xác minh gần nhất là commit thủ công `170d3a8` trên service `da-nen-tang-f5-student-secondhand.onrender.com`. Nhánh cấu hình tại lần kiểm tra là `tv1-database`. Việc đẩy commit lên PR #15 không đổi nhánh này.
+
+Chỉ sau khi PR #15 được merge, CI của SHA trên main đạt và có duyệt triển khai riêng, TV1 mới chuyển nhánh sang `main`. Kiểm tra đúng service, thư mục `backend/`, Auto-Deploy đang tắt và lưu SHA đang chạy để có thể quay lui. Xác minh SHA được triển khai, health, CORS, danh sách tin và Socket.IO trước khi cập nhật minh chứng.
+
+## Mốc đối soát F06.08 · 13/12/2026
+
+Supabase Staging khớp checksum 17/17 migration, 22/22 bảng ứng dụng bật RLS. PostgreSQL 17.12 dùng TLS và vai trò ứng dụng không bypass RLS. GET /api/health và /api/v1/listings trả 200 với đúng origin. Vercel Preview `dpl_9DxfRCfenzaZ1evBkHT8EqQEPdHo` đã nhận tên miền https://vku-market-web-staging.vercel.app. Xem [minh chứng Staging](qa/US6.md). Các số liệu bên dưới thuộc các lần thử trước đó.
+
+## T074.05 · Đối soát staging ban đầu ngày 13/12/2026
 
 T074.03–04 đã thiết lập PostgreSQL 17.12 và áp dụng đủ 5 migration trên vku-marketplace-staging. SHA-256 của cả 5 khớp với repo. Prisma status và diff đều đạt. Có 19 bảng ứng dụng bật RLS, 19 policy, 12 trigger, 30 khóa ngoại, 13 CHECK và 52 index tính cả khóa chính và bảng lịch sử.
 
