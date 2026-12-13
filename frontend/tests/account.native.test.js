@@ -163,3 +163,16 @@ test("UI04 unsupported guest mode does not open protected content", async () => 
   expect(ui.getByText("Đăng nhập")).toBeTruthy();
   await ui.unmount();
 });
+
+test("H10.21.06 login offers recovery without resending automatically", async () => {
+  const { ui, post, press, fill } = await guestForm("login");
+  await fill("Email", "test@example.test");
+  await press("Chưa nhận được email xác minh?");
+  expect(post).not.toHaveBeenCalled();
+  await press("Gửi lại liên kết");
+  expect(post).toHaveBeenCalledWith("/auth/resend-verification", {
+    email: "test@example.test",
+  });
+  await ui.findByText(/Nếu tài khoản cần xác minh/);
+  await ui.unmount();
+});
