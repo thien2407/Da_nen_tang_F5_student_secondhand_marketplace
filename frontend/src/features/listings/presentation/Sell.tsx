@@ -1,3 +1,4 @@
+import { Button as Action } from "./Parts";
 import { ImageConsent } from "../../ai/presentation/ImageConsent";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import { listingSchema } from "../../../shared/hooks/marketForms";
@@ -12,13 +13,7 @@ import { useState } from "react";
 import { Alert, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Confirm,
-  Action,
-  Field,
-  Panel,
-  useAction,
-} from "../../../shared/ui/Controls";
+import { Confirm, Field, Panel, useAction } from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
