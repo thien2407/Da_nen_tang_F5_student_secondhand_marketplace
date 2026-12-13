@@ -48,3 +48,18 @@ export function timeRange(days: number, now = Date.now()): Filters {
       }
     : {};
 }
+type Person = { id: string; publicName: string };
+type Restriction = {
+  id: string;
+  endsAt: string;
+  reason: string;
+  violationType: string;
+  severity: string;
+};
+export type User = Person & {
+  status: string;
+  role: string;
+  restriction: Restriction | null;
+  createdAt: string;
+};
+export type UserDetail = User & { listings: number; reports: number };

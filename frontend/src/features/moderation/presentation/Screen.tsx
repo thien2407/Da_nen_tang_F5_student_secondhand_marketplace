@@ -216,3 +216,31 @@ function Scope({ filters, reset }: { filters: Filters; reset: () => void }) {
     </>
   ) : null;
 }
+function Users({ api, go, initial }: Props & { initial: Filters }) {
+  const [f, set] = useState(initial);
+  return (
+    <>
+      <UserFilters f={f} set={set} />
+      <Action label="Báo cáo" onPress={() => go({ page: "K06" })} />
+      <List
+        key={JSON.stringify(f)}
+        name="users"
+        filters={f}
+        load={api.users}
+        render={(u) => (
+          <>
+            <Line title>{u.publicName}</Line>
+            <Line>
+              {labels[u.status]}
+              {u.restriction ? " · Đang hạn chế" : ""} · {date(u.createdAt)}
+            </Line>
+            <Action
+              label="Chi tiết và quyền"
+              onPress={() => go({ page: "K03", id: u.id })}
+            />
+          </>
+        )}
+      />
+    </>
+  );
+}

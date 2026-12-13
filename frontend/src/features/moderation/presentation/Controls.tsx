@@ -94,3 +94,44 @@ export const labels: Record<string, string> = {
   REJECTED: "Bác bỏ",
 };
 export const date = (s: string) => new Date(s).toLocaleString("vi-VN");
+export function List<T extends { id: string }>({
+  name,
+  filters,
+  load,
+  render,
+}: {
+  name: string;
+  filters: Filters;
+  load: (q: Filters) => Promise<{ items: T[]; next: string | null }>;
+  render: (row: T) => ReactNode;
+}) {
+  const [path, setPath] = useState<string[]>([]);
+  const params = { ...filters, cursor: path.at(-1) };
+  const result = useQuery({
+    queryKey: ["moderation", name, params],
+    queryFn: () => load(params),
+    gcTime: 0,
+  });
+  if (result.error)
+    return <Failure error={result.error} retry={result.refetch} />;
+  if (!result.data) return <Line>Đang tải…</Line>;
+  const { items, next } = result.data;
+  return (
+    <>
+      {!items.length && <Line>Không có kết quả phù hợp.</Line>}
+      {items.map((row) => (
+        <Box key={row.id}>{render(row)}</Box>
+      ))}
+      {path.length > 0 && (
+        <Action
+          label="Trang trước"
+          onPress={() => setPath(path.slice(0, -1))}
+        />
+      )}
+      {next && (
+        <Action label="Trang tiếp" onPress={() => setPath([...path, next])} />
+      )}
+      <Action label="Tải lại" onPress={() => void result.refetch()} />
+    </>
+  );
+}
