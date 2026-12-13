@@ -61,3 +61,8 @@ export async function report(tx: Tx, id: string, adminId: string) {
   );
   return { ...row, listing: toCard(listing) };
 }
+export async function outcome(tx: Tx, id: string, reporterId: string) {
+  return found(
+    await tx.report.findFirst({ where: { id, reporterId }, select: receipt }),
+  );
+}

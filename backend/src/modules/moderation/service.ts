@@ -107,6 +107,7 @@ async function transition(
       ? "REPORT_RESOLVED"
       : "REPORT_REJECTED";
   await record(tx, actorId, action, id, why, { status: previous }, { status });
+  if (!reviewing) await notify(ctx, row.reporterId, action, id);
   return tx.report.findUniqueOrThrow({ where: { id }, select: receipt });
 }
 const decision = z.discriminatedUnion("status", [
