@@ -1,3 +1,4 @@
+import { Selector } from "./Selector";
 import { Entry as Field } from "./Entry";
 import { Box, Line, Sheet } from "./Parts";
 import { Canvas } from "./Canvas";
@@ -719,8 +720,14 @@ function Editor({
                 value={form.description}
                 onChange={(description) => change({ description })}
               />
-              {text("Danh mục")}
-              {select("categoryId", available)}
+              <Selector
+                title="Danh mục"
+                value={form.categoryId}
+                error={problem("categoryId")}
+                loading={categories.isLoading}
+                items={available}
+                apply={(categoryId) => change({ categoryId })}
+              />
               {categories.isError && (
                 <Action
                   label="Tải lại danh mục"
