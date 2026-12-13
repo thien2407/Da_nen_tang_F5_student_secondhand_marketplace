@@ -2,6 +2,8 @@ export type ListingSnapshot = Readonly<{
   id: string;
   title: string;
   priceVnd: number;
+  description?: string;
+  photoIds?: readonly string[];
 }>;
 
 export type FavoriteServerState = Readonly<{

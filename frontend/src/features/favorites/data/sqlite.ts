@@ -154,6 +154,27 @@ export function sqliteFavorites(db: NativeDb) {
   };
   return {
     ...store,
+    async nextRetryAt(account: string) {
+      const row = await db.getFirstAsync<{ next_retry: number }>(
+        "SELECT next_retry FROM tv2_favorite_outbox WHERE account_id=? ORDER BY seq LIMIT 1",
+        account,
+      );
+      return row && row.next_retry >= 0 ? row.next_retry : null;
+    },
+    async removeListingSnapshot(account: string, listingId: string) {
+      await db.withExclusiveTransactionAsync(async (tx) => {
+        await tx.runAsync(
+          "DELETE FROM tv2_viewed WHERE account_id=? AND listing_id=?",
+          account,
+          listingId,
+        );
+        await tx.runAsync(
+          "UPDATE tv2_favorite_cache SET snapshot=NULL WHERE account_id=? AND listing_id=?",
+          account,
+          listingId,
+        );
+      });
+    },
     async saveViewed(
       account: string,
       snapshot: ListingSnapshot,
