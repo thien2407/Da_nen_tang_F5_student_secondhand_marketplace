@@ -3046,15 +3046,17 @@
         "T010.04"
       ],
       "targetFiles": [
-        "docs/migration.md"
+        "docs/migration.md",
+        "docs/qa/US6.md",
+        "backend/scripts/db-check.cjs"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Kết nối Supabase PostgreSQL — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T011.01] Kết nối Supabase PostgreSQL",
-      "sha": "2a408d6e8528845c29af0dc1f2dc30b7ff711272",
+      "sha": "3c121dc5c101dafcd5c5bf3313400a24a10eb7ed",
       "pr": null,
-      "evidence": "PostgreSQL local db:check passed. Supabase pending DATABASE_URL. | F02 · backend/scripts/db-check.cjs · Cần nghiệm thu đúng môi trường.",
+      "evidence": "F06.09 · docs/qa/US6.md · Kết nối Supabase Staging bằng role runtime, PostgreSQL 17.12, TLS bật và không bypass RLS.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Phụ thuộc setup T003–005. TV1 quản lý schema, bootstrap và thư viện chung."
