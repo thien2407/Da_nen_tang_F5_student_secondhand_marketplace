@@ -397,3 +397,26 @@ test.each([
   "tủ dưới 1200mm",
   "dưới 2000 trang",
 ])("ignore measurements %s", (q) => expect(prices(q)).toEqual({}));
+
+test("comparison ties and tradeoffs stay attached to listing IDs", () => {
+  const { comparison } = require("../dist/modules/ai/compare");
+  const pair = comparison(
+    [cards[0], { ...cards[1], priceVnd: cards[0].priceVnd }],
+    [],
+  );
+  expect(
+    pair.criteria[4].values.every((v) => v.value.includes("Chưa thấy")),
+  ).toBe(true);
+  const result = comparison(
+    [{ ...cards[2], condition: "NEW" }, cards[0], cards[1]],
+    [],
+  );
+  const [pros, cons] = result.criteria.slice(4);
+  expect(pros.values[0]).toEqual({
+    listingId: ids[2],
+    value: expect.stringContaining("tốt hơn"),
+  });
+  expect(cons.values[0].value).toContain("2000000 đ");
+  expect(pros.values[1].value).toContain("Rẻ hơn");
+  expect(cons.values.every((v) => v.value.includes("Chưa có"))).toBe(true);
+});
