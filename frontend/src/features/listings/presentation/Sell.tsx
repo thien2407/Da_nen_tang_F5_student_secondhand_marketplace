@@ -263,6 +263,7 @@ function Editor({
     }
   }
   const [permission, explain] = useState<boolean>();
+  const [broken, fail] = useState<string[]>([]);
   const [source, chooseSource] = useState<string>();
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
@@ -552,6 +553,10 @@ function Editor({
                     }}
                   >
                     <Image
+                      accessibilityLabel={"Ảnh " + (i + 1)}
+                      onError={() =>
+                        fail((old) => (old.includes(id) ? old : [...old, id]))
+                      }
                       source={
                         id.startsWith("file:")
                           ? { uri: id }
@@ -570,12 +575,16 @@ function Editor({
                         borderRadius: 12,
                       }}
                     />
+                    {broken.includes(id) &&
+                      text("Không tải được ảnh. Hãy thay ảnh.")}
                     <Action
+                      kind={form.coverId === id ? "primary" : "light"}
                       label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
                       onPress={() => change({ coverId: id })}
                     />
                     {i > 0 && (
                       <Action
+                        kind="plain"
                         label="Di chuyển lên"
                         onPress={() => {
                           const ids = [...form.photoIds];
@@ -585,7 +594,11 @@ function Editor({
                         }}
                       />
                     )}
-                    {action("Thay ảnh", () => addPhoto(false, id))}
+                    <Action
+                      kind="light"
+                      label="Thay ảnh"
+                      onPress={() => chooseSource(id)}
+                    />
                     <Action
                       label="Bỏ ảnh"
                       onPress={() => {
