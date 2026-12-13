@@ -1654,7 +1654,7 @@
       "us": "US6",
       "priority": "P2",
       "title": "[US6] Chốt phạm vi và hợp đồng Gemini cho US3 và US6",
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "trace": [
         "FE09",
         "FE17",
@@ -1746,7 +1746,7 @@
       "us": "US6",
       "priority": "P2",
       "title": "[US6] Tích hợp và nghiệm thu Gemini qua Express cho US3 và US6",
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "trace": [
         "FE09",
         "FE17",
@@ -1793,7 +1793,7 @@
         "PL-AI-06"
       ],
       "files": [
-        "backend/src/modules/ai/service.ts",
+        "backend/src/modules/ai/context.ts",
         "frontend/src/features/ai/data/api.ts",
         "backend/prisma/schema.prisma",
         "docs/qa/US6.md"
@@ -12317,12 +12317,12 @@
         "specs/001-student-marketplace/spec.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tách 5 tác vụ online khỏi SC-005, giữ tìm thủ công",
       "commit": "docs(ai): [T058.01] Chốt phạm vi Gemini và ML Kit",
-      "sha": null,
+      "sha": "2aa81e4453bd8fde68e5fbcf0e203f2b32c36fdf",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "INDEPENDENT",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12340,12 +12340,12 @@
         "specs/001-student-marketplace/plan.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu vai trò, đồng ý từng ảnh và xóa phiên",
       "commit": "docs(ai): [T058.02] Chốt quyền và quyền riêng tư",
-      "sha": null,
+      "sha": "934e592d2e7f1eb2bc3a9e95c3d20a9308321295",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12364,12 +12364,12 @@
         "specs/001-student-marketplace/contracts/shared/components.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra đủ trường, enum, giới hạn và ví dụ",
       "commit": "feat(ai): [T058.03] Chuẩn hóa DTO AI",
-      "sha": null,
+      "sha": "575e70063237c6fe3486b02d474452168df9a471",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12389,12 +12389,12 @@
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Phân biệt dưới, tối đa, school và area",
       "commit": "feat(ai): [T058.04] Đặc tả tìm kiếm",
-      "sha": null,
+      "sha": "74767c48eb6f3b486503d5dcd35bac70c6f155b1",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12414,12 +12414,12 @@
       "api": [
         "post /ai/advice"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tối đa 5 tin, lý do và trường thiếu",
       "commit": "feat(ai): [T058.05] Đặc tả tư vấn",
-      "sha": null,
+      "sha": "b318f45705bfc8ec3ca3d1333e599f16dbc02b94",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12439,12 +12439,12 @@
       "api": [
         "post /ai/compare"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chỉ 2–3 mã khác nhau và ACTIVE",
       "commit": "feat(ai): [T058.06] Đặc tả so sánh",
-      "sha": null,
+      "sha": "a02219a86b15017ad3378ce94b3efa997d88b7d6",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12464,12 +12464,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Từ chối thiếu đồng ý hoặc nhiều ảnh",
       "commit": "feat(ai): [T058.07] Đặc tả phân tích ảnh",
-      "sha": null,
+      "sha": "603c556c25427ba832c1780932d2f598a576a921",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12489,12 +12489,12 @@
       "api": [
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Lượt còn lại đúng tài khoản và giờ reset",
       "commit": "feat(ai): [T058.08] Đặc tả quota",
-      "sha": null,
+      "sha": "e82023bcd6f2d8bba86b43202bfcb545524c5af6",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12522,12 +12522,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đủ 400,401,403,404,413,422,429,502,503,504 theo endpoint",
       "commit": "feat(ai): [T058.09] Chuẩn hóa lỗi",
-      "sha": null,
+      "sha": "c91da70553de8107c3bf1e765a92a04880d09da5",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12550,12 +12550,12 @@
         "post /ai/compare",
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "15 giây cho cả yêu cầu, không tự retry",
       "commit": "feat(ai): [T058.10] Quy định timeout và fallback",
-      "sha": null,
+      "sha": "d9e1962236a64c5df7daa6eae7c2eeb0381b94b5",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12581,12 +12581,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đủ 72 ID duy nhất, tham chiếu nội bộ và ánh xạ hai chiều · Cập nhật kiểm tra số lượng trong assignments/check.cjs và contracts/build.cjs sau duyệt code, giữ kiểm tra trùng và phụ thuộc.",
       "commit": "feat(ai): [T058.11] Ghép OpenAPI và kiểm tra schema",
-      "sha": null,
+      "sha": "b58589178db74d6602e6deea7e15a5571e5cab16",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12610,12 +12610,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Mẫu hợp lệ qua và mẫu sai bị từ chối, 67 API nền giữ nguyên",
       "commit": "test(ai): [T058.12] Kiểm thử hồi quy hợp đồng",
-      "sha": null,
+      "sha": "8e3aa40fc6132a3bbcbaefa81a14762131882ab9",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · 26 contract tests and 72 operations.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12894,12 +12894,12 @@
         "backend/package-lock.json"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Build backend với lockfile, FE không chứa SDK",
       "commit": "feat(ai): [T061.01] Cài SDK @google/genai",
-      "sha": null,
+      "sha": "d79904daacf238e886efc3863e5405c7afbbe1f7",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12917,12 +12917,12 @@
         "backend/src/modules/ai/config.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chặn bật khi thiếu khóa, model hoặc trần provider",
       "commit": "feat(ai): [T061.02] Kiểm tra biến môi trường",
-      "sha": null,
+      "sha": "15bb44e58dd6167cd4a7eb2a536fef7085debe86",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12940,12 +12940,12 @@
         "backend/src/modules/ai/geminiClient.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chỉ server gọi model đã chốt, test bằng provider giả",
       "commit": "feat(ai): [T061.03] Khởi tạo Gemini Client",
-      "sha": null,
+      "sha": "4d745e557198c80ac5af34f869747d1586960e32",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12963,12 +12963,12 @@
         "backend/src/modules/ai/config.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tắt thì không gọi provider, nghiệp vụ thường còn dùng được",
       "commit": "feat(ai): [T061.04] Cờ bật AI theo môi trường",
-      "sha": null,
+      "sha": "12cb0ce0217e85474925fb581437d1dae822595a",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -12986,12 +12986,12 @@
         "backend/src/modules/ai/timeout.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Hủy cả chuỗi ở 15 giây, không retry tự động",
       "commit": "feat(ai): [T061.05] Giới hạn thời gian và hủy yêu cầu",
-      "sha": null,
+      "sha": "66563c5bb4dcea9658412a0332aff911ddb3ac27",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13009,12 +13009,12 @@
         "backend/src/modules/ai/schemas.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Loại trường lạ và ID sai trước khi dùng",
       "commit": "feat(ai): [T061.06] Structured Outputs với Zod",
-      "sha": null,
+      "sha": "d2f45435cb5280b642688ce92c2c6455aa5ff6cf",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13032,12 +13032,12 @@
         "backend/src/modules/ai/prompts.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Không gửi hồ sơ, chat, bí mật hay chạy lệnh từ tin",
       "commit": "feat(ai): [T061.07] Tách prompt và dữ liệu",
-      "sha": null,
+      "sha": "c325a2de6e5397dbc116b9d6603667787d3013a6",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13055,12 +13055,12 @@
         "backend/prisma/schema.prisma"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra khóa ghép, FK và bộ đếm không âm · data-model.md#AiDailyUsage.accountId, data-model.md#AiDailyUsage.usageDate, data-model.md#AiDailyUsage.requestCount, data-model.md#AiDailyUsage.providerCallCount, data-model.md#AiDailyUsage.updatedAt",
       "commit": "feat(ai): [T061.08] Thiết kế schema quota",
-      "sha": null,
+      "sha": "99988c1eb8b03a9298548aeec5afb343432337fd",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13078,12 +13078,12 @@
         "backend/prisma/migrations/017 (dự kiến)"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Thử nâng cấp, cách ly và rollback local, xin duyệt riêng Staging",
       "commit": "feat(ai): [T061.09] Migration 017 và RLS",
-      "sha": null,
+      "sha": "3a064c9398054dc8eca705a8b656b86a60ed4204",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13102,12 +13102,12 @@
         "backend/src/modules/ai/quota.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đồng thời không vượt 20 và reset đúng ngày",
       "commit": "feat(ai): [T061.10] Giới hạn lượt tài khoản",
-      "sha": null,
+      "sha": "c7636eec827cf4049ab14b5b34ebd001fd2566f4",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13125,12 +13125,12 @@
         "backend/src/modules/ai/quota.ts"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra tổng nguyên tử cả khi gọi lần hai",
       "commit": "feat(ai): [T061.11] Giới hạn lượt provider",
-      "sha": null,
+      "sha": "625f74d3e3a76318d8823ea4eab2b057385fe78f",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13150,12 +13150,12 @@
       "api": [
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đúng chủ tài khoản, GET không trừ lượt",
       "commit": "feat(ai): [T061.12] Đọc lượt còn lại",
-      "sha": null,
+      "sha": "e642f3d06afae3d1d3a43b61c8652a5b71d0316b",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13177,12 +13177,12 @@
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chuẩn hóa từ khóa và điều kiện theo bộ mẫu",
       "commit": "feat(ai): [T061.13] Phân tích ý định tiếng Việt",
-      "sha": null,
+      "sha": "5afaf6423c5288f19d5ce487e84086dbd3818f10",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13202,12 +13202,12 @@
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tách nhỏ hơn và nhỏ hơn hoặc bằng, 200k–500k",
       "commit": "feat(ai): [T061.14] Chuẩn hóa giá VND",
-      "sha": null,
+      "sha": "97da4d52ade300ed115c7bb050b302a0e5ab88f2",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13227,12 +13227,12 @@
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Không suy ra vị trí từ trường, thử SC-020",
       "commit": "feat(ai): [T061.15] Ánh xạ danh mục, trường và khu vực",
-      "sha": null,
+      "sha": "679bd33c5b862d30684e0dbe3a6f0bbcd0dd1cf3",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13252,12 +13252,12 @@
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chỉ ACTIVE, kết quả rỗng hợp lệ và không tạo SQL từ prompt",
       "commit": "feat(ai): [T061.16] Tích hợp Catalog Service",
-      "sha": null,
+      "sha": "f918bb77d01914d00add9994cfc18b6a210656f4",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13277,12 +13277,12 @@
       "api": [
         "post /ai/advice"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Mỗi lý do gắn một ID nguồn, tối đa 5 tin",
       "commit": "feat(ai): [T061.17] Tư vấn sản phẩm",
-      "sha": null,
+      "sha": "d523b6a3f3b8f0377e021a8bf63109a90261c0cc",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13302,12 +13302,12 @@
       "api": [
         "post /ai/compare"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Bảng 2–3 tin, nêu rõ dữ liệu thiếu",
       "commit": "feat(ai): [T061.18] So sánh theo mục đích",
-      "sha": null,
+      "sha": "50bb5040e6e3bf0469da21a9ba479f90caee26e0",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13330,12 +13330,12 @@
         "post /ai/advice",
         "post /ai/compare"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Loại tin vừa ẩn, giá cũ và thông số không có nguồn",
       "commit": "feat(ai): [T061.19] Đối chiếu trước phản hồi",
-      "sha": null,
+      "sha": "9a5c0a01fa82f8a04b6ddb2810b22dd79ce7af5d",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13357,12 +13357,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Một ảnh đọc được, có xác nhận, chặn sai định dạng hoặc quá cỡ",
       "commit": "feat(ai): [T061.20] Kiểm tra ảnh đầu vào",
-      "sha": null,
+      "sha": "5eb4273d68a9f18ac596b5c37ee5362146a2e517",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13382,12 +13382,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chỉ gửi ảnh đã chọn, không gửi toàn bộ nháp",
       "commit": "feat(ai): [T061.21] Phân tích ảnh Gemini",
-      "sha": null,
+      "sha": "c2344674ceb2f7b812a836b81920d4326fe5656e",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13407,12 +13407,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Không tự định giá hoặc đoán tình trạng, kiểm tra danh mục",
       "commit": "feat(ai): [T061.22] Gợi ý tiêu đề và mô tả",
-      "sha": null,
+      "sha": "5d2e9cd786cf71d947774d0c95d684c42e683bf9",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13432,12 +13432,12 @@
       "api": [
         "post /ai/advice"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Tối đa 6 cặp, xác minh lại ID, không lưu DB",
       "commit": "feat(ai): [T061.23] Giới hạn ngữ cảnh tư vấn",
-      "sha": null,
+      "sha": "9dcceb1fb14c2c7037f18e7960fd84524c67f1a1",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13461,12 +13461,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Dùng JWT theo phiên và kiểm tra envelope, không nhúng khóa",
       "commit": "feat(ai): [T061.24] AI Repository",
-      "sha": null,
+      "sha": "c45a90caefa94892e1a5d63559f3dc2911be61fc",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13490,12 +13490,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Mô phỏng đủ thành công, chậm, lỗi và hết lượt",
       "commit": "feat(ai): [T061.25] AI Mock Repository",
-      "sha": null,
+      "sha": "8ec5d3b1c3621dd9cd5140949700b6e7989d9abf",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13515,12 +13515,12 @@
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Sửa chip, giữ từ khóa và tìm tay khi tắt AI",
       "commit": "feat(ai): [T061.26] Tìm kiếm AI",
-      "sha": null,
+      "sha": "bdab1e21dc0bf21b0f4320be301827be39b0378a",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13540,12 +13540,12 @@
       "api": [
         "post /ai/advice"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đi từ Home, Search, chi tiết, tách chat mua bán",
       "commit": "feat(ai): [T061.27] Màn trợ lý",
-      "sha": null,
+      "sha": "a30e68df069b57439b340c6cbacd54d64d8c819e",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13565,12 +13565,12 @@
       "api": [
         "post /ai/advice"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Hỏi tiếp, xóa phiên và bỏ phản hồi cũ khi đổi tài khoản",
       "commit": "feat(ai): [T061.28] Trạng thái hội thoại",
-      "sha": null,
+      "sha": "eb734e15b899b657af0842245511f4a517f756e0",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13590,12 +13590,12 @@
       "api": [
         "post /ai/advice"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Mở đúng chi tiết và liên hệ theo quyền",
       "commit": "feat(ai): [T061.29] Thẻ đề xuất",
-      "sha": null,
+      "sha": "4010d71a4fc3fdf914e4f9278f7f9cfafb71022f",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13615,12 +13615,12 @@
       "api": [
         "post /ai/compare"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Hiện từng tiêu chí và dữ liệu thiếu, chọn lại khi tin hết hiệu lực",
       "commit": "feat(ai): [T061.30] Màn so sánh",
-      "sha": null,
+      "sha": "7642bc3138dc589252bc5097ae51a86d23cbbee3",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13640,12 +13640,12 @@
       "api": [
         "post /ai/compare"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Thêm bỏ 2–3 ID, chặn trùng",
       "commit": "feat(ai): [T061.31] Chọn sản phẩm so sánh",
-      "sha": null,
+      "sha": "66951f528719611c45b1daa9bf108d50ad0ca91c",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13665,12 +13665,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Từ chối tạo 0 request, đổi ảnh phải xin lại",
       "commit": "feat(ai): [T061.32] Xác nhận gửi ảnh",
-      "sha": null,
+      "sha": "f8ce6d11960e65cd5ed7a003971db1af0689391c",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13690,12 +13690,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Xem các trường trước khi áp dụng, hủy giữ nháp",
       "commit": "feat(ai): [T061.33] Xem trước nội dung AI",
-      "sha": null,
+      "sha": "c707353bea9cb92aaffcbd32b918f9b844a41432",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13715,12 +13715,12 @@
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chọn riêng hoặc tất cả, sửa lại trước khi đăng",
       "commit": "feat(ai): [T061.34] Áp dụng trường vào biểu mẫu",
-      "sha": null,
+      "sha": "58269d7746df03f40736a679195d34e83a3bcbb4",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13740,12 +13740,12 @@
       "api": [
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Settings hiện còn lại và giờ reset, không lộ thông tin riêng",
       "commit": "feat(ai): [T061.35] Hiển thị quota",
-      "sha": null,
+      "sha": "cee7c74cf54ba1edb91c38b4150ec3df1e985115",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13773,12 +13773,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Giữ nội dung, không tự gửi lại, dùng cache và ML Kit",
       "commit": "feat(ai): [T061.36] Offline, loading và lỗi",
-      "sha": null,
+      "sha": "b92c8f7e5e91fd9555a9a9074bccdd1dc8c9e51b",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "MOCK_READY",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13795,7 +13795,7 @@
         "T061.22"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/search",
@@ -13804,12 +13804,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra controller, service và provider giả, không gọi mạng",
       "commit": "test(ai): [T061.37] Unit test backend AI",
-      "sha": null,
+      "sha": "a123d3f5dc7eaa10999b62d7b986021725e711b1",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13833,12 +13833,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra loading, thẻ, modal, reset và fallback",
       "commit": "test(ai): [T061.38] Unit test frontend AI",
-      "sha": null,
+      "sha": "0605d398166ed397726dd240ee7f770b25023dcc",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13854,7 +13854,7 @@
         "T061.38"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/search",
@@ -13863,12 +13863,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Thử khách, chưa xác minh, user, Restricted, Admin, khóa và đổi phiên",
       "commit": "test(ai): [T061.39] Phân quyền và cách ly tài khoản",
-      "sha": null,
+      "sha": "9b32e7c681449dffadf1bd904a2b02b730be91fa",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13883,7 +13883,7 @@
         "T061.39"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/search",
@@ -13891,12 +13891,12 @@
         "post /ai/compare",
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Loại ID lạ, giá sai và thông số bịa, không lộ khóa",
       "commit": "test(ai): [T061.40] Kiểm tra đầu ra sai",
-      "sha": null,
+      "sha": "4e7bcd500a743b386d75e608ae393033f1d4271d",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13911,17 +13911,17 @@
         "T061.40"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/search"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đúng ít nhất 27, kiểm tra SC-010 và SC-020",
       "commit": "test(ai): [T061.41] Kiểm thử 30 câu tìm kiếm",
-      "sha": null,
+      "sha": "0b4e8adca7cce4b79baaa115b67bc20a9edb1669",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13936,18 +13936,18 @@
         "T061.40"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/advice",
         "post /ai/compare"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "10/10 bộ so sánh, kiểm tra ACTIVE và giá lần cuối",
       "commit": "test(ai): [T061.42] Kiểm thử tư vấn và so sánh",
-      "sha": null,
+      "sha": "df9dc88872be1b74fd6348e03ff9b093a1dd3495",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13962,17 +13962,17 @@
         "T061.40"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/describe"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Đủ từ chối, thành công, lỗi và thay ảnh theo SC-011",
       "commit": "test(ai): [T061.43] Kiểm thử đồng ý gửi ảnh",
-      "sha": null,
+      "sha": "591dfee75abcd3d8f132719b2920bb66c6183cab",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -13987,7 +13987,7 @@
         "T061.40"
       ],
       "targetFiles": [
-        "backend/tests/ai.test.cjs"
+        "backend/tests/ai.test.js"
       ],
       "api": [
         "post /ai/search",
@@ -13996,12 +13996,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_REVIEW",
       "acceptance": "Chạy đồng thời, lượt 21, reset ngày và fallback 15 giây",
       "commit": "test(ai): [T061.44] Kiểm thử quota và timeout",
-      "sha": null,
+      "sha": "f6b19872f264f2bc384855de6ecee2ef29e20e8d",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local checks only. Simulated Gemini.",
       "assignee": "TV1",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "F07-AI · Sau duyệt Analyze. TV1 kiểm tra riêng và commit theo mã."
@@ -14028,12 +14028,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "BLOCKED",
       "acceptance": "Sau duyệt triển khai, ghi model, quota và kết quả thật riêng mock",
       "commit": "test(ai): [T061.45] Kiểm thử Gemini thật trên Staging",
-      "sha": null,
+      "sha": "d651736482b4f67a34cb92c40b0035ed1652b19b",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Preflight only. New key and verified free quota pending.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
@@ -14057,12 +14057,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "acceptance": "Thử SC-019 trên APK và web, iOS khi đủ điều kiện",
       "commit": "test(ai): [T061.46] Nghiệm thu Android và Web",
-      "sha": null,
+      "sha": "e9dae26c834dfb5d1d277e1590d3cc69844a1c78",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Chrome local and Android export only. APK pending.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
@@ -14086,12 +14086,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "acceptance": "Báo P95, lỗi, cold start và số lượt theo nền tảng",
       "commit": "test(ai): [T061.47] Đo thời gian và lượt dùng",
-      "sha": null,
+      "sha": "2fc8981a2bc75ab83abaf63ad30c294e8fae809c",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local P95 with simulated provider.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
@@ -14109,12 +14109,12 @@
         "docs/qa/US6.md"
       ],
       "api": [],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "acceptance": "Đối chiếu SC-AI-01–12, ghi SHA, môi trường và phần chưa đạt",
       "commit": "docs(ai): [T061.48] Tổng hợp minh chứng AI",
-      "sha": null,
+      "sha": "6a00bcedf4c3d0eb9ff858ce79b70fed3f7a5999",
       "pr": null,
-      "evidence": null,
+      "evidence": "docs/qa/US6.md · Local evidence only, staging pending.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."

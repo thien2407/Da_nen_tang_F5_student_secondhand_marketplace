@@ -6,7 +6,7 @@ FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ l
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
 ## F02 · Đối chiếu trên nhánh tích hợp
 
-Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). Mốc F07-AI thêm 60 TODO cho T058 và T061. Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
+Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). F07-AI thêm 60 mục gồm 56 IN_REVIEW, T061.45 BLOCKED và T061.46–48 IN_PROGRESS. Xem [kiểm tra local](../../docs/qa/US6.md). Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
 
 ## F03 · Phân loại đã duyệt
 
@@ -570,14 +570,14 @@ FE17 (P2) — CL-03, CL-09 / FR-009, FR-009a / SC-005, SC-011 / PL-24, PL-25, PL
   - [ ] T061.34 [FE] Áp dụng trường vào biểu mẫu — Chọn riêng hoặc tất cả, sửa lại trước khi đăng · frontend/src/features/ai/presentation/useDescription.ts
   - [ ] T061.35 [FE] Hiển thị quota — Settings hiện còn lại và giờ reset, không lộ thông tin riêng · frontend/src/features/ai/presentation/AiUsage.tsx
   - [ ] T061.36 [FE] Offline, loading và lỗi — Giữ nội dung, không tự gửi lại, dùng cache và ML Kit · frontend/src/features/ai/presentation/AiState.tsx
-  - [ ] T061.37 [QA] Unit test backend AI — Kiểm tra controller, service và provider giả, không gọi mạng · backend/tests/ai.test.cjs
+  - [ ] T061.37 [QA] Unit test backend AI — Kiểm tra controller, service và provider giả, không gọi mạng · backend/tests/ai.test.js
   - [ ] T061.38 [QA] Unit test frontend AI — Kiểm tra loading, thẻ, modal, reset và fallback · frontend/tests/ai.native.test.js
-  - [ ] T061.39 [QA] Phân quyền và cách ly tài khoản — Thử khách, chưa xác minh, user, Restricted, Admin, khóa và đổi phiên · backend/tests/ai.test.cjs
-  - [ ] T061.40 [QA] Kiểm tra đầu ra sai — Loại ID lạ, giá sai và thông số bịa, không lộ khóa · backend/tests/ai.test.cjs
-  - [ ] T061.41 [QA] Kiểm thử 30 câu tìm kiếm — Đúng ít nhất 27, kiểm tra SC-010 và SC-020 · backend/tests/ai.test.cjs
-  - [ ] T061.42 [QA] Kiểm thử tư vấn và so sánh — 10/10 bộ so sánh, kiểm tra ACTIVE và giá lần cuối · backend/tests/ai.test.cjs
-  - [ ] T061.43 [QA] Kiểm thử đồng ý gửi ảnh — Đủ từ chối, thành công, lỗi và thay ảnh theo SC-011 · backend/tests/ai.test.cjs
-  - [ ] T061.44 [QA] Kiểm thử quota và timeout — Chạy đồng thời, lượt 21, reset ngày và fallback 15 giây · backend/tests/ai.test.cjs
+  - [ ] T061.39 [QA] Phân quyền và cách ly tài khoản — Thử khách, chưa xác minh, user, Restricted, Admin, khóa và đổi phiên · backend/tests/ai.test.js
+  - [ ] T061.40 [QA] Kiểm tra đầu ra sai — Loại ID lạ, giá sai và thông số bịa, không lộ khóa · backend/tests/ai.test.js
+  - [ ] T061.41 [QA] Kiểm thử 30 câu tìm kiếm — Đúng ít nhất 27, kiểm tra SC-010 và SC-020 · backend/tests/ai.test.js
+  - [ ] T061.42 [QA] Kiểm thử tư vấn và so sánh — 10/10 bộ so sánh, kiểm tra ACTIVE và giá lần cuối · backend/tests/ai.test.js
+  - [ ] T061.43 [QA] Kiểm thử đồng ý gửi ảnh — Đủ từ chối, thành công, lỗi và thay ảnh theo SC-011 · backend/tests/ai.test.js
+  - [ ] T061.44 [QA] Kiểm thử quota và timeout — Chạy đồng thời, lượt 21, reset ngày và fallback 15 giây · backend/tests/ai.test.js
   - [ ] T061.45 [QA] Kiểm thử Gemini thật trên Staging — Sau duyệt triển khai, ghi model, quota và kết quả thật riêng mock · docs/qa/US6.md
   - [ ] T061.46 [QA] Nghiệm thu Android và Web — Thử SC-019 trên APK và web, iOS khi đủ điều kiện · docs/qa/US6.md
   - [ ] T061.47 [QA] Đo thời gian và lượt dùng — Báo P95, lỗi, cold start và số lượt theo nền tảng · docs/qa/US6.md
