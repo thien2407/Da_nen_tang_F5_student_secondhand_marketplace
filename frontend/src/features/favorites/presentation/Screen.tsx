@@ -102,6 +102,7 @@ export function FavoritesScreen({
       busyId !== i.listingId,
   );
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const waiting = items.filter((i) => i.status === "PENDING");
   const conflict = items.find(
     (i) => (i.blocked || i.error === "VERSION_CONFLICT") && i.operationId,
   );
@@ -232,6 +233,16 @@ export function FavoritesScreen({
                 Chờ {outstanding.filter((i) => i.status === "PENDING").length} ·
                 Lỗi {outstanding.filter((i) => i.error).length}
               </Text>
+            )}
+            {!!waiting.length && (
+              <Banner
+                title={"Chờ đồng bộ · " + waiting.length}
+                hint={waiting
+                  .map((i) => i.snapshot?.title)
+                  .filter(Boolean)
+                  .slice(0, 3)
+                  .join(" · ")}
+              />
             )}
             {conflict && (
               <View style={{ gap: 10 }}>
