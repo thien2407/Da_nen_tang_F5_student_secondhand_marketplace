@@ -341,16 +341,32 @@
           }
         },
         "409": {
-          "description": "CONFLICT",
+          "description": "VERSION_CONFLICT hoặc IDEMPOTENCY_CONFLICT",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
               },
               "example": {
-                "code": "CONFLICT",
-                "message": "CONFLICT",
-                "requestId": "00000000-0000-4000-8000-000000000006"
+                "code": "VERSION_CONFLICT",
+                "message": "Yêu thích đã thay đổi trên thiết bị khác.",
+                "requestId": "00000000-0000-4000-8000-000000000006",
+                "fields": {
+                  "current": {
+                    "present": true,
+                    "version": 2,
+                    "revision": "9"
+                  }
+                }
+              },
+              "x-alternative-examples": {
+                "operation": {
+                  "value": {
+                    "code": "IDEMPOTENCY_CONFLICT",
+                    "message": "Mã thao tác đã được dùng với nội dung khác.",
+                    "requestId": "00000000-0000-4000-8000-000000000006"
+                  }
+                }
               }
             }
           }
@@ -424,7 +440,7 @@
         "T036.02",
         "T036.03"
       ],
-      "description": "Đặt trạng thái present cho cặp tài khoản từ phiên và listingId. version là baseVersion của mục, 0 khi mục chưa từng được ghi. Thêm yêu thích cần tin có thể xem. Bỏ yêu thích cho phép xử lý mục của mình đã bị gỡ hoặc ẩn. Dùng operationId ổn định cho lần thử lại.",
+      "description": "Đặt trạng thái present cho cặp tài khoản từ phiên và listingId. version là baseVersion của mục, 0 khi mục chưa từng được ghi. Thêm yêu thích cần tin có thể xem. Bỏ yêu thích cho phép xử lý mục của mình đã bị gỡ hoặc ẩn. Dùng operationId ổn định cho lần thử lại. Kiểm tra operationId trước version. Gửi lại cùng thao tác trả biên nhận cũ và không ghi thêm revision. Dùng lại mã với payload khác trả IDEMPOTENCY_CONFLICT. Nếu version không khớp, không đổi dữ liệu và trả VERSION_CONFLICT cùng trạng thái hiện tại. Khi đọc lại trạng thái và quyết định giữ thay đổi, gửi mã thao tác mới với version vừa đọc. Client bỏ qua biên nhận cũ hơn trạng thái đã áp dụng.",
       "x-review-task": "T035.01",
       "x-acceptance": [
         "FR-006",
@@ -433,7 +449,8 @@
         "FR-022",
         "SC-004",
         "SC-009"
-      ]
+      ],
+      "x-conflict-task": "T035.03"
     }
   },
   "/favorites/changes": {
