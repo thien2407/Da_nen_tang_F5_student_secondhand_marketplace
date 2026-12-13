@@ -194,11 +194,16 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
       client.invalidateQueries({ queryKey: ["public"] }),
     ]);
   }
+  const [filter, setFilter] = useState("ALL");
   const mine = useQuery<Row[]>({
     queryKey: ["my-listings", owner],
     enabled: !localOnly,
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
   });
+  const visibleRows = mine.data?.filter(
+    (row) =>
+      row.status !== "DELETED" && (filter === "ALL" || filter === row.status),
+  );
   function begin(row: Row | null) {
     if (row) draft.reset();
     edit(row);
@@ -240,6 +245,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
         status,
       });
     if (editing?.id === row.id) begin(null);
+    setFilter(status === "DELETED" ? "ALL" : status);
     await refresh();
   }
   const [uris, remember] = useState<Record<string, string>>({});
@@ -558,7 +564,28 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
       {mine.isError && (
         <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
       )}
-      {mine.data
+      {mine.data && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
+            <Action
+              key={id}
+              label={
+                (filter === id ? "✓ " : "") +
+                (id === "ALL" ? "Tất cả" : labels[id]) +
+                " (" +
+                mine.data!.filter(
+                  (x) =>
+                    x.status !== "DELETED" && (id === "ALL" || x.status === id),
+                ).length +
+                ")"
+              }
+              onPress={() => setFilter(id)}
+            />
+          ))}
+        </View>
+      )}
+      {visibleRows?.length === 0 && text("Chưa có tin trong nhóm này.")}
+      {visibleRows
         ?.slice()
         .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
         .map((row) => (

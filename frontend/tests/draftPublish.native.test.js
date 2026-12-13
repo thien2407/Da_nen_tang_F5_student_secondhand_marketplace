@@ -145,3 +145,12 @@ test("F02-01 deletion requires explicit confirmation", async () => {
   expect(post).toHaveBeenCalledTimes(1);
   await ui.unmount();
 });
+
+test("F02-05 filter by status and return to all", async () => {
+  const { ui, press } = await setup();
+  await press("Đã bán (0)");
+  expect(ui.getByText("Chưa có tin trong nhóm này.")).toBeTruthy();
+  await press("Tất cả (1)");
+  expect(ui.getByText(/Desk ·/)).toBeTruthy();
+  await ui.unmount();
+});
