@@ -14,4 +14,10 @@ function Submit({
   });
 
   const { run, busy, notice } = useChange();
+  const [photo, setPhoto] = useState<{ uri: string; id?: string }>();
+  const pick = (camera: boolean) =>
+    run(async () => {
+      const uri = await preparePhoto(camera);
+      if (uri) setPhoto({ uri });
+    }, "");
 }
