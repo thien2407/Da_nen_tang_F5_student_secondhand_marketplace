@@ -1,5 +1,6 @@
 import { Frame, Action, Input } from "./AccountUI";
 const titles: Record<string, string> = {
+  resetDone: "Đổi mật khẩu thành công",
   waiting: "Kiểm tra hộp thư",
   login: "Chào mừng trở lại!",
   register: "Tạo tài khoản",
@@ -287,11 +288,21 @@ export function Account({
               values.confirm !== values.newPassword
             )
               throw Error("Kiểm tra độ dài và xác nhận mật khẩu.");
-            await api.post("/auth/reset-password", {
-              token: values.token,
-              newPassword: values.newPassword,
-            });
-            go("login");
+            try {
+              await api.post("/auth/reset-password", {
+                token: values.token,
+                newPassword: values.newPassword,
+              });
+            } catch (e) {
+              if ([400, 410].includes((e as { status: number }).status)) {
+                go("forgot");
+                throw Error(
+                  "Kiểm tra lại thông tin hoặc yêu cầu liên kết mới.",
+                );
+              }
+              throw e;
+            }
+            go("resetDone");
             return "Đã đặt lại mật khẩu.";
           })}
         </>
