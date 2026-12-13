@@ -18,7 +18,7 @@ export async function consult(mode:"compare"|"advice"|"search",input:unknown,sto
   }
   const body=mode==="search"?advice.parse(search.parse(input)):advice.parse(input);
   const selected=body.selectedListingIds??[];
-  const history=body.context?.slice(-6).map(pair=>pair.question)??[];
+  const history=body.context?.slice(-6).flatMap(pair=>[pair.question,pair.answer])??[];
   if(prices(body.question).maxPrice===-1)return mode==="search"?{filters:{},items:[],notice:"Không có giá nhỏ hơn 0 đồng."}:advise([]);
   const previous=await verify(store,selected,true);
   const refs=await store.refs();
