@@ -35,6 +35,9 @@ export function noticeDestination(notice: Pick<Notice, "type" | "targetId">) {
     case "REPORT_RESOLVED":
     case "REPORT_REJECTED":
       return { screen: "report", id: notice.targetId } as const;
+    case "USER_RESTRICTED":
+    case "USER_RESTORED":
+      return { screen: "accountStatus" } as const;
     default:
       return null;
   }

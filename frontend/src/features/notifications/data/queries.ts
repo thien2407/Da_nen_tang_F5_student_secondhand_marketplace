@@ -7,14 +7,22 @@ import {
 import { uniqueNotifications } from "../domain/useCases";
 import type { notificationsApi } from "./api";
 
+export function notificationQueryKey(accountId: string, sessionId?: string) {
+  return ["tv2", "notifications", accountId, sessionId] as const;
+}
+
 export function useNotificationQueries(
   accountId: string,
-  api: ReturnType<typeof notificationsApi>,
+  api: Pick<
+    ReturnType<typeof notificationsApi>,
+    "list" | "unreadCount" | "read" | "readAll"
+  >,
   unreadOnly: boolean,
   type?: string,
+  session?: { id: string; signal: AbortSignal },
 ) {
   const cache = useQueryClient();
-  const key = ["tv2", "notifications", accountId] as const;
+  const key = notificationQueryKey(accountId, session?.id);
   const feed = useInfiniteQuery({
     queryKey: [...key, "feed", unreadOnly, type],
     initialPageParam: undefined as string | undefined,
@@ -30,11 +38,11 @@ export function useNotificationQueries(
     return cache.invalidateQueries({ queryKey: key });
   }
   const read = useMutation({
-    mutationFn: (id: string) => api.read(id),
+    mutationFn: (id: string) => api.read(id, session?.signal),
     onSuccess: invalidate,
   });
   const readAll = useMutation({
-    mutationFn: () => api.readAll(),
+    mutationFn: () => api.readAll(session?.signal),
     onSuccess: invalidate,
   });
   const items = uniqueNotifications(

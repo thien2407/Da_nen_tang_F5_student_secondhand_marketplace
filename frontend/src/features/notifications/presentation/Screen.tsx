@@ -14,6 +14,7 @@ type Props = {
   select: (notice: Notice | null) => void;
   readAll: () => void;
   loadMore: () => void;
+  openTarget?: () => void;
   reload: () => void;
 };
 
@@ -39,6 +40,11 @@ export function NotificationScreen(props: Props) {
         <Text style={textStyle}>
           {new Date(selected.createdAt).toLocaleString("vi-VN")}
         </Text>
+        {props.openTarget && (
+          <Pressable accessibilityRole="button" onPress={props.openTarget}>
+            <Text style={textStyle}>Mở nội dung liên quan</Text>
+          </Pressable>
+        )}
       </View>
     );
   if (props.status !== "ready")
