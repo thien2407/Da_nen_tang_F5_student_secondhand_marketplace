@@ -15,7 +15,7 @@ import { Feedback } from "../../../shared/ui/Feedback";
 import { usePalette } from "../../../shared/theme/usePalette";
 import type { ListingSnapshot } from "../domain/useCases";
 
-function Cover({ uri }: { uri?: string }) {
+export function Cover({ uri }: { uri?: string }) {
   const [failed, fail] = useState("");
   const c = usePalette();
   return (
@@ -55,6 +55,7 @@ type Favorite = {
 type Props = {
   explore?: () => void;
   webHistory?: React.ReactElement;
+  remoteCover?: (id: string) => React.ReactNode;
   imageUrl?: (id: string) => string;
   online?: boolean;
   items: readonly Favorite[];
@@ -72,6 +73,7 @@ type Props = {
 export function FavoritesScreen({
   explore,
   webHistory,
+  remoteCover,
   imageUrl,
   online = true,
   items,
@@ -220,23 +222,29 @@ export function FavoritesScreen({
                 }}
               />
             </View>
-            {tab === "favorites" && !!items.length && (
-              <Pill
-                label={
-                  manage ? "Xong · " + selected.length + " đã chọn" : "Quản lý"
-                }
-                run={() => {
-                  setManage(!manage);
-                  select([]);
-                }}
-              />
-            )}
-            {rows.length > 1 && (
-              <Pill
-                label={["Thứ tự ban đầu", "Giá tăng dần", "Giá giảm dần"][sort]}
-                run={() => order((sort + 1) % 3)}
-              />
-            )}
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {tab === "favorites" && !!items.length && (
+                <Pill
+                  label={
+                    manage
+                      ? "Xong · " + selected.length + " đã chọn"
+                      : "Quản lý"
+                  }
+                  run={() => {
+                    setManage(!manage);
+                    select([]);
+                  }}
+                />
+              )}
+              {rows.length > 1 && (
+                <Pill
+                  label={
+                    ["Thứ tự ban đầu", "Giá tăng dần", "Giá giảm dần"][sort]
+                  }
+                  run={() => order((sort + 1) % 3)}
+                />
+              )}
+            </View>
             {manage && !!selected.length && (
               <Pill
                 label={"Bỏ lưu (" + selected.length + ")"}
@@ -314,8 +322,10 @@ export function FavoritesScreen({
                 style={{
                   ...textStyle,
                   borderWidth: 1,
-                  borderColor: colors.primary,
-                  padding: 10,
+                  borderColor: colors.line,
+                  borderRadius: 22,
+                  backgroundColor: colors.card,
+                  padding: 12,
                 }}
               />
             )}
@@ -373,14 +383,21 @@ export function FavoritesScreen({
               disabled={!!item.availability && item.availability !== "ACTIVE"}
               onPress={() => onOpen(item.listingId)}
             >
-              <Cover
-                uri={
-                  item.snapshot?.cachedUri ??
-                  (online && item.snapshot?.photoIds?.[0]
-                    ? imageUrl?.(item.snapshot.photoIds[0])
-                    : undefined)
-                }
-              />
+              {remoteCover &&
+              online &&
+              item.availability === "ACTIVE" &&
+              !item.snapshot?.photoIds?.length ? (
+                remoteCover(item.listingId)
+              ) : (
+                <Cover
+                  uri={
+                    item.snapshot?.cachedUri ??
+                    (online && item.snapshot?.photoIds?.[0]
+                      ? imageUrl?.(item.snapshot.photoIds[0])
+                      : undefined)
+                  }
+                />
+              )}
               <Text style={textStyle}>
                 {item.availability === "SOLD"
                   ? item.snapshot
@@ -414,6 +431,7 @@ export function FavoritesScreen({
                 busyId === item.listingId ||
                 (!item.present && item.availability === "SOLD")
               }
+              style={{ minHeight: 44, justifyContent: "center" }}
               onPress={() =>
                 item.present
                   ? confirm([item.listingId])

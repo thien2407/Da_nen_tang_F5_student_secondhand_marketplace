@@ -10,7 +10,10 @@ import {
 } from "react-native";
 
 import { Banner, Pill } from "../../shared/ui/Flow";
-import { FavoritesScreen } from "../../features/favorites/presentation/Screen";
+import {
+  Cover,
+  FavoritesScreen,
+} from "../../features/favorites/presentation/Screen";
 import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
 import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
 import { MarketIcon } from "../../shared/components/MarketIcon";
@@ -424,6 +427,29 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
     </View>
   );
 }
+function SavedCover({ id }: { id: string }) {
+  const { api } = useAppState();
+  const query = useQuery<Product>({
+    queryKey: ["public", "listing", id],
+    queryFn: async ({ signal }) =>
+      (await api.get("/listings/" + encodeURIComponent(id), { signal })).data
+        .data,
+    staleTime: 60000,
+    retry: false,
+  });
+  const key = query.data?.id === id ? coverFor(query.data) : undefined;
+  return (
+    <Cover
+      uri={
+        key
+          ? appConfig.apiOrigin +
+            "/api/v1/media/images/" +
+            encodeURIComponent(key)
+          : undefined
+      }
+    />
+  );
+}
 export function Favorites() {
   const cache = useQueryClient();
   const { favorites, network } = useAppState();
@@ -457,6 +483,7 @@ export function Favorites() {
     );
   return (
     <FavoritesScreen
+      remoteCover={(id) => <SavedCover id={id} />}
       explore={() => nav.navigate("Home")}
       key={account}
       online={online}

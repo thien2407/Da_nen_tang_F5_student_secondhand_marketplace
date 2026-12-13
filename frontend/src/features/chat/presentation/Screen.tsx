@@ -1,4 +1,5 @@
 import {
+  useWindowDimensions,
   KeyboardAvoidingView,
   Platform,
   FlatList,
@@ -78,6 +79,7 @@ export function ChatScreen(props: Props) {
   const [menu, options] = useState(false);
   const [picker, pick] = useState(false);
   const [hiding, hide] = useState("");
+  const compact = useWindowDimensions().height < 500;
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -248,7 +250,15 @@ export function ChatScreen(props: Props) {
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <View style={{ flex: 1 }}>{identity(props.context)}</View>
+              <View style={{ flex: 1 }}>
+                {compact ? (
+                  <Text numberOfLines={1} style={ink}>
+                    {props.context?.name} · {props.context?.title}
+                  </Text>
+                ) : (
+                  identity(props.context)
+                )}
+              </View>
               <Pill label="•••" run={() => options(true)} />
             </View>
             {menu && (
@@ -396,7 +406,10 @@ export function ChatScreen(props: Props) {
                   >
                     <Image
                       source={{ uri: props.draft.photo.uri }}
-                      style={{ width: 96, height: 96 }}
+                      style={{
+                        width: compact ? 44 : 96,
+                        height: compact ? 44 : 96,
+                      }}
                       accessibilityLabel="Xem trước ảnh"
                     />
                   </Pressable>
@@ -409,56 +422,63 @@ export function ChatScreen(props: Props) {
                   </Pressable>
                 </>
               )}
-              <TextInput
-                value={props.draft.text}
-                editable={props.draft.phase !== "sending"}
-                onChangeText={props.editText}
-                accessibilityLabel="Nhập tin nhắn"
-                placeholder="Nhập tin nhắn"
-                placeholderTextColor={colors.muted}
-                multiline
-                style={{
-                  ...ink,
-                  maxHeight: 100,
-                  minHeight: 44,
-                  backgroundColor: colors.card,
-                  borderRadius: 20,
-                  padding: 12,
-                }}
-              />
-              <View style={{ flexDirection: "row", gap: 12 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={props.draft.phase === "sending"}
+              <View
+                style={{ flexDirection: "row", gap: 6, alignItems: "center" }}
+              >
+                <TextInput
+                  value={props.draft.text}
+                  editable={props.draft.phase !== "sending"}
+                  onChangeText={props.editText}
+                  accessibilityLabel="Nhập tin nhắn"
+                  placeholder="Nhập tin nhắn"
+                  placeholderTextColor={colors.muted}
+                  multiline
                   style={{
-                    padding: 10,
-                    backgroundColor: colors.tint,
-                    borderRadius: 18,
+                    ...ink,
+                    flex: 1,
+                    maxHeight: compact ? 46 : 100,
                     minHeight: 44,
+                    backgroundColor: colors.card,
+                    borderRadius: 20,
+                    padding: 12,
                   }}
-                  onPress={() => pick(true)}
-                >
-                  <Text style={action}>Chọn ảnh</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={props.draft.phase === "sending"}
-                  style={{
-                    padding: 10,
-                    backgroundColor: colors.primary,
-                    borderRadius: 18,
-                    minHeight: 44,
-                  }}
-                  onPress={props.send}
-                >
-                  <Text style={{ color: colors.onPrimary, fontWeight: "700" }}>
-                    {props.draft.phase === "failed"
-                      ? "Gửi lại"
-                      : props.draft.phase === "sending"
-                        ? "Đang gửi…"
-                        : "Gửi"}
-                  </Text>
-                </Pressable>
+                />
+                <View style={{ flexDirection: "row", gap: 6 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={props.draft.phase === "sending"}
+                    style={{
+                      padding: 10,
+                      backgroundColor: colors.tint,
+                      borderRadius: 18,
+                      minHeight: 44,
+                    }}
+                    onPress={() => pick(true)}
+                  >
+                    <Text style={action}>Chọn ảnh</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={props.draft.phase === "sending"}
+                    style={{
+                      padding: 10,
+                      backgroundColor: colors.primary,
+                      borderRadius: 18,
+                      minHeight: 44,
+                    }}
+                    onPress={props.send}
+                  >
+                    <Text
+                      style={{ color: colors.onPrimary, fontWeight: "700" }}
+                    >
+                      {props.draft.phase === "failed"
+                        ? "Gửi lại"
+                        : props.draft.phase === "sending"
+                          ? "Đang gửi…"
+                          : "Gửi"}
+                    </Text>
+                  </Pressable>
+                </View>
               </View>
               {props.draft.phase === "failed" && (
                 <Text
