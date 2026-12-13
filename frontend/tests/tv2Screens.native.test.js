@@ -157,3 +157,28 @@ test("F · lọc tên có dấu không ẩn hay gửi tin", async () => {
   await fireEvent.press(view.getByText("Đóng"));
   expect(hide).not.toHaveBeenCalled();
 });
+test("E · tin bị gỡ trong lúc xác nhận không bị ghi lại", async () => {
+  const toggle = jest.fn(),
+    ui = (ids) => (
+      <FavoritesScreen
+        source="mock"
+        onToggle={toggle}
+        viewed={[]}
+        status="ready"
+        items={ids.map((id) => ({
+          listingId: id,
+          snapshot: { id, title: "Tin " + id, priceVnd: 100 },
+          present: true,
+          status: "SYNCED",
+        }))}
+      />
+    );
+  const view = await render(ui(["a", "b"]));
+  await fireEvent.press(view.getByText("Quản lý"));
+  await fireEvent.press(view.getAllByText("Chọn")[0]);
+  await fireEvent.press(view.getByText("Chọn"));
+  await fireEvent.press(view.getByText("Bỏ lưu (2)"));
+  await view.rerender(ui(["b"]));
+  await fireEvent.press(view.getByText("Xác nhận bỏ lưu"));
+  expect(toggle.mock.calls).toEqual([["b", false]]);
+});
