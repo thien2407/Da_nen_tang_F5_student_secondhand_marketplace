@@ -205,3 +205,20 @@ test("J · mất mạng không nhận trạng thái máy chủ thay người dù
   await fireEvent.press(view.getByText("Giữ trạng thái máy chủ"));
   expect(accept).not.toHaveBeenCalled();
 });
+test("F · bản soạn lỗi chỉ thử lại khi nhấn gửi lại", async () => {
+  const send = jest.fn(),
+    view = await render(
+      <ChatScreen
+        status="ready"
+        mode="thread"
+        messages={[]}
+        canSend
+        draft={{ phase: "failed", text: "Vẫn còn chứ?", error: "Mất mạng" }}
+        send={send}
+      />,
+    );
+  expect(view.getByDisplayValue("Vẫn còn chứ?")).toBeTruthy();
+  expect(send).not.toHaveBeenCalled();
+  await fireEvent.press(view.getByText("Gửi lại"));
+  expect(send).toHaveBeenCalledTimes(1);
+});
