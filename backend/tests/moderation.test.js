@@ -290,5 +290,29 @@ jest.setTimeout(60000);
           .body.data.items,
       ).toHaveLength(2);
     });
+    test("T070.06 multipart evidence, no evidence, wrong owner/purpose and private reads", async () => {
+      const uploaded = await api(buyer, "/media/images", "post")
+        .field("purpose", "REPORT_EVIDENCE")
+        .attach("file", png, "proof.png")
+        .expect(200);
+      const evidenceId = uploaded.body.data.assetId;
+      await api(admin, "/media/images/" + evidenceId).expect(403);
+      await post(second, { evidenceId }).expect(403);
+      await post(buyer, { evidenceId: await asset(buyer) }).expect(403);
+      const listingId = (await listing()).id;
+      const { id } = (await post(buyer, { listingId, evidenceId }).expect(200))
+        .body.data;
+      expect(
+        (await api(admin, "/admin/reports/" + id)).body.data.evidenceId,
+      ).toBe(evidenceId);
+      await api(admin, "/media/images/" + evidenceId).expect(200);
+      await api(seller, "/media/images/" + evidenceId).expect(403);
+      await api(buyer, "/media/images/" + evidenceId, "delete").expect(409);
+      const otherId = (await post(second, { listingId }).expect(200)).body.data
+        .id;
+      expect(
+        (await api(admin, "/admin/reports/" + otherId)).body.data.evidenceId,
+      ).toBeNull();
+    });
   },
 );
