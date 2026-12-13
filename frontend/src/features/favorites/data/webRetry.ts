@@ -14,3 +14,11 @@ export function retryFavorite(failures: number, error: unknown) {
 export function retryDelay(attempt: number) {
   return 700 * 2 ** attempt;
 }
+
+// A failed snapshot can be read again. Never replay a write on HTTP 500.
+export function retryFavoriteRead(failures: number, error: unknown) {
+  return failures === 0 && (
+    (error as { status?: number } | null)?.status === 500 ||
+    transientFavoriteError(error)
+  );
+}

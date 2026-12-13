@@ -19,3 +19,27 @@ test("H16.08 only transient favorite writes get two bounded retries", async () =
   assert.equal(retryFavorite(0, { code: "ERR_CANCELED" }), false);
   assert.ok(retryDelay(1) > retryDelay(0));
 });
+
+test("H10.18.02 retry one 500 on read without replaying writes", async () => {
+  const { QueryClient } = require("@tanstack/react-query");
+  const { retryFavoriteRead, retryFavorite } =
+    await import("../src/features/favorites/data/webRetry.ts");
+  const client = new QueryClient();
+  let calls = 0;
+  const result = await client.fetchQuery({
+    queryKey: ["favorites", "demo"],
+    queryFn: async () => {
+      if (++calls === 1) throw Object.assign(new Error(), { status: 500 });
+      return [{ listingId: "D05" }];
+    },
+    retry: retryFavoriteRead,
+    retryDelay: 0,
+  });
+  assert.deepEqual(result, [{ listingId: "D05" }]);
+  assert.equal(calls, 2);
+  assert.equal(retryFavorite(0, { status: 500 }), false);
+  assert.equal(retryFavoriteRead(1, { status: 500 }), false);
+  for (const status of [401, 403, 429])
+    assert.equal(retryFavoriteRead(0, { status }), false);
+  client.clear();
+});
