@@ -4,13 +4,13 @@ Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quicks
 Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, cả 76 trong phạm vi hiện tại. 649 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
 FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ liệu, QA kiểm thử, DEVOPS phụ trách hạ tầng và DOC phụ trách tài liệu. Trạng thái gồm TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE và HOLD.
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
-## F02 · Đối chiếu trên nhánh tích hợp
+## F06.09 · Đối chiếu sau khi rà 67 subtask
 
-Trong 589 mục ban đầu có 522 IN_REVIEW, 2 IN_PROGRESS và 65 BLOCKED. F07-AI có 60/60 mục IN_REVIEW. Tổng 649 mục gồm 582 IN_REVIEW, 2 IN_PROGRESS và 65 BLOCKED. Xem [ma trận](task-matrix.json) và [các ca AI cần nghiệm thu](../../docs/qa/US6.md#nghiem-thu-ai). T074.15 đã thử URL Staging, còn cần thử điều hướng trực tiếp và tải lại trong trình duyệt.
+Trong 589 mục ban đầu có 532 IN_REVIEW, 1 IN_PROGRESS và 56 BLOCKED. F07-AI có 60/60 mục IN_REVIEW. Tổng 649 mục gồm 592 IN_REVIEW, 1 IN_PROGRESS và 56 BLOCKED. Xem [ma trận](task-matrix.json) và [các ca AI cần nghiệm thu](../../docs/qa/US6.md#nghiem-thu-ai). T074.15 đã thử URL Staging, còn cần thử điều hướng trực tiếp và tải lại trong trình duyệt.
 
 ## F03 · Phân loại đã duyệt
 
-Xem [10 nhóm và điều kiện nghiệm thu](../../docs/qa/F03.md) cho 65 BLOCKED và 2 IN_PROGRESS tại mốc ef0bb28. Giữ nguyên trạng thái từng subtask.
+Xem [10 nhóm và điều kiện nghiệm thu](../../docs/qa/F03.md) cho 65 BLOCKED và 2 IN_PROGRESS tại mốc ef0bb28. Đây là số liệu lịch sử. F06.09 chuyển T011.01, T074.03–05, T074.09–10, T074.14, T075.07–08 và T076.16 sang IN_REVIEW. T076.17 vẫn IN_PROGRESS. Các mục chờ kiểm thử thực tế giữ nguyên. Xem [mốc Staging và kế hoạch Render](../../docs/deployment.md).
 
 ## Giai đoạn 1. Chuẩn bị
 
@@ -264,7 +264,7 @@ FE11 (P1) — CL-06, CL-15 / FR-024, FR-026 / SC-016, SC-024 / PL-18
   - [ ] T033.03 [FE] Tối ưu FlatList và memo hóa thẻ
   - [ ] T033.04 [FE] Tối ưu tải và cache ảnh
   - [ ] T033.05 [FE] Xử lý tin không còn khả dụng
-- [ ] T034 [US3] Kiểm tra SC-003, SC-008, SC-016, SC-020 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/US3.md. Lọc 30 tin mẫu không trùng khi tải thêm. VKU và khu vực X chỉ trả tin A trong bộ ba SC-020. Quay từ chi tiết giữ bộ lọc.
+- [ ] T034 [US3] Kiểm tra SC-003, SC-008, SC-016, SC-020 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/tv1-phase456.md. Lọc 30 tin mẫu không trùng khi tải thêm. VKU và khu vực X chỉ trả tin A trong bộ ba SC-020. Quay từ chi tiết giữ bộ lọc.
   - [ ] T034.01 [QA] Thử tìm theo từ khóa, xóa lịch sử và chuyển tài khoản
   - [ ] T034.02 [QA] Thử tổ hợp bộ lọc
   - [ ] T034.03 [QA] Phân trang không trùng
@@ -301,7 +301,7 @@ FE13 (P2) — CL-01, CL-10 / FR-006, FR-007 / SC-004, SC-019 / PL-22, PL-23
   - [ ] T037.05 [FE] Đọc chi tiết từ cache và tìm cục bộ
   - [ ] T037.06 [FE] Hiển thị chờ đồng bộ
   - [ ] T037.07 [FE] Hiển thị lỗi và thử lại
-- [ ] T038 [US4] Ghi và chạy lại hàng đợi trong frontend/src/features/favorites/data/outbox.ts theo data-model.md. Lưu Viewed.accountId, Viewed.listingId, Viewed.snapshot và Viewed.seenAt. Khóa Outbox.accountId + Outbox.sequence, giữ Outbox.operationId khi thử lại, cập nhật Outbox.state và FavoriteCache sau xác nhận.
+- [ ] T038 [US4] Ghi và chạy lại hàng đợi trong frontend/src/features/favorites/data/sqlite.ts và frontend/src/features/favorites/data/lifecycle.ts theo data-model.md. Lưu Viewed.accountId, Viewed.listingId, Viewed.snapshot và Viewed.seenAt. Khóa Outbox.accountId + Outbox.sequence, giữ Outbox.operationId khi thử lại, cập nhật Outbox.state và FavoriteCache sau xác nhận.
   - [ ] T038.01 [FE] Tạo bảng Viewed trong SQLite
   - [ ] T038.02 [FE] Tạo FavoriteCache theo data-model.md, lưu version và serverRevision
   - [ ] T038.03 [FE] Tạo Outbox theo data-model.md với Outbox.listingId, Outbox.present, Outbox.createdAt, baseVersion, retryCount, nextRetryAt và lastError
@@ -321,7 +321,7 @@ FE13 (P2) — CL-01, CL-10 / FR-006, FR-007 / SC-004, SC-019 / PL-22, PL-23
   - [ ] T039.02 [FE] Đồng bộ SQLite với TanStack Query
   - [ ] T039.03 [FE] Áp dụng xác nhận máy chủ
   - [ ] T039.04 [FE] Xử lý tin đã xóa hoặc bị gỡ
-- [ ] T040 [US4] Kiểm tra SC-004, SC-009, SC-019 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/US4.md. Hai máy chạy ba chu kỳ offline với 10 tin đã xem. Thêm, bỏ, thêm rồi đổi phiên. Sau khi có mạng hai máy thống nhất trong 60 giây, không lẫn tài khoản.
+- [ ] T040 [US4] Kiểm tra SC-004, SC-009, SC-019 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/tv2-offline-sync.md. Hai máy chạy ba chu kỳ offline với 10 tin đã xem. Thêm, bỏ, thêm rồi đổi phiên. Sau khi có mạng hai máy thống nhất trong 60 giây, không lẫn tài khoản.
   - [ ] T040.01 [QA] Thử đọc offline
   - [ ] T040.02 [QA] Thêm và bỏ offline
   - [ ] T040.03 [QA] Đóng và mở lại
@@ -369,7 +369,7 @@ FE23 (P2) — CL-07, CL-14 / FR-024, FR-025a / SC-016a, SC-023 / PL-20, PL-47
   - [ ] T043.08 [FE] Xử lý chat chỉ đọc
   - [ ] T043.09 [FE] Ẩn hội thoại
   - [ ] T043.10 [FE] Hiển thị số chưa đọc
-- [ ] T044 [US5] Định nghĩa message.created và notification.created trong backend/src/sockets/events.ts. Theo data-model.md, đặt Notification.type, Notification.targetId và Notification.readAt. Chỉ phát sau commit cho đúng người, tải bù khi nối lại.
+- [ ] T044 [US5] Định nghĩa message.created và notification.created trong backend/src/modules/chat/delivery.ts. Theo data-model.md, đặt Notification.type, Notification.targetId và Notification.readAt. Chỉ phát sau commit cho đúng người, tải bù khi nối lại.
   - [ ] T044.01 [BE] Khởi tạo Socket.IO server
   - [ ] T044.02 [BE] Xác thực kết nối
   - [ ] T044.03 [BE] Quản lý kết nối theo tài khoản và hội thoại
@@ -380,7 +380,7 @@ FE23 (P2) — CL-07, CL-14 / FR-024, FR-025a / SC-016a, SC-023 / PL-20, PL-47
   - [ ] T044.08 [FE] Kết nối lại và tải bù
   - [ ] T044.09 [FE] Loại sự kiện trùng
   - [ ] T044.10 [FE] Ngắt kết nối khi đăng xuất
-- [ ] T045 [US5] Lưu thiết bị theo phiên và hủy liên kết khi đăng xuất tại backend/src/modules/notifications/push.ts. Tách thông báo trong ứng dụng khỏi lỗi Expo Push.
+- [ ] T045 [US5] Lưu thiết bị theo phiên và hủy liên kết khi đăng xuất tại backend/src/modules/notifications/devices.ts. Tách thông báo trong ứng dụng khỏi lỗi Expo Push.
   - [ ] T045.01 [BE] Tạo dịch vụ lưu thông báo
   - [ ] T045.02 [BE] GET /notifications/unread-count và lấy danh sách
   - [ ] T045.03 [BE] Lọc chưa đọc
@@ -401,7 +401,7 @@ FE23 (P2) — CL-07, CL-14 / FR-024, FR-025a / SC-016a, SC-023 / PL-20, PL-47
   - [ ] T046.02 [FE] Đồng bộ chat với thông báo
   - [ ] T046.03 [FE] Đối soát số chưa đọc
   - [ ] T046.04 [FE] Kiểm tra khi ứng dụng chạy nền và đang mở
-- [ ] T047 [US5] Kiểm tra SC-001, SC-016, SC-016a, SC-022 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/US5.md. Hai người liên hệ hai lần cùng tin chỉ có một chat. Gửi chữ và ảnh tăng hai chưa đọc. Ẩn ở một bên, bên kia vẫn đọc được. Từ chối push vẫn xem H01.
+- [ ] T047 [US5] Kiểm tra SC-001, SC-016, SC-016a, SC-022 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/tv2-communication.md. Hai người liên hệ hai lần cùng tin chỉ có một chat. Gửi chữ và ảnh tăng hai chưa đọc. Ẩn ở một bên, bên kia vẫn đọc được. Từ chối push vẫn xem H01.
   - [ ] T047.01 [QA] Chat hai tài khoản
   - [ ] T047.02 [QA] Thử một ảnh hợp lệ, nhiều ảnh, quá 5 MB, hủy và truy cập ngoài hội thoại
   - [ ] T047.03 [QA] Kết nối lại
@@ -447,7 +447,7 @@ FE22 (P1) — CL-07, CL-08, CL-13 / FR-008, FR-025, FR-025a / SC-016a, SC-022 / 
   - [ ] T051.02 [BE] Tích hợp policy vào Chat Service và kiểm tra các điểm gọi T042.08
   - [ ] T051.03 [FE] Làm mới tin khi trạng thái đổi
   - [ ] T051.04 [FE] Khôi phục bộ lọc và màn nguồn
-- [ ] T052 [US8] Kiểm tra SC-008, SC-017, SC-021, SC-022 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/US8.md. Hai thiết bị mở cùng tin. Thử tạo mới ba lần mỗi trạng thái SOLD, HIDDEN, REMOVED, DELETED. Chat cũ chỉ gửi được ở hai trạng thái đầu và ACTIVE nếu tài khoản có quyền.
+- [ ] T052 [US8] Kiểm tra SC-008, SC-017, SC-021, SC-022 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/F04-09.md. Hai thiết bị mở cùng tin. Thử tạo mới ba lần mỗi trạng thái SOLD, HIDDEN, REMOVED, DELETED. Chat cũ chỉ gửi được ở hai trạng thái đầu và ACTIVE nếu tài khoản có quyền.
   - [ ] T052.01 [QA] Hai thiết bị sửa cùng tin
   - [ ] T052.02 [QA] Liên hệ từ màn cũ
   - [ ] T052.03 [QA] Quyền chat theo trạng thái
@@ -490,7 +490,7 @@ FE18 (P1) — CL-08, CL-12 / FR-003, FR-016, FR-018a / SC-009, SC-021 / PL-18, P
   - [ ] T056.05 [FE] Giữ nháp khi đăng lỗi
   - [ ] T056.06 [FE] Dọn nháp sau xác nhận đăng thành công
   - [ ] T056.07 [FE] Xử lý nháp khi yêu cầu xóa tài khoản
-- [ ] T057 [US7] Kiểm tra SC-007, SC-018 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/US7.md. Đóng rồi mở lại năm lần sau báo lưu, đủ trường, bìa và thứ tự ảnh. Đổi tài khoản không thấy nháp. Mạng trở lại không tự đăng.
+- [ ] T057 [US7] Kiểm tra SC-007, SC-018 theo quickstart.md. Ghi môi trường, kết quả thực tế và minh chứng tại docs/qa/F04-09.md. Đóng rồi mở lại năm lần sau báo lưu, đủ trường, bìa và thứ tự ảnh. Đổi tài khoản không thấy nháp. Mạng trở lại không tự đăng.
   - [ ] T057.01 [QA] Mất mạng khi nhập liệu
   - [ ] T057.02 [QA] Đóng ứng dụng đột ngột
   - [ ] T057.03 [QA] Khôi phục đầy đủ ảnh
