@@ -41,7 +41,7 @@ export function pushNoticeDelivery({
           });
           if (result.status === "unregistered")
             await disable(id, expoPushToken);
-          return { deviceId: id, ...result };
+          return { deviceId: id, token: expoPushToken, ...result };
         }),
     );
   };

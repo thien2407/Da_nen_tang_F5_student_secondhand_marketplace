@@ -1,6 +1,7 @@
-import {moderationNoticeBridge} from "./modules/notifications/bridge";
-import {noticeView} from "./modules/notifications/repository";
-import {withActor} from "./db/communication";
+import { withPush } from "./push";
+import { moderationNoticeBridge } from "./modules/notifications/bridge";
+import { noticeView } from "./modules/notifications/repository";
+import { withActor } from "./db/communication";
 import { realtime } from "./realtime";
 import { communication } from "./communication";
 import { moderationRouter } from "./modules/moderation/controller";
@@ -26,17 +27,26 @@ const mail = resendEmail(
   process.env.MAIL_FROM ?? "",
   process.env.APP_ORIGIN ?? "",
 );
-const live=realtime(db,secret,process.env.APP_ORIGIN ?? "");
-const bridge=moderationNoticeBridge(async(recipientId,eventId)=>{
- const row=await withActor(db,recipientId,tx=>tx.notification.findUnique({where:{recipientId_eventId:{recipientId,eventId}}}));
- return row ? noticeView(row) : null;
-},live.publish);
+const live = realtime(db, secret, process.env.APP_ORIGIN ?? "");
+const publish = withPush(db, live.publish);
+const bridge = moderationNoticeBridge(async (recipientId, eventId) => {
+  const row = await withActor(db, recipientId, (tx) =>
+    tx.notification.findUnique({
+      where: { recipientId_eventId: { recipientId, eventId } },
+    }),
+  );
+  return row ? noticeView(row) : null;
+}, publish);
 const app = createApp(logger, {
-  ...communication(db, secret,live.publish),
+  ...communication(db, secret, publish),
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
-  moderation: moderationRouter(db, secret,async e=>{if(e.name==="notification.created")await bridge(e); else await db.$queryRaw`SELECT pg_notify('moderation_events',${JSON.stringify(e)})::text`}),
+  moderation: moderationRouter(db, secret, async (e) => {
+    if (e.name === "notification.created") await bridge(e);
+    else
+      await db.$queryRaw`SELECT pg_notify('moderation_events',${JSON.stringify(e)})::text`;
+  }),
   media: mediaRouter(db, secret),
 });
 const expire = () =>
@@ -49,7 +59,7 @@ void restore();
 setInterval(restore, 60000).unref();
 void expire();
 setInterval(expire, 3600000).unref();
-const http=app.listen(port, () =>
+const http = app.listen(port, () =>
   logger.info({ module: "server", port, stage }, "listening"),
 );
 live.io.attach(http);

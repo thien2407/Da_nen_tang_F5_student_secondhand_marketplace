@@ -1,0 +1,134 @@
+import { AndroidImportance } from "expo-notifications";
+import { useEffect } from "react";
+import { Platform } from "react-native";
+import * as Notifications from "expo-notifications";
+import { getRandomBytesAsync } from "expo-crypto";
+import * as SecureStore from "expo-secure-store";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useStore } from "zustand";
+import { expo } from "../../../app.json";
+import { useAppState } from "../providers/AppProviders";
+import type { RootStackParams } from "../navigation/routes";
+import { notificationsApi } from "../../features/notifications/data/api";
+import {
+  openPushTarget,
+  registerPushForSession,
+} from "../../features/notifications/data/push";
+import { noticeDestination } from "../../features/notifications/domain/useCases";
+
+async function registration() {
+  const key = "vku.push.installation";
+  let id = await SecureStore.getItemAsync(key);
+  if (!id) {
+    id = Array.from(await getRandomBytesAsync(32), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+    await SecureStore.setItemAsync(key, id);
+  }
+  const token = await Notifications.getExpoPushTokenAsync({
+    projectId: expo.extra.eas.projectId,
+  });
+  return {
+    installationId: id,
+    expoPushToken: token.data,
+    platform: Platform.OS === "ios" ? ("IOS" as const) : ("ANDROID" as const),
+  };
+}
+export function usePush() {
+  const { session, api, queryClient } = useAppState();
+  const { accountId, sessionId } = useStore(session);
+  const nav = useNavigation<NativeStackNavigationProp<RootStackParams>>();
+  useEffect(() => {
+    if (!accountId || !sessionId) return;
+    const controller = new AbortController(),
+      signal = controller.signal;
+    const client = notificationsApi(api);
+    const register = async () => {
+      if (Platform.OS === "android")
+        await Notifications.setNotificationChannelAsync("market", {
+          name: "Chợ Sinh Viên",
+          importance: AndroidImportance.DEFAULT,
+        });
+      await registerPushForSession(
+        {
+          permission: async () =>
+            (await Notifications.getPermissionsAsync()).status,
+          ask: async () =>
+            (await Notifications.requestPermissionsAsync()).granted,
+          registration,
+        },
+        async (input, scope) => {
+          await client.registerDevice(input, scope);
+        },
+        signal,
+      );
+    };
+    void register().catch(() => {});
+    const changed = Notifications.addPushTokenListener(() => {
+      void register().catch(() => {});
+    });
+    const incoming = Notifications.addNotificationReceivedListener(() => {
+      void queryClient.invalidateQueries({ queryKey: ["tv2"] });
+    });
+    const opened = new Set<string>();
+    const handle = (response: Notifications.NotificationResponse | null) => {
+      const data = response?.notification.request.content.data;
+      if (
+        !data ||
+        data.accountId !== accountId ||
+        data.sessionId !== sessionId ||
+        typeof data.notificationId !== "string" ||
+        opened.has(data.notificationId)
+      )
+        return;
+      opened.add(data.notificationId);
+      void openPushTarget<NonNullable<ReturnType<typeof noticeDestination>>>(
+        { accountId, sessionId, signal },
+        data.notificationId,
+        { accountId, sessionId },
+        async (id, scope) => {
+          let cursor: string | undefined;
+          do {
+            const page = await client.list(
+              { unreadOnly: false, cursor },
+              scope,
+            );
+            const item = page.items.find((row) => row.notificationId === id);
+            if (item) {
+              await client.read(id, scope);
+              void queryClient.invalidateQueries({
+                queryKey: ["tv2", "notifications", accountId, sessionId],
+              });
+              return noticeDestination(item);
+            }
+            cursor = page.nextCursor ?? undefined;
+          } while (cursor && !scope.aborted);
+          return null;
+        },
+        (d) => {
+          if (d.screen === "conversation") nav.navigate("Chat", { id: d.id });
+          else if (d.screen === "report")
+            nav.navigate("Moderation", { page: "H03", id: d.id });
+          else if (d.screen === "sellerListing")
+            nav.navigate("Sell", { listingId: d.id });
+          else nav.navigate("Account");
+        },
+      )
+        .then((ok) => {
+          if (ok) Notifications.clearLastNotificationResponse();
+        })
+        .catch(() => {
+          if (!signal.aborted) nav.navigate("Notices");
+        });
+    };
+    const taps = Notifications.addNotificationResponseReceivedListener(handle);
+    handle(Notifications.getLastNotificationResponse());
+    return () => {
+      controller.abort();
+      changed.remove();
+      incoming.remove();
+      taps.remove();
+    };
+  }, [sessionId, accountId, api, queryClient, nav]);
+}
