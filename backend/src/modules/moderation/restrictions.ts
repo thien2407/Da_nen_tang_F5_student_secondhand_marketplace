@@ -109,6 +109,7 @@ export async function dashboard(tx: Tx, input: unknown) {
 }
 const violationType = text(100);
 const severity = text(50);
+const justification = { violationType, severity, reason };
 export async function restrict(
   ctx: Context,
   accountId: string,
