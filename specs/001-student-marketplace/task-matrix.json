@@ -18789,7 +18789,7 @@
       "commit": "feat(fe): [T074.13] Build Expo Web",
       "sha": "5ef39e4d7fd2e47f3e48853016626a45a59f290f",
       "pr": null,
-      "evidence": "Cấu hình và hướng dẫn triển khai. Chưa tạo staging hay production. docs/qa/tv1-phase78.md",
+      "evidence": "Expo export web cục bộ với biến công khai từ Vercel Preview thành công, 655 module, có index.html. Chưa kiểm tra điều hướng và lỗi trên trình duyệt. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
