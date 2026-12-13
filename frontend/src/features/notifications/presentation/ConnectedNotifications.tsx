@@ -26,7 +26,16 @@ export function ConnectedNotifications(props: Props) {
 
 function SessionInbox({ accountId, session, api, source, navigate }: Props) {
   const activeReads = useRef(new Set<string>());
-  const [failed, fail] = useState<string>();
+  const [failed, setFailed] = useState(() => new Set<string>());
+  function setFailure(id: string, value: boolean) {
+    setFailed((previous) => {
+      if (previous.has(id) === value) return previous;
+      const next = new Set(previous);
+      if (value) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
   const [kind, filter] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, select] = useState<Notice | null>(null);
@@ -62,16 +71,19 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
           {count.data} thông báo chưa đọc
         </Text>
       )}
-      {(read.isError || readAll.isError) && !session.signal.aborted && (
-        <Text accessibilityRole="alert" style={{ color: colors.ink }}>
-          Chưa cập nhật được dấu đã đọc.
-        </Text>
-      )}
+      {(selected
+        ? !selected.readAt && failed.has(selected.notificationId)
+        : readAll.isError) &&
+        !session.signal.aborted && (
+          <Text accessibilityRole="alert" style={{ color: colors.ink }}>
+            Chưa cập nhật được dấu đã đọc.
+          </Text>
+        )}
       <NotificationScreen
         source={source}
         items={items}
         selected={selected}
-        retryRead={!!selected && failed === selected.notificationId}
+        retryRead={!!selected && failed.has(selected.notificationId)}
         unreadOnly={unreadOnly}
         kind={kind}
         filter={filter}
@@ -85,7 +97,7 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
             return;
           const id = row.notificationId;
           activeReads.current.add(id);
-          fail(undefined);
+          setFailure(id, false);
           void read
             .mutateAsync(id)
             .then(
@@ -98,13 +110,16 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
                   );
               },
               () => {
-                if (!session.signal.aborted) fail(id);
+                if (!session.signal.aborted) setFailure(id, true);
               },
             )
             .finally(() => activeReads.current.delete(id));
         }}
         readAll={() => {
-          if (!session.signal.aborted && !readAll.isPending) readAll.mutate();
+          if (!session.signal.aborted && !readAll.isPending)
+            readAll.mutate(undefined, {
+              onSuccess: () => setFailed(new Set<string>()),
+            });
         }}
         loadMore={() => void feed.fetchNextPage()}
         reload={() => {

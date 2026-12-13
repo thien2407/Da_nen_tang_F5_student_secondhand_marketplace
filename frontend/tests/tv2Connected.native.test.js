@@ -444,3 +444,59 @@ test.each([
     }
   },
 );
+
+test.each(["a", "b"])(
+  "H11.09 · failed read %s arrives last, preserve retry on B",
+  async (last) => {
+    const pending = {};
+    const rows = ["a", "b"].map((id, i) => ({
+      notificationId: id,
+      eventId: id,
+      type: i ? "REPORT_RESOLVED" : "MESSAGE_CREATED",
+      createdAt: "2026-12-13T01:00:00Z",
+      readAt: null,
+    }));
+    const api = {
+      list: async () => ({ items: rows, nextCursor: null }),
+      unreadCount: async () => 2,
+      read: jest.fn(
+        (id) =>
+          new Promise((resolve, reject) => {
+            pending[id] = { resolve, reject };
+          }),
+      ),
+    };
+    const view = await host(
+      <ConnectedNotifications
+        source="mock"
+        accountId="alice"
+        session={{ id: "s", signal: new AbortController().signal }}
+        api={api}
+        navigate={jest.fn()}
+      />,
+    );
+    const press = async (label) =>
+      fireEvent.press(await view.findByText(label));
+    await press("Bạn có tin nhắn mới · Chưa đọc");
+    await press("Quay lại");
+    await press("Báo cáo đã được xử lý · Chưa đọc");
+    const retry = "Thử lại đánh dấu đã đọc";
+    for (const id of [last === "a" ? "b" : "a", last]) {
+      await act(async () => {
+        pending[id].reject(Error("offline"));
+      });
+      if (id === "a" && last === "b")
+        expect(view.queryByText(retry)).toBeNull();
+    }
+    await press(retry);
+    expect(api.read.mock.calls.map((args) => args[0])).toEqual(["a", "b", "b"]);
+    await act(async () => {
+      pending.b.resolve({
+        notificationId: "b",
+        readAt: rows[1].createdAt,
+        unreadCount: 1,
+      });
+    });
+    await waitFor(() => expect(view.queryByText(retry)).toBeNull());
+  },
+);
