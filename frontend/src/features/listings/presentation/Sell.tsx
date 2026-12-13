@@ -18,7 +18,15 @@ import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useEffect, useState } from "react";
-import { Pressable, Linking, Platform, Text, View, Image } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Linking,
+  Platform,
+  Text,
+  View,
+  Image,
+} from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Confirm, Panel, useAction } from "../../../shared/ui/Controls";
@@ -344,7 +352,9 @@ function Editor({
     null,
   );
   const [publishing, confirmPublish] = useState(false);
+  const [sending, send] = useState(false);
   async function publish() {
+    send(true);
     try {
       return await saveListing();
     } catch (e) {
@@ -358,6 +368,8 @@ function Editor({
           "Chưa xác nhận được kết quả. Nhấn gửi lại để dùng cùng mã yêu cầu.",
         );
       throw e;
+    } finally {
+      send(false);
     }
   }
   async function saveListing() {
@@ -596,7 +608,14 @@ function Editor({
       )}
       {!manage && (
         <>
-          {busy && text("Đang xử lý…")}
+          {sending ? (
+            <Box tint>
+              <ActivityIndicator color={c.primary} />
+              {text(editing ? "Đang lưu thay đổi…" : "Đang đăng sản phẩm…")}
+            </Box>
+          ) : (
+            busy && text("Đang xử lý…")
+          )}
           {!!notice && text(notice)}
           {!editing && !!draft.status && text(draft.status)}
           <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
@@ -936,7 +955,7 @@ function Editor({
                 })}
               </>
             )}
-            {preview && (
+            {preview && !sending && (
               <View
                 style={{
                   padding: 16,
