@@ -89,3 +89,18 @@ test("strict ceiling and location independent of school",async()=>{
  expect(result.items.map(i=>i.id)).toEqual([ids[0]]);
  }
 });
+for(let i=0;i<10;i++)test("comparison refresh "+i,async()=>{
+ const input=ids.slice(0,2+i%2);
+ const updated=cards.map(c=>({...c,priceVnd:c.priceVnd+i+1}));
+ const find=jest.fn().mockResolvedValueOnce(cards).mockResolvedValueOnce(updated);
+ const order=input.slice().reverse();
+ const result=await consult("compare",{listingIds:input},{refs,find},async()=>({order,priority:"price"}),signal);
+ expect(result.items.map(c=>c.id)).toEqual(order);
+ expect(result.criteria[0].values.map(v=>v.value)).toEqual(updated.slice(0,input.length).reverse().map(c=>c.priceVnd+" đ"));
+ expect(result.criteria[3].values[0].value).toContain("Chưa có");
+});
+test("hidden item removed before advice",async()=>{
+ const find=jest.fn().mockResolvedValueOnce(cards).mockResolvedValueOnce(cards.map(c=>({...c,status:"HIDDEN"})));
+ const provider=jest.fn().mockResolvedValueOnce({keyword:"Laptop"}).mockResolvedValueOnce({order:ids,priority:"price"});
+ expect((await consult("advice",{question:"Laptop"},{refs,find},provider,signal)).items).toEqual([]);
+});
