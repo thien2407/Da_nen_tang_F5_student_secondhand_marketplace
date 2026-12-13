@@ -41,6 +41,7 @@ export type SendData = { clientMessageId: string } & (
 export type DraftState = DraftContent & {
   phase: "idle" | "sending" | "failed";
   error?: string;
+  refreshAccess?: boolean;
   attempt?: { id: string; assetId?: string };
 };
 
@@ -129,10 +130,14 @@ export function chatDrafts(
         entries.set(id, retained);
         return retained;
       } catch (error) {
+        const reason = error as { status?: number; code?: string } | null;
         const failed: DraftState = {
           ...current,
           attempt,
           phase: "failed",
+          refreshAccess:
+            reason?.status === 403 ||
+            (reason?.status === 409 && reason.code === "CONFLICT"),
           error:
             error instanceof Error ? error.message : "Gửi tin nhắn thất bại.",
         };

@@ -256,3 +256,36 @@ test("connected notifications filter, mark the exact row, and guard navigation b
   await fireEvent.press(view.getByText("Mở nội dung liên quan"));
   expect(navigate).toHaveBeenCalledTimes(1);
 });
+
+test("permission denial refreshes the thread and hides the composer", async () => {
+  const sub = jest
+    .spyOn(AppState, "addEventListener")
+    .mockReturnValue({ remove: jest.fn() });
+  let allowed = true;
+  const api = {
+    list: async () => ({ data: { items: [] }, meta: { nextCursor: null } }),
+    history: async () => ({
+      data: { items: [] },
+      meta: { nextCursor: null, canSend: allowed },
+    }),
+    send: async () => {
+      allowed = false;
+      throw Object.assign(Error("Quyền gửi đã thay đổi"), { status: 403 });
+    },
+  };
+  const v = await host(
+    <ConnectedChat
+      initialConversation="restricted"
+      accountId="alice"
+      sessionId="permission"
+      signal={new AbortController().signal}
+      api={api}
+      makeId={() => "m"}
+    />,
+  );
+  await fireEvent.changeText(await v.findByLabelText("Nhập tin nhắn"), "draft");
+  await fireEvent.press(v.getByText("Gửi"));
+  expect(await v.findByText("Hội thoại chỉ đọc")).toBeTruthy();
+  expect(v.queryByLabelText("Nhập tin nhắn")).toBeNull();
+  sub.mockRestore();
+});

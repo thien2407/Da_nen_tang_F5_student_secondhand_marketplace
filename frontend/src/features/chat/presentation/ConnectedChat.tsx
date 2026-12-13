@@ -110,6 +110,10 @@ function SessionChat({
   }, [cache, root, signal]);
 
   const [active, setActive] = useState(AppState.currentState === "active");
+  useEffect(() => {
+    if (active && focused && selected && !signal.aborted)
+      void cache.invalidateQueries({ queryKey: [...root, "thread", selected] });
+  }, [active, focused, selected, signal, cache, root]);
   const [visible, setVisible] = useState<string>();
   const onVisible = useCallback(
     ({
@@ -274,7 +278,9 @@ function SessionChat({
             const result = await pending;
             if (signal.aborted) return;
             renderDraft(result);
-            if (result.phase !== "failed")
+            if (result.refreshAccess)
+              setWarning(result.error ?? "Quyền gửi tin đã thay đổi.");
+            if (result.phase !== "failed" || result.refreshAccess)
               await Promise.all([history.refetch(), inbox.refetch()]);
           }, "Không gửi được tin nhắn.")
         }
