@@ -1007,19 +1007,30 @@ function Editor({
                       confirmPublish(true),
                     )}
                 {publishing && (
-                  <Confirm
-                    message={
-                      (editing ? "Lưu thay đổi" : "Đăng bán") +
-                      " “" +
+                  <Sheet
+                    title={editing ? "Lưu thay đổi?" : "Đăng bán sản phẩm?"}
+                    close={() => confirmPublish(false)}
+                  >
+                    {text(
                       form.title +
-                      "”?"
-                    }
-                    cancel={() => confirmPublish(false)}
-                    confirm={() => {
-                      confirmPublish(false);
-                      void run(publish);
-                    }}
-                  />
+                        " · " +
+                        Number(form.price).toLocaleString("vi-VN") +
+                        " ₫",
+                    )}
+                    <Action
+                      label="Xác nhận"
+                      disabled={busy}
+                      onPress={() => {
+                        confirmPublish(false);
+                        void run(publish);
+                      }}
+                    />
+                    <Action
+                      kind="light"
+                      label="Hủy"
+                      onPress={() => confirmPublish(false)}
+                    />
+                  </Sheet>
                 )}
               </View>
             )}
