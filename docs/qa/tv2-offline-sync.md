@@ -9,9 +9,10 @@ flowchart TD
     D["Mở app, có mạng hoặc đến hạn retry"] --> E["Lấy delta từ revision đã lưu"]
     B --> E
     E --> F["Áp dụng delta và đọc đầu hàng đợi"]
-    F --> G["PUT với operationId và baseVersion"]
+    F --> S["SQLite chốt đầu FIFO và sequence theo tài khoản"]
+    S --> G["PUT operationId, deviceId, sequence, present và version"]
     G -->|Xác nhận| H["Ghi trạng thái server và bỏ thao tác trong một giao dịch"]
-    G -->|Mất phản hồi hoặc lỗi tạm thời| I["Giữ operationId và baseVersion, lưu hạn retry"]
+    G -->|Mất phản hồi hoặc lỗi tạm thời| I["Giữ mã thao tác, mã cài đặt, sequence và phiên bản, lưu hạn retry"]
     G -->|409 xung đột phiên bản| J["Lưu bản ghi hiện tại và hiện lỗi"]
     J -->|Người dùng thử lại| K["Đổi operationId, lấy phiên bản mới"]
     K --> F
@@ -25,4 +26,5 @@ flowchart TD
 - SQLite giữ dữ liệu tin đã xem theo tài khoản, lưu version và revision theo mục, dùng checkpoint riêng cho lần đọc delta. Kho hiển thị dữ liệu cục bộ ngay cả khi TanStack Query ở trạng thái offline.
 - Người dùng có thể mở snapshot cục bộ và tìm theo tiêu đề. Nguồn trạng thái tin tích hợp có thể yêu cầu bỏ snapshot của tin không còn khả dụng. Dấu xóa yêu thích đồng bộ theo revision. Thao tác tự bỏ yêu thích vẫn giữ lịch sử xem đủ điều kiện.
 - Kho ảnh loại tệp cũ ít dùng và giữ mục ghim theo adapter. Khi phần ghim vượt ngân sách, hàm trả `withinLimit: false` để bên gọi ghi nhận. Chưa đo cache thực tế trên thiết bị.
-- Để tích hợp, TV1 cần cấp kết nối SQLite và nguồn thay đổi mạng, phiên đăng nhập và hook resume, adapter file, nguồn trạng thái tin, route REST và quyền DB. TV2 cần chạy lại luồng khi kill app, hai thiết bị và mất phản hồi sau khi phía máy chủ đã ghi.
+- Theo [sqlite.ts](../../frontend/src/features/favorites/data/sqlite.ts), tv2_installation giữ deviceId cho bản cài. tv2_sync_order giữ head_op và device_seq theo tài khoản. Khi nhận đầu hàng đợi trong giao dịch độc quyền, thao tác mới tăng sequence. Retry cùng operationId sau khi khởi động lại giữ nguyên sequence.
+- [useCases.ts](../../frontend/src/features/favorites/domain/useCases.ts) gửi baseVersion dưới tên version. Khi giải quyết xung đột bằng thao tác mới, kiểm tra cả operationId mới lẫn sequence mới. Cần thử trên hai máy, kể cả khi mất phản hồi sau ghi.
