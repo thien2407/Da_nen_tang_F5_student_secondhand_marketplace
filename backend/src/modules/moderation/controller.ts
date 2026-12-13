@@ -87,5 +87,29 @@ export function moderationRouter(
     "/admin/reports/:id/resolution",
     write((ctx, req) => reports.resolve(ctx, id(req), req.body)),
   );
+  router.get(
+    "/admin/dashboard",
+    read((tx, req) => accounts.dashboard(tx, req.query)),
+  );
+  router.get(
+    "/admin/users",
+    read((tx, req) => accounts.users(tx, req.query)),
+  );
+  router.get(
+    "/admin/users/:id",
+    read((tx, req) => accounts.account(tx, id(req))),
+  );
+  router.post(
+    "/admin/users/:id/restrictions",
+    write((ctx, req) => accounts.restrict(ctx, id(req), req.body)),
+  );
+  router.delete(
+    "/admin/users/:id/restrictions/current",
+    write((ctx, req) => accounts.restore(ctx, id(req), req.body)),
+  );
+  router.patch(
+    "/admin/users/:id/status",
+    write((ctx, req) => accounts.setStatus(ctx, id(req), req.body)),
+  );
   return router;
 }

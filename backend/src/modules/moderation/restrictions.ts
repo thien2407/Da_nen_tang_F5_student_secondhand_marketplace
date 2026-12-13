@@ -1,0 +1,56 @@
+import { randomUUID } from "node:crypto";
+import { AccountStatus, type PrismaClient } from "@prisma/client";
+import { z } from "zod";
+import { type Tx, check } from "../auth/service";
+import { type Context, notify, change, type Publish } from "./events";
+import { currentRestriction, active } from "./access";
+import { record } from "./audit";
+import { listingCount } from "./catalog";
+import {
+  dates,
+  range,
+  text,
+  paging,
+  newest,
+  windowOf,
+  page,
+  found,
+  conflict,
+  uuid,
+  reason,
+} from "./shared";
+
+const selection = (at: Date) => ({
+  id: true as const,
+  publicName: true as const,
+  status: true as const,
+  role: true as const,
+  createdAt: true as const,
+  restrictions: {
+    where: active(at),
+    select: {
+      id: true as const,
+      violationType: true as const,
+      severity: true as const,
+      reason: true as const,
+      endsAt: true as const,
+    },
+    take: 1,
+    orderBy: newest,
+  },
+});
+function user<T extends { restrictions: unknown[] }>(row: T) {
+  const { restrictions, ...user } = row;
+  return { ...user, restriction: restrictions[0] ?? null };
+}
+export async function users(tx: Tx, input: unknown) {
+  const q = userQuery.parse(input);
+  const now = new Date();
+  const rows = await tx.account.findMany({
+    where: userFilters(q, now),
+    select: selection(now),
+    orderBy: newest,
+    ...windowOf(q),
+  });
+  return page(rows.map(user), q.limit);
+}
