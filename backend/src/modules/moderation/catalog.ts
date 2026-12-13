@@ -164,6 +164,36 @@ export async function createCategory(ctx: Context, input: unknown) {
   await categoryAudit(ctx, "CATEGORY_CREATED", null, row);
   return row;
 }
+const expected = {
+  expectedName: text(100),
+  expectedStatus: z.enum(CategoryStatus),
+};
+export async function editCategory(
+  ctx: Context,
+  id: string,
+  input: unknown,
+  remove = false,
+) {
+  const schema = z.strictObject({
+    ...expected,
+    name: name.optional(),
+    status: z.enum(CategoryStatus).optional(),
+  });
+  const body = z.strictObject(expected);
+  const data = schema.parse(remove ? body.parse(input) : input);
+  const { tx } = ctx;
+  await tx.$queryRaw`SELECT id FROM "Category" WHERE id=${id}::uuid FOR UPDATE`;
+  const old = found(await tx.category.findUnique({ where: { id } }));
+  conflict(
+    old.status === data.expectedStatus && old.name === data.expectedName,
+  );
+  if (remove) return deleteCategory(ctx, old);
+  check(
+    (data.name && data.name !== old.name) ||
+      (data.status && data.status !== old.status),
+  );
+  if (data.name) await unique(tx, data.name, id);
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
