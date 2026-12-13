@@ -36,3 +36,15 @@ Theo dõi log qua requestId, tỷ lệ 5xx, p95, kết nối DB, bộ nhớ Rend
 
 ## Biên bản
 Ghi môi trường, SHA, URL, thời gian, người thực hiện, kết quả health, RLS, web, Android, socket, rollback và log đã che thông tin riêng. Tham khảo [báo cáo nghiệm thu](qa/release.md).
+
+## T074.05 · Đối soát staging 13/12/2026
+
+T074.03–04 đã thiết lập PostgreSQL 17.12 và áp dụng đủ 5 migration trên vku-marketplace-staging. SHA-256 của cả 5 khớp với repo. Prisma status và diff đều đạt. Có 19 bảng ứng dụng bật RLS, 19 policy, 12 trigger, 30 khóa ngoại, 13 CHECK và 52 index tính cả khóa chính và bảng lịch sử.
+
+H06 dùng login vku_app với NOINHERIT, quyền SET sang vku_runtime trong transaction, không có quyền quản lý role hoặc bỏ qua RLS. Đã thu hồi TRUNCATE, REFERENCES, TRIGGER và MAINTAIN của anon và authenticated trên 20 bảng và trong quyền mặc định của postgres cho bảng mới ở public. Đối soát lại cho thấy 0 quyền trực tiếp trên bảng cho hai vai trò này.
+
+Từ backend trên máy TV1, chạy `node --env-file=.env scripts/db-check.cjs --runtime` để kiểm tra TLS, SET LOCAL ROLE và RLS. Kiểm tra đạt với login ứng dụng và từ chối login migration. Chạy `node --env-file=.env.migration node_modules/prisma/build/index.js migrate status` cho lịch sử. Cần bỏ DATABASE_URL đã export ở shell trước khi dùng --env-file. Chỉ dùng .env.migration cho tác vụ quản trị, không đưa lên Render hoặc Git.
+
+Trong một transaction quản trị, tạm cấp SET cho postgres, tạo ba tài khoản và thông báo giả, kiểm tra email trùng bị chặn. Dưới vku_runtime, mỗi USER (người mua, người bán) và ADMIN chỉ đọc được tài khoản và thông báo của mình, khách thấy 0 dòng. Đã kiểm tra lại người mua sau khi đổi phiên. Rollback trả quyền SET của postgres về false. Tổng số dòng của 19 bảng ứng dụng trước và sau bằng 0.
+
+Chặn triển khai Express cho đến khi kiểm thử quyền nghiệp vụ. Ví dụ auth/service.ts và auth/expiry.ts truy vấn Account trực tiếp ngoài withActor nên login hiện tại sẽ bị từ chối. Cần thiết kế quyền theo thao tác và kiểm thử đăng nhập, ghi dữ liệu và tác vụ nền trước khi deploy. Chưa nghiệm thu API đầu cuối.
