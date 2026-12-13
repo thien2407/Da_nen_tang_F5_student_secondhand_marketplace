@@ -253,7 +253,12 @@ export function Heart({
   }, [viewed, favorites, account, item, queryClient, savedAt]);
   if (appConfig.source === "mock") return null;
   const saved = list.data?.find((row) => row.listingId === item.id)?.present;
-  const icon = compact && !writing && !list.isError && !toggle.failure(item.id);
+  const queued = list.data?.some(
+    (row) =>
+      row.listingId === item.id && "status" in row && row.status === "PENDING",
+  );
+  const icon =
+    !queued && compact && !writing && !list.isError && !toggle.failure(item.id);
   return (
     <Pressable
       accessibilityRole="button"
@@ -290,7 +295,7 @@ export function Heart({
         )
       ) : (
         <Text style={{ color: colors.primary }}>
-          {writing?.paused
+          {queued || writing?.paused
             ? saved
               ? "Chờ đồng bộ · Bỏ lưu"
               : "Chờ đồng bộ · Lưu tin"
