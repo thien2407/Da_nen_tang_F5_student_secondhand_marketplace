@@ -3,7 +3,7 @@ services:
     name: vku-market-staging
     runtime: node
     plan: free
-    region: singapore
+    region: oregon
     rootDir: backend
     autoDeployTrigger: "off"
     buildCommand: npm ci && npm run db:generate && npm run build
@@ -15,6 +15,8 @@ services:
       - key: APP_ENV
         value: staging
       - key: SEED_DEMO
+        value: "false"
+      - key: EXPO_PUSH_ENABLED
         value: "false"
       - key: DATABASE_URL
         sync: false

@@ -46,7 +46,9 @@ Kiểm tra T074.08 ngày 13/12/2026 trên Windows với bản backend sạch t�
 
 T074.08 chỉ chuẩn bị. Đăng nhập Render, chọn workspace và kiểm tra quyền đọc repo thien2407/Da_nen_tang_F5_student_secondhand_marketplace. Dừng trước khi áp dụng Blueprint. T074.09 mới tạo và triển khai dịch vụ. Kiểm tra SHA trên GitHub trùng bản đã duyệt, kể cả migration 006 và 007. Không dùng bản cũ trên remote.
 
-1. Kiểm tra render.yaml tại gốc repo. Dịch vụ vku-market-staging dùng Free, Singapore, Node 24, root backend, tự động triển khai tắt. Lần tạo dịch vụ vẫn có thể khởi chạy ứng dụng.
+Mặc định EXPO_PUSH_ENABLED=false. Chỉ bật true trên dịch vụ sau khi xác nhận migration push_outbox, cấu hình Firebase, quyền gửi và thiết bị thử. Thay đổi blueprint không tự xác nhận cấu hình dashboard.
+
+1. Kiểm tra render.yaml tại gốc repo. Dịch vụ vku-market-staging dùng Free, Oregon, Node 24, root backend, tự động triển khai tắt. Lần tạo dịch vụ vẫn có thể khởi chạy ứng dụng.
 2. Render tự sinh JWT_SECRET lần đầu. Đặt APP_ORIGIN bằng origin HTTPS frontend staging thực tế, không dùng URL API. Nhập riêng CLOUDINARY_URL, MAIL_FROM và RESEND_API_KEY trong dashboard. Không nhập cả tệp .env.
 3. Dùng DATABASE_URL của vku_app. Đưa chứng chỉ CA vào Secret Files với tên prod-ca-2021.crt. Trong URL cho Render thay riêng giá trị sslcert bằng %2Fetc%2Fsecrets%2Fprod-ca-2021.crt, giữ sslmode=require và sslaccept=strict. Không dùng đường dẫn Windows hoặc tài khoản migration. Kiểm tra chứng chỉ có mặt trước khi nghiệm thu kết nối.
 4. Khi triển khai, kiểm tra PORT và log khởi động, chạy node scripts/db-check.cjs --runtime từ backend trong môi trường đích nếu có quyền chạy lệnh. Health không kiểm tra TLS hoặc RLS.

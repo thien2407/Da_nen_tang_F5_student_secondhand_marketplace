@@ -9,6 +9,10 @@ check(
   "APP_ENV",
 );
 check(!env.SEED_DEMO || env.SEED_DEMO === "false", "SEED_DEMO");
+check(
+  ["true", "false"].includes(env.EXPO_PUSH_ENABLED ?? "false"),
+  "EXPO_PUSH_ENABLED",
+);
 check(env.JWT_SECRET?.length >= 32, "JWT_SECRET");
 function origin(raw) {
   try {
