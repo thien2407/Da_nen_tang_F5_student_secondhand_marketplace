@@ -681,3 +681,27 @@ function Review({ api, go, id }: Props & { id: string }) {
     </>
   );
 }
+function PrivateImage({ api, id }: { api: Api; id: string }) {
+  const q = useQuery({
+    queryKey: ["moderation", "privateImage", id],
+    queryFn: () => api.image(id),
+    gcTime: 0,
+  });
+  const [zoom, enlarge] = useState(false);
+  if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+  if (!q.data) return <Line>Đang tải ảnh…</Line>;
+  return (
+    <>
+      <Image
+        source={{ uri: q.data }}
+        accessibilityLabel="Ảnh kiểm duyệt"
+        resizeMode="contain"
+        style={{ width: "100%", height: zoom ? 520 : 220 }}
+      />
+      <Action
+        label={zoom ? "Thu gọn" : "Xem ảnh lớn"}
+        onPress={() => enlarge(!zoom)}
+      />
+    </>
+  );
+}
