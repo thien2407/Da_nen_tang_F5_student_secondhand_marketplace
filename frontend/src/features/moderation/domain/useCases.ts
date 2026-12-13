@@ -99,3 +99,9 @@ export type Case = Report & {
   description?: string;
   evidenceId?: string;
 };
+export type Category = {
+  id: string;
+  name: string;
+  status: string;
+  used: boolean;
+};

@@ -806,3 +806,45 @@ function Preview({ status, reason }: { status: string; reason: string }) {
     </>
   );
 }
+function Categories({ api }: { api: Api }) {
+  const [name, set] = useState(""),
+    [status, filter] = useState("");
+  const { busy, run, notice } = useChange();
+  return (
+    <>
+      <Box>
+        <Field label="Tên danh mục mới" value={name} onChange={set} />
+        <Action
+          label="Tạo danh mục"
+          disabled={busy || !name.trim()}
+          onPress={() =>
+            void run(
+              () => api.create(name),
+              "Đã tạo danh mục.",
+              () => set(""),
+            )
+          }
+        />
+        {notice}
+      </Box>
+      <Choices
+        value={status}
+        select={filter}
+        options={{ "": "Tất cả", ACTIVE: "Hoạt động", INACTIVE: "Đã tắt" }}
+      />
+      <List
+        name="categories"
+        key={status}
+        load={api.categories}
+        filters={{ status: status || undefined }}
+        render={(c) => (
+          <CategoryEdit
+            key={JSON.stringify([c.name, c.status])}
+            api={api}
+            row={c}
+          />
+        )}
+      />
+    </>
+  );
+}
