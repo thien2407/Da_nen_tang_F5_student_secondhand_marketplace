@@ -242,9 +242,9 @@ export function Account({
           onPress={() => askLogout(true)}
         />
       )}
-      {signed && logout && (
+      {signed && mode === "login" && logout && (
         <Confirm
-          message="Đăng xuất khỏi thiết bị này?"
+          message="Đăng xuất khỏi thiết bị này? Bạn sẽ cần đăng nhập lại để nhắn tin."
           cancel={() => askLogout(false)}
           confirm={() => {
             askLogout(false);
