@@ -32,3 +32,9 @@ test('unique comparisons',()=>{
   const a=m.AiCompareRequest.properties.listingIds
   assert.deepEqual([a.minItems,a.maxItems,a.uniqueItems],[2,3,true])
 })
+
+test('single consented image',()=>{
+  assert.deepEqual(m.AiDescribeRequest.required,['image','consent'])
+  assert.deepEqual(m.AiDescribeRequest.properties.consent.enum,[true])
+  assert.equal(m.AiDescribeRequest.properties.image.format,'binary')
+})
