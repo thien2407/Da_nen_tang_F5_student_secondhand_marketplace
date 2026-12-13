@@ -174,3 +174,30 @@ test("SQLite persists the original publish request across reopen, isolates accou
     fs.rmSync(file, { force: true });
   }
 });
+
+test("migrate existing SQLite schema without losing numeric prices and round-trip partial input", async () => {
+  const {
+    migrateDraftPrice,
+  } = require("../src/features/drafts/data/draftSchema.ts");
+  const { initialize } = require("../src/core/database/initialize.ts");
+  const { repo, db } = setup();
+  await repo.save(input);
+  db.exec("ALTER TABLE drafts DROP COLUMN price_text");
+  const storage = {
+    openDatabase: async () => ({
+      execAsync: async (q) => db.exec(q),
+      getAllAsync: async (q) => db.prepare(q).all(),
+    }),
+  };
+  await initialize(storage, draftSchema, migrateDraftPrice);
+  assert.equal((await repo.find(input.accountId, input.id)).priceVnd, 0);
+  for (const priceText of ["12.", "00", "1,2", "", "999999999999999999999"]) {
+    await repo.save({ ...input, priceVnd: undefined, priceText });
+    await initialize(storage, draftSchema, migrateDraftPrice);
+    assert.equal(
+      (await repo.find(input.accountId, input.id)).priceText,
+      priceText,
+    );
+  }
+  db.close();
+});

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS drafts (
   title TEXT,
   description TEXT,
   price_vnd INTEGER,
+  price_text TEXT,
   category_id TEXT,
   condition TEXT,
   area TEXT,
@@ -39,3 +40,13 @@ CREATE TABLE IF NOT EXISTS draft_publish (
 CREATE TRIGGER IF NOT EXISTS draft_publish_cleanup AFTER DELETE ON drafts
 BEGIN DELETE FROM draft_publish WHERE account_id=OLD.account_id AND draft_id=OLD.id; END;
 `;
+
+export async function migrateDraftPrice(
+  db: Pick<import("expo-sqlite").SQLiteDatabase, "getAllAsync" | "execAsync">,
+) {
+  const columns = await db.getAllAsync<{ name: string }>(
+    "PRAGMA table_info(drafts)",
+  );
+  if (!columns.some((column) => column.name === "price_text"))
+    await db.execAsync("ALTER TABLE drafts ADD COLUMN price_text TEXT");
+}

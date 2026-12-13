@@ -4,6 +4,7 @@ export type DraftInput = Readonly<{
   title?: string;
   description?: string;
   priceVnd?: number;
+  priceText?: string;
   categoryId?: string;
   condition?: "NEW" | "LIKE_NEW" | "GOOD" | "FAIR" | "POOR";
   area?: string;

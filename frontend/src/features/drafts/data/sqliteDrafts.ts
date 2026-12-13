@@ -14,6 +14,7 @@ type Row = {
   category_id?: string;
   condition?: DraftInput["condition"];
   price_vnd?: number;
+  price_text?: string;
   photo_paths: string;
   cover_index: number | null;
   created_at: string;
@@ -27,6 +28,7 @@ function decode(row: Row): Draft {
     title: row.title ?? undefined,
     description: row.description ?? undefined,
     priceVnd: row.price_vnd ?? undefined,
+    priceText: row.price_text ?? undefined,
     area: row.area ?? undefined,
     condition: row.condition ?? undefined,
     categoryId: row.category_id ?? undefined,
@@ -58,12 +60,13 @@ export function sqliteDrafts(
       throw Error("Ảnh trùng");
     const now = new Date().toISOString();
     await db.runAsync(
-      "INSERT INTO drafts(id,account_id,title,description,price_vnd,category_id,condition,area,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(account_id,id) DO UPDATE SET title=excluded.title,description=excluded.description,price_vnd=excluded.price_vnd,category_id=excluded.category_id,condition=excluded.condition,area=excluded.area,photo_paths=excluded.photo_paths,cover_index=excluded.cover_index,updated_at=excluded.updated_at",
+      "INSERT INTO drafts(id,account_id,title,description,price_vnd,price_text,category_id,condition,area,photo_paths,cover_index,created_at,updated_at,schema_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(account_id,id) DO UPDATE SET title=excluded.title,description=excluded.description,price_vnd=excluded.price_vnd,price_text=excluded.price_text,category_id=excluded.category_id,condition=excluded.condition,area=excluded.area,photo_paths=excluded.photo_paths,cover_index=excluded.cover_index,updated_at=excluded.updated_at",
       d.id,
       d.accountId,
       d.title ?? null,
       d.description ?? null,
       d.priceVnd ?? null,
+      d.priceText ?? null,
       d.categoryId ?? null,
       d.condition ?? null,
       d.area ?? null,

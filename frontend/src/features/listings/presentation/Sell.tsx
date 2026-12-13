@@ -73,6 +73,7 @@ function Editor({ owner }: { owner: string }) {
       draft.persist({
         title: next.title,
         description: next.description,
+        priceText: next.price,
         priceVnd:
           /^\d+$/.test(next.price) && Number.isSafeInteger(Number(next.price))
             ? Number(next.price)
@@ -95,7 +96,8 @@ function Editor({ owner }: { owner: string }) {
     set({
       title: d.title ?? "",
       description: d.description ?? "",
-      price: d.priceVnd === undefined ? "" : String(d.priceVnd),
+      price:
+        d.priceText ?? (d.priceVnd === undefined ? "" : String(d.priceVnd)),
       area: d.area ?? "",
       categoryId: d.categoryId ?? "",
       condition: d.condition ?? "GOOD",

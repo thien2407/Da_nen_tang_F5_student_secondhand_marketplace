@@ -8,7 +8,10 @@ import { categories } from "../../features/catalog/data/categories";
 import { sqliteDrafts } from "../../features/drafts/data/sqliteDrafts";
 import { checkDraft } from "../../features/drafts/domain/DraftRepository";
 import { draftFiles } from "../../features/drafts/data/draftFiles";
-import { draftSchema } from "../../features/drafts/data/draftSchema";
+import {
+  draftSchema,
+  migrateDraftPrice,
+} from "../../features/drafts/data/draftSchema";
 import { nativeStorage } from "../../core/storage/nativeStorage";
 import { initialize } from "../../core/database/initialize";
 import { monitor } from "../../core/network/monitor";
@@ -39,7 +42,11 @@ export function createServices() {
     browse: browse(api, appConfig.source),
     catalog: categories(api, appConfig.source),
     initialize() {
-      return (opening ??= initialize(nativeStorage, draftSchema)
+      return (opening ??= initialize(
+        nativeStorage,
+        draftSchema,
+        migrateDraftPrice,
+      )
         .then(async (db) => {
           await auth.restore();
           return db;
