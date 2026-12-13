@@ -1,3 +1,4 @@
+import { Canvas } from "./Canvas";
 import { Button as Action } from "./Parts";
 import { ImageConsent } from "../../ai/presentation/ImageConsent";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
@@ -359,9 +360,8 @@ function Editor({
       ? "Đã đăng tin. Không gửi lại, hãy xóa nháp còn sót."
       : "Đã lưu tin.";
   }
-  // setup
   return (
-    <Panel>
+    <Canvas page={manage ? "manage" : preview ? "preview" : "form"}>
       {!localOnly && (
         <Action
           label={manage ? "Đăng bán sản phẩm" : "Tin của tôi"}
@@ -725,6 +725,6 @@ function Editor({
           }}
         />
       )}
-    </Panel>
+    </Canvas>
   );
 }
