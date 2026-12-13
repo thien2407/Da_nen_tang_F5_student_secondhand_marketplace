@@ -111,3 +111,10 @@
 |GET /admin/audit-logs/{id}|features/moderation/data/api.ts|
 |POST /reports|features/moderation/data/api.ts|
 |GET /me/reports/{id}|features/moderation/data/api.ts|
+
+## Phần chưa khớp và cách kiểm tra
+
+- GET /me/listings/{id} · BE có trả chi tiết thuộc chủ tin. Sell hiện dựa trên /me/listings. Kiểm tra mở từ thông báo khi tin ngoài trang đầu hoặc vừa đổi trạng thái. Đề xuất dùng truy vấn chi tiết cho đường dẫn trực tiếp, giữ kiểm tra chủ sở hữu và phiên bản.
+- DELETE /media/images/{id} · BE chỉ cho xóa ảnh của người gọi khi không còn liên kết. Gỡ ảnh khỏi bản soạn chưa gọi API này. Cần xác định vòng đời ảnh đã upload nhưng bỏ dở trước khi quyết định dọn, tránh xóa ảnh dùng chung hoặc còn trong nháp.
+- GET /favorites chỉ có id, tiêu đề, giá cho tin đang bán. Web tận dụng cache công khai và đọc chi tiết khi thiếu ảnh. Kiểm tra số lượt GET khi danh sách dài. K04 dùng giá, chủ tin và trạng thái. Ảnh nằm ở K05 do kiểu Listing quản trị không có photoIds.
+- Nguồn đối chiếu backend/src/modules/listings/service.ts và media.ts, backend/src/modules/favorites/service.ts. Không thay đổi API. 70 dòng được gắn điểm đối chiếu theo module, chưa chạy độc lập từng endpoint.
