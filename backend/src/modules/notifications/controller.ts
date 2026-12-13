@@ -8,5 +8,6 @@ export function notificationsRouter(
   const router = Router();
   router.get("/notifications", service.list);
   router.get("/notifications/unread-count", service.unreadCount);
+  router.patch("/notifications/:id/read", service.read);
   return router;
 }

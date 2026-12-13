@@ -96,5 +96,26 @@ export function notificationsService(db: PrismaClient, secret: string) {
     }));
   });
 
-  return { list, unreadCount };
+  const read = route(async (req) => {
+    const { accountId: recipientId } = await actor(db, secret, req);
+    const id = z.uuid().parse(req.params.id);
+    return withActor(db, recipientId, async (tx) => {
+      await tx.notification.updateMany({
+        where: { id, recipientId, readAt: null },
+        data: { readAt: new Date() },
+      });
+      const row = await tx.notification.findFirst({
+        where: { id, recipientId },
+        select: { readAt: true },
+      });
+      check(row?.readAt, 404, "NOT_FOUND", "Không tìm thấy thông báo.");
+      return {
+        notificationId: id,
+        readAt: row.readAt.toISOString(),
+        unreadCount: await countUnread(tx, recipientId),
+      };
+    });
+  });
+
+  return { list, unreadCount, read };
 }
