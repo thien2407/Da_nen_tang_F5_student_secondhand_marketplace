@@ -1,7 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import type { Publisher } from "./modules/chat/delivery";
 import { devices } from "./communication";
-import { pushNoticeDelivery } from "./modules/notifications/pushDelivery";
 import { disableInvalidToken } from "./modules/notifications/devices";
 import { logger } from "./infrastructure/logger";
 
@@ -20,78 +19,108 @@ async function expo<T>(path: string, body: unknown) {
   if (!response.ok) throw Error("Push provider unavailable");
   return ((await response.json()) as { data: T }).data;
 }
-export function withPush(db: PrismaClient, publish: Publisher): Publisher {
-  const disable = (deviceId: string, token: string) =>
-    devices(db, (tx) =>
-      disableInvalidToken(
+type Job = {
+  id: string;
+  attempts: number;
+  ticket: string | null;
+  deviceId: string;
+  sessionId: string;
+  accountId: string;
+  notificationId: string;
+  token: string | null;
+  expired: boolean;
+};
+type Provider = typeof expo;
+export async function processPush(db: PrismaClient, provider: Provider = expo) {
+  const [job] = await devices(
+    db,
+    (tx) => tx.$queryRaw<Job[]>`
+ WITH picked AS (
+ SELECT id FROM "PushOutbox" WHERE status IN ('PENDING','PROCESSING','ACCEPTED','RETRY_WAIT') AND "dueAt"<=now()
+ ORDER BY "dueAt",id LIMIT 1 FOR UPDATE SKIP LOCKED
+ ), claimed AS (
+ UPDATE "PushOutbox" j SET status='PROCESSING',attempts=attempts+1,"dueAt"=now()+interval '90 seconds'
+ FROM picked WHERE j.id=picked.id RETURNING j.*
+ )
+ SELECT c.*,c."createdAt"<now()-interval '24 hours' AS expired,
+ CASE WHEN s.id IS NOT NULL THEN d."expoPushToken" END AS token
+ FROM claimed c LEFT JOIN "PushDevice" d ON d.id=c."deviceId" AND d."accountId"=c."accountId" AND d."sessionId"=c."sessionId"
+ AND d.enabled AND d."revokedAt" IS NULL AND sha256(convert_to(d."expoPushToken",'UTF8'))=c.fingerprint
+ LEFT JOIN "Session" s ON s.id=d."sessionId" AND s."accountId"=d."accountId" AND s."revokedAt" IS NULL AND s."expiresAt">now()`,
+  );
+  if (!job) return false;
+  let status = "RETRY_WAIT",
+    ticket = job.ticket,
+    delay = Math.min(900, 30 * 2 ** Math.min(job.attempts - 1, 5));
+  const { token, accountId, sessionId, notificationId } = job;
+  if (!token) status = "INVALID_DEVICE";
+  else if (job.expired || job.attempts > 6) status = "FAILED";
+  else
+    try {
+      const result = ticket
+        ? (
+            await provider<Record<string, Result>>("getReceipts", {
+              ids: [ticket],
+            })
+          )[ticket]
+        : await provider<Result>("send", {
+            to: token,
+            title: "Chợ Sinh Viên",
+            body: "Bạn có thông báo mới",
+            channelId: "market",
+            data: { accountId, sessionId, notificationId },
+          });
+      if (result?.details?.error === "DeviceNotRegistered")
+        status = "INVALID_DEVICE";
+      else if (result?.status === "ok") {
+        if (ticket) status = "DELIVERED";
+        else if (result.id) {
+          ticket = result.id;
+          status = "ACCEPTED";
+          delay = 900;
+        }
+      } else if (
+        result?.status === "error" &&
+        result.details?.error !== "MessageRateExceeded"
+      )
+        status = "FAILED";
+    } catch {
+      logger.warn("Push provider unavailable, scheduling retry");
+    }
+  if (status === "RETRY_WAIT" && job.attempts >= 6) status = "FAILED";
+  await devices(db, async (tx) => {
+    const changed =
+      await tx.$executeRaw`UPDATE "PushOutbox" SET status=${status},ticket=${ticket},attempts=${status === "ACCEPTED" ? 0 : job.attempts}::int,"dueAt"=now()+${delay}::int*interval '1 second'
+ WHERE id=${job.id}::uuid AND status='PROCESSING' AND attempts=${job.attempts}::int`;
+    if (changed && status === "INVALID_DEVICE" && token)
+      await disableInvalidToken(
         tx,
-        { id: deviceId, expoPushToken: token },
+        { id: job.deviceId, expoPushToken: token },
         new Date(),
-      ),
-    );
-  const deliver = pushNoticeDelivery({
-    activeTargets: (accountId) =>
-      devices(db, (tx) =>
-        tx.pushDevice.findMany({
-          where: {
-            accountId,
-            enabled: true,
-            revokedAt: null,
-            session: { revokedAt: null, expiresAt: { gt: new Date() } },
-          },
-          select: {
-            id: true,
-            accountId: true,
-            sessionId: true,
-            expoPushToken: true,
-          },
-        }),
-      ),
-    send: async ({ token, data }) => {
-      const result = await expo<Result>("send", {
-        to: token,
-        title: "Chợ Sinh Viên",
-        body: "Bạn có thông báo mới",
-        channelId: "market",
-        data,
-      });
-      if (result.details?.error === "DeviceNotRegistered")
-        return { status: "unregistered" };
-      if (result.status === "ok" && result.id)
-        return { status: "accepted", ticketId: result.id };
-      return { status: "retry" };
-    },
-    disable,
+      );
   });
-  async function dispatch(notice: Parameters<typeof deliver>[0]) {
-    const results = await deliver(notice);
-    for (const entry of results) {
-      if (entry.status === "rejected" || entry.value.status === "retry") {
-        logger.warn("Expo delivery pending");
-        continue;
+  return true;
+}
+export function withPush(db: PrismaClient, publish: Publisher): Publisher {
+  if (process.env.EXPO_PUSH_ENABLED !== "true") return publish;
+  let busy = false;
+  async function drain() {
+    if (busy) return;
+    busy = true;
+    try {
+      for (let i = 0; i < 20; i++) {
+        if (!(await processPush(db))) break;
       }
-      if (entry.value.status !== "accepted") continue;
-      const { deviceId, ticketId, token } = entry.value;
-      setTimeout(() => {
-        void expo<Record<string, Result>>("getReceipts", { ids: [ticketId] })
-          .then(async (receipts) => {
-            if (receipts[ticketId]?.details?.error === "DeviceNotRegistered")
-              await disable(deviceId, token);
-            else if (receipts[ticketId]?.status !== "ok")
-              logger.warn("Expo receipt pending");
-          })
-          .catch(() => logger.warn("Expo receipt unavailable"));
-      }, 900000).unref();
+    } catch {
+      logger.warn("Push queue unavailable");
+    } finally {
+      busy = false;
     }
   }
+  setInterval(() => void drain(), 30000).unref();
+  void drain();
   return async (event) => {
-    if (
-      event.name === "notification.created" &&
-      process.env.EXPO_PUSH_ENABLED === "true"
-    )
-      void dispatch(event.payload).catch(() =>
-        logger.warn("Expo push unavailable"),
-      );
+    if (event.name === "notification.created") void drain();
     await publish(event);
   };
 }

@@ -23,6 +23,8 @@ export async function storeNotification(
   event: NoticeEvent,
 ) {
   const { recipientId, eventId } = event;
+  if (process.env.EXPO_PUSH_ENABLED === "true")
+    await tx.$executeRaw`SET LOCAL vku.push_enabled = 'true'`;
   await tx.notification.createMany({ data: [event], skipDuplicates: true });
   return tx.notification.findUniqueOrThrow({
     where: { recipientId_eventId: { recipientId, eventId } },

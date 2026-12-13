@@ -20,48 +20,29 @@ test("push stays disabled by default without affecting socket delivery", async (
   expect(publish).toHaveBeenCalledWith(notice);
   expect(send).not.toHaveBeenCalled();
 });
-test("Expo ticket receipt disables the original token only", async () => {
-  jest.useFakeTimers();
-  process.env.EXPO_PUSH_ENABLED = "true";
+test("receipt after restart only disables original token", async () => {
+  const { processPush } = require("../dist/push");
   const updateMany = jest.fn();
+  const job = {
+    id: "job",
+    attempts: 1,
+    ticket: "ticket",
+    deviceId: "phone",
+    token: "sample",
+  };
   const db = {
-    $transaction: async (work) =>
+    $transaction: (work) =>
       work({
-        $executeRaw: async () => {},
-        pushDevice: {
-          findMany: async () => [
-            {
-              id: "phone",
-              accountId: "recipient",
-              sessionId: "s",
-              expoPushToken: "sample",
-            },
-          ],
-          updateMany,
-        },
+        $executeRaw: async () => 1,
+        $queryRaw: async () => [job],
+        pushDevice: { updateMany },
       }),
   };
-  const mock = jest
-    .spyOn(global, "fetch")
-    .mockRejectedValue(new Error("unexpected call"))
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ data: { status: "ok", id: "ticket" } }),
-    })
-    .mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
-        data: {
-          ticket: {
-            status: "error",
-            details: { error: "DeviceNotRegistered" },
-          },
-        },
-      }),
-    });
-  await withPush(db, async () => {})(notice);
-  await jest.advanceTimersByTimeAsync(900001);
-  expect(mock).toHaveBeenCalledTimes(2);
+  const provider = jest.fn(async () => ({
+    ticket: { status: "error", details: { error: "DeviceNotRegistered" } },
+  }));
+  await processPush(db, provider);
+  expect(provider).toHaveBeenCalledWith("getReceipts", { ids: ["ticket"] });
   expect(updateMany).toHaveBeenCalledWith(
     expect.objectContaining({
       where: expect.objectContaining({ id: "phone", expoPushToken: "sample" }),

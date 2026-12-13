@@ -174,7 +174,7 @@ async function main(runtime) {
       expoPushToken: "ExpoPushToken[test]",
       platform: "ANDROID",
     });
-    await call(b, "/devices/" + device.deviceId, "delete");
+    process.env.EXPO_PUSH_ENABLED = "true";
     assert.equal(events.length, 2);
     await call(b, chat + "/hide", "patch", {});
     assert.equal((await call(b, "/conversations")).items.length, 0);
@@ -185,6 +185,34 @@ async function main(runtime) {
     });
     assert.equal((await call(b, "/conversations")).items[0].conversationId, id);
     assert.equal((await call(b, chat + "/messages")).items.length, 3);
+    delete process.env.EXPO_PUSH_ENABLED;
+    const { processPush } = require("../dist/push");
+    const where = { deviceId: device.deviceId };
+    const job = () => db.pushOutbox.findFirstOrThrow({ where });
+    const due = () =>
+      db.pushOutbox.updateMany({ where, data: { dueAt: new Date(0) } });
+    assert.equal((await job()).status, "PENDING");
+    await processPush(runtime, async () => {
+      throw Error("offline");
+    });
+    assert.equal((await job()).status, "RETRY_WAIT");
+    await due();
+    let sentCount = 0;
+    const fake = async (path) => {
+      if (path === "send") {
+        sentCount++;
+        return { status: "ok", id: "ticket" };
+      }
+      return { ticket: { status: "ok" } };
+    };
+    await Promise.all([processPush(runtime, fake), processPush(runtime, fake)]);
+    assert.equal((await job()).status, "ACCEPTED");
+    assert.equal(sentCount, 1);
+    await due();
+    await processPush(runtime, fake);
+    assert.equal((await job()).status, "DELIVERED");
+    assert.equal(sentCount, 1);
+    await call(b, "/devices/" + device.deviceId, "delete");
     const saved = await call(a, fav, "put", {
       operationId: uuid(),
       present: true,
