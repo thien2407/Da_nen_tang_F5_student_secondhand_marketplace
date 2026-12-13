@@ -7,6 +7,15 @@ import { actor, check, route } from "../auth/service";
 import { withChatAccess } from "../availability/chat";
 import { chatAllowed } from "../availability/policy";
 import { conversationRows, unreadAfter } from "./repository";
+import { saveNotification } from "../notifications/repository";
+import {
+  messageDelivery,
+  noticeDelivery,
+  publishCommitted,
+  unreadDelivery,
+  type Delivery,
+  type Publisher,
+} from "./delivery";
 
 const listInput = z.strictObject({
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -75,7 +84,11 @@ function messageView(message: Message) {
     : { ...common, type: "IMAGE", assetId: message.assetId };
 }
 
-export function chatService(db: PrismaClient, secret: string) {
+export function chatService(
+  db: PrismaClient,
+  secret: string,
+  publish?: Publisher,
+) {
   const list = route(async (req, res) => {
     const { accountId } = await actor(db, secret, req);
     const input = listInput.parse(req.query);
@@ -214,7 +227,8 @@ export function chatService(db: PrismaClient, secret: string) {
       "text" in input
         ? { type: "TEXT" as const, text: input.text, assetId: null }
         : { type: "IMAGE" as const, assetId: input.assetId, text: null };
-    return withActor(db, accountId, (tx) =>
+    const events: Delivery[] = [];
+    const result = await withActor(db, accountId, (tx) =>
       withChatAccess(tx, accountId, { operation: "read", chatId }, async () => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${accountId}, 1))`;
         const previous = await tx.message.findUnique({
@@ -270,11 +284,44 @@ export function chatService(db: PrismaClient, secret: string) {
                 ...content,
               },
             });
+            if (publish) {
+              const chat = await tx.chat.findUniqueOrThrow({
+                where: { id: chatId },
+              });
+              const recipientId =
+                chat.buyerId === accountId ? chat.sellerId : chat.buyerId;
+              const notice = await saveNotification(tx, {
+                recipientId,
+                eventId: message.id,
+                type: "MESSAGE_CREATED",
+                targetId: chatId,
+              });
+              const member = await tx.membership.findUnique({
+                where: { chatId_accountId: { chatId, accountId: recipientId } },
+                include: { lastRead: true },
+              });
+              events.push(
+                messageDelivery(message, recipientId),
+                noticeDelivery(recipientId, notice),
+                unreadDelivery(
+                  chatId,
+                  recipientId,
+                  await unreadAfter(
+                    tx,
+                    chatId,
+                    recipientId,
+                    member?.lastRead ?? null,
+                  ),
+                ),
+              );
+            }
             return receipt(message);
           },
         );
       }),
     );
+    if (publish) await publishCommitted(publish, events);
+    return result;
   });
 
   const read = route(async (req) => {
@@ -283,7 +330,8 @@ export function chatService(db: PrismaClient, secret: string) {
     const { messageId } = z
       .strictObject({ messageId: z.uuid() })
       .parse(req.body);
-    return withActor(db, accountId, (tx) =>
+    let advanced = false;
+    const result = await withActor(db, accountId, (tx) =>
       withChatAccess(tx, accountId, { operation: "read", chatId }, async () => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${accountId}, 1))`;
         const key = { chatId_accountId: { chatId, accountId } };
@@ -298,7 +346,8 @@ export function chatService(db: PrismaClient, secret: string) {
           (old.createdAt > target.createdAt ||
             (+old.createdAt === +target.createdAt && old.id >= target.id));
         const watermark = previousIsLater ? old : target;
-        if (!old || old.id !== watermark.id)
+        advanced = !old || old.id !== watermark.id;
+        if (advanced)
           await tx.membership.update({
             where: key,
             data: { lastReadMessageId: watermark.id },
@@ -310,6 +359,11 @@ export function chatService(db: PrismaClient, secret: string) {
         };
       }),
     );
+    if (publish && advanced)
+      await publishCommitted(publish, [
+        unreadDelivery(chatId, accountId, result.unreadCount),
+      ]);
+    return result;
   });
 
   const hide = route(async (req) => {
