@@ -8129,7 +8129,8 @@
         "T036.08"
       ],
       "targetFiles": [
-        "frontend/src/features/favorites/data/outbox.ts"
+        "frontend/src/features/favorites/data/sqlite.ts",
+        "frontend/src/features/favorites/data/lifecycle.ts"
       ],
       "api": [],
       "status": "BLOCKED",
