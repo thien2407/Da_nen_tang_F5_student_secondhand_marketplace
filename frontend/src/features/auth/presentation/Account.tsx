@@ -273,9 +273,20 @@ export function Account({
             update({ email });
             return "Hãy kiểm tra email và dùng liên kết mới nhất.";
           })}
-          {field("token", "Mã khôi phục")}
+          {field("token", "Mã khôi phục", true)}
           {field("newPassword", "Mật khẩu mới", true)}
+          <Text style={{ color: c.muted }}>
+            Liên kết chỉ dùng một lần trong 15 phút. Mật khẩu tối thiểu 8 ký tự.
+          </Text>
+          {field("confirm", "Nhập lại mật khẩu mới", true)}
           {submit("Đặt lại mật khẩu", async () => {
+            if (!values.token) throw Error("Thiếu mã khôi phục.");
+            if (
+              !values.newPassword ||
+              values.newPassword.length < 8 ||
+              values.confirm !== values.newPassword
+            )
+              throw Error("Kiểm tra độ dài và xác nhận mật khẩu.");
             await api.post("/auth/reset-password", {
               token: values.token,
               newPassword: values.newPassword,
