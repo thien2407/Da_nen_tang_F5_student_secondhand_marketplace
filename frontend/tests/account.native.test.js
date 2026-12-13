@@ -128,6 +128,8 @@ test("UI04 register confirms locally and does not carry credentials to login", a
 });
 test("UI04 verification requires explicit consent and strips route token", async () => {
   const { navigation, ui, post, press } = await guestForm("verify", "sample");
+  expect(ui.queryByLabelText("Email")).toBeNull();
+  expect(ui.queryByText("Gửi lại liên kết")).toBeNull();
   expect(ui.queryByLabelText("Mã xác minh")).toBeNull();
   expect(navigation.setParams).toHaveBeenCalledWith({ token: undefined });
   expect(post).not.toHaveBeenCalled();

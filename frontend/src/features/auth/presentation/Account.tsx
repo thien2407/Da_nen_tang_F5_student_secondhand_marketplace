@@ -251,21 +251,29 @@ export function Account({
       )}
       {!signed && mode === "verify" && (
         <>
-          {field("email", "Email")}
-          <Text style={{ color: c.ink }}>
-            Liên kết có hiệu lực 24 giờ và chỉ dùng một lần. Mở hộp thư của
-            email đã đăng ký, kiểm tra cả thư rác và dùng liên kết xác minh mới
-            nhất.
-          </Text>
-          {Platform.OS === "web" && (
-            <Action
-              label="Mở Gmail"
-              onPress={() =>
-                run(async () => {
-                  await Linking.openURL("https://mail.google.com/");
-                })
-              }
-            />
+          {linkToken ? (
+            <Text style={{ color: c.ink }}>
+              Nhấn xác minh để hoàn tất đăng ký. Bạn không cần nhập lại email.
+            </Text>
+          ) : (
+            <>
+              {field("email", "Email")}
+              <Text style={{ color: c.ink }}>
+                Liên kết có hiệu lực 24 giờ và chỉ dùng một lần. Mở hộp thư của
+                email đã đăng ký, kiểm tra cả thư rác và dùng liên kết xác minh mới
+                nhất.
+              </Text>
+              {Platform.OS === "web" && (
+                <Action
+                  label="Mở Gmail"
+                  onPress={() =>
+                    run(async () => {
+                      await Linking.openURL("https://mail.google.com/");
+                    })
+                  }
+                />
+              )}
+            </>
           )}
           {!linkToken && field("token", "Mã xác minh", true)}
           {submit("Xác minh email", async () => {
@@ -287,7 +295,7 @@ export function Account({
             go("login");
             return "Đã xác minh email.";
           })}
-          {submit("Gửi lại liên kết", async () => {
+          {!linkToken && submit("Gửi lại liên kết", async () => {
             if (!values.email?.trim())
               throw Error("Nhập email để gửi lại liên kết.");
             await api.post("/auth/resend-verification", {
