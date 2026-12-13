@@ -99,6 +99,7 @@ export function NotificationScreen(props: Props) {
                 active={props.unreadOnly}
                 run={() => props.setUnreadOnly(true)}
               />
+              <Pill label="Làm mới" run={props.reload} />
               <Pill label="Đọc tất cả" run={props.readAll} />
             </View>
             <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
