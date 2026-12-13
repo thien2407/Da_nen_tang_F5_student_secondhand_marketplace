@@ -484,6 +484,32 @@ function Result({ api, id }: { api: Api; id: string }) {
     </Box>
   );
 }
+function Metric({ label, onPress }: { label: string; onPress: () => void }) {
+  const c = usePalette();
+  const [name, n] = label.split(" · ");
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{
+        flexGrow: 1,
+        flexBasis: "46%",
+        borderRadius: 18,
+        padding: 16,
+        gap: 8,
+        backgroundColor: c.card,
+        borderWidth: 1,
+        borderColor: c.line,
+      }}
+    >
+      <Text style={{ color: c.muted, fontWeight: "600" }}>{name}</Text>
+      <Text style={{ fontSize: 26, fontWeight: "800", color: c.primary }}>
+        {n}
+      </Text>
+    </Pressable>
+  );
+}
 function Overview({ api, go }: Props) {
   const [days, setDays] = useState("0");
   const [filters, setFilters] = useState<Filters>({});
@@ -495,6 +521,10 @@ function Overview({ api, go }: Props) {
   const d = q.data;
   return (
     <>
+      <Banner
+        title="Tổng quan hệ thống"
+        hint="Chọn chỉ số để xem danh sách theo kỳ."
+      />
       <Period
         value={days}
         choose={(v) => {
@@ -508,24 +538,26 @@ function Overview({ api, go }: Props) {
         <Line>Đang tải…</Line>
       ) : (
         <>
-          <Action
-            label={"Tài khoản · " + d.users}
-            onPress={() => go({ page: "K02", filters })}
-          />
-          <Action
-            label={"Đang hạn chế · " + d.restricted}
-            onPress={() =>
-              go({ page: "K02", filters: { ...filters, restricted: "true" } })
-            }
-          />
-          <Action
-            label={"Tin đăng · " + d.listings}
-            onPress={() => go({ page: "K04", filters })}
-          />
-          <Action
-            label={"Báo cáo · " + d.reports}
-            onPress={() => go({ page: "K06", filters })}
-          />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            <Metric
+              label={"Tài khoản · " + d.users}
+              onPress={() => go({ page: "K02", filters })}
+            />
+            <Metric
+              label={"Đang hạn chế · " + d.restricted}
+              onPress={() =>
+                go({ page: "K02", filters: { ...filters, restricted: "true" } })
+              }
+            />
+            <Metric
+              label={"Tin đăng · " + d.listings}
+              onPress={() => go({ page: "K04", filters })}
+            />
+            <Metric
+              label={"Báo cáo · " + d.reports}
+              onPress={() => go({ page: "K06", filters })}
+            />
+          </View>
           <Action
             label={"Chờ xử lý · " + d.pending}
             onPress={() =>
