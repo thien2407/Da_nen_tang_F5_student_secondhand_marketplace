@@ -82,6 +82,7 @@ async function setup(saved = { key: null, uploads: {} }, offline = false) {
   );
   const press = async (name) =>
     fireEvent.press(await ui.findByRole("button", { name }));
+  await press("Bản nháp (1)");
   await press("Mở nháp");
   return { post, remove, press, ui };
 }

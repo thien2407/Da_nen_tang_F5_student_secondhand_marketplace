@@ -50,6 +50,7 @@ function Editor({
   owner: string;
   focus?: string;
 }) {
+  const [drawer, expand] = useState(false);
   const [manage, mode] = useState(!!focus || !!initial);
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
@@ -88,6 +89,7 @@ function Editor({
   async function restore(key: string) {
     const d = await draft.open(key);
     if (!d) return;
+    expand(false);
     mode(false);
     const photos = restoredImages(
       d,
@@ -403,7 +405,14 @@ function Editor({
           {action("Đăng xuất trên máy", () => auth.clear())}
         </View>
       )}
-      {!editing && draft.enabled && (
+      {!editing && !preview && draft.enabled && (
+        <Action
+          kind="light"
+          label={"Bản nháp (" + draft.items.length + ")"}
+          onPress={() => expand(!drawer)}
+        />
+      )}
+      {!preview && drawer && !editing && draft.enabled && (
         <View>
           {text("Bản nháp trên máy")}
           {action("Tạo nháp mới", async () => {
@@ -412,7 +421,26 @@ function Editor({
             begin(null);
           })}
           {draft.items.map((item) => (
-            <View key={item.id}>
+            <View
+              key={item.id}
+              style={{
+                gap: 6,
+                padding: 12,
+                backgroundColor: c.card,
+                borderRadius: 14,
+              }}
+            >
+              {!!item.photoPaths?.length &&
+                draftFiles?.exists(
+                  owner,
+                  item.id,
+                  item.photoPaths[item.coverIndex ?? 0] ?? "",
+                ) && (
+                  <Image
+                    style={{ width: 72, height: 72, borderRadius: 10 }}
+                    source={{ uri: item.photoPaths[item.coverIndex ?? 0] }}
+                  />
+                )}
               {action("Mở nháp", () => restore(item.id))}
               <Action
                 label="Xóa nháp"
