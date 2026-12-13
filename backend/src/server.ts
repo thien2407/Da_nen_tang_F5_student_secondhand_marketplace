@@ -1,3 +1,4 @@
+import {aiRouter} from "./modules/ai/controller";
 import { withPush } from "./push";
 import { moderationEvents } from "./moderationEvents";
 import { realtime } from "./realtime";
@@ -30,6 +31,7 @@ const publish = withPush(db, live.publish);
 const onModeration = moderationEvents(db, publish);
 const app = createApp(logger, {
   ...communication(db, secret, publish),
+  ai: aiRouter(db,secret),
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
