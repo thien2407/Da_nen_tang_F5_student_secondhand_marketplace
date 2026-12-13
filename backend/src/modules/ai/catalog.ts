@@ -6,15 +6,15 @@ export type Card = ReturnType<typeof present>;
 type Filters = ReturnType<typeof filters>["result"];
 export function store(db: PrismaClient) {
   return {
-    async refs() {
+    async refs(scope: "all" | "areas" = "all") {
       const [schools, categories, areas] = await Promise.all([
-        serviceQuery(db, "auth", (t) =>
+        scope === "areas" ? [] : serviceQuery(db, "auth", (t) =>
           t.school.findMany({
             where: { active: true },
             select: { id: true, name: true, shortName: true },
           }),
         ),
-        serviceQuery(db, "catalog", (t) =>
+        scope === "areas" ? [] : serviceQuery(db, "catalog", (t) =>
           t.category.findMany({
             where: { status: "ACTIVE" },
             select: { id: true, name: true },

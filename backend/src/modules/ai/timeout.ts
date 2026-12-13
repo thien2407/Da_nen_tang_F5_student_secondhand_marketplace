@@ -8,10 +8,11 @@ export class AiFailure extends Error {
 export async function bounded<T>(
   work: (signal: AbortSignal) => Promise<T>,
   external?: AbortSignal,
+  budgetMs = 15000,
 ) {
   const controller = new AbortController();
   const abort = () => controller.abort(new AiFailure(504));
-  const timer = setTimeout(abort, 15000);
+  const timer = setTimeout(abort, Math.min(15000, budgetMs));
   const signal = controller.signal;
   external?.addEventListener("abort", abort, { once: true });
   try {

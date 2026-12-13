@@ -510,3 +510,32 @@ test.each(["advice", "compare", "describe"])(
     expect(off.provider).not.toHaveBeenCalled();
   },
 );
+
+test("H10.20.01 compare only reads areas, validates twice and ranks once", async () => {
+  const selected = ids.slice(0, 2);
+  const store = { refs: jest.fn(refs), find: jest.fn(async () => cards) };
+  const call = jest.fn(async () => ({ order: selected, priority: "price" }));
+  await consult("compare", { listingIds: selected }, store, call, signal);
+  expect(store.refs).toHaveBeenCalledWith("areas");
+  expect(store.find).toHaveBeenCalledTimes(2);
+  expect(call).toHaveBeenCalledTimes(1);
+});
+
+test("H10.20.01 slow comparison aborts before client timeout", async () => {
+  const { bounded } = require("../dist/modules/ai/timeout");
+  jest.useFakeTimers();
+  try {
+    let active;
+    const result = bounded((s) => {
+      active = s;
+      return new Promise(() => {});
+    }, undefined, 14000);
+    jest.advanceTimersByTime(13999);
+    expect(active.aborted).toBe(false);
+    jest.advanceTimersByTime(1);
+    await expect(result).rejects.toMatchObject({ status: 504 });
+    expect(active.aborted).toBe(true);
+  } finally {
+    jest.useRealTimers();
+  }
+});

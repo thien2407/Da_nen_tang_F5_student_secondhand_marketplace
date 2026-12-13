@@ -16,8 +16,11 @@ export async function consult(
 ) {
   if (mode === "compare") {
     const { listingIds, purpose } = compare.parse(input);
-    const items = await verify(store, listingIds, true);
-    const { areas } = await store.refs();
+    const [items, { areas }] = await Promise.all([
+      verify(store, listingIds, true),
+      store.refs("areas"),
+    ]);
+    signal.throwIfAborted();
     const { order } = await rank(
       call,
       signal,
@@ -26,6 +29,7 @@ export async function consult(
       areas,
     );
 
+    signal.throwIfAborted();
     return comparison(await verify(store, order, true), areas);
   }
   const body =

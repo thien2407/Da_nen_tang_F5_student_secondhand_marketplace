@@ -88,7 +88,8 @@ export function aiRouter(
             );
           }
           return consult(mode, req.body, catalog, call, signal);
-        }, client.signal);
+        // Leave time for a structured 504 before the Web client's 15s deadline.
+        }, client.signal, mode === "compare" ? 14000 : 15000);
       } catch (e) {
         const status =
           e instanceof AiFailure || e instanceof Problem
