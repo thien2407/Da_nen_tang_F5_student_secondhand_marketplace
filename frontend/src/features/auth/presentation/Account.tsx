@@ -1,5 +1,6 @@
 import { Frame, Action, Input } from "./AccountUI";
 const titles: Record<string, string> = {
+  waiting: "Kiểm tra hộp thư",
   login: "Chào mừng trở lại!",
   register: "Tạo tài khoản",
   verify: "Xác minh email",
@@ -244,6 +245,22 @@ export function Account({
             go("waiting");
             return "Hãy kiểm tra email.";
           })}
+        </>
+      )}
+      {!signed && mode === "waiting" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Nếu email đã đăng ký, liên kết sẽ được gửi đến hộp thư. Hãy kiểm tra
+            cả thư rác.
+          </Text>
+          {submit("Gửi lại email", async () => {
+            await api.post("/auth/forgot-password", {
+              email: values.email?.trim(),
+            });
+            return "Hãy kiểm tra email.";
+          })}
+          <Action label="Đổi email" onPress={() => go("forgot")} />
+          <Action label="Nhập mã khôi phục" onPress={() => go("reset")} />
         </>
       )}
       {!signed && mode === "reset" && (
