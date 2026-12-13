@@ -18,9 +18,11 @@ const themes: [RegExp, Glyph, string][] = [
 ];
 export function CategoryGrid({
   items,
+  more,
   select,
 }: {
   items: readonly Category[];
+  more: () => void;
   select: (id: string) => void;
 }) {
   const c = usePalette(),
@@ -44,7 +46,7 @@ export function CategoryGrid({
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: all }}
-          onPress={() => setAll(!all)}
+          onPress={() => (items.length <= 8 ? more() : setAll(!all))}
           style={{ minHeight: 48, justifyContent: "center" }}
         >
           <Text style={[type.label, { color: c.primary }]}>

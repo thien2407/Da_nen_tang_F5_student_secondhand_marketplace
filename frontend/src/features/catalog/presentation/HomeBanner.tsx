@@ -46,7 +46,7 @@ export function HomeBanner({ explore }: { explore: () => void }) {
         style={{
           flexDirection: "row",
           alignItems: "center",
-          justifyContent: "space-between",
+          justifyContent: width > 560 ? "flex-start" : "space-between",
           gap: 8,
         }}
       >
@@ -60,6 +60,7 @@ export function HomeBanner({ explore }: { explore: () => void }) {
             backgroundColor: c.primary,
             minHeight: 52,
             width: compact ? "65%" : 192,
+            maxWidth: "67%",
             borderRadius: 16,
           })}
         >

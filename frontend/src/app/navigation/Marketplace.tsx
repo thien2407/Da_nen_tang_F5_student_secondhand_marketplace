@@ -1,3 +1,5 @@
+import { marketColumns } from "../../shared/theme/grid";
+import { widthLimit } from "../../shared/theme/layout";
 import { HomeSkeleton } from "../../features/catalog/presentation/HomeSkeleton";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useMarketFonts, type } from "../../shared/theme/typography";
@@ -18,6 +20,7 @@ import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
 import { useRef, useState, useEffect, memo, useCallback } from "react";
 import {
+  useWindowDimensions,
   Modal,
   FlatList,
   ScrollView,
@@ -234,6 +237,8 @@ export function Home({
   );
 
   const list = useRef<FlatList<Card>>(null);
+  const { width, fontScale } = useWindowDimensions();
+  const columns = marketColumns(Math.min(width, widthLimit), fontScale);
   const online = useStore(useAppState().network, (s) => s.online);
   const [fonts, fontError] = useMarketFonts();
   const [exploring, explore] = useState(false);
@@ -436,6 +441,10 @@ export function Home({
           )}
           <CategoryGrid
             items={cats.data ?? []}
+            more={() => {
+              toggle(true);
+              list.current?.scrollToOffset({ offset: 0, animated: false });
+            }}
             select={(categoryId) => filters.setState({ categoryId })}
           />
         </>
@@ -458,7 +467,10 @@ export function Home({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Sắp xếp sản phẩm"
-          onPress={() => toggle(!expanded)}
+          onPress={() => {
+            toggle(!expanded);
+            list.current?.scrollToOffset({ offset: 0, animated: false });
+          }}
           style={{
             minWidth: 44,
             minHeight: 44,
@@ -479,7 +491,9 @@ export function Home({
       <FlatList
         ref={list}
         data={items}
-        numColumns={2}
+        key={columns}
+        numColumns={columns}
+        style={{ width: "100%", maxWidth: widthLimit, alignSelf: "center" }}
         initialNumToRender={6}
         windowSize={7}
         keyboardShouldPersistTaps="handled"
@@ -504,7 +518,9 @@ export function Home({
             void feed.fetchNextPage();
         }}
         ListFooterComponent={
-          feed.isRefetchError && items.length && !feed.isFetchNextPageError ? (
+          feed.isRefetchError &&
+          items.length > 0 &&
+          !feed.isFetchNextPageError ? (
             <Chip
               label="Không thể làm mới · Thử lại"
               press={() => void feed.refetch()}
@@ -523,7 +539,7 @@ export function Home({
         }}
         ListEmptyComponent={
           feed.isPending && !feed.isPaused && online !== false ? (
-            <HomeSkeleton count={2} />
+            <HomeSkeleton count={columns} />
           ) : feed.isPaused || online === false ? (
             <Text style={{ color: c.muted, padding: 16 }}>
               Chưa có dữ liệu. Kết nối lại để tải sản phẩm.
@@ -587,7 +603,9 @@ export function Home({
           )
         }
         renderItem={({ item }) => (
-          <View style={{ width: "50%", padding: 8 }}>
+          <View
+            style={{ width: (100 / columns + "%") as `${number}%`, padding: 8 }}
+          >
             <ProductCard
               item={item}
               open={open}
