@@ -116,3 +116,12 @@ export async function logDetail(tx: Tx, id: string) {
     after: safe(row.after) ?? null,
   };
 }
+function redact(s: string) {
+  return s
+    .replace(/[^\s@]+@[^\s@]+/gu, "[email]")
+    .replace(
+      /(?:bearer\s+|(?:password|token|secret|mật khẩu)\s*[:=]\s*)\S+/giu,
+      "[ẩn]",
+    )
+    .replace(/\b(?:0|84)\d{9,10}\b/g, "[điện thoại]");
+}
