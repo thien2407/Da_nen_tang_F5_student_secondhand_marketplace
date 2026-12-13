@@ -312,6 +312,21 @@ function Submit({
           />
         </>
       )}
+      {source === "library" && (
+        <Sheet title="Chọn từ thư viện" close={() => selectSource(undefined)}>
+          <Line>
+            Chọn một ảnh bạn cho phép sử dụng. Nếu quyền bị giới hạn, chỉ các
+            ảnh được phép mới hiện. Hủy để giữ lựa chọn cũ.
+          </Line>
+          <Action
+            label="Mở thư viện"
+            onPress={() => {
+              selectSource(undefined);
+              void pick(false);
+            }}
+          />
+        </Sheet>
+      )}
       {source === "camera" && (
         <Sheet title="Quyền máy ảnh" close={() => selectSource(undefined)}>
           <Line>
@@ -338,6 +353,7 @@ function Submit({
           <Action
             label={Platform.OS === "web" ? "Chọn tệp" : "Thư viện ảnh"}
             onPress={() => {
+              if (Platform.OS !== "web") return selectSource("library");
               selectSource(undefined);
               void pick(false);
             }}
