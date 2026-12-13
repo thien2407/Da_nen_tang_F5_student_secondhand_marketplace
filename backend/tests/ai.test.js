@@ -491,3 +491,22 @@ test.each(["search", "advice"])(
     }
   },
 );
+
+test("H10.18.01 configuration diagnostics contain field names only", () => {
+  const { inspectAiConfig } = require("../dist/modules/ai/config");
+  expect(inspectAiConfig({ AI_ENABLED: "false" })).toEqual({ state: "disabled" });
+  const result = inspectAiConfig({ AI_ENABLED: "true", GEMINI_API_KEY: "private" });
+  expect(result.state).toBe("invalid");
+  expect(result.fields).toContain("GEMINI_API_KEY");
+  expect(JSON.stringify(result)).not.toContain("private");
+});
+
+test.each(["advice", "compare", "describe"])(
+  "H10.18.01 disabled %s rejects before provider or quota",
+  async (mode) => {
+    const off = setup({ disabled: true });
+    const res = await off.send(mode).send({}).expect(503);
+    expect(res.body.code).toBe("AI_UNAVAILABLE");
+    expect(off.provider).not.toHaveBeenCalled();
+  },
+);
