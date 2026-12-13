@@ -1,3 +1,4 @@
+import { School } from "./Profile";
 import { Frame, Action, Input } from "./AccountUI";
 const titles: Record<string, string> = {
   resetDone: "Đổi mật khẩu thành công",
@@ -328,13 +329,11 @@ export function Account({
             Hoàn thiện hồ sơ để người mua nhận ra bạn. Trường học là tùy chọn.
           </Text>
           {field("publicName", "Tên hiển thị")}
-          {schools.map((s) => (
-            <Action
-              key={s.id}
-              label={(values.schoolId === s.id ? "✓ " : "") + s.name}
-              onPress={() => update({ ...values, schoolId: s.id })}
-            />
-          ))}
+          <School
+            options={schools}
+            value={values.schoolId}
+            select={(schoolId) => update({ ...values, schoolId })}
+          />
           {submit("Lưu hồ sơ", async () => {
             profile.reset({ publicName: values.publicName ?? "" });
             await profile.handleSubmit(
