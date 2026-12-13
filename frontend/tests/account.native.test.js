@@ -83,3 +83,12 @@ test("F02-06 logout only after confirming", async () => {
   expect(clear).toHaveBeenCalledTimes(1);
   await ui.unmount();
 });
+
+test("F02-07 choose theme and restore system", async () => {
+  const { press, ui } = await signedScreen();
+  await press("Cài đặt và trợ giúp");
+  await press("Tối");
+  expect(ui.getByText("✓ Tối")).toBeTruthy();
+  await press("Theo thiết bị");
+  await ui.unmount();
+});

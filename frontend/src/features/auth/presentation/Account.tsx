@@ -11,7 +11,7 @@ import {
   Field,
   useAction,
 } from "../../../shared/ui/Controls";
-import { usePalette } from "../../../shared/theme/usePalette";
+import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
 
@@ -20,6 +20,7 @@ export function Account({
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Account">) {
   const [logout, askLogout] = useState(false);
+  const appearance = useAppearance();
   const services = useAppState(),
     { api } = services;
   const signed = useStore(services.session, (s) => !!s.accountId);
@@ -233,10 +234,19 @@ export function Account({
       {mode === "help" && (
         <>
           <Text style={{ color: c.ink }}>
-            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Thay đổi trong
-            cài đặt thiết bị. Để lấy lại tài khoản, chọn Quên mật khẩu và kiểm
-            tra cả thư rác.
+            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Để lấy lại tài
+            khoản, chọn Quên mật khẩu và kiểm tra cả thư rác.
           </Text>
+          {(["system", "light", "dark"] as const).map((key) => (
+            <Action
+              key={key}
+              label={
+                (appearance.mode === key ? "✓ " : "") +
+                { system: "Theo thiết bị", light: "Sáng", dark: "Tối" }[key]
+              }
+              onPress={() => appearance.choose(key)}
+            />
+          ))}
           <Action label="Quay lại" onPress={() => go("login")} />
         </>
       )}

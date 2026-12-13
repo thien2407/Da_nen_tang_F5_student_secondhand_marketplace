@@ -12,15 +12,86 @@ import { LaunchScreen } from "../bootstrap/LaunchScreen";
 import { Home, Detail, Seller } from "./Marketplace";
 import { moderationParams, type RootStackParams } from "./routes";
 
+import { Pressable, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { usePalette, useAppearance } from "../../shared/theme/usePalette";
+import { useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 const Stack = createNativeStackNavigator<RootStackParams>();
 
 export function RootNavigator() {
   const { session, api } = useAppState();
+  const c = usePalette();
+  useEffect(() => {
+    let changed = false;
+    const stop = useAppearance.subscribe(({ mode }) => {
+      changed = true;
+      void AsyncStorage.setItem("ui.appearance", mode).catch(() => {});
+    });
+    void AsyncStorage.getItem("ui.appearance")
+      .then((mode) => {
+        if (!changed && (mode === "dark" || mode === "light"))
+          useAppearance.getState().choose(mode);
+      })
+      .catch(() => {});
+    return () => {
+      changed = true;
+      stop();
+    };
+  }, []);
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
     <>
       <Live />
-      <Stack.Navigator initialRouteName="Launch">
+      <Stack.Navigator
+        initialRouteName="Launch"
+        screenLayout={({ route, navigation, children }) =>
+          ["Home", "Account", "Favorites"].includes(route.name) ? (
+            <View style={{ flex: 1 }}>
+              <View style={{ flex: 1 }}>{children}</View>
+              <SafeAreaView
+                edges={["bottom"]}
+                style={{ backgroundColor: c.card, flexDirection: "row" }}
+              >
+                {(["Home", "Favorites", "Account"] as const).map((name) => (
+                  <Pressable
+                    key={name}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: name === route.name }}
+                    style={{
+                      flex: 1,
+                      minHeight: 50,
+                      justifyContent: "center",
+                      alignItems: "center",
+                      backgroundColor: name === route.name ? c.tint : c.card,
+                    }}
+                    onPress={() => {
+                      if (name !== route.name) navigation.navigate(name);
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: name === route.name ? c.primary : c.muted,
+                        fontWeight: "600",
+                      }}
+                    >
+                      {
+                        {
+                          Home: "Trang chủ",
+                          Favorites: "Yêu thích",
+                          Account: "Tài khoản",
+                        }[name]
+                      }
+                    </Text>
+                  </Pressable>
+                ))}
+              </SafeAreaView>
+            </View>
+          ) : (
+            children
+          )
+        }
+      >
         <Stack.Screen
           name="Favorites"
           component={Favorites}
