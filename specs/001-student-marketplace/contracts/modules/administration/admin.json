@@ -1942,24 +1942,124 @@
   },
   "/admin/categories": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "status",
+          "schema": {
+            "$ref": "#/components/schemas/CategoryStatus"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "minLength": 1
+                            },
+                            "status": {
+                              "$ref": "#/components/schemas/CategoryStatus"
+                            },
+                            "used": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "status",
+                            "used"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                      "name": "Đồ học tập",
+                      "status": "ACTIVE",
+                      "used": false
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
@@ -1969,11 +2069,15 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_categories",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Hiển thị cả danh mục đã tắt cùng lịch sử sử dụng.",
       "x-task-ids": [
         "T067.12"
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "TK-01. Hiển thị cả danh mục đã tắt cùng lịch sử sử dụng."
       ]
     },
     "post": {
@@ -1984,17 +2088,49 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/CategoryStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "name": "Đồ học tập",
+                  "status": "ACTIVE"
+                }
               }
             }
           }
@@ -2004,12 +2140,40 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "post_admin_categories",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Tên sau chuẩn hóa không được trùng. Mặc định ACTIVE.",
       "x-task-ids": [
         "T067.13"
-      ]
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "TK-01. Tên sau chuẩn hóa không được trùng. Mặc định ACTIVE."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "name": "Đồ học tập"
+            }
+          }
+        }
+      }
     }
   },
   "/admin/categories/{id}": {
@@ -2017,13 +2181,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -2032,17 +2195,49 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/CategoryStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "name": "Đồ học tập",
+                  "status": "INACTIVE"
+                }
               }
             }
           }
@@ -2052,24 +2247,66 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_admin_categories_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Đổi tên hoặc trạng thái, giữ liên kết cũ. Từ chối dữ liệu đã thay đổi.",
       "x-task-ids": [
         "T067.14"
-      ]
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "TK-01. Đổi tên hoặc trạng thái, giữ liên kết cũ. Từ chối dữ liệu đã thay đổi."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "expectedName": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "expectedStatus": {
+                  "$ref": "#/components/schemas/CategoryStatus"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "status": {
+                  "$ref": "#/components/schemas/CategoryStatus"
+                }
+              },
+              "required": [
+                "expectedName",
+                "expectedStatus"
+              ],
+              "additionalProperties": false,
+              "minProperties": 3
+            },
+            "example": {
+              "expectedName": "Đồ học tập",
+              "expectedStatus": "ACTIVE",
+              "status": "INACTIVE"
+            }
+          }
+        }
+      }
     },
     "delete": {
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -2078,17 +2315,49 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/CategoryStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "name": "Đồ học tập",
+                  "status": "ACTIVE"
+                }
               }
             }
           }
@@ -2098,12 +2367,45 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_admin_categories_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Chỉ xóa danh mục chưa từng được sử dụng và không có tin tham chiếu.",
       "x-task-ids": [
         "T067.16"
-      ]
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "TK-01. Chỉ xóa danh mục chưa từng được sử dụng và không có tin tham chiếu."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "expectedName": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "expectedStatus": {
+                  "$ref": "#/components/schemas/CategoryStatus"
+                }
+              },
+              "required": [
+                "expectedName",
+                "expectedStatus"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "expectedName": "Đồ học tập",
+              "expectedStatus": "ACTIVE"
+            }
+          }
+        }
+      }
     }
   },
   "/admin/audit-logs": {
