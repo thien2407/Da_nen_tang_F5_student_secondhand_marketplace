@@ -169,5 +169,42 @@ export function chatService(db: PrismaClient, secret: string) {
     });
   });
 
-  return { list, open };
+  const history = route(async (req, res) => {
+    const { accountId } = await actor(db, secret, req);
+    const chatId = z.uuid().parse(req.params.id);
+    const input = listInput.parse(req.query);
+    const scope = scopeKey(accountId, "messages", chatId, input.limit);
+    const cursor = decode(input.cursor, scope);
+    const rows = await withActor(db, accountId, (tx) =>
+      withChatAccess(tx, accountId, { operation: "read", chatId }, () =>
+        tx.message.findMany({
+          where: {
+            chatId,
+            ...(cursor
+              ? {
+                  OR: [
+                    { createdAt: { lt: cursor.time } },
+                    { createdAt: cursor.time, id: { lt: cursor.id } },
+                  ],
+                }
+              : {}),
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          take: input.limit + 1,
+        }),
+      ),
+    );
+    const page = rows.slice(0, input.limit);
+    const last = page.at(-1);
+    return envelope(
+      res,
+      page.map(messageView),
+      scope,
+      rows.length > input.limit && last
+        ? { id: last.id, time: last.createdAt }
+        : null,
+    );
+  });
+
+  return { list, open, history };
 }
