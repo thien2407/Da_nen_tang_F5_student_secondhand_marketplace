@@ -49,6 +49,7 @@ type Go = (params: Destination) => void;
 type Props = { api: Api; go: Go };
 type Upload = (uri: string) => Promise<string>;
 type ScreenProps = {
+  market?: () => void;
   back?: () => void;
   params: Destination;
   go: Go;
@@ -95,12 +96,14 @@ export function ModerationEntry({ go }: { go: Go }) {
   return null;
 }
 export function ModerationScreen({
+  market,
   back,
   params,
   go,
   login,
   upload,
 }: ScreenProps) {
+  const [menu, open] = useState(false);
   const { me, owner, service } = useIdentity();
   if (!validRoute(params))
     return (
@@ -140,6 +143,29 @@ export function ModerationScreen({
     );
   return (
     <Panel>
+      {params.page.startsWith("K") && market && (
+        <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+          <Pill label="Tài khoản quản trị" run={() => open(true)} />
+          {menu && (
+            <Ask title="Tài khoản quản trị" close={() => open(false)}>
+              <Pill
+                label="Tài khoản và đăng xuất"
+                run={() => {
+                  open(false);
+                  login();
+                }}
+              />
+              <Pill
+                label="Về chợ"
+                run={() => {
+                  open(false);
+                  market();
+                }}
+              />
+            </Ask>
+          )}
+        </View>
+      )}
       {params.page !== "C05" && <Line title>{pages[params.page]}</Line>}
       <Content
         back={back}

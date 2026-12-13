@@ -132,6 +132,7 @@ export function RootNavigator() {
         >
           {({ navigation, route }) => (
             <ModerationScreen
+              market={() => navigation.navigate("Home")}
               back={() =>
                 navigation.canGoBack()
                   ? navigation.goBack()
