@@ -8,6 +8,7 @@ const titles: Record<string, string> = {
   verify: "Xác minh email",
   forgot: "Quên mật khẩu",
   reset: "Đặt lại mật khẩu",
+  info: "Thông tin cá nhân",
   profile: "Chỉnh sửa hồ sơ",
   delete: "Xóa tài khoản",
   change: "Đổi mật khẩu",
@@ -318,14 +319,29 @@ export function Account({
             api.get("/me"),
             api.get("/schools"),
           ]);
-          go("profile");
+          go("info");
           update({
+            email: me.data.data.email,
             avatar: me.data.data.avatarAssetId ?? "",
             publicName: me.data.data.publicName,
             schoolId: me.data.data.schoolId ?? "",
           });
           setSchools(list.data.data.items);
         })}
+      {signed && mode === "info" && (
+        <>
+          <Identity id={account} />
+          <Text style={{ color: c.ink }}>
+            Trường học ·{" "}
+            {schools.find((s) => s.id === values.schoolId)?.name ?? "Chưa chọn"}
+          </Text>
+          <Action
+            primary
+            label="Chỉnh sửa hồ sơ"
+            onPress={() => change("profile")}
+          />
+        </>
+      )}
       {signed && mode === "profile" && (
         <>
           <Text style={{ color: c.muted }}>
