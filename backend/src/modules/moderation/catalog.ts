@@ -95,7 +95,11 @@ export async function moderate(ctx: Context, id: string, input: unknown) {
   const next = nextState(row, action);
   const saved = await tx.listing.update({
     where: { id, version },
-    data: { ...next, version: { increment: 1 } },
+    data: {
+      ...next,
+      moderationReason: action === "RESTORE" ? null : why,
+      version: { increment: 1 },
+    },
     select: { id: true, version: true, status: true },
   });
   const event =

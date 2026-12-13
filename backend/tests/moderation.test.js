@@ -26,6 +26,14 @@ jest.setTimeout(60000);
     )
       throw Error("Use localhost only");
     const db = new PrismaClient({ datasourceUrl: url });
+    const runtime = process.env.TV3_RUNTIME_DATABASE_URL;
+    if (url && runtime) {
+      const target = new URL(runtime);
+      const fixture = new URL(url);
+      if (target.host !== fixture.host || target.pathname !== fixture.pathname)
+        throw Error("Runtime must use the same test database");
+    }
+    const appDb = new PrismaClient({ datasourceUrl: runtime || url });
     const secret = uuid(),
       pw = uuid(),
       salt = uuid(),
@@ -55,13 +63,13 @@ jest.setTimeout(60000);
     const app = createApp(
       { info: () => {} },
       {
-        moderation: moderationRouter(db, secret, async (e) => {
+        moderation: moderationRouter(appDb, secret, async (e) => {
           events.push(e);
         }),
-        auth: authRouter(db, async () => "", secret),
-        catalog: catalogRouter(db),
-        listings: listingRouter(db, secret),
-        media: mediaRouter(db, secret, provider),
+        auth: authRouter(appDb, async () => "", secret),
+        catalog: catalogRouter(appDb),
+        listings: listingRouter(appDb, secret),
+        media: mediaRouter(appDb, secret, provider),
       },
     );
     const api = (user, path, method = "get", body) => {
@@ -163,7 +171,7 @@ jest.setTimeout(60000);
       category = await db.category.create({ data: { name: uuid() } });
       product = await listing();
     });
-    afterAll(() => db.$disconnect());
+    afterAll(() => Promise.all([db.$disconnect(), appDb.$disconnect()]));
     const post = (u, body = {}) =>
       api(u, "/reports", "post", {
         listingId: product.id,
@@ -412,8 +420,8 @@ jest.setTimeout(60000);
         await currentRestriction(db, u.id, new Date(+end - 1)),
       ).toBeTruthy();
       expect(await currentRestriction(db, u.id, end)).toBeNull();
-      await expireRestrictions(db, undefined, end);
-      await expireRestrictions(db, undefined, end);
+      await expireRestrictions(appDb, undefined, end);
+      await expireRestrictions(appDb, undefined, end);
       expect(
         await db.notification.count({
           where: { recipientId: u.id, type: "USER_RESTORED" },
@@ -464,7 +472,7 @@ jest.setTimeout(60000);
       });
       await status(u, "ACTIVE").expect(409);
       await restore(u, restriction.id).expect(409);
-      await expireRestrictions(db, undefined, new Date(restriction.endsAt));
+      await expireRestrictions(appDb, undefined, new Date(restriction.endsAt));
       expect(
         (await db.account.findUnique({ where: { id: u.id } })).status,
       ).toBe("PENDING_DELETE");
@@ -556,6 +564,35 @@ jest.setTimeout(60000);
         ]),
       );
       await api(admin, "/admin/categories?limit=2").expect(200);
+    });
+    test.each(["create", "rename"])("H12.12 concurrent category %s has one winner", async (operation) => {
+      const path = "/admin/categories";
+      const suffix = uuid();
+      const name = "Laptop " + suffix;
+      const names = [name, "  LAPTOP   " + suffix];
+      const users = [admin, other];
+      const originals = operation === "rename"
+        ? await Promise.all(users.map(() => db.category.create({ data: { name: uuid() } })))
+        : [];
+      const replies = await Promise.all(users.map((user, i) => {
+        const row = originals[i];
+        return row
+          ? api(user, path + "/" + row.id, "patch", {
+              expectedName: row.name,
+              expectedStatus: row.status,
+              name: names[i],
+            })
+          : api(user, path, "post", { name: names[i] });
+      }));
+      expect(replies.map((r) => r.status).sort()).toEqual([200, 409]);
+      const matches = await db.category.findMany({
+        where: { name: { equals: name, mode: "insensitive" } },
+      });
+      expect(matches).toHaveLength(1);
+      const ids = originals.length ? originals.map((r) => r.id) : [matches[0].id];
+      const logs = await db.audit.findMany({ where: { targetId: { in: ids } } });
+      expect(logs).toHaveLength(1);
+      expect(logs[0].targetId).toBe(matches[0].id);
     });
     test("T070.16 read-only and redacted audit", async () => {
       const p = await listing();

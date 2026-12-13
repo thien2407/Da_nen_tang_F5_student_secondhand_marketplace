@@ -90,7 +90,17 @@ export function mediaRouter(
       check(row, 404, "NOT_FOUND", "Không tìm thấy ảnh.");
       if (!row.photos.length && !row.avatars.length) {
         const s = await actor(db, secret, req);
-        check(row.ownerId === s.accountId, 403, "FORBIDDEN", "Ảnh riêng tư.");
+        const allowed =
+          row.ownerId === s.accountId ||
+          (row.purpose === "REPORT_EVIDENCE" &&
+            s.account.role === "ADMIN" &&
+            (await serviceQuery(db, "media", async (tx) => {
+              const [report] = await tx.$queryRaw<{ linked: boolean }[]>
+                `SELECT EXISTS (SELECT 1 FROM "Report" WHERE "evidenceId"=${row.id}::uuid) AS linked`;
+              return report?.linked === true;
+            })));
+        check(allowed, 403, "FORBIDDEN", "Ảnh riêng tư.");
+        res.set("Cache-Control", "private, no-store");
       }
       if (
         process.env.APP_ENV === "development" &&

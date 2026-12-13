@@ -34,6 +34,12 @@ UPDATE "AccountVerification" SET "usedAt"="expiresAt" WHERE "tokenHash"='again';
 INSERT INTO "Category"(id,name) VALUES ('00000000-0000-4000-8000-000000000008','Books');
 -- case T007.01 reject 23505 duplicate category
 INSERT INTO "Category"(name) VALUES ('Books');
+-- case H12.12 reject 23505 normalized category
+INSERT INTO "Category"(name) VALUES ('  bOoKs  ');
+-- case H12.12 Vietnamese category
+INSERT INTO "Category"(name) VALUES ('Đồ điện');
+-- case H12.12 reject 23505 decomposed uppercase Vietnamese category
+INSERT INTO "Category"(name) VALUES (normalize('ĐỒ   ĐIỆN', NFD));
 -- case T007.02 free listing
 INSERT INTO "Area"(id,name,city) VALUES ('00000000-0000-4000-8000-000000000009','Campus','Da Nang');
 INSERT INTO "Listing"(id,"sellerId","categoryId","areaId",condition,title,description,"priceVnd",status)

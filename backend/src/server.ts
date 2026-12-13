@@ -1,3 +1,5 @@
+import { moderationRouter } from "./modules/moderation/controller";
+import { expireRestrictions } from "./modules/moderation/restrictions";
 import { mediaRouter, purgeMedia } from "./modules/listings/media";
 import { listingRouter } from "./modules/listings/controller";
 import { catalogRouter } from "./modules/catalog/controller";
@@ -23,12 +25,17 @@ const app = createApp(logger, {
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
+  moderation: moderationRouter(db, secret),
   media: mediaRouter(db, secret),
 });
 const expire = () =>
   expireAccounts(db)
     .then(() => purgeMedia(db))
     .catch(() => logger.error("Account expiry failed"));
+const restore = () =>
+  expireRestrictions(db).catch(() => logger.error("Restriction expiry failed"));
+void restore();
+setInterval(restore, 60000).unref();
 void expire();
 setInterval(expire, 3600000).unref();
 app.listen(port, () =>

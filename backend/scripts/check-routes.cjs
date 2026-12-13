@@ -7,9 +7,10 @@ const routers = [
   "catalog/controller",
   "listings/controller",
   "listings/media",
+  "moderation/controller",
 ].map((name, i) =>
   require("../dist/modules/" + name)[
-    ["authRouter", "catalogRouter", "listingRouter", "mediaRouter"][i]
+    ["authRouter", "catalogRouter", "listingRouter", "mediaRouter", "moderationRouter"][i]
   ]({}, () => {}, "test-only"),
 );
 const seen = new Set();

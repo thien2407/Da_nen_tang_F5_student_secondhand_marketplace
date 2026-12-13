@@ -2,7 +2,20 @@
 
 Ngày kiểm tra 13/12/2026. Phạm vi TV3 theo mục 5.11 và 5.15.3 của [NOTE ĐNT](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E). Gốc là main tại `3d95390`. Chỉ dùng dữ liệu thử cục bộ.
 
-## Phạm vi bàn giao
+## H12.12 · Tên danh mục duy nhất
+
+Kiểm tra trên PostgreSQL 17 tạm với 11 migration. Khi hai Admin tạo hoặc đổi tên thành Laptop và LAPTOP cùng hậu tố, mỗi ca có một HTTP 200, một HTTP 409 và một bản ghi K11. Bộ kiểm tra database đạt 23/23, gồm hai ca sự kiện giả lập. Kiểm tra schema bao gồm chữ tiếng Việt dạng Unicode tổ hợp và khoảng trắng.
+
+Migration 20261213001100_category_name_unique khóa ghi bảng Category trong lúc kiểm tra và tạo chỉ mục. Nếu có tên trùng sau chuẩn hóa, giao dịch dừng và giữ nguyên các hàng. Đã thử tình huống này cục bộ và chạy lại SQL thành công sau khi đổi tên dữ liệu thử. Không tự xóa hoặc gộp danh mục. Chưa áp dụng lên staging.
+
+## H12.10 · Kiểm chứng tích hợp TV1 trên main db2647b
+
+- PostgreSQL 17 trong Docker cục bộ, 10 migration. H12 dùng 00800 cho lịch sử danh mục, 00900 cho lý do xử lý và 01000 cho hai role. Đối chiếu tên đầy đủ trong backend/prisma/migrations trước khi triển khai.
+- Seed hai lần, RLS trước và sau diễn tập rollback, catalog, vòng đời tin và xác thực đều đạt. Chạy node scripts/test-moderation.cjs từ backend sau khi build trên cụm CI tạm. 19 ca US9 qua HTTP nội bộ với login NOINHERIT và 2 ca kiểm tra đường phát sự kiện giả lập đạt. Fixture dùng quyền tạo dữ liệu, dịch vụ ảnh và email giả lập.
+- Frontend đạt 39 ca Node, 28 ca Jest Expo, kiểm tra dependency và export web. Hợp đồng đạt 15 ca, 52/67 thao tác đã nối Express. Chưa thử máy thật, staging hoặc realtime TV2.
+- Trước khi triển khai cần cấp quyền SET cho vku_report và vku_moderation theo docs/deployment.md. Chưa áp dụng lên Supabase.
+
+## Phạm vi bàn giao ban đầu của TV3
 
 - Nhánh `codex/tv3-moderation-levantien266` chứa hợp đồng nguồn T063, module quản trị T064–T069 và các ca kiểm thử T070. Mỗi mã con có một commit. Bảng phân công và trạng thái duyệt của nhóm được giữ nguyên.
 - Nhánh `codex/tv3-integration-levantien266` có thêm phần đề nghị TV1 duyệt. Các kết quả tích hợp bên dưới dùng nhánh này. Cần phần đăng ký router, navigation, media, quyền đăng bán và chat, GET /me, G01, migration, hợp đồng ghép cùng kiểm tra schema để chạy đầy đủ.
@@ -71,3 +84,11 @@ Bộ kiểm thử PostgreSQL nằm tại `backend/tests/moderation.test.js`. N�
 3. Admin chọn Chờ xử lý tại K01, vào K06 và K07, bắt đầu xem xét, mở thẻ tin rồi quay lại. Xác nhận URL K05 chứa đúng mã tin và K07 giữ trạng thái đang xem xét.
 4. Chọn cảnh báo, nhập hai nội dung khác nhau, kiểm tra xem trước rồi xác nhận. Kiểm tra K11, H03 và G01 bằng đúng tài khoản. Chủ tin chỉ thấy cảnh báo dành cho mình.
 5. Tìm đúng người bán tại K02. Tại K03 nhập loại, mức độ, lý do và hạn kết thúc. Quay lại kiểm tra dữ liệu còn nguyên rồi xác nhận. Khôi phục sớm và đối chiếu K11. Kiểm tra K04 và tạo danh mục tại K08.
+
+## H12.09 · Bàn giao realtime cho TV2
+
+Chưa nối Socket.IO. Khi có callback, chỉ gọi callback sau commit. Khi thiếu callback, PostgreSQL phát trên moderation_events khi commit. Không đăng ký cả hai nguồn cho cùng luồng.
+
+- notification.created và account.status.changed chỉ đến recipientId tương ứng. Đọc lại REST theo quyền, mở moderation/H03/{reportId} cho kết quả báo cáo và sell cho thông báo của người bán.
+- listing.changed mang targetId và version để làm mới tin. Không gửi lý do, thông tin người báo cáo hoặc ảnh minh chứng.
+- Khử trùng bằng eventId và đọc lại lịch sử khi kết nối lại. TV2 kiểm tra hai thiết bị, mất mạng và nhận trùng trước khi chốt SC-016a.

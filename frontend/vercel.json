@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/moderation/:path*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/market",
       "destination": "/index.html"
     },

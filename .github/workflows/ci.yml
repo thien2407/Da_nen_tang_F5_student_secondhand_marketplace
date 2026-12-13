@@ -28,6 +28,8 @@ jobs:
           node-version: '24'
       - run: node specs/001-student-marketplace/assignments/check.cjs
       - run: node specs/001-student-marketplace/contracts/build.cjs --validate
+      - run: node specs/001-student-marketplace/contracts/build.cjs
+      - run: node --test specs/001-student-marketplace/contracts/tests/*.test.cjs
 
   quality:
     runs-on: ubuntu-latest
@@ -106,3 +108,4 @@ jobs:
           node scripts/test-market.cjs
           npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql
           npm run test:rls
+          node scripts/test-moderation.cjs

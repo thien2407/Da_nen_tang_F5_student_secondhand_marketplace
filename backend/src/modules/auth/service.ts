@@ -1,3 +1,5 @@
+import { withActor } from "../../db/withActor";
+import { currentRestriction } from "../moderation/access";
 import { serviceQuery } from "../../db/service";
 import { type Request, type Response } from "express";
 import {
@@ -404,12 +406,16 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
     }),
     getMe: route(async (req) => {
       const { accountId } = await actor(db, secret, req);
-      return serviceQuery(db, "auth", (tx) =>
+      const me = await serviceQuery(db, "auth", (tx) =>
         tx.account.findUniqueOrThrow({
           where: { id: accountId },
           select: profile,
         }),
       );
+      const restriction = await withActor(db, accountId, (tx) =>
+        currentRestriction(tx, accountId),
+      );
+      return { ...me, restriction };
     }),
     getSchools: route(async () => ({
       items: await serviceQuery(db, "auth", (tx) =>

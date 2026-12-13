@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { AccountStatus, type PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { type Tx, check } from "../auth/service";
-import { type Context, notify, change, type Publish } from "./events";
+import { type Context, notify, change, jobRead, type Publish } from "./events";
 import { currentRestriction, active } from "./access";
 import { record } from "./audit";
 import { listingCount } from "./catalog";
@@ -179,7 +179,7 @@ export async function setStatus(ctx: Context, id: string, input: unknown) {
   const disabled = status === "DISABLED";
   const { tx } = ctx;
   const old = await target(tx, id, disabled ? "ACTIVE" : "DISABLED");
-  await tx.account.update({ where: { id }, data: { status } });
+  await tx.account.update({ where: { id }, data: { status }, select: { id: true } });
   if (disabled) {
     const revokedAt = new Date();
     await tx.session.updateMany({
@@ -228,20 +228,20 @@ export async function expireRestrictions(
   publish?: Publish,
   at = new Date(),
 ) {
-  const due = await db.restriction.findMany({
+  const due = await jobRead(db, (tx) => tx.restriction.findMany({
     where: { restoredAt: null, endsAt: { lte: at } },
     orderBy: { endsAt: "asc" },
     take: 200,
-  });
+  }));
   for (const r of due) {
-    const original = await db.audit.findFirst({
+    const original = await jobRead(db, (tx) => tx.audit.findFirst({
       where: {
         targetId: r.accountId,
         action: "USER_RESTRICTED",
         after: { path: ["restrictionId"], equals: r.id },
       },
       select: { actorId: true as const },
-    });
+    }));
     await change(
       db,
       original?.actorId ?? r.accountId,

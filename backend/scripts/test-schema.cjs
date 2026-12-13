@@ -10,7 +10,7 @@ async function run() {
       await db.exec(readFileSync('prisma/migrations/' + name + '/migration.sql', 'utf8'));
     }
     const tables = await db.query("SELECT relname FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r' AND relrowsecurity");
-    assert.equal(tables.rows.length, 19);
+    assert.equal(tables.rows.length, 20);
     // Each SQL block runs in its own implicit transaction. Fixtures build on prior blocks.
     const cases = readFileSync('prisma/fixtures.sql', 'utf8').split(/^-- case /m).slice(1);
     assert.ok(cases.length);
