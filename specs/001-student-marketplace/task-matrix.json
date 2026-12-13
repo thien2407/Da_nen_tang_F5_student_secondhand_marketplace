@@ -18766,7 +18766,7 @@
       "commit": "feat(fe): [T074.12] Cấu hình địa chỉ API cho Expo",
       "sha": "8f98b07b95c73b56e70531eda81f62742263c41e",
       "pr": null,
-      "evidence": "Cấu hình và hướng dẫn triển khai. Chưa tạo staging hay production. docs/qa/tv1-phase78.md",
+      "evidence": "Đã đặt EXPO_PUBLIC_API_ORIGIN trùng origin Render trong Vercel Preview. check-origin.cjs staging đạt với cấu hình Preview, nguồn http. Chờ kiểm tra giao diện trực tuyến. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
