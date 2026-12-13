@@ -1,0 +1,231 @@
+import { test, expect, jest } from "@jest/globals";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ConnectedChat } from "../src/features/chat/presentation/ConnectedChat";
+import { ConnectedFavorites } from "../src/features/favorites/presentation/ConnectedFavorites";
+import { ConnectedNotifications } from "../src/features/notifications/presentation/ConnectedNotifications";
+
+function host(screen) {
+  return render(
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          defaultOptions: {
+            queries: { retry: false, gcTime: 0 },
+            mutations: { gcTime: 0 },
+          },
+        })
+      }
+    >
+      {screen}
+    </QueryClientProvider>,
+  );
+}
+
+test("offline favorites search and open a snapshot, show a pending change and refresh after sync", async () => {
+  const listing = {
+    id: "desk",
+    title: "Bàn học",
+    priceVnd: 10,
+    description: "Chi tiết đã lưu",
+  };
+  let favorite = false;
+  let pending = false;
+  const store = {
+    items: async () =>
+      favorite
+        ? [
+            {
+              listingId: listing.id,
+              present: true,
+              snapshot: listing,
+              status: pending ? "PENDING" : "SYNCED",
+            },
+          ]
+        : [],
+    viewed: async () => [listing],
+    saveViewed: jest.fn(async () => {}),
+    enqueue: jest.fn(async () => {
+      favorite = true;
+      pending = true;
+    }),
+    checkpoint: async () => "0",
+    applyPage: async () => {},
+    claim: async () =>
+      pending
+        ? {
+            operationId: "op",
+            listingId: listing.id,
+            present: true,
+            baseVersion: 0,
+          }
+        : null,
+    acknowledge: async () => {
+      pending = false;
+    },
+    nextRetryAt: async () => null,
+  };
+  const remote = {
+    changes: async () => ({ items: [], nextCursor: null }),
+    set: jest.fn(async () => ({
+      present: true,
+      version: 1,
+      revision: "1",
+    })),
+  };
+  let resume;
+  const props = {
+    store,
+    remote,
+    accountId: "a",
+    online: false,
+    source: "mock",
+    operationId: () => "op",
+    onResume: (next) => {
+      resume = next;
+      return () => {};
+    },
+  };
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: 0 },
+      mutations: { gcTime: 0 },
+    },
+  });
+  const screen = (online) => (
+    <QueryClientProvider client={client}>
+      <ConnectedFavorites {...props} online={online} />
+    </QueryClientProvider>
+  );
+  const view = await render(screen(false));
+  await fireEvent.press(await view.findByText("Đã xem"));
+  await fireEvent.changeText(
+    view.getByLabelText("Tìm trong dữ liệu đã lưu"),
+    "bàn",
+  );
+  await fireEvent.press(await view.findByText("Bàn học"));
+  expect(view.getByText("Chi tiết đã lưu")).toBeTruthy();
+  await fireEvent.press(view.getByText("Quay lại"));
+  await fireEvent.press(view.getByText("Đã xem"));
+  await fireEvent.press(await view.findByText("Lưu yêu thích"));
+  await fireEvent.press(view.getByText("Yêu thích"));
+  expect(await view.findByText("Chờ đồng bộ")).toBeTruthy();
+  expect(remote.set).not.toHaveBeenCalled();
+  await view.rerender(screen(true));
+  await waitFor(() => expect(view.queryByText("Chờ đồng bộ")).toBeNull());
+  expect(remote.set).toHaveBeenCalledTimes(1);
+  expect(typeof resume).toBe("function");
+});
+
+test("connected chat keeps a draft when canceling an image or returning and retries on demand", async () => {
+  const summary = { conversationId: "chat", canSend: true, unreadCount: 1 };
+  const page = (items) => ({ data: { items }, meta: { nextCursor: null } });
+  const sender = jest
+    .fn()
+    .mockRejectedValueOnce(new Error("Lỗi gửi thử"))
+    .mockResolvedValueOnce({});
+  const api = {
+    list: jest.fn(async () => page([summary])),
+    history: jest.fn(async () =>
+      page([{ messageId: "old", type: "TEXT", text: "Tin bên kia" }]),
+    ),
+    send: sender,
+    read: jest.fn(async () => ({ unreadCount: 0 })),
+    hide: jest.fn(async () => {}),
+  };
+  const view = await host(
+    <ConnectedChat
+      source="mock"
+      accountId="alice"
+      sessionId="first"
+      signal={new AbortController().signal}
+      api={api}
+      makeId={() => "message-id"}
+      pickPhoto={async () => ({
+        uri: "test://photo",
+        mimeType: "image/png",
+        sizeBytes: 1024,
+      })}
+      upload={jest.fn()}
+      openPhoto={jest.fn()}
+    />,
+  );
+  await fireEvent.press(await view.findByText("Hội thoại · 1 tin chưa đọc"));
+  expect(await view.findByText("Tin bên kia")).toBeTruthy();
+  await fireEvent.changeText(view.getByLabelText("Nhập tin nhắn"), "Bản soạn");
+  await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(await view.findByText("Hủy ảnh"));
+  await fireEvent.press(view.getByText("Quay lại"));
+  await fireEvent.press(await view.findByText("Hội thoại · 1 tin chưa đọc"));
+  expect((await view.findByLabelText("Nhập tin nhắn")).props.value).toBe(
+    "Bản soạn",
+  );
+  await fireEvent.press(view.getByText("Gửi"));
+  expect(await view.findByText("Lỗi gửi thử")).toBeTruthy();
+  await fireEvent.press(view.getByText("Gửi lại"));
+  await waitFor(() =>
+    expect(view.getByLabelText("Nhập tin nhắn").props.value).toBe(""),
+  );
+  expect(sender.mock.calls.map((call) => call[1])).toEqual([
+    { clientMessageId: "message-id", text: "Bản soạn" },
+    { clientMessageId: "message-id", text: "Bản soạn" },
+  ]);
+  expect(api.read).toHaveBeenCalledWith("chat", "old", expect.anything());
+  await fireEvent.press(view.getByText("Quay lại"));
+  await fireEvent.press(view.getByText("Ẩn hội thoại"));
+  expect(api.hide).toHaveBeenCalledWith("chat", expect.anything());
+});
+
+test("connected notifications filter, mark the exact row, and guard navigation by session", async () => {
+  const scope = new AbortController();
+  const targetId = "00000000-0000-4000-8000-000000000009";
+  const report = {
+    notificationId: "report",
+    eventId: "e1",
+    type: "REPORT_RESOLVED",
+    targetId,
+    readAt: null,
+    createdAt: "2026-12-13T01:00:00Z",
+  };
+  const read = {
+    ...report,
+    notificationId: "seen",
+    eventId: "e2",
+    type: "LISTING_WARNED",
+    readAt: report.createdAt,
+  };
+  const api = {
+    list: async ({ unreadOnly }) => ({
+      items: unreadOnly ? [report] : [read, report],
+      nextCursor: null,
+    }),
+    unreadCount: async () => 1,
+    read: jest.fn(async () => ({ readAt: report.createdAt, unreadCount: 0 })),
+    readAll: jest.fn(async () => 0),
+  };
+  const navigate = jest.fn();
+  const view = await host(
+    <ConnectedNotifications
+      source="mock"
+      accountId="alice"
+      session={{ id: "s", signal: scope.signal }}
+      api={api}
+      navigate={navigate}
+    />,
+  );
+  expect(await view.findByText("Tin đăng nhận cảnh báo")).toBeTruthy();
+  await fireEvent.press(view.getByText("Chưa đọc"));
+  await waitFor(() =>
+    expect(view.queryByText("Tin đăng nhận cảnh báo")).toBeNull(),
+  );
+  await fireEvent.press(
+    await view.findByText("Báo cáo đã được xử lý · Chưa đọc"),
+  );
+  expect(view.getByText("Báo cáo đã được xử lý")).toBeTruthy();
+  expect(api.read).toHaveBeenCalledWith("report", scope.signal);
+  await fireEvent.press(view.getByText("Mở nội dung liên quan"));
+  expect(navigate).toHaveBeenCalledWith({ screen: "report", id: targetId });
+  await act(async () => scope.abort());
+  await fireEvent.press(view.getByText("Mở nội dung liên quan"));
+  expect(navigate).toHaveBeenCalledTimes(1);
+});
