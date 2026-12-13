@@ -1,3 +1,122 @@
+import { test, expect, jest } from "@jest/globals";
+import { render, fireEvent, waitFor } from "@testing-library/react-native";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createAppState } from "../src/app/providers/state";
+import { useAppState } from "../src/app/providers/AppProviders";
+import { ModerationScreen } from "../src/features/moderation/presentation/Screen";
+import { preparePhoto } from "../src/core/api/photo";
+jest.mock("../src/app/providers/AppProviders", () => ({
+  useAppState: jest.fn(),
+}));
+jest.mock("../src/core/api/photo", () => ({ preparePhoto: jest.fn() }));
+jest.setTimeout(30000);
+const id = "7c0596d9-5591-47b7-9d44-4d5bca355807";
+const owner = "e692b30a-481f-48a4-9194-adf005a2a087";
+const createdAt = "2026-12-13T00:00:00Z";
+const user = {
+  id: owner,
+  publicName: "An",
+  role: "USER",
+  status: "ACTIVE",
+  createdAt,
+  restriction: null,
+  listings: 2,
+  reports: 1,
+};
+const listing = {
+  id,
+  title: "Xe P14",
+  status: "ACTIVE",
+  priceVnd: 200000,
+  version: 2,
+  createdAt,
+  seller: user,
+  photoIds: [],
+};
+const report = {
+  id: owner,
+  listingId: id,
+  reason: "R02",
+  listing,
+  reporter: { id, publicName: "Minh" },
+  createdAt,
+  status: "PENDING",
+  title: "Xe P14",
+};
+const mockData = {
+  "/admin/dashboard": {
+    users: 1,
+    listings: 2,
+    reports: 1,
+    pending: 1,
+    restricted: 0,
+  },
+  "/admin/users": { items: [user] },
+  ["/admin/users/" + owner]: user,
+  "/admin/listings": { items: [listing] },
+  ["/admin/listings/" + id]: listing,
+  "/admin/reports": { items: [report] },
+  ["/admin/reports/" + owner]: report,
+  "/admin/categories": {
+    items: [{ id, name: "Sách", status: "ACTIVE", used: false }],
+  },
+  "/admin/audit-logs": {
+    items: [{ id, action: "CATEGORY_CREATED", createdAt, reason: "Tạo mới" }],
+  },
+  ["/listings/" + id]: listing,
+  ["/me/reports/" + owner]: report,
+};
+async function open(page, role = "ADMIN", target, custom = {}) {
+  const state = createAppState();
+  if (role) state.setSession(owner, "test-only");
+  const api = {
+    get: jest.fn(async (url) => ({
+      data: { data: url === "/me" ? { id: owner, role } : mockData[url] },
+    })),
+    request: jest.fn(async () => ({ data: { data: report } })),
+    ...custom,
+  };
+  useAppState.mockReturnValue({ ...state, api });
+  const go = jest.fn(),
+    login = jest.fn(),
+    upload = jest.fn(async () => owner);
+  const view = await render(
+    <QueryClientProvider client={state.queryClient}>
+      <ModerationScreen
+        params={{ page, id: target }}
+        go={go}
+        login={login}
+        upload={upload}
+      />
+    </QueryClientProvider>,
+  );
+  return { view, api, go, login, upload };
+}
+const cases = [
+  ["K01", undefined, "Tài khoản · 1"],
+  ["K02", undefined, "An"],
+  ["K03", owner, "Quyền tài khoản"],
+  ["K04", undefined, "Xe P14"],
+  ["K05", id, "Gỡ tin"],
+  ["K06", undefined, "Xe P14"],
+  ["K07", owner, "Bắt đầu xem xét"],
+  ["K08", undefined, "Sách"],
+  ["K11", undefined, "CATEGORY_CREATED"],
+];
+test.each(cases)(
+  "%s · mock role gate and admin content",
+  async (page, key, label) => {
+    const regular = await open(page, "USER", key);
+    expect(
+      await regular.view.findByText("Bạn không có quyền quản trị."),
+    ).toBeTruthy();
+    expect(regular.api.get).toHaveBeenCalledTimes(1);
+    await regular.view.unmount();
+    const admin = await open(page, "ADMIN", key);
+    expect(await admin.view.findByText(label)).toBeTruthy();
+    await admin.view.unmount();
+  },
+);
 test("C05 mock · upload only on submit, preserve selection on cancellation", async () => {
   const { view, upload, api, go } = await open("C05", "USER", id);
   await view.findByText("Xe P14");

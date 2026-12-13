@@ -1,0 +1,255 @@
+const { randomUUID: uuid, scryptSync } = require("node:crypto");
+const jwt = require("jsonwebtoken");
+const request = require("supertest");
+const { PrismaClient } = require("@prisma/client");
+const { createApp } = require("../dist/app");
+const { moderationRouter } = require("../dist/modules/moderation/controller");
+const { currentRestriction } = require("../dist/modules/moderation/access");
+const {
+  expireRestrictions,
+} = require("../dist/modules/moderation/restrictions");
+const { catalogRouter } = require("../dist/modules/catalog/controller");
+const { listingRouter } = require("../dist/modules/listings/controller");
+const { authRouter } = require("../dist/modules/auth/controller");
+const { mediaRouter } = require("../dist/modules/listings/media");
+const { withChatAccess } = require("../dist/modules/availability/chat");
+const url = process.env.TV3_TEST_DATABASE_URL;
+jest.setTimeout(60000);
+(url ? describe : describe.skip)(
+  "US9 · PostgreSQL (dedicated test database only)",
+  () => {
+    if (url && !/^\/[a-z0-9_]*test[a-z0-9_]*$/i.test(new URL(url).pathname))
+      throw Error("Use a dedicated test database");
+    if (
+      url &&
+      !["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname)
+    )
+      throw Error("Use localhost only");
+    const db = new PrismaClient({ datasourceUrl: url });
+    const secret = uuid(),
+      pw = uuid(),
+      salt = uuid(),
+      events = [];
+    const hash =
+      salt +
+      "." +
+      scryptSync(pw, salt, 64, {
+        N: 131072,
+        maxmem: 160 * 1024 * 1024,
+      }).toString("hex");
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+      "base64",
+    );
+    const provider = {
+      upload: async (data, bytes) => ({
+        ...data,
+        providerAssetId: uuid(),
+        format: "png",
+        sizeBytes: bytes.length,
+        width: 1,
+        height: 1,
+      }),
+      read: () => "data:image/png;base64," + png.toString("base64"),
+    };
+    const app = createApp(
+      { info: () => {} },
+      {
+        moderation: moderationRouter(db, secret, async (e) => {
+          events.push(e);
+        }),
+        auth: authRouter(db, async () => "", secret),
+        catalog: catalogRouter(db),
+        listings: listingRouter(db, secret),
+        media: mediaRouter(db, secret, provider),
+      },
+    );
+    const api = (user, path, method = "get", body) => {
+      const r = request(app)[method]("/api/v1" + path);
+      if (user) r.set("Authorization", "Bearer " + user.token);
+      if (method === "post") r.set("Idempotency-Key", uuid());
+      if (body) r.send(body);
+      return r;
+    };
+    async function createUser(role = "USER") {
+      const id = uuid(),
+        email = id + "@example.test";
+      await db.account.create({
+        data: {
+          id,
+          email,
+          passwordHash: hash,
+          publicName: "TV3 " + id,
+          role,
+          verifiedAt: new Date(),
+        },
+      });
+      const s = await db.session.create({
+        data: {
+          accountId: id,
+          refreshHash: uuid(),
+          expiresAt: new Date(Date.now() + 3600000),
+        },
+      });
+      return {
+        id,
+        email,
+        token: jwt.sign({ sid: s.id }, secret, { subject: id }),
+      };
+    }
+    const login = (u) =>
+      api(null, "/auth/login", "post", { email: u.email, password: pw });
+    let admin, other, buyer, seller, second, area, category, product;
+    async function asset(user, purpose = "LISTING") {
+      return (
+        await db.mediaAsset.create({
+          data: {
+            ownerId: user.id,
+            purpose,
+            status: "READY",
+            providerAssetId: uuid(),
+            mimeType: "image/png",
+            sizeBytes: png.length,
+            width: 1,
+            height: 1,
+          },
+        })
+      ).id;
+    }
+    async function data(owner, categoryId = category.id) {
+      const coverId = await asset(owner);
+      return {
+        title: "TV3 " + uuid(),
+        description: "Kiểm tra",
+        categoryId,
+        area: area.id,
+        coverId,
+        photoIds: [coverId],
+        condition: "GOOD",
+        priceVnd: 120000,
+      };
+    }
+    async function listing(
+      owner = seller,
+      status = "ACTIVE",
+      categoryId = category.id,
+    ) {
+      const {
+        coverId,
+        area: areaId,
+        photoIds,
+        ...fields
+      } = await data(owner, categoryId);
+      expect(photoIds).toContain(coverId);
+      return db.listing.create({
+        data: {
+          ...fields,
+          areaId,
+          sellerId: owner.id,
+          status,
+          photos: { create: { assetId: coverId, isCover: true, position: 0 } },
+        },
+      });
+    }
+    beforeAll(async () => {
+      [admin, other, buyer, seller, second] = await Promise.all([
+        createUser("ADMIN"),
+        createUser("ADMIN"),
+        createUser(),
+        createUser(),
+        createUser(),
+      ]);
+      area = await db.area.create({ data: { name: uuid(), city: "Đà Nẵng" } });
+      category = await db.category.create({ data: { name: uuid() } });
+      product = await listing();
+    });
+    afterAll(() => db.$disconnect());
+    const post = (u, body = {}) =>
+      api(u, "/reports", "post", {
+        listingId: product.id,
+        reason: "R01",
+        ...body,
+      });
+    const review = (id, a = admin) =>
+      api(a, "/admin/reports/" + id + "/review", "patch");
+    const decide = (id, status, reason = "Đã kiểm tra", a = admin) =>
+      api(a, "/admin/reports/" + id + "/resolution", "patch", {
+        status,
+        reason,
+      });
+    const restrict = (u, body = {}) =>
+      api(admin, "/admin/users/" + u.id + "/restrictions", "post", {
+        reason: "Đăng tin trùng",
+        violationType: "Spam",
+        severity: "Nhẹ",
+        endsAt: new Date(Date.now() + 3600000).toISOString(),
+        ...body,
+      });
+    const restore = (u, restrictionId) =>
+      api(admin, "/admin/users/" + u.id + "/restrictions/current", "delete", {
+        restrictionId,
+        reason: "Đã khắc phục",
+      });
+    const status = (u, status) =>
+      api(admin, "/admin/users/" + u.id + "/status", "patch", {
+        status,
+        reason: "Quyết định quản trị",
+      });
+    const moderate = (p, action, reason = "Vi phạm quy định") =>
+      api(admin, "/admin/listings/" + p.id + "/moderation", "post", {
+        action,
+        reason,
+        version: p.version,
+      });
+    const chat = (u, id, kind) =>
+      db.$transaction((tx) =>
+        withChatAccess(
+          tx,
+          u.id,
+          { operation: kind === "read" ? "read" : "send", chatId: id },
+          async () => kind,
+        ),
+      );
+    test("T070.01 K01–K08, K11 reject guests and users on reads and writes", async () => {
+      for (const path of [
+        "dashboard",
+        "users",
+        "users/" + buyer.id,
+        "listings",
+        "listings/" + product.id,
+        "reports",
+        "reports/" + uuid(),
+        "categories",
+        "audit-logs",
+      ]) {
+        await api(null, "/admin/" + path).expect(401);
+        await api(buyer, "/admin/" + path).expect(403);
+      }
+      await api(buyer, "/admin/categories", "post", { name: "abc" }).expect(
+        403,
+      );
+      const {
+        body: { data: d },
+      } = await api(admin, "/admin/dashboard").expect(200);
+      expect(d.users).toBe(await db.account.count());
+      expect(d.listings).toBe(await db.listing.count());
+      const from = "2099-01-01T00:00:00Z";
+      expect(
+        (await api(admin, "/admin/dashboard?from=" + from).expect(200)).body
+          .data.users,
+      ).toBe(0);
+      await api(admin, "/admin/dashboard?from=" + from + "&to=" + from).expect(
+        400,
+      );
+      const page = (await api(admin, "/admin/users?limit=1").expect(200)).body;
+      const next = (
+        await api(
+          admin,
+          "/admin/users?limit=1&cursor=" + page.meta.nextCursor,
+        ).expect(200)
+      ).body;
+      expect(page.data.items[0].id).not.toBe(next.data.items[0].id);
+      expect(JSON.stringify(page)).not.toMatch(/passwordHash|refreshHash/);
+    });
+  },
+);
