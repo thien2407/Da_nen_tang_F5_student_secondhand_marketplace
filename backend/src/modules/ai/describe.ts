@@ -12,7 +12,7 @@ export function describe(
   const content = title + " " + description;
   if (
     redact(content) !== content ||
-    /giá|mới tinh|như mới|chưa sử dụng|tình trạng|còn tốt|hoạt động tốt|\d\s*(?:%|đ|k|tr|vnd|gb|tb|mhz|₫)/i.test(
+    /giá\s*(?:bán|hời|rẻ|chỉ|khoảng|:|\d)|mới tinh|như mới|chưa sử dụng|tình trạng|còn tốt|hoạt động tốt|\d\s*(?:%|đ|k|tr|vnd|gb|tb|mhz|₫)/i.test(
       content,
     )
   )

@@ -298,3 +298,10 @@ test("no negative ceiling or charge below zero", async () => {
   }
   expect(provider).not.toHaveBeenCalled();
 });
+
+test("allow Vietnamese textbook and bookshelf names but reject price claims", () => {
+  const {describe} = require("../dist/modules/ai/describe");
+  const input = {title:"Giá sách",description:"Giáo trình đặt trên kệ."};
+  expect(describe(input,[]).title).toBe(input.title);
+  expect(()=>describe({...input,description:"Giá bán 200k"},[])).toThrow();
+});
