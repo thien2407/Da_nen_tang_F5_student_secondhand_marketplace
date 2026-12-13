@@ -577,5 +577,108 @@ jest.setTimeout(60000);
       for (const m of ["delete", "patch", "post"])
         await api(admin, path, m, {}).expect(404);
     });
+    test("T070.17 separate notifications, transactional rollback and no premature emit", async () => {
+      const p = await listing();
+      const { id } = (await post(buyer, { listingId: p.id })).body.data;
+      await review(id).expect(200);
+      const { change } = require("../dist/modules/moderation/events");
+      const { resolve } = require("../dist/modules/moderation/service");
+      const emitted = jest.fn();
+      await expect(
+        change(
+          db,
+          admin.id,
+          async (ctx) => {
+            await resolve(ctx, id, { status: "RESOLVED", reason: "test" });
+            throw Error("rollback");
+          },
+          emitted,
+        ),
+      ).rejects.toThrow("rollback");
+      expect(emitted).not.toHaveBeenCalled();
+      expect(await db.notification.count({ where: { targetId: id } })).toBe(0);
+      expect(await db.audit.count({ where: { targetId: id } })).toBe(1);
+      await decide(id, "RESOLVED").expect(200);
+      await moderate(p, "REMOVE").expect(200);
+      const rows = await db.notification.findMany({
+        where: { targetId: { in: [id, p.id] } },
+      });
+      expect(rows).toHaveLength(2);
+      for (const [recipientId, targetId] of [
+        [buyer.id, id],
+        [seller.id, p.id],
+      ]) {
+        const row = rows.find((x) => x.recipientId === recipientId);
+        expect(row.targetId).toBe(targetId);
+        expect(events).toContainEqual({
+          eventId: row.eventId,
+          name: "notification.created",
+          recipientId,
+          targetId,
+        });
+      }
+    });
+    test("T070.17 K07 action is bound to the reported listing and private G01 notice", async () => {
+      const p14 = await listing();
+      const { id } = (
+        await post(buyer, {
+          listingId: p14.id,
+          description: "Private details",
+        }).expect(200)
+      ).body.data;
+      await review(id).expect(200);
+      const endpoint = "/admin/reports/" + id + "/resolution";
+      const reason = "Thông báo riêng người gửi";
+      const moderation = {
+        action: "REMOVE",
+        version: p14.version,
+        reason: "Chỉ dành cho chủ tin",
+      };
+      await api(admin, endpoint, "patch", {
+        status: "REJECTED",
+        reason,
+        moderation,
+      }).expect(400);
+      await api(admin, endpoint, "patch", {
+        status: "RESOLVED",
+        reason,
+        moderation: { ...moderation, listingId: product.id },
+      }).expect(400);
+      await api(admin, endpoint, "patch", {
+        status: "RESOLVED",
+        reason,
+        moderation: { ...moderation, version: 12 },
+      }).expect(409);
+      expect(await db.notification.count({ where: { targetId: id } })).toBe(0);
+      await api(admin, endpoint, "patch", {
+        status: "RESOLVED",
+        reason,
+        moderation,
+      }).expect(200);
+      const own = (await api(seller, "/me/listings/" + p14.id).expect(200)).body
+        .data;
+      expect(own.status).toBe("REMOVED");
+      expect(own.moderationReason).toBe(moderation.reason);
+      const rows = (
+        await api(seller, "/me/listings?status=REMOVED").expect(200)
+      ).body.data.items;
+      expect(rows.find((r) => r.id === p14.id).moderationReason).toBe(
+        moderation.reason,
+      );
+      for (const secret of [buyer.id, id, "Private details", reason])
+        expect(JSON.stringify(own)).not.toContain(secret);
+      expect(
+        (await api(buyer, "/me/reports/" + id).expect(200)).body.data
+          .decisionReason,
+      ).toBe(reason);
+      expect(
+        (await db.listing.findUnique({ where: { id: product.id } })).status,
+      ).toBe("ACTIVE");
+      expect(
+        await db.notification.count({
+          where: { targetId: { in: [p14.id, id] } },
+        }),
+      ).toBe(2);
+    });
   },
 );
