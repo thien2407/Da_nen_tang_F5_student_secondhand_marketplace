@@ -1,3 +1,4 @@
+import { listingState } from "../../features/ai/data/availability";
 import { viewedHistory } from "./viewed";
 import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
@@ -513,7 +514,9 @@ export function Detail({
       staleTime: 0,
     })),
   });
-  const chosen = details.flatMap((r) => (r.data ? [r.data] : []));
+  const chosen = details.flatMap((r) =>
+    r.data && listingState(r.data, r.error) !== "unavailable" ? [r.data] : [],
+  );
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
@@ -586,6 +589,32 @@ export function Detail({
               }
             />
           )}
+          {details.map((r, i) => {
+            const unavailable = listingState(r.data, r.error) === "unavailable";
+            if (!unavailable && (r.data || r.isFetching)) return null;
+            return (
+              <View key={selected[i]}>
+                <Text style={{ color: c.ink }}>
+                  Tin {i + 1} ·{" "}
+                  {unavailable
+                    ? "Tin không còn khả dụng. Hãy chọn lại."
+                    : "Chưa kiểm tra được tin."}
+                </Text>
+                {!unavailable && (
+                  <Chip label="Kiểm tra lại" press={() => void r.refetch()} />
+                )}
+                <Chip
+                  label={"Bỏ tin " + (i + 1)}
+                  press={() =>
+                    queryClient.setQueryData(
+                      comparisonKey,
+                      toggleComparison(selected, selected[i]),
+                    )
+                  }
+                />
+              </View>
+            );
+          })}
           {chosen.length > 0 && (
             <Text style={{ color: c.ink }}>
               So sánh ·{" "}
@@ -620,14 +649,20 @@ export function Detail({
               />
             </View>
           ))}
-          {chosen.length >= 2 && (
-            <Chip
-              label="Nhận xét thêm bằng AI"
-              press={() =>
-                navigation.push("Compare", { ids: chosen.map((row) => row.id) })
-              }
-            />
-          )}
+          {chosen.length >= 2 &&
+            chosen.length === selected.length &&
+            details.every(
+              (r) => !r.isError && !r.isFetching && !r.isPaused,
+            ) && (
+              <Chip
+                label="Nhận xét thêm bằng AI"
+                press={() =>
+                  navigation.push("Compare", {
+                    ids: chosen.map((row) => row.id),
+                  })
+                }
+              />
+            )}
         </View>
       )}
       <Heart item={product} viewed />

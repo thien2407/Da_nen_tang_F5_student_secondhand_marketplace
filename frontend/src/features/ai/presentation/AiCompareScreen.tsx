@@ -1,5 +1,8 @@
 import { ScrollView, Text, TextInput } from "react-native";
-import { useState } from "react";
+import { useAppState } from "../../../app/providers/AppProviders";
+import { checkComparison } from "../data/availability";
+
+import { useState, useEffect, useRef } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
 import type { Result } from "../data/api";
@@ -8,6 +11,18 @@ export function AiCompareScreen({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Compare">) {
+  const { browse, session, network } = useAppState();
+  const [checking, check] = useState(false),
+    [notice, notify] = useState("");
+  const generation = useRef(0);
+  useEffect(
+    () =>
+      navigation.addListener("blur", () => {
+        generation.current++;
+        check(false);
+      }),
+    [navigation],
+  );
   const ai = useAi(),
     c = ai.c;
   const [purpose, set] = useState(""),
@@ -26,9 +41,31 @@ export function AiCompareScreen({
       />
       <Button
         label={"So sánh " + route.params.ids.length + " sản phẩm"}
-        disabled={ai.busy}
-        onPress={() => {
+        disabled={ai.busy || checking}
+        onPress={async () => {
+          const version = ++generation.current,
+            owner = session.getState().sessionId;
+          ai.reset();
           show(undefined);
+          notify("");
+          check(true);
+          const state =
+            network.getState().online === false
+              ? "unknown"
+              : await checkComparison(route.params.ids, (id) =>
+                  browse.detail(id),
+                );
+          if (version !== generation.current || !navigation.isFocused()) return;
+          check(false);
+          if (owner !== session.getState().sessionId) return;
+          if (state !== "active") {
+            notify(
+              state === "unavailable"
+                ? "Tin không còn khả dụng. Hãy chọn lại sản phẩm."
+                : "Chưa kiểm tra được tin. Vui lòng thử lại.",
+            );
+            return;
+          }
           void ai.run(
             "compare",
             {
@@ -39,6 +76,12 @@ export function AiCompareScreen({
           );
         }}
       />
+      {checking && <Text style={{ color: c.ink }}>Đang kiểm tra tin…</Text>}
+      {!!notice && (
+        <Text accessibilityRole="alert" style={{ color: c.ink }}>
+          {notice}
+        </Text>
+      )}
       {ai.state}
       {result?.items.map((item) => (
         <Button
