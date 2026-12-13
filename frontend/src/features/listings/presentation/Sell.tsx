@@ -1134,6 +1134,40 @@ function Editor({
             />
           )}
           {mine.data && (
+            <Box tint>
+              <Text style={{ fontSize: 17, fontWeight: "700", color: c.ink }}>
+                Tổng quan tin đăng
+              </Text>
+              <Line>
+                {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((k) => (
+                  <View
+                    key={k}
+                    style={{ flexGrow: 1, minWidth: 52, alignItems: "center" }}
+                  >
+                    <Text
+                      style={{
+                        color: c.primary,
+                        fontSize: 21,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {
+                        mine.data.filter(
+                          (x) =>
+                            x.status !== "DELETED" &&
+                            (k === "ALL" || x.status === k),
+                        ).length
+                      }
+                    </Text>
+                    <Text style={{ fontSize: 12, color: c.ink }}>
+                      {k === "ALL" ? "Tổng tin" : labels[k]}
+                    </Text>
+                  </View>
+                ))}
+              </Line>
+            </Box>
+          )}
+          {mine.data && (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
               {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
                 <Action
@@ -1169,7 +1203,29 @@ function Editor({
                 }}
               >
                 {row.id === focus && text("Tin từ thông báo")}
-                {text(row.title + " · " + (labels[row.status] ?? row.status))}
+                <Line>
+                  {!!row.coverId && (
+                    <Image
+                      accessibilityLabel="Ảnh bìa"
+                      style={{ width: 78, height: 78, borderRadius: 12 }}
+                      source={photo(row.coverId)}
+                    />
+                  )}
+                  <View style={{ flex: 1, gap: 5 }}>
+                    {text(
+                      row.title + " · " + (labels[row.status] ?? row.status),
+                    )}
+                    <Text
+                      style={{
+                        color: c.primary,
+                        fontSize: 17,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {row.priceVnd?.toLocaleString("vi-VN")} ₫
+                    </Text>
+                  </View>
+                </Line>
                 {!!row.moderationReason &&
                   text("Lý do xử lý: " + row.moderationReason)}
                 {["ACTIVE", "HIDDEN"].includes(row.status) &&
