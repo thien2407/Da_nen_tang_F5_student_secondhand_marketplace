@@ -212,9 +212,13 @@ async function run() {
     await p.goto(base + "/market/search");
     await query("Giáo trình 199");
     await list().waitFor();
-    assert.ok(!p.url().includes("199"));
+    assert.equal(new URL(p.url()).searchParams.get("q"), "Giáo trình 199");
+    await p.reload();
+    await list().waitFor();
+    assert.equal(requests.at(-1).get("q"), "Giáo trình 199");
     await click("Xóa từ khóa");
     await btn("Tìm sản phẩm").waitFor();
+    assert.equal(new URL(p.url()).searchParams.has("q"), false);
     await click("Tìm sản phẩm");
     await click("Xóa từ khóa Giáo trình 199");
     await btn("Xóa từ khóa Giáo trình 199").waitFor({ state: "hidden" });

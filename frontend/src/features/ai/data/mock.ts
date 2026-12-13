@@ -1,4 +1,5 @@
 import type { Repository, Result } from "./api";
+import { money } from "../../../shared/marketFormat";
 const items = ["Bàn học", "Ghế gỗ", "Đèn bàn"].map((title, i) => ({
   title,
   id: "00000000-0000-4000-8000-00000000000" + i,
@@ -43,7 +44,7 @@ export function mockAi(
             name: "Giá",
             values: chosen.map((i) => ({
               listingId: i.id,
-              value: i.priceVnd + " đ",
+              value: money(i.priceVnd),
             })),
           },
         ],

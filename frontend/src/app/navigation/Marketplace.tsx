@@ -32,11 +32,13 @@ import { viewedHistory } from "./viewed";
 import { toggleComparison } from "./compare";
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
 import { rankedPage } from "../../features/catalog/domain/Browse";
+import { marketQuery, readMarketQuery } from "../../features/catalog/domain/marketQuery";
 import { Heart, Contact } from "./Communication";
 import { Image } from "expo-image";
-import { useRef, useState, useEffect, memo, useCallback } from "react";
+import { useRef, useState, useEffect, memo, useCallback, useMemo } from "react";
 import {
   useWindowDimensions,
+  Platform,
   FlatList,
   View,
   Text,
@@ -52,9 +54,9 @@ import type { RootStackParams } from "./routes";
 import { appConfig } from "../../core/config/environment";
 import type { Card } from "../../features/catalog/domain/Browse";
 import { Feedback } from "../../shared/ui/Feedback";
+import { marketTime, money } from "../../shared/marketFormat";
 
 export { Gallery };
-const money = (v: number) => v.toLocaleString("vi-VN") + " ₫";
 function Chip({
   label,
   active = false,
@@ -155,12 +157,20 @@ export function Home({
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
 
-  const values = useStore(filters, (state) =>
+  const stored = useStore(filters, (state) =>
     results ? state : filters.getInitialState(),
   );
+  const webResults = Platform.OS === "web" && results;
+  const webValues = useMemo(() => readMarketQuery(route.params), [route.params]);
+  const values = webResults ? webValues : stored;
+  useEffect(() => {
+    if (webResults && visibleFeed) filters.setState(webValues, true);
+  }, [filters, webValues, visibleFeed, webResults]);
   const enter = (patch: Partial<typeof values> = {}) => {
-    filters.setState({ ...values, ...patch }, true);
-    if (!results) navigation.navigate("Results");
+    const next = { ...values, ...patch };
+    filters.setState(next, true);
+    if (webResults) navigation.replaceParams(marketQuery(next));
+    else if (!results) navigation.navigate("Results", Platform.OS === "web" ? marketQuery(next) : undefined);
   };
   const [region, locate] = useState(
     route.name === "Results" && route.params?.pickRegion === true,
@@ -338,6 +348,7 @@ export function Home({
           question={values.search}
           edit={(area) => {
             const next = filters.getState();
+            if (webResults) navigation.replaceParams(marketQuery(next));
 
             rank(
               area
@@ -615,10 +626,7 @@ export function Home({
                     refetchType: "none",
                   });
                   rank(undefined);
-                  filters.setState(
-                    { ...filters.getInitialState(), search },
-                    true,
-                  );
+                  enter({ ...filters.getInitialState(), search });
                 }}
               />
               <Action
@@ -959,10 +967,10 @@ export function Detail({
                 <View key={row.id}>
                   <Text style={{ color: c.ink }}>
                     {row.title} · {money(row.priceVnd)} ·{" "}
-                    {new Date(
+                    {marketTime(
                       details.find((r) => r.data?.id === row.id)
                         ?.dataUpdatedAt ?? 0,
-                    ).toLocaleString()}{" "}
+                    )}{" "}
                     · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"}{" "}
                     ·{" "}
                     {categories.data?.find((x) => x.id === row.categoryId)

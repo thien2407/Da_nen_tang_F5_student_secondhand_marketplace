@@ -2,19 +2,20 @@ import type { PrismaClient, Prisma } from "@prisma/client";
 import { serviceQuery } from "../../db/service";
 import { card, present } from "../catalog/service";
 import type { filters } from "./filters";
-export type Card = ReturnType<typeof present>;
+import { extractFacts, sellerFacts, type Facts } from "./facts";
+export type Card = ReturnType<typeof present> & Facts;
 type Filters = ReturnType<typeof filters>["result"];
 export function store(db: PrismaClient) {
   return {
-    async refs() {
+    async refs(scope: "all" | "areas" = "all") {
       const [schools, categories, areas] = await Promise.all([
-        serviceQuery(db, "auth", (t) =>
+        scope === "areas" ? [] : serviceQuery(db, "auth", (t) =>
           t.school.findMany({
             where: { active: true },
             select: { id: true, name: true, shortName: true },
           }),
         ),
-        serviceQuery(db, "catalog", (t) =>
+        scope === "areas" ? [] : serviceQuery(db, "catalog", (t) =>
           t.category.findMany({
             where: { status: "ACTIVE" },
             select: { id: true, name: true },
@@ -38,7 +39,7 @@ export function store(db: PrismaClient) {
         orderBy.unshift({ priceVnd: f.sort === "price_asc" ? "asc" : "desc" });
       const rows = await serviceQuery(db, "catalog", (t) =>
         t.listing.findMany({
-          select: card,
+          select: { ...card, description: true },
           take: 5,
           orderBy,
           where: {
@@ -60,7 +61,10 @@ export function store(db: PrismaClient) {
           },
         }),
       );
-      return rows.map(present);
+      return rows.map(({ description, ...row }) => ({
+        ...present(row),
+        [sellerFacts]: extractFacts(description ?? ""),
+      }));
     },
   };
 }

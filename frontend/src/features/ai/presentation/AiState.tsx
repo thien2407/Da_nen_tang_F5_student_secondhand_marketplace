@@ -5,6 +5,7 @@ import { useAppState } from "../../../app/providers/AppProviders";
 import { appConfig } from "../../../core/config/environment";
 import { repository, type Result } from "../data/api";
 import { mockAi } from "../data/mock";
+import { aiErrorMessage } from "./aiError";
 export function Button({
   label,
   onPress,
@@ -70,19 +71,7 @@ export function useAi() {
       const data = await send(mode, body, task.signal);
       if (active()) done(data);
     } catch (e) {
-      const status = (e as { status?: number })?.status;
-      if (active())
-        show(
-          (
-            {
-              401: "Vui lòng đăng nhập lại.",
-              403: "Tài khoản chưa có quyền này.",
-              404: "Tin không còn bán. Hãy chọn lại.",
-              429: "Đã hết lượt AI.",
-              504: "AI phản hồi quá chậm.",
-            } as Record<number, string>
-          )[status ?? 0] ?? "AI chưa khả dụng. Kiểm tra kết nối.",
-        );
+      if (active()) show(aiErrorMessage(e));
     } finally {
       if (pending.current === task && !task.signal.aborted) {
         pending.current = null;

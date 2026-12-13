@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { useAi, Button } from "./AiState";
 import type { Result } from "../data/api";
+import { conditions } from "../../listings/presentation/conditions";
+import { money } from "../../../shared/marketFormat";
 export function AiSearchBar({
   question,
   edit,
@@ -31,9 +33,9 @@ export function AiSearchBar({
             {preview.notice ??
               [
                 f.keyword,
-                f.minPrice != null ? "Từ " + f.minPrice + " đ" : "",
-                f.maxPrice != null ? "Đến " + f.maxPrice + " đ" : "",
-                f.condition,
+                f.minPrice != null ? "Từ " + money(f.minPrice) : "",
+                f.maxPrice != null ? "Đến " + money(f.maxPrice) : "",
+                conditions.find((item) => item.id === f.condition)?.name,
                 f.schoolId ? "Theo trường" : "",
                 f.areaId
                   ? "Theo khu vực"

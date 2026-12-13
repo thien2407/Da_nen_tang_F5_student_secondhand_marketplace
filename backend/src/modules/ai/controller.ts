@@ -2,7 +2,8 @@ import { type AiDatabase, usage, restricted } from "./service";
 import { Router } from "express";
 import { ZodError } from "zod";
 import { actor, Problem, route } from "../auth/service";
-import { aiSettings } from "./config";
+import { aiSettings, inspectAiConfig } from "./config";
+import { logger } from "../../infrastructure/logger";
 import { createProvider } from "./geminiClient";
 import { bounded, AiFailure } from "./timeout";
 import { metered } from "./quota";
@@ -31,6 +32,14 @@ export function aiRouter(
   provider = settings && createProvider(settings),
 ) {
   const router = Router();
+  if (!settings || !provider) {
+    const config = inspectAiConfig(process.env);
+    logger.info({
+      module: "ai",
+      state: config.state === "ready" ? "provider_missing" : config.state,
+      fields: config.fields,
+    }, "AI unavailable at startup");
+  }
   for (const mode of [
     "search",
     "advice",
@@ -79,7 +88,8 @@ export function aiRouter(
             );
           }
           return consult(mode, req.body, catalog, call, signal);
-        }, client.signal);
+        // Leave time for a structured 504 before the Web client's 15s deadline.
+        }, client.signal, mode === "compare" ? 14000 : 15000);
       } catch (e) {
         const status =
           e instanceof AiFailure || e instanceof Problem

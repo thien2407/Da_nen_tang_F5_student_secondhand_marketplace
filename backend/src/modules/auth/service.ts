@@ -102,6 +102,10 @@ const invalid = () =>
     "Thông tin đăng nhập hoặc phiên không hợp lệ.",
   );
 async function issue(tx: Tx, accountId: string, purpose: VerificationPurpose) {
+  const count = await tx.accountVerification.count({
+    where: { accountId, purpose, createdAt: { gt: new Date(Date.now() - 900000) } },
+  });
+  if (count >= 3) return null;
   const token = random(),
     createdAt = new Date();
   await tx.accountVerification.updateMany({
@@ -182,10 +186,20 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         a?.status === "ACTIVE" &&
         Boolean(a.verifiedAt) === (purpose === "PASSWORD_RESET")
       ) {
-        const token = await serviceQuery(db, "auth", (tx) =>
-          issue(tx, a.id, purpose),
-        );
-        await mail(address, purpose, token);
+        // Roll back a failed rotation before returning the same public response
+        // as an unknown address. Never hide database failures.
+        const deliveryFailed = new Error("Mail submission rejected");
+        try {
+          await serviceQuery(db, "auth", async (tx) => {
+            const token = await issue(tx, a.id, purpose);
+            if (token) {
+              try { await mail(address, purpose, token); }
+              catch { throw deliveryFailed; }
+            }
+          });
+        } catch (error) {
+          if (error !== deliveryFailed) throw error;
+        }
       }
       return accepted;
     });
@@ -284,19 +298,20 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .strictObject({ email, password, publicName: name })
         .parse(req.body);
       const passwordHash = await hash(input.password);
-      const token = await serviceQuery(db, "auth", async (tx) => {
-        if (await tx.account.findUnique({ where: { email: input.email } }))
-          return null;
-        const a = await tx.account.create({
+      await serviceQuery(db, "auth", async (tx) => {
+        const existing = await tx.account.findUnique({ where: { email: input.email } });
+        if (existing && (existing.status !== "ACTIVE" || existing.verifiedAt ||
+            !(await matches(existing, input.password)))) return;
+        const a = existing ?? await tx.account.create({
           data: {
             email: input.email,
             publicName: input.publicName,
             passwordHash,
           },
         });
-        return issue(tx, a.id, "EMAIL_VERIFICATION");
+        const token = await issue(tx, a.id, "EMAIL_VERIFICATION");
+        if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
       });
-      if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
       return accepted;
     }),
     postAuthVerifyEmail: route(async (req) => {

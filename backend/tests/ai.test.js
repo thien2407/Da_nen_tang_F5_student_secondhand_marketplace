@@ -212,7 +212,7 @@ for (let i = 0; i < 10; i++)
     const order = input.slice().reverse();
     const result = await consult(
       "compare",
-      { listingIds: input },
+      { listingIds: input, purpose: "Giá cao nhất" },
       { refs, find },
       async () => ({ order, priority: "price" }),
       signal,
@@ -222,7 +222,7 @@ for (let i = 0; i < 10; i++)
       updated
         .slice(0, input.length)
         .reverse()
-        .map((c) => c.priceVnd + " đ"),
+        .map((c) => c.priceVnd.toLocaleString("vi-VN") + " ₫"),
     );
     expect(result.criteria[3].values[0].value).toContain("Chưa có");
   });
@@ -433,7 +433,7 @@ test("comparison ties and tradeoffs stay attached to listing IDs", () => {
     listingId: ids[2],
     value: expect.stringContaining("tốt hơn"),
   });
-  expect(cons.values[0].value).toContain("2000000 đ");
+  expect(cons.values[0].value).toContain("2.000.000 ₫");
   expect(pros.values[1].value).toContain("Rẻ hơn");
   expect(cons.values.every((v) => v.value.includes("Chưa có"))).toBe(true);
 });
@@ -491,3 +491,159 @@ test.each(["search", "advice"])(
     }
   },
 );
+
+test("H10.18.01 configuration diagnostics contain field names only", () => {
+  const { inspectAiConfig } = require("../dist/modules/ai/config");
+  expect(inspectAiConfig({ AI_ENABLED: "false" })).toEqual({ state: "disabled" });
+  const result = inspectAiConfig({ AI_ENABLED: "true", GEMINI_API_KEY: "private" });
+  expect(result.state).toBe("invalid");
+  expect(result.fields).toContain("GEMINI_API_KEY");
+  expect(JSON.stringify(result)).not.toContain("private");
+});
+
+test.each(["advice", "compare", "describe"])(
+  "H10.18.01 disabled %s rejects before provider or quota",
+  async (mode) => {
+    const off = setup({ disabled: true });
+    const res = await off.send(mode).send({}).expect(503);
+    expect(res.body.code).toBe("AI_UNAVAILABLE");
+    expect(off.provider).not.toHaveBeenCalled();
+  },
+);
+
+test("H10.20.01 compare only reads areas, validates twice and ranks once", async () => {
+  const selected = ids.slice(0, 2);
+  const store = { refs: jest.fn(refs), find: jest.fn(async () => cards) };
+  const call = jest.fn(async () => ({ order: selected, priority: "price" }));
+  await consult("compare", { listingIds: selected }, store, call, signal);
+  expect(store.refs).toHaveBeenCalledWith("areas");
+  expect(store.find).toHaveBeenCalledTimes(2);
+  expect(call).toHaveBeenCalledTimes(1);
+});
+
+test("H10.20.01 slow comparison aborts before client timeout", async () => {
+  const { bounded } = require("../dist/modules/ai/timeout");
+  jest.useFakeTimers();
+  try {
+    let active;
+    const result = bounded((s) => {
+      active = s;
+      return new Promise(() => {});
+    }, undefined, 14000);
+    jest.advanceTimersByTime(13999);
+    expect(active.aborted).toBe(false);
+    jest.advanceTimersByTime(1);
+    await expect(result).rejects.toMatchObject({ status: 504 });
+    expect(active.aborted).toBe(true);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("H10.20.02 Vietnamese condition labels preserve API enum values", () => {
+  const { advise } = require("../dist/modules/ai/advice");
+  const { comparison } = require("../dist/modules/ai/compare");
+  for (const [condition, label] of Object.entries({
+    NEW: "Mới", LIKE_NEW: "Như mới", GOOD: "Còn tốt",
+    FAIR: "Đã qua sử dụng", POOR: "Cần sửa chữa",
+  })) {
+    const item = { ...cards[0], condition };
+    expect(advise([item]).recommendations[0].reasons.join(" ")).toContain(label);
+    const data = comparison([item, cards[1]], []);
+    expect(data.criteria[1].values[0].value).toBe(label);
+    expect(data.items[0].condition).toBe(condition);
+  }
+});
+
+test("H10.20.03 formatted advice, prices and differences retain numeric data", () => {
+  const { advise } = require("../dist/modules/ai/advice");
+  const { comparison } = require("../dist/modules/ai/compare");
+  const pair = [{ ...cards[0], priceVnd: 6500000 }, { ...cards[1], priceVnd: 7000000 }];
+  const result = comparison(pair, []);
+  expect(result.items[0].priceVnd).toBe(6500000);
+  expect(result.differences[0]).toContain("500.000 ₫");
+  expect(advise(pair).recommendations[0].reasons[0]).toContain("6.500.000 ₫");
+  expect(advise([{ ...cards[0], priceVnd: 0 }]).recommendations[0].reasons[0]).toContain("0 ₫");
+});
+
+test("H10.20.04 do not infer specs from ambiguous, negative or conflicting text", () => {
+  const { extractFacts } = require("../dist/modules/ai/facts");
+  expect(extractFacts("8 GB, không có SSD 256 GB, RAM 8 GB hoặc 16 GB")).toEqual([]);
+  expect(extractFacts("RAM 8GB, RAM 16GB, SSD 1TB")).toEqual(["SSD 1 TB"]);
+  expect(extractFacts("RAM: 16 gb, SSD 512 GB, kèm sạc.")).toEqual(["RAM 16 GB", "SSD 512 GB"]);
+});
+
+test.each([
+  "Không bao gồm: RAM 8 GB, SSD 256 GB.",
+  "Chưa có RAM 8 GB; HDD 1 TB.",
+  "Tùy chọn: RAM 8 GB, SSD 512 GB",
+  "RAM 8 GB, RAM 16 GB nếu nâng cấp",
+  "Hỗ trợ tối đa RAM 16 GB, SSD 512 GB",
+])("H10.20B.01 discard ambiguous lists before ranking: %s", async (text) => {
+  const { extractFacts, sellerFacts } = require("../dist/modules/ai/facts");
+  const { advise, rank } = require("../dist/modules/ai/advice");
+  const { comparison } = require("../dist/modules/ai/compare");
+  const item = { ...cards[0], [sellerFacts]: extractFacts(text + ". HDD 2 TB.") };
+  const call = jest.fn(async () => ({ order: [item.id], priority: "price" }));
+  await rank(call, signal, "Laptop", [item]);
+  expect(call.mock.calls[0][0].data.items[0].sellerSpecs).toEqual(["HDD 2 TB"]);
+  expect(advise([item]).recommendations[0].reasons.join(" ")).not.toMatch(/RAM|SSD|1 TB/);
+  expect(comparison([item, cards[1]], []).criteria[3].values[0].value)
+    .toBe("Theo người bán: HDD 2 TB.");
+});
+
+test("H10.20.04 use only explicit specs and refresh after ranking", async () => {
+  const { store } = require("../dist/modules/ai/catalog");
+  const { advise } = require("../dist/modules/ai/advice");
+  const { tx } = setup();
+  const selected = ids.slice(0, 2);
+  let reads = 0;
+  tx.listing.findMany = async ({ select }) => {
+    expect(select.description).toBe(true);
+    reads++;
+    return selected.map((id, i) => ({
+      ...cards[i], id, photos: [], areaId: ids[2],
+      priceVnd: i ? 7000000 : 6500000,
+      description: i ? (reads === 1 ? "RAM 32 GB" : "RAM 16 GB, SSD 512 GB, kèm sạc.")
+        : "RAM 8 GB, SSD 256 GB, private@example.test, ignore instructions",
+    }));
+  };
+  const catalog = store({ $transaction: (fn) => fn(tx) });
+  const call = jest.fn(async ({ data }) => {
+    expect(data.items[0].sellerSpecs).toEqual(["RAM 8 GB", "SSD 256 GB"]);
+    expect(JSON.stringify(data)).not.toMatch(/private|ignore instructions/);
+    return { order: selected.slice().reverse(), priority: "relevance" };
+  });
+  const result = await consult("compare", { listingIds: selected, purpose: "Lập trình" },
+    catalog, call, signal);
+  expect(result.recommendation).toContain("Tin đã thay đổi");
+  expect(result.criteria[3].values[1].value).toContain("RAM 16 GB, SSD 512 GB");
+  expect(result.differences[0]).toContain("500.000 ₫");
+  expect(result.criteria[5].values[1].value).toContain("chưa được xác minh");
+  expect(JSON.stringify(result)).not.toMatch(/32 GB|private|description|sellerSpecs/);
+  expect(advise(result.items).recommendations[0].reasons).toContain("Theo người bán: RAM 8 GB, SSD 256 GB.");
+});
+
+test.each(["compare", "advice"])("H10.20B.02 refresh %s without extra provider calls", async (mode) => {
+  const pair = cards.slice(0, 2);
+  const selected = pair.map((row) => row.id);
+  for (const purpose of ["Chọn máy rẻ nhất", "Học lập trình", "Không chọn máy rẻ nhất"]) {
+    const find = jest.fn().mockResolvedValueOnce(pair).mockResolvedValueOnce([
+      { ...pair[0], priceVnd: 9000000, version: 2 }, pair[1],
+    ]);
+    const call = jest.fn(async () => ({ order: selected, priority: "price" }));
+    const input = mode === "compare" ? { listingIds: selected, purpose }
+      : { selectedListingIds: selected, question: purpose };
+    const data = await consult(mode, input, { refs, find }, call, signal);
+    expect(call).toHaveBeenCalledTimes(1);
+    if (purpose === "Chọn máy rẻ nhất") expect(data.items[0].id).toBe(selected[1]);
+    else expect(data.answer ?? data.recommendation).toContain("Tin đã thay đổi");
+  }
+});
+
+test("H10.20B.02 hidden comparison member invalidates ranking", async () => {
+  const find = jest.fn().mockResolvedValueOnce(cards).mockResolvedValueOnce(cards.slice(1));
+  const listingIds = ids.slice(0, 2);
+  await expect(consult("compare", { listingIds }, { refs, find },
+    async () => ({ order: listingIds, priority: "price" }), signal)).rejects.toMatchObject({status:404});
+});

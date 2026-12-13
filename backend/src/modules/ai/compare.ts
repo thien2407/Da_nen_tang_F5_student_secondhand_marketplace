@@ -1,5 +1,7 @@
 import type { Card } from "./catalog";
-import { missing } from "./advice";
+import { conditionLabel, money } from "./display";
+import { limitation, missing } from "./advice";
+import { sellerNote } from "./facts";
 export function comparison(
   items: Card[],
   areas: { id: string; name: string }[],
@@ -15,22 +17,26 @@ export function comparison(
   const levels = items.map((i) => grade[i.condition]);
   const best = Math.max(...levels),
     worst = Math.min(...levels);
+  const first = items[0]!;
+  const tradeoff = high === low ? "Các tin có cùng giá."
+    : first.priceVnd === low ? "Đây là lựa chọn có giá thấp nhất."
+    : "Bạn sẽ trả thêm " + money(first.priceVnd - low) + " so với lựa chọn rẻ nhất.";
   return {
     items,
     criteria: [
-      row("Giá", (i) => i.priceVnd + " đ"),
-      row("Tình trạng", (i) => i.condition),
+      row("Giá", (i) => money(i.priceVnd)),
+      row("Tình trạng", (i) => conditionLabel(i.condition)),
       row(
         "Khu vực",
         (i) => areas.find((a) => a.id === i.area)?.name ?? "Chưa rõ",
       ),
-      row("Thông số", () => missing),
+      row("Thông số", (i) => sellerNote(i) || missing),
       row(
         "Ưu điểm",
         (i) =>
           [
             i.priceVnd < high &&
-              "Rẻ hơn tin đắt nhất " + (high - i.priceVnd) + " đ.",
+              "Rẻ hơn tin đắt nhất " + money(high - i.priceVnd) + ".",
             grade[i.condition] > worst &&
               "Tình trạng do người bán ghi tốt hơn ít nhất một tin khác.",
           ]
@@ -40,18 +46,23 @@ export function comparison(
       row("Hạn chế", (i) =>
         [
           i.priceVnd > low &&
-            "Cao hơn giá thấp nhất " + (i.priceVnd - low) + " đ.",
+            "Cao hơn giá thấp nhất " + money(i.priceVnd - low) + ".",
           grade[i.condition] < best &&
             "Tình trạng do người bán ghi thấp hơn ít nhất một tin khác.",
-          missing,
+          limitation(i),
         ]
           .filter(Boolean)
           .join(" "),
       ),
     ],
     differences: [
-      `Chênh lệch giá cao nhất và thấp nhất là ${Math.max(...prices) - Math.min(...prices)} đ.`,
+      `Chênh lệch giá cao nhất và thấp nhất là ${money(high - low)}.`,
     ],
-    recommendation: `Theo nhu cầu đã nhập, hãy xem trước ${items[0]!.title}. ${missing}`,
+    recommendation: [
+      "Bạn có thể xem " + first.title + " trước.",
+      sellerNote(first),
+      tradeoff,
+      limitation(first),
+    ].filter(Boolean).join(" "),
   };
 }

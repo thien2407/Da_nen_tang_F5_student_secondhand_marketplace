@@ -13,8 +13,16 @@ export const settings = z.object({
 });
 export type Settings = z.infer<typeof settings>;
 
-export function aiSettings(env: NodeJS.ProcessEnv = process.env) {
-  if (env.AI_ENABLED !== "true") return;
+export function inspectAiConfig(env: NodeJS.ProcessEnv) {
+  if (env.AI_ENABLED !== "true") return { state: "disabled" } as const;
   const result = settings.safeParse(env);
-  return result.success ? result.data : undefined;
+  if (!result.success) {
+    const fields = Object.keys(result.error.flatten().fieldErrors);
+    return { state: "invalid", fields } as const;
+  }
+  return { state: "ready", data: result.data } as const;
+}
+
+export function aiSettings(env: NodeJS.ProcessEnv = process.env) {
+  return inspectAiConfig(env).data;
 }

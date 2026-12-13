@@ -46,6 +46,7 @@ export function createApiClient(origin: string, token?: () => string | null) {
         requestId:
           typeof data?.requestId === "string" ? data.requestId : undefined,
         status: err.response?.status,
+        timedOut: err.code === "ECONNABORTED" || err.code === "ETIMEDOUT",
 
         fields: data?.fields,
       },

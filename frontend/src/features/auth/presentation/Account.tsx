@@ -220,7 +220,13 @@ export function Account({
             });
             await registration.handleSubmit(
               async (data) => {
-                await api.post("/auth/register", data);
+                try {
+                  await api.post("/auth/register", data);
+                } catch (error) {
+                  if ((error as { status?: number })?.status === 500)
+                    throw Error("Chưa thể hoàn tất đăng ký. Vui lòng thử lại sau.");
+                  throw error;
+                }
               },
               (errors) => {
                 throw Error(
@@ -231,7 +237,7 @@ export function Account({
               },
             )();
             go("verify");
-            return "Kiểm tra email để xác minh tài khoản.";
+            return "Kiểm tra hộp thư và thư rác. Nếu đã có tài khoản, hãy đăng nhập hoặc chọn Quên mật khẩu.";
           })}
         </>
       )}
@@ -278,7 +284,7 @@ export function Account({
               email: values.email,
             });
             update({ email: values.email });
-            return "Hãy kiểm tra email và dùng liên kết mới nhất.";
+            return "Nếu tài khoản cần xác minh, hãy kiểm tra hộp thư và thư rác. Nếu chưa nhận được, thử lại sau 15 phút.";
           })}
         </>
       )}
@@ -300,6 +306,7 @@ export function Account({
 
       {!signed && mode === "login" && (
         <>
+          <Action label="Chưa nhận được email xác minh?" onPress={() => go("verify")} />
           <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
           <Action label="Đăng ký" onPress={() => go("register")} />
           <Action
@@ -317,7 +324,7 @@ export function Account({
               throw Error("Nhập địa chỉ email hợp lệ.");
             await api.post("/auth/forgot-password", { email });
             go("waiting");
-            return "Hãy kiểm tra email.";
+            return "Nếu tài khoản đã xác minh, hãy kiểm tra hộp thư và thư rác. Có thể thử lại sau 15 phút.";
           })}
         </>
       )}

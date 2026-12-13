@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { money } from "../../../shared/marketFormat";
 import { Image } from "expo-image";
 import { appConfig } from "../../../core/config/environment";
 import { View, Text } from "react-native";
@@ -40,7 +41,7 @@ export function RecommendationCard({
       )}
       <Text style={{ fontWeight: "700", color: c.ink }}>{item.title}</Text>
       <Text style={{ color: c.primary }}>
-        {item.priceVnd.toLocaleString("vi-VN")} đ
+        {money(item.priceVnd)}
       </Text>
       <Text style={{ color: c.muted }}>
         {[...(reason?.reasons ?? []), ...(reason?.limitations ?? [])].join(

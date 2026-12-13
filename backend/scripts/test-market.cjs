@@ -13,7 +13,9 @@ assert(
 const db = new PrismaClient({ datasourceUrl: url.href });
 const secret = randomBytes(32).toString("hex");
 const sent = [];
+let failMail = false;
 const mail = async (email, purpose, token) => {
+  if (failMail) throw Error("simulated rejection");
   sent.push({ email, purpose, token });
   return randomUUID();
 };
@@ -37,7 +39,21 @@ function call(method, path, body, token) {
 }
 const post = (path, body, token) => call("post", "/auth/" + path, body, token);
 async function test() {
+  // H10.21.02 rejected delivery must leave no stranded account.
+  failMail = true;
+  await post("register", { ...credentials, publicName: "Demo" }).expect(500);
+  assert.equal(await db.account.count({ where: { email } }), 0);
+  failMail = false;
   await post("register", { ...credentials, publicName: "Demo" }).expect(200);
+  // H10.21.03 only a matching retry may rotate an unverified link.
+  const first = sent.at(-1).token;
+  await post("register", { ...credentials, password: randomUUID(), publicName: "Other" }).expect(200);
+  assert.equal(sent.length, 1);
+  await post("register", { ...credentials, publicName: "Other" }).expect(200);
+  assert.equal(sent.length, 2);
+  assert.notEqual(sent.at(-1).token, first);
+  assert.equal((await db.account.findUnique({ where: { email } })).publicName, "Demo");
+  await post("verify-email", { token: first }).expect(400);
   await post("login", credentials).expect(403);
   let verify = sent.at(-1).token;
   await post("reset-password", {
@@ -56,6 +72,11 @@ async function test() {
   await post("verify-email", { token: verify }).expect(400);
   await post("resend-verification", { email }).expect(200);
   verify = sent.at(-1).token;
+  // H10.21.04 a failed replacement must not burn a working link.
+
+  failMail = true;
+  await post("resend-verification", { email }).expect(200);
+  failMail = false;
   await post("verify-email", { token: verify }).expect(200);
   await post("verify-email", { token: verify }).expect(400);
   const { accessToken, refreshToken, accountId } = (
@@ -77,6 +98,13 @@ async function test() {
   assert.equal(web.body.data.refreshToken, undefined);
   await post("login", { email, password: randomUUID() }).expect(401);
   await post("forgot-password", { email }).expect(200);
+  failMail = true;
+  await post("forgot-password", { email }).expect(200);
+  failMail = false;
+  const activeReset = await db.accountVerification.findFirst({
+    where: { tokenHash: createHash("sha256").update(sent.at(-1).token).digest("hex") },
+  });
+  assert.equal(activeReset.revokedAt, null);
   const reset = sent.at(-1).token;
   const limit = new Date();
   await db.accountVerification.update({
@@ -150,6 +178,12 @@ async function test() {
     latest.body.data.title,
     race[0].status === 200 ? "Updated" : "Second",
   );
+  const capped = randomUUID() + "@example.test";
+  const before = sent.length;
+  await post("register", { email: capped, password, publicName: "Rate" }).expect(200);
+  for (let n = 0; n < 3; n++)
+    await post("resend-verification", { email: capped }).expect(200);
+  assert.equal(sent.length - before, 3, "cap per address and purpose");
   const stranger = { ...credentials, email: randomUUID() + "@example.test" };
   await post("register", { ...stranger, publicName: "Other" }).expect(200);
   await post("verify-email", { token: sent.at(-1).token }).expect(200);

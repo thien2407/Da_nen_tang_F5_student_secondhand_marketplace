@@ -15,6 +15,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/market/:path*",
+      "destination": "/index.html"
+    },
+    {
       "source": "/sell",
       "destination": "/index.html"
     },

@@ -1,3 +1,4 @@
+import { marketTime, offlineCaption } from "../../shared/marketFormat";
 import {
   TextInput,
   Button,
@@ -21,6 +22,7 @@ import { historyHint, viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
 import {
   retryFavorite,
+  retryFavoriteRead,
   retryDelay,
   transientFavoriteError,
 } from "../../features/favorites/data/webRetry";
@@ -75,11 +77,18 @@ function useSaved() {
   const account = useStore(session, (s) => s.accountId ?? s.localOwner) ?? "";
   const cache = useQueryClient();
   const key = favoriteQueryKey(account);
+  const sid = useStore(session, (s) => s.sessionId);
+  const current = () => {
+    const s = session.getState();
+    return (s.accountId ?? s.localOwner) === account && s.sessionId === sid;
+  };
   const list = useQuery({
     queryKey: key,
     staleTime: 30000,
     enabled: !!account && appConfig.source === "http",
     networkMode: favorites ? "always" : "online",
+    retry: (n, e) => !favorites && current() && retryFavoriteRead(n, e),
+    retryDelay,
     queryFn: async ({ signal }) => {
       if (favorites) return favorites.store.items(account);
       const byId = new Map<string, FavoriteServerState>();
@@ -108,7 +117,6 @@ function useSaved() {
         .filter((r) => r.availability !== "DELETED");
     },
   });
-  const sid = useStore(session, (s) => s.sessionId);
   const mutationKey = ["favorite-write", account, sid];
   type Change = {
     item: Card;
@@ -130,10 +138,6 @@ function useSaved() {
   const pending = [...latest.values()]
     .filter((x) => x.status === "pending")
     .map((x) => ({ id: x.input?.item.id, paused: x.paused }));
-  const current = () => {
-    const s = session.getState();
-    return (s.accountId ?? s.localOwner) === account && s.sessionId === sid;
-  };
   const mutation = useMutation({
     mutationKey,
     networkMode: favorites ? "always" : "online",
@@ -401,7 +405,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
           }}
         >
           <Text style={{ color: colors.muted }}>
-            Đã xem · {new Date(row.at).toLocaleString("vi-VN")}
+            Đã xem · {marketTime(row.at)}
           </Text>
           <Button
             title={row.title}
@@ -428,8 +432,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
             !row.sold &&
             selected === row.id && (
               <Text>
-                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
-                {new Date(row.savedAt ?? row.at).toLocaleString()}
+                {offlineCaption(row.priceVnd, row.savedAt ?? row.at)}
                 {"\n"}
                 {row.description}
               </Text>
