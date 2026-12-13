@@ -29,3 +29,25 @@ test("six turns and reset plus product navigation",async()=>{
  await fireEvent.press(card.getByText("Xem tin và liên hệ"));
  expect(open).toHaveBeenCalledTimes(1);
 });
+
+test("late responses and known offline state",async()=>{
+ const {useAi}=require("../src/features/ai/presentation/AiState");
+ let current="A",online=true,resolve;
+ const request=jest.fn(()=>new Promise(done=>{resolve=done}));
+ useAppState.mockReturnValue({session:{getState:()=>({sessionId:current})},network:{getState:()=>({online})},api:{request}});
+ const hook=await renderHook(()=>useAi());
+ const done=jest.fn();
+ let pending;
+ await act(()=>{pending=hook.result.current.run("usage",undefined,done)});
+ expect(hook.result.current.busy).toBe(true);
+ current="B";
+ await act(async()=>{
+ resolve({data:{requestId:"r",data:{limit:20,remaining:5,resetAt:"2026-12-13T17:00:00.000Z"}}});
+ await pending;
+ });
+ expect(done).not.toHaveBeenCalled();
+ expect(hook.result.current.busy).toBe(false);
+ online=false;
+ await act(async()=>{await hook.result.current.run("usage",undefined,done)});
+ expect(request).toHaveBeenCalledTimes(1);
+});
