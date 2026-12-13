@@ -18,6 +18,23 @@ const listResponse = z.object({
 
 export function notificationsApi(client: AxiosInstance) {
   return {
+    async registerDevice(
+      input: {
+        installationId: string;
+        expoPushToken: string;
+        platform: "ANDROID" | "IOS";
+      },
+      signal?: AbortSignal,
+    ) {
+      const result = await client.post("/devices", input, { signal });
+      return z
+        .object({ data: z.object({ deviceId: z.uuid() }) })
+        .parse(result.data).data;
+    },
+    async revokeDevice(deviceId: string, signal?: AbortSignal) {
+      const id = z.uuid().parse(deviceId);
+      await client.delete("/devices/" + id, { signal });
+    },
     async list(
       filters: { unreadOnly: boolean; type?: string; cursor?: string },
       signal?: AbortSignal,
