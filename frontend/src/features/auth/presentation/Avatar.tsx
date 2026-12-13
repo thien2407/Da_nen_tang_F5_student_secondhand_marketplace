@@ -38,9 +38,34 @@ export function Avatar({
       {step === "source" && (
         <Sheet title="Ảnh đại diện" close={() => set("")}>
           {Platform.OS !== "web" && (
-            <Action label="Chụp ảnh" onPress={() => pick(true)} />
+            <Action label="Chụp ảnh" onPress={() => set("camera")} />
           )}
-          <Action label="Chọn từ thư viện" onPress={() => pick(false)} />
+          <Action
+            label="Chọn từ thư viện"
+            onPress={() =>
+              Platform.OS === "web" ? pick(false) : set("library")
+            }
+          />
+        </Sheet>
+      )}
+      {(step === "camera" || step === "library") && (
+        <Sheet
+          title={step === "camera" ? "Quyền máy ảnh" : "Quyền thư viện"}
+          close={() => set("")}
+        >
+          <Text style={{ color: c.ink }}>
+            Chỉ sử dụng ảnh bạn chọn làm ảnh đại diện. Nếu đã từ chối, bạn có
+            thể đổi quyền trong cài đặt.
+          </Text>
+          <Action
+            label="Tiếp tục"
+            primary
+            onPress={() => pick(step === "camera")}
+          />
+          <Action
+            label="Mở cài đặt"
+            onPress={() => void run(() => Linking.openSettings())}
+          />
         </Sheet>
       )}
       {step === "preview" && (
