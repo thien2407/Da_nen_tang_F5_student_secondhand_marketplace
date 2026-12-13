@@ -93,7 +93,9 @@ export function FavoritesScreen({
   );
   const [ask, confirm] = useState<string[]>([]);
   const [batch, track] = useState<string[]>([]);
-  const outstanding = items.filter((i) => batch.includes(i.listingId));
+  const outstanding = items.filter(
+    (i) => batch.includes(i.listingId) && (i.present || i.status !== "SYNCED"),
+  );
   const targets = items.filter(
     (i) =>
       ask.includes(i.listingId) &&
