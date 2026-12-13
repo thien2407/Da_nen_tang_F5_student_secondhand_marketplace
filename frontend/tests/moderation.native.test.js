@@ -126,6 +126,13 @@ test("C05 mock · upload only on submit, preserve selection on cancellation", as
   await fireEvent.press(await view.findByText("Mở thư viện"));
   await view.findByText("Bỏ ảnh");
   expect(upload).not.toHaveBeenCalled();
+  preparePhoto.mockResolvedValueOnce(undefined);
+  await fireEvent.press(view.getByText("Đổi ảnh"));
+  await fireEvent.press(await view.findByText("Thư viện ảnh"));
+  await fireEvent.press(await view.findByText("Mở thư viện"));
+  expect(view.getByLabelText("Ảnh đã chọn").props.source.uri).toBe(
+    "file:///test.jpg",
+  );
   await fireEvent.press(view.getByText("Bỏ ảnh"));
   preparePhoto.mockResolvedValueOnce(undefined);
   await fireEvent.press(view.getByText("Chọn ảnh"));

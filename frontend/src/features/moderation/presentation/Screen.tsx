@@ -295,7 +295,12 @@ function Submit({
             source={{ uri: photo.uri }}
             accessibilityLabel="Ảnh đã chọn"
             resizeMode="contain"
-            style={{ width: "100%", height: 210 }}
+            style={{ width: "100%", height: 210, borderRadius: 16 }}
+          />
+          <Action
+            label="Đổi ảnh"
+            disabled={busy}
+            onPress={() => selectSource("pick")}
           />
           <Action
             label="Bỏ ảnh"
