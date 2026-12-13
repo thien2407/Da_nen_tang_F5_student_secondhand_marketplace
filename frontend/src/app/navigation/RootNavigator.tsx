@@ -46,6 +46,7 @@ export function RootNavigator() {
       stop();
     };
   }, []);
+  const [target, setTarget] = useState<"Sell" | "Chat" | "Favorites">();
   const [guestRoute, prompt] = useState<string>();
   const identity = useStore(session, (s) => s.sessionId);
   const localOwner = useStore(session, (s) => s.localOwner);
@@ -65,7 +66,7 @@ export function RootNavigator() {
                   close={() => prompt(undefined)}
                   go={(mode) => {
                     prompt(undefined);
-                    navigation.push("Account", { mode });
+                    navigation.push("Account", { mode, resume: target });
                   }}
                 />
               )}
@@ -78,8 +79,10 @@ export function RootNavigator() {
                     ((name === "Sell" || name === "Favorites") &&
                       !identity &&
                       !localOwner)
-                  )
+                  ) {
+                    setTarget(name);
                     return prompt(route.key);
+                  }
                   if (name !== route.name)
                     navigation.navigate(name, undefined, { pop: true });
                 }}

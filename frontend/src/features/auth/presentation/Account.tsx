@@ -190,7 +190,13 @@ export function Account({
           const response = await api.post("/auth/login", credentials);
           await services.auth.accept(response.data.data);
           update({});
-          navigation.replace("Home");
+          const target = route.params?.resume;
+          if (target === "Sell") navigation.replace("Sell");
+          else if (target === "Favorites") navigation.replace("Favorites");
+          else if (target === "Chat") navigation.replace("Chat");
+          else if (navigation.getState().routes.at(-2)?.name === "Detail")
+            navigation.goBack();
+          else navigation.replace("Home");
         })}
       {aiSession && <AiUsage key={aiSession} />}
       {signed && (

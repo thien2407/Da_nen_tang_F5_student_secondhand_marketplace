@@ -58,7 +58,9 @@ export function moderationParams({
 
 export type RootStackParams = {
   Moderation: Destination;
-  Account: { mode?: string; token?: string } | undefined;
+  Account:
+    | { mode?: string; token?: string; resume?: "Sell" | "Favorites" | "Chat" }
+    | undefined;
   Launch: undefined;
   Home: undefined;
   Categories: undefined;
