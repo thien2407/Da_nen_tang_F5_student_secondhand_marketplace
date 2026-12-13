@@ -1,3 +1,4 @@
+import { serviceQuery } from "../../db/service";
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
@@ -50,13 +51,15 @@ export function mediaRouter(
       const uploaded = await provider.upload({ ownerId, purpose }, bytes);
       const { format: ext, ...data } = uploaded;
       try {
-        const row = await db.mediaAsset.create({
-          data: {
-            ...data,
-            status: "READY",
-            mimeType: "image/" + (ext === "jpg" ? "jpeg" : ext),
-          },
-        });
+        const row = await serviceQuery(db, "media", (tx) =>
+          tx.mediaAsset.create({
+            data: {
+              ...data,
+              status: "READY",
+              mimeType: "image/" + (ext === "jpg" ? "jpeg" : ext),
+            },
+          }),
+        );
         return { assetId: row.id, purpose };
       } catch (err) {
         await provider.remove(uploaded, uploaded);
@@ -67,21 +70,23 @@ export function mediaRouter(
   router.get(
     "/media/images/:id",
     route(async (req, res) => {
-      const row = await db.mediaAsset.findFirst({
-        where: {
-          id: z.uuid().parse(req.params.id),
-          deletedAt: null,
-          status: "READY",
-        },
-        include: {
-          photos: {
-            where: {
-              listing: { status: "ACTIVE", seller: { status: "ACTIVE" } },
-            },
+      const row = await serviceQuery(db, "media", (tx) =>
+        tx.mediaAsset.findFirst({
+          where: {
+            id: z.uuid().parse(req.params.id),
+            deletedAt: null,
+            status: "READY",
           },
-          avatars: { where: { status: "ACTIVE" } },
-        },
-      });
+          include: {
+            photos: {
+              where: {
+                listing: { status: "ACTIVE", seller: { status: "ACTIVE" } },
+              },
+            },
+            avatars: { where: { status: "ACTIVE" }, select: { id: true } },
+          },
+        }),
+      );
       check(row, 404, "NOT_FOUND", "Không tìm thấy ảnh.");
       if (!row.photos.length && !row.avatars.length) {
         const s = await actor(db, secret, req);
@@ -114,27 +119,33 @@ export function mediaRouter(
     route(async (req) => {
       const { accountId: ownerId } = await actor(db, secret, req);
       const id = z.uuid().parse(req.params.id);
-      const row = await db.mediaAsset.findFirst({
-        where: { id, ownerId, deletedAt: null },
-      });
+      const row = await serviceQuery(db, "media", (tx) =>
+        tx.mediaAsset.findFirst({
+          where: { id, ownerId, deletedAt: null },
+        }),
+      );
       check(row, 404, "NOT_FOUND", "Không tìm thấy ảnh.");
-      const claimed = await db.mediaAsset.updateMany({
-        where: {
-          id,
-          ownerId,
-          photos: { none: {} },
-          avatars: { none: {} },
-          messages: { none: {} },
-          reports: { none: {} },
-        },
-        data: { status: "PENDING_DELETE" },
-      });
+      const claimed = await serviceQuery(db, "media", (tx) =>
+        tx.mediaAsset.updateMany({
+          where: {
+            id,
+            ownerId,
+            photos: { none: {} },
+            avatars: { none: {} },
+            messages: { none: {} },
+            reports: { none: {} },
+          },
+          data: { status: "PENDING_DELETE" },
+        }),
+      );
       check(claimed.count, 409, "CONFLICT", "Ảnh đang được sử dụng.");
       await provider.remove(row, asset(row));
-      await db.mediaAsset.update({
-        where: { id },
-        data: { deletedAt: new Date(), status: "DELETED" },
-      });
+      await serviceQuery(db, "media", (tx) =>
+        tx.mediaAsset.update({
+          where: { id },
+          data: { deletedAt: new Date(), status: "DELETED" },
+        }),
+      );
       return { assetId: id };
     }),
   );
@@ -142,43 +153,49 @@ export function mediaRouter(
 }
 
 export async function purgeMedia(db: PrismaClient, provider = mediaService()) {
-  const rows = await db.mediaAsset.findMany({
-    where: {
-      deletedAt: null,
-      OR: [
-        { status: "PENDING_DELETE" },
-        {
-          createdAt: { lt: new Date(Date.now() - 86400000) },
-          photos: { none: {} },
-          avatars: { none: {} },
-          messages: { none: {} },
-          reports: { none: {} },
-        },
-      ],
-    },
-    take: 100,
-  });
-  for (const row of rows) {
-    const claimed = await db.mediaAsset.updateMany({
+  const rows = await serviceQuery(db, "media", (tx) =>
+    tx.mediaAsset.findMany({
       where: {
-        id: row.id,
         deletedAt: null,
-        ...(row.status === "PENDING_DELETE"
-          ? {}
-          : {
-              photos: { none: {} },
-              avatars: { none: {} },
-              messages: { none: {} },
-              reports: { none: {} },
-            }),
+        OR: [
+          { status: "PENDING_DELETE" },
+          {
+            createdAt: { lt: new Date(Date.now() - 86400000) },
+            photos: { none: {} },
+            avatars: { none: {} },
+            messages: { none: {} },
+            reports: { none: {} },
+          },
+        ],
       },
-      data: { status: "PENDING_DELETE" },
-    });
+      take: 100,
+    }),
+  );
+  for (const row of rows) {
+    const claimed = await serviceQuery(db, "media", (tx) =>
+      tx.mediaAsset.updateMany({
+        where: {
+          id: row.id,
+          deletedAt: null,
+          ...(row.status === "PENDING_DELETE"
+            ? {}
+            : {
+                photos: { none: {} },
+                avatars: { none: {} },
+                messages: { none: {} },
+                reports: { none: {} },
+              }),
+        },
+        data: { status: "PENDING_DELETE" },
+      }),
+    );
     if (!claimed.count) continue;
     await provider.remove(row, asset(row));
-    await db.mediaAsset.update({
-      where: { id: row.id },
-      data: { status: "DELETED", deletedAt: new Date() },
-    });
+    await serviceQuery(db, "media", (tx) =>
+      tx.mediaAsset.update({
+        where: { id: row.id },
+        data: { status: "DELETED", deletedAt: new Date() },
+      }),
+    );
   }
 }

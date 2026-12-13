@@ -18572,12 +18572,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Thiết lập Supabase PostgreSQL — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.03] Thiết lập Supabase PostgreSQL",
       "sha": "990be59271a0ab84609efb304845fa832f701b4d",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18593,12 +18593,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Chạy Prisma Migration trên Staging — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.04] Chạy Prisma Migration trên Staging",
       "sha": "edcf18865b89488eb9c3710fa2016362ca8e086e",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18614,12 +18614,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Đối soát sau migration — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.05] Đối soát sau migration",
-      "sha": "93f54779b180bd388716ff04b915033b3e31979c",
+      "sha": "8836af54d4952d4ee7fd3bb4c6ea456cbe58be95",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18635,12 +18635,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Cấu hình Cloudinary theo môi trường — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.06] Cấu hình Cloudinary theo môi trường",
       "sha": "fac2fe2ef49c983d4757c2ff3e0f68063eaf51bb",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Cloudinary staging thật qua mediaService local, đọc 200 khớp byte, sau xóa 404, 0 unsigned presets. docs/deployment.md T074.06",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18698,12 +18698,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Triển khai Express lên Render — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.09] Triển khai Express lên Render",
       "sha": "3e98ed1abc3d6c3f63dcdf9ee6ce6a8b1dad1564",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Render Oregon, tv1-database 796ef5b, 13/12/2026 09:50:43 GMT+7. Dashboard báo Deploy succeeded sau 55,4 giây với root backend/ và build cache đã xóa. API https://da-nen-tang-f5-student-secondhand.onrender.com. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18719,12 +18719,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra health endpoint — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T074.10] Kiểm tra health endpoint",
       "sha": "ff84efcd5e580462312f2c37335db6b926765d44",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Hai lượt GET /api/health đều trả HTTP 200 và data.status=ok đúng kỳ vọng. GET /api/v1/categories và /api/v1/listings đều trả 200, mỗi danh sách 0 mục. Access-Control-Allow-Origin khớp https://vku-market-web-staging.vercel.app. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18766,7 +18766,7 @@
       "commit": "feat(fe): [T074.12] Cấu hình địa chỉ API cho Expo",
       "sha": "8f98b07b95c73b56e70531eda81f62742263c41e",
       "pr": null,
-      "evidence": "Cấu hình và hướng dẫn triển khai. Chưa tạo staging hay production. docs/qa/tv1-phase78.md",
+      "evidence": "Đã đặt EXPO_PUBLIC_API_ORIGIN trùng origin Render trong Vercel Preview. check-origin.cjs staging đạt với cấu hình Preview, nguồn http. Chờ kiểm tra giao diện trực tuyến. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18789,7 +18789,7 @@
       "commit": "feat(fe): [T074.13] Build Expo Web",
       "sha": "5ef39e4d7fd2e47f3e48853016626a45a59f290f",
       "pr": null,
-      "evidence": "Cấu hình và hướng dẫn triển khai. Chưa tạo staging hay production. docs/qa/tv1-phase78.md",
+      "evidence": "Expo export web cục bộ với biến công khai từ Vercel Preview thành công, 655 module, có index.html. Chưa kiểm tra điều hướng và lỗi trên trình duyệt. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18807,12 +18807,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Triển khai Vercel Preview — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T074.14] Triển khai Vercel Preview",
       "sha": "d86cc74631d1b74e06a0dc056064ab1c2716ca10",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Preview READY 29q4VHKtu6PjGQZKErioCLR6eZFa, API Render 200 và CORS 204. docs/deployment.md T074.14",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."

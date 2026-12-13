@@ -1,3 +1,4 @@
+import { serviceQuery } from "../../db/service";
 import { createHash } from "node:crypto";
 import { Prisma, PrismaClient, ProductCondition } from "@prisma/client";
 import { z } from "zod";
@@ -50,7 +51,10 @@ export function catalog(db: PrismaClient) {
     };
     if (input.q)
       where.title = {
-        contains: input.q.normalize("NFC").toLocaleLowerCase("vi").replace(/[\\%_]/g, "\\$&"),
+        contains: input.q
+          .normalize("NFC")
+          .toLocaleLowerCase("vi")
+          .replace(/[\\%_]/g, "\\$&"),
         mode: "insensitive",
       };
     where.categoryId = input.categoryId;
@@ -111,12 +115,14 @@ export function catalog(db: PrismaClient) {
               ],
             };
     }
-    const rows = await db.listing.findMany({
-      where,
-      select: card,
-      orderBy,
-      take: 21,
-    });
+    const rows = await serviceQuery(db, "catalog", (tx) =>
+      tx.listing.findMany({
+        where,
+        select: card,
+        orderBy,
+        take: 21,
+      }),
+    );
     const more = rows.length > 20;
     if (more) rows.pop();
     const last = rows.at(-1);
@@ -140,46 +146,56 @@ export function catalog(db: PrismaClient) {
   return {
     feed: route((req, res) => page(req, res)),
     categories: route(async () => ({
-      items: await db.category.findMany({
-        where: { status: "ACTIVE" },
-        select: { id: true, name: true },
-        orderBy: { name: "asc" },
-      }),
+      items: await serviceQuery(db, "catalog", (tx) =>
+        tx.category.findMany({
+          where: { status: "ACTIVE" },
+          select: { id: true, name: true },
+          orderBy: { name: "asc" },
+        }),
+      ),
     })),
     areas: route(async () => ({
-      items: await db.area.findMany({
-        where: { active: true },
-        select: { id: true, name: true },
-        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-      }),
+      items: await serviceQuery(db, "catalog", (tx) =>
+        tx.area.findMany({
+          where: { active: true },
+          select: { id: true, name: true },
+          orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+        }),
+      ),
     })),
     detail: route(async (req) => {
-      const row = await db.listing.findFirst({
-        where: {
-          id: z.uuid().parse(req.params.id),
-          status: "ACTIVE",
-          seller: { status: "ACTIVE" },
-        },
-        select: { ...card, description: true, seller: { select: seller } },
-      });
+      const row = await serviceQuery(db, "catalog", (tx) =>
+        tx.listing.findFirst({
+          where: {
+            id: z.uuid().parse(req.params.id),
+            status: "ACTIVE",
+            seller: { status: "ACTIVE" },
+          },
+          select: { ...card, description: true, seller: { select: seller } },
+        }),
+      );
       check(row, 404, "NOT_FOUND", "Tin không còn khả dụng.");
       return { ...present(row), photoIds: row.photos.map((p) => p.assetId) };
     }),
     profile: route(async (req) => {
-      const row = await db.account.findFirst({
-        where: { id: z.uuid().parse(req.params.id), status: "ACTIVE" },
-        select: seller,
-      });
+      const row = await serviceQuery(db, "catalog", (tx) =>
+        tx.account.findFirst({
+          where: { id: z.uuid().parse(req.params.id), status: "ACTIVE" },
+          select: seller,
+        }),
+      );
       check(row, 404, "NOT_FOUND", "Hồ sơ không khả dụng.");
       return row;
     }),
     inventory: route(async (req, res) => {
       const id = z.uuid().parse(req.params.id);
       check(
-        await db.account.findFirst({
-          where: { id, status: "ACTIVE" },
-          select: { id: true },
-        }),
+        await serviceQuery(db, "catalog", (tx) =>
+          tx.account.findFirst({
+            where: { id, status: "ACTIVE" },
+            select: { id: true },
+          }),
+        ),
         404,
         "NOT_FOUND",
         "Hồ sơ không khả dụng.",

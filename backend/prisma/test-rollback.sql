@@ -3,8 +3,18 @@ BEGIN;
 SET LOCAL lock_timeout = '3s';
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL) <> 5
-    OR NOT EXISTS (SELECT FROM "_prisma_migrations" WHERE migration_name='20261213000300_rls') THEN
+  IF ARRAY(SELECT migration_name::text FROM "_prisma_migrations"
+           WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL
+           ORDER BY migration_name) <> ARRAY[
+      '20261213000100_initial',
+      '20261213000200_constraints',
+      '20261213000300_rls',
+      '20261213000400_listing_retry',
+      '20261213000500_owner_write',
+      '20261213000600_service_roles',
+      '20261213000700_expiry_attachment'
+    ] OR EXISTS (SELECT FROM "_prisma_migrations"
+                 WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
   END IF;
 END $$;
@@ -41,13 +51,14 @@ DROP TYPE "UserRole",
   "MediaPurpose",
   "VerificationPurpose",
   "DevicePlatform";
-REVOKE USAGE ON SCHEMA public FROM vku_runtime;
-DROP ROLE vku_runtime;
+REVOKE USAGE ON SCHEMA public FROM vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry;
+DROP ROLE vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry;
 
 DO $$
 BEGIN
   IF EXISTS (SELECT FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations')
-    OR EXISTS (SELECT FROM pg_roles WHERE rolname='vku_runtime') THEN
+    OR EXISTS (SELECT FROM pg_roles WHERE rolname IN
+               ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry')) THEN
     RAISE EXCEPTION 'Incomplete reversal';
   END IF;
 END $$;
@@ -56,7 +67,9 @@ ROLLBACK;
 DO $$
 BEGIN
   IF (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND rowsecurity) <> 19
-    OR NOT EXISTS (SELECT FROM pg_roles WHERE rolname='vku_runtime') THEN
+    OR (SELECT count(*) FROM pg_roles WHERE rolname IN
+        ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry')
+        AND NOT rolcanlogin AND NOT rolbypassrls) <> 5 THEN
     RAISE EXCEPTION 'Failed to restore schema and role';
   END IF;
 END $$;

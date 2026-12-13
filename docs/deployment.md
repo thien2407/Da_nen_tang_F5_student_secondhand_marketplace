@@ -15,10 +15,41 @@ Trước khi chuyển lưu lượng, sao lưu và thử phục hồi trên bản
 
 Cloudinary dùng CLOUDINARY_URL chỉ trên server. Tách cloud theo môi trường, tắt upload không ký, thử ảnh authenticated qua API, kiểm tra xóa ảnh và đối chiếu dung lượng.
 
+### T074.06 · Cloudinary Staging · 13/12/2026
+
+TV1 chạy Node với backend/.env trên máy phát triển, dùng mediaService kết nối Cloudinary thật. Đã kiểm tra một biến CLOUDINARY_URL cho staging và xác nhận Git bỏ qua tệp. Chưa kiểm tra tuyến HTTP trên Render hoặc cấu hình Production.
+
+```text
+Run 1   PNG 1x1 authenticated | signed read 200 | bytes match | destroy OK
+        Kiểm tra sau xóa đọc sai trường mã lỗi của SDK.
+Run 2   PNG 1x1 authenticated | signed read 200 | bytes match | destroy OK
+        Admin API resource -> error.http_code 404
+        marketplace/AVATAR/ -> 0 authenticated images
+        unsigned presets -> 0 | storage reported -> 0 bytes
+```
+
 Resend cần tên miền gửi đã xác minh, MAIL_FROM và RESEND_API_KEY riêng. Dùng hộp thư thử kiểm tra /account/verify và /account/reset. Không ghi token trong log hay ảnh chụp.
 
+### T074.07 · Thử gửi Resend ngày 13/12/2026
+
+TV1 chạy emailService từ backend cục bộ ở chế độ staging với SDK Resend thật và địa chỉ gửi mặc định onboarding@resend.dev. Hai thư có nhãn thử nghiệm và dùng liên kết minh họa trên miền .invalid. Đã đối chiếu hai ID gửi riêng với hai thư theo tiêu đề, người nhận và thời điểm trong Gmail VKU của chủ tài khoản.
+
+```text
+08:28:54 ICT  EMAIL_VERIFICATION  /account/verify  24h   accepted  INBOX
+08:28:54 ICT  PASSWORD_RESET      /account/reset   15min accepted  INBOX
+```
+
+Chỉ xác nhận chuyển thư và nội dung thời hạn. T074.07 còn chờ tên miền gửi đã xác minh, APP_ORIGIN HTTPS của web staging và kiểm thử liên kết thật qua ứng dụng.
+
 ## Render
-Sau khi duyệt SHA, nhập render.yaml cho staging, nhập bí mật trong dashboard và chạy deploy thủ công đúng commit. Kiểm tra tiến trình lắng nghe PORT và log khởi động. Chưa thực hiện deploy chỉ bằng việc thêm blueprint.
+Kiểm tra T074.08 ngày 13/12/2026 trên Windows với bản backend sạch từ 6a5de28, Node 24.24.0. npm ci, Prisma generate và TypeScript build đạt. GET /api/health trả 200 với PORT thử và cấu hình giả lập. Chưa chạy trên Render.
+
+T074.08 chỉ chuẩn bị. Đăng nhập Render, chọn workspace và kiểm tra quyền đọc repo thien2407/Da_nen_tang_F5_student_secondhand_marketplace. Dừng trước khi áp dụng Blueprint. T074.09 mới tạo và triển khai dịch vụ. Kiểm tra SHA trên GitHub trùng bản đã duyệt, kể cả migration 006 và 007. Không dùng bản cũ trên remote.
+
+1. Kiểm tra render.yaml tại gốc repo. Dịch vụ vku-market-staging dùng Free, Singapore, Node 24, root backend, tự động triển khai tắt. Lần tạo dịch vụ vẫn có thể khởi chạy ứng dụng.
+2. Render tự sinh JWT_SECRET lần đầu. Đặt APP_ORIGIN bằng origin HTTPS frontend staging thực tế, không dùng URL API. Nhập riêng CLOUDINARY_URL, MAIL_FROM và RESEND_API_KEY trong dashboard. Không nhập cả tệp .env.
+3. Dùng DATABASE_URL của vku_app. Đưa chứng chỉ CA vào Secret Files với tên prod-ca-2021.crt. Trong URL cho Render thay riêng giá trị sslcert bằng %2Fetc%2Fsecrets%2Fprod-ca-2021.crt, giữ sslmode=require và sslaccept=strict. Không dùng đường dẫn Windows hoặc tài khoản migration. Kiểm tra chứng chỉ có mặt trước khi nghiệm thu kết nối.
+4. Khi triển khai, kiểm tra PORT và log khởi động, chạy node scripts/db-check.cjs --runtime từ backend trong môi trường đích nếu có quyền chạy lệnh. Health không kiểm tra TLS hoặc RLS.
 
 Chạy node scripts/health.cjs <origin> từ gốc. Health chỉ xác nhận process. Sau khi TV2 gắn Socket.IO, thử hai tài khoản hợp lệ, xác minh người ngoài không nhận sự kiện và reconnect không nhân đôi tin. Hiện server chưa gắn Socket.IO.
 
@@ -36,3 +67,47 @@ Theo dõi log qua requestId, tỷ lệ 5xx, p95, kết nối DB, bộ nhớ Rend
 
 ## Biên bản
 Ghi môi trường, SHA, URL, thời gian, người thực hiện, kết quả health, RLS, web, Android, socket, rollback và log đã che thông tin riêng. Tham khảo [báo cáo nghiệm thu](qa/release.md).
+
+## T074.05 · Đối soát staging 13/12/2026
+
+T074.03–04 đã thiết lập PostgreSQL 17.12 và áp dụng đủ 5 migration trên vku-marketplace-staging. SHA-256 của cả 5 khớp với repo. Prisma status và diff đều đạt. Có 19 bảng ứng dụng bật RLS, 19 policy, 12 trigger, 30 khóa ngoại, 13 CHECK và 52 index tính cả khóa chính và bảng lịch sử.
+
+H06 dùng login vku_app với NOINHERIT, quyền SET sang vku_runtime trong transaction, không có quyền quản lý role hoặc bỏ qua RLS. Đã thu hồi TRUNCATE, REFERENCES, TRIGGER và MAINTAIN của anon và authenticated trên 20 bảng và trong quyền mặc định của postgres cho bảng mới ở public. Đối soát lại cho thấy 0 quyền trực tiếp trên bảng cho hai vai trò này.
+
+Từ backend trên máy TV1, chạy `node --env-file=.env scripts/db-check.cjs --runtime` để kiểm tra TLS, SET LOCAL ROLE và RLS. Kiểm tra đạt với login ứng dụng và từ chối login migration. Chạy `node --env-file=.env.migration node_modules/prisma/build/index.js migrate status` cho lịch sử. Cần bỏ DATABASE_URL đã export ở shell trước khi dùng --env-file. Chỉ dùng .env.migration cho tác vụ quản trị, không đưa lên Render hoặc Git.
+
+Trong một transaction quản trị, tạm cấp SET cho postgres, tạo ba tài khoản và thông báo giả, kiểm tra email trùng bị chặn. Dưới vku_runtime, mỗi USER (người mua, người bán) và ADMIN chỉ đọc được tài khoản và thông báo của mình, khách thấy 0 dòng. Đã kiểm tra lại người mua sau khi đổi phiên. Rollback trả quyền SET của postgres về false. Tổng số dòng của 19 bảng ứng dụng trước và sau bằng 0.
+
+Tại thời điểm T074.05, quyền nghiệp vụ Express còn thiếu. Xem cập nhật H06.1 bên dưới. Ví dụ auth/service.ts và auth/expiry.ts truy vấn Account trực tiếp ngoài withActor nên login hiện tại sẽ bị từ chối. Cần thiết kế quyền theo thao tác và kiểm thử đăng nhập, ghi dữ liệu và tác vụ nền trước khi deploy. Chưa nghiệm thu API đầu cuối.
+
+## H06.1 · Quyền dịch vụ Express trên staging
+
+Migration 006 tạo bốn role NOLOGIN. Migration 007 cấp thêm quyền đọc id và purpose của MediaAsset cho trigger kiểm tra avatar khi ẩn danh tài khoản. Giữ vku_runtime cho các thao tác theo người dùng. Mỗi truy vấn dịch vụ dùng SET LOCAL ROLE trong transaction riêng hoặc cùng transaction nghiệp vụ. Vai trò chỉ do mã server chọn.
+
+| Role | Phạm vi |
+| --- | --- |
+| vku_auth | Xác thực, phiên, hồ sơ, trường, avatar và thu hồi thiết bị. Không được cập nhật role. |
+| vku_catalog | Đọc dữ liệu công khai và danh mục đang hoạt động. |
+| vku_media | Quản lý ảnh, kiểm tra tham chiếu qua ID. Express kiểm tra chủ sở hữu trước khi trả ảnh riêng tư. |
+| vku_expiry | Ẩn danh tài khoản đến hạn và dọn dữ liệu liên quan đến tài khoản đã xóa. |
+
+Trên PostgreSQL 17 sau khi deploy migration, DBA cấp membership cho login Express riêng của môi trường. Đã thực hiện trên staging. Login phải có NOINHERIT và không được sở hữu bảng.
+
+```sql
+GRANT vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry
+TO vku_app WITH INHERIT FALSE, SET TRUE;
+```
+
+Từ backend, chạy npm run build rồi node --env-file=.env scripts/db-check.cjs --runtime. Với staging trống, chạy node --env-file=.env scripts/service-smoke.cjs. Script kiểm tra quyền, chạy các truy vấn Prisma và router Express trên PostgreSQL thật rồi rollback toàn bộ fixture. Dùng Supertest trong tiến trình và giả lập gửi email. Không gọi Cloudinary hay Resend, chưa kiểm tra Render. Không chạy script này trên production.
+
+Các role dịch vụ dùng chung một login server. Tách role giới hạn từng transaction, còn kiểm tra người dùng và quyền truy cập từng yêu cầu vẫn thuộc trách nhiệm của Express.
+
+Kết quả staging ngày 13/12/2026 sau H06.1 gồm 7/7 checksum khớp, 52 policy, 19 bảng bật RLS và không có schema drift. Hai lượt smoke liên tiếp với vku_app đạt. Catalog, media và expiry bị từ chối đọc passwordHash. Auth bị từ chối đổi role. Express trả 403 khi chưa xác minh và 401 sau đăng xuất. Sau rollback, tổng số dòng trên 19 bảng ứng dụng bằng 0.
+
+### T074.14 · Vercel Preview ngày 13/12/2026
+
+Team vku-secondhand-marketplace, project vku-market-web-staging. Lần đầu dùng trang HTML trống theo yêu cầu của CLI cho Production của project staging. Ứng dụng từ git archive frontend tại 9419031 được deploy riêng với --environment preview. Vercel inspect xác nhận target preview và Ready. Không kết nối Git tự động.
+
+- Deployment dpl_29q4VHKtu6PjGQZKErioCLR6eZFa. Alias https://vku-market-web-staging.vercel.app trỏ đến Preview. Kiểm tra lại alias khi cập nhật bản dựng để giữ đúng origin CORS.
+- GET /, /market và /account/verify trả 200. Bundle trả 200 và chứa origin https://da-nen-tang-f5-student-secondhand.onrender.com.
+- Client Axios và repository frontend chạy với HTTP thật, GET categories, listings và tìm sách đều trả 200 với 0 mục. OPTIONS trả 204 và đúng origin. Chrome tải /market, tìm sách và tải lại đều hiện trạng thái trống. Chưa kiểm thử phiên đăng nhập hay dữ liệu có sản phẩm.

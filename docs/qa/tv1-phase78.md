@@ -19,6 +19,13 @@ Mốc so sánh 8f11dc9 trên codex/tv1-database. Giai đoạn TV1 tương ứng 
 ## Điều kiện còn thiếu
 
 - T062.02–04 cần đo nhận diện offline trên thiết bị thật. T071.09 cần duyệt Figma. T072.10 chờ kiểm duyệt từ TV3. T073.02–03, 14–15 còn thiếu cold start, FPS, iOS và tổng hợp số đo thực tế.
-- T074.03–07, 09–11, 14–19 cần tài nguyên dịch vụ và nghiệm thu môi trường. Chưa kết nối staging hay Production. TV2 cần ghép Socket.IO.
+- T074.03–05 đã đối soát DB staging. T074.06 đã thử Cloudinary thật từ backend cục bộ, xem [minh chứng](../deployment.md). T074.07, 11, 14–19 còn cần tài nguyên dịch vụ và nghiệm thu môi trường. TV2 cần ghép Socket.IO.
 - T075.08, 11, 13–16 chờ Preview, bí mật ký và xác nhận phát hành. T076.01–03, 06–08, 18 chờ thiết bị, môi trường và tài khoản có thể đăng nhập. [Bàn giao](release.md).
 - Báo cáo kỹ thuật đang ở dạng [Markdown](../academic/tv1-report.md). Chưa có video hoặc bản phát hành cuối.
+
+## Render và Vercel · 13/12/2026
+
+- T074.09 Render Oregon, tv1-database 796ef5b, 13/12/2026 09:50:43 GMT+7. Dashboard báo Deploy succeeded sau 55,4 giây với root backend/ và build cache đã xóa. API https://da-nen-tang-f5-student-secondhand.onrender.com.
+- T074.10 Hai lượt GET /api/health đều trả HTTP 200 và data.status=ok đúng kỳ vọng. GET /api/v1/categories và /api/v1/listings đều trả 200, mỗi danh sách 0 mục. Access-Control-Allow-Origin khớp https://vku-market-web-staging.vercel.app.
+- T074.12 Đã đặt EXPO_PUBLIC_API_ORIGIN trùng origin Render trong Vercel Preview. check-origin.cjs staging đạt với cấu hình Preview, nguồn http. Chờ kiểm tra giao diện trực tuyến.
+- T074.13 Expo export web cục bộ với biến công khai từ Vercel Preview thành công, 655 module, có index.html. Chưa kiểm tra điều hướng và lỗi trên trình duyệt.

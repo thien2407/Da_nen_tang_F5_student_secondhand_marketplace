@@ -2,6 +2,8 @@ services:
   - type: web
     name: vku-market-staging
     runtime: node
+    plan: free
+    region: singapore
     rootDir: backend
     autoDeployTrigger: "off"
     buildCommand: npm ci && npm run db:generate && npm run build
@@ -17,7 +19,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
-        sync: false
+        generateValue: true
       - key: APP_ORIGIN
         sync: false
       - key: CLOUDINARY_URL
