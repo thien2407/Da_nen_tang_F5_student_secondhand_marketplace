@@ -89,8 +89,10 @@ test("retry after failure keeps the same key and deletes only on success", async
   const { post, remove, press, ui } = await setup();
   await press("Xem trước");
   await press("Đăng tin");
+  await press("Xác nhận");
   expect(remove).not.toHaveBeenCalled();
   await press("Đăng tin");
+  await press("Xác nhận");
   expect(post).toHaveBeenCalledTimes(2);
   expect(post.mock.calls[0][2]).toEqual(post.mock.calls[1][2]);
   expect(remove).toHaveBeenCalledTimes(1);
@@ -112,6 +114,7 @@ test("retry after editor restart reuses persisted request and photo ids", async 
   const first = await setup(saved);
   await first.press("Xem trước");
   await first.press("Đăng tin");
+  await first.press("Xác nhận");
   const request = first.post.mock.calls[0];
   expect(saved.uploads["file:///a.jpg"]).toBe("asset");
   await first.ui.unmount();
@@ -119,6 +122,7 @@ test("retry after editor restart reuses persisted request and photo ids", async 
   second.post.mockReset().mockResolvedValue({});
   await second.press("Xem trước");
   await second.press("Đăng tin");
+  await second.press("Xác nhận");
   expect(second.post.mock.calls[0]).toEqual(request);
   expect(second.remove).toHaveBeenCalledTimes(1);
   await second.ui.unmount();
@@ -152,5 +156,15 @@ test("F02-05 filter by status and return to all", async () => {
   expect(ui.getByText("Chưa có tin trong nhóm này.")).toBeTruthy();
   await press("Tất cả (1)");
   expect(ui.getByText(/Desk ·/)).toBeTruthy();
+  await ui.unmount();
+});
+
+test("F02-09 cancellation before publishing sends nothing", async () => {
+  const { ui, post, press } = await setup();
+  await press("Xem trước");
+  await press("Đăng tin");
+  await press("Hủy");
+  await press("Quay lại chỉnh sửa");
+  expect(post).not.toHaveBeenCalled();
   await ui.unmount();
 });

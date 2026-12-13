@@ -281,6 +281,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   const [pending, setPending] = useState<{ key: string; body: string } | null>(
     null,
   );
+  const [publishing, confirmPublish] = useState(false);
   async function publish() {
     try {
       return await saveListing();
@@ -551,12 +552,61 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
               borderRadius: 16,
             }}
           >
+            {form.coverId && (
+              <Image
+                source={
+                  form.coverId.startsWith("file:")
+                    ? { uri: form.coverId }
+                    : uris[form.coverId]
+                      ? { uri: uris[form.coverId] }
+                      : {
+                          uri: api.getUri({
+                            url: "/media/images/" + form.coverId,
+                          }),
+                          headers: {
+                            Authorization: "Bearer " + token(),
+                          },
+                        }
+                }
+                style={{ width: "100%", height: 160, borderRadius: 12 }}
+              />
+            )}
             {text(form.title)}
+            {text(
+              (available.find((x) => x.id === form.categoryId)?.name ??
+                "Danh mục đã chọn") +
+                " · " +
+                ({
+                  NEW: "Mới",
+                  LIKE_NEW: "Như mới",
+                  GOOD: "Tốt",
+                  FAIR: "Đã qua sử dụng",
+                  POOR: "Cần sửa chữa",
+                }[form.condition] ?? form.condition),
+            )}
+            <Action label="Quay lại chỉnh sửa" onPress={() => show(false)} />
             {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
             {text(form.description)}
             {localOnly
               ? text("Xác thực lại để đăng tin.")
-              : action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
+              : action(editing ? "Lưu thay đổi" : "Đăng tin", async () =>
+                  confirmPublish(true),
+                )}
+            {publishing && (
+              <Confirm
+                message={
+                  (editing ? "Lưu thay đổi" : "Đăng bán") +
+                  " “" +
+                  form.title +
+                  "”?"
+                }
+                cancel={() => confirmPublish(false)}
+                confirm={() => {
+                  confirmPublish(false);
+                  void run(publish);
+                }}
+              />
+            )}
           </View>
         )}
       </View>
