@@ -647,7 +647,126 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "installationId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "platform": {
+                        "$ref": "#/components/schemas/DevicePlatform"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "lastSeenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "revokedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "installationId",
+                      "platform",
+                      "enabled",
+                      "lastSeenAt",
+                      "revokedAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "installationId": "demo-installation",
+                  "platform": "ANDROID",
+                  "enabled": true,
+                  "lastSeenAt": "2026-12-13T01:00:00Z",
+                  "revokedAt": null
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -675,34 +794,44 @@
           "application/json": {
             "schema": {
               "type": "object",
+              "properties": {
+                "installationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "expoPushToken": {
+                  "type": "string",
+                  "pattern": "^(ExpoPushToken|ExponentPushToken)\\[[^\\]\\s]+\\]$",
+                  "maxLength": 512
+                },
+                "platform": {
+                  "$ref": "#/components/schemas/DevicePlatform"
+                }
+              },
               "required": [
                 "installationId",
                 "expoPushToken",
                 "platform"
               ],
-              "properties": {
-                "installationId": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "expoPushToken": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "platform": {
-                  "type": "string",
-                  "enum": [
-                    "ANDROID",
-                    "IOS"
-                  ]
-                }
-              }
+              "additionalProperties": false
+            },
+            "example": {
+              "installationId": "demo-installation",
+              "expoPushToken": "ExpoPushToken[placeholder]",
+              "platform": "ANDROID"
             }
           }
         }
       },
       "x-task-ids": [
         "T045.06"
+      ],
+      "description": "Chỉ đăng ký PushDevice sau khi người dùng đồng ý nhận push trên Android hoặc iOS. accountId và sessionId lấy từ phiên; đăng ký lại cùng phiên và installationId cập nhật token, không nhân bản thiết bị. Khi đổi tài khoản trên cùng thiết bị, ngừng liên kết phiên cũ của cài đặt đó trước khi bật phiên mới; giữ thiết bị khác của tài khoản. Không trả hoặc ghi token vào log.",
+      "x-review-task": "T041.05",
+      "x-acceptance": [
+        "FR-025a",
+        "SC-016a"
       ]
     }
   },
@@ -726,7 +855,111 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "enabled": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ]
+                      },
+                      "revokedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "enabled",
+                      "revokedAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "enabled": false,
+                  "revokedAt": "2026-12-13T01:00:00Z"
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -746,10 +979,16 @@
       "tags": [
         "Notification"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_devices_id",
       "x-task-ids": [
         "T045.07"
+      ],
+      "description": "Chỉ phiên đã liên kết được hủy thiết bị của mình. Ghi revokedAt và tắt enabled. Hủy lại giữ lần thu hồi đầu. Không ảnh hưởng các phiên trên thiết bị khác. Đăng xuất thu hồi liên kết phiên hiện tại; token không còn nhận push phải bị vô hiệu hóa. Push chỉ mang dữ liệu định tuyến tối thiểu và ứng dụng kiểm tra lại phiên trước khi mở đích.",
+      "x-review-task": "T041.05",
+      "x-acceptance": [
+        "FR-025a",
+        "SC-016a"
       ]
     }
   }
