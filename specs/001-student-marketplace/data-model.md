@@ -41,7 +41,7 @@ erDiagram
 | Restriction, Audit | accountId, violationType, severity, reason, endsAt, restoredAt. Audit lưu actorId, action, targetId, reason, createdAt và thay đổi trước/sau đã lọc dữ liệu riêng. |
 | Category, Listing | categoryId, sellerId, title, description, priceVnd nguyên ≥ 0, condition, areaId, status, previousStatus, version, createdAt. Danh mục có tên, trạng thái. Lọc trường qua Account. |
 | Photo | listingId, assetId, position duy nhất trong tin, isCover. Khi đăng phải có đúng một bìa và 1–5 ảnh theo BR-02. |
-| Favorite, Operation | Khóa (accountId, listingId), present, version, revision, deletedAt. Operation duy nhất theo (accountId, operationId), lưu kết quả và thứ tự xác nhận. |
+| Favorite, Operation | Khóa (accountId, listingId), present, version, revision, deletedAt. Operation duy nhất theo (accountId, operationId), lưu kết quả và thứ tự xác nhận. F02-13 dùng deviceId gồm 32 ký tự hex của bản cài SQLite và sequence tăng theo từng tài khoản khi lấy thao tác đầu hàng đợi. Thử lại cùng operationId giữ số cũ. Thay operationId sau xử lý xung đột nhận số mới. Revision do máy chủ cấp độc lập. Web trực tuyến và client cũ bỏ cả hai trường, dùng session và revision như trước. |
 | Chat, Membership | API dùng conversationId tương ứng Chat.id. Duy nhất (listingId, buyerId, sellerId), buyerId khác sellerId. Mỗi bên có hiddenAt và lastReadMessageId riêng. |
 | Message | chatId, senderId, clientMessageId, text hoặc assetId, createdAt. Chống gửi trùng theo người gửi và clientMessageId. |
 | Report | reporterId, listingId, reason thuộc R01–R07, description tùy chọn tối đa 500 ký tự, evidenceId tùy chọn, status, decisionReason, reviewerId. Mỗi người chỉ có một báo cáo mở trên một tin của người khác. |

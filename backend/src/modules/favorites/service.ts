@@ -27,11 +27,23 @@ const deltaInput = z.strictObject({
   ...pageFields,
   afterRevision: decimal.default("0"),
 });
-const mutationInput = z.strictObject({
-  present: z.boolean(),
-  operationId: uuid,
-  version: z.number().int().min(0).max(2147483647),
-});
+const mutationInput = z
+  .strictObject({
+    deviceId: z
+      .string()
+      .regex(/^[a-f0-9]{32}$/)
+      .optional(),
+    sequence: z
+      .number()
+      .int()
+      .positive()
+      .max(Number.MAX_SAFE_INTEGER)
+      .optional(),
+    present: z.boolean(),
+    operationId: uuid,
+    version: z.number().int().min(0).max(2147483647),
+  })
+  .refine((v) => (v.deviceId === undefined) === (v.sequence === undefined));
 const confirmation = z.strictObject({
   present: z.boolean(),
   version: z.number().int().positive(),
@@ -238,7 +250,10 @@ export function favoritesService(db: PrismaClient, secret: string) {
         check(
           previous.listingId === listingId &&
             previous.present === input.present &&
-            previous.baseVersion === input.version,
+            previous.baseVersion === input.version &&
+            (previous.deviceId.includes("-") ||
+              (previous.deviceId === input.deviceId &&
+                previous.sequence === BigInt(input.sequence!))),
           409,
           "IDEMPOTENCY_CONFLICT",
           "Mã thao tác đã được dùng với nội dung khác.",
@@ -251,6 +266,22 @@ export function favoritesService(db: PrismaClient, secret: string) {
             revision: payload.revision,
           },
         };
+      }
+      if (input.deviceId && input.sequence) {
+        const duplicate = await tx.operation.findFirst({
+          where: {
+            accountId,
+            deviceId: input.deviceId,
+            sequence: BigInt(input.sequence),
+          },
+          select: { operationId: true },
+        });
+        check(
+          !duplicate,
+          409,
+          "IDEMPOTENCY_CONFLICT",
+          "Thứ tự đồng bộ đã được dùng.",
+        );
       }
       const current = await tx.favorite.findUnique({
         where: repository.key(listingId),
@@ -301,8 +332,11 @@ export function favoritesService(db: PrismaClient, secret: string) {
           operationId: input.operationId,
           present: input.present,
           baseVersion: input.version,
-          deviceId: session.id,
-          sequence: row.revision,
+          deviceId: input.deviceId ?? session.id,
+          sequence:
+            input.sequence === undefined
+              ? row.revision
+              : BigInt(input.sequence),
           revision: row.revision,
           result: { ...receipt, deletedAt: state.deletedAt },
         },

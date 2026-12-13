@@ -20,6 +20,7 @@ export type QueuedFavorite = Readonly<{
   operationId: string;
   listingId: string;
   present: boolean;
+  deviceId: string;
   sequence: number;
   baseVersion: number;
   retryCount: number;
@@ -64,6 +65,8 @@ export interface FavoritesRemote {
     listingId: string,
     change: {
       present: boolean;
+      deviceId: string;
+      sequence: number;
       operationId: string;
       version: number;
     },
@@ -118,6 +121,8 @@ export function favoriteSync(
           item.listingId,
           {
             operationId: item.operationId,
+            deviceId: item.deviceId,
+            sequence: item.sequence,
             present: item.present,
             version: item.baseVersion,
           },

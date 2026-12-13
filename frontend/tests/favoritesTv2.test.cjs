@@ -92,8 +92,20 @@ test("temporary failure keeps operation ID and version after a newer pull", asyn
   now += 1000;
   await sync("alice", signal);
   assert.deepEqual(received, [
-    { operationId: "same", present: true, version: 0 },
-    { operationId: "same", present: true, version: 0 },
+    {
+      operationId: "same",
+      present: true,
+      version: 0,
+      deviceId: received[0].deviceId,
+      sequence: 1,
+    },
+    {
+      operationId: "same",
+      present: true,
+      version: 0,
+      deviceId: received[0].deviceId,
+      sequence: 1,
+    },
   ]);
   assert.equal((await store.items("alice"))[0].status, "SYNCED");
 });
@@ -373,6 +385,7 @@ test("H13.38 permanent operation collision retries with fresh ID or cancels with
     changes: async () => ({ items: [] }),
     set: async (_, id, m) => {
       calls.push(m.operationId);
+      assert.equal(m.sequence, calls.length);
       throw { status: 409, code: "IDEMPOTENCY_CONFLICT" };
     },
   });
@@ -468,4 +481,21 @@ test("H13.43 a rejected offline favorite keeps history until availability is rec
   });
   assert.deepEqual(await s.viewed("a"), [{ ...sold, availability: "SOLD" }]);
   assert.deepEqual(await s.viewed("b"), [hidden]);
+});
+
+test("F02-13 stable per installation, independent per account, monotone after ack", async (t) => {
+  const a = setup(t),
+    b = setup(t);
+  for (const s of [a, b]) await s.enqueue("user", "op", "p", true);
+  const first = await a.claim("user", 1);
+  assert.equal(first.sequence, 1);
+  assert.match(first.deviceId, /^[a-f0-9]{32}$/);
+  assert.notEqual(first.deviceId, (await b.claim("user", 1)).deviceId);
+  await a.acknowledge("user", "op", change(1, "1"));
+  await a.enqueue("user", "next", "q", true);
+  await a.enqueue("other", "x", "q", true);
+  assert.equal((await a.claim("user", 2)).sequence, 2);
+  const second = await a.claim("other", 3);
+  assert.equal(second.deviceId, first.deviceId);
+  assert.equal(second.sequence, 1);
 });

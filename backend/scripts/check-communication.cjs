@@ -103,9 +103,13 @@ async function main(runtime) {
   try {
     await once(client, "connect", { signal: AbortSignal.timeout(5000) });
     const fav = "/listings/" + listingId + "/favorite";
-    const set = { present: true, version: 0, operationId: uuid() };
+    const set = { present: true, version: 0, operationId: uuid(), deviceId:uuid().replaceAll("-",""),sequence:23 };
     const f = await call(a, fav, "put", set);
     assert.deepEqual(await call(a, fav, "put", set), f);
+    const stored=await db.operation.findFirstOrThrow({where:{accountId:a.id,operationId:set.operationId}});
+    assert.equal(stored.deviceId,set.deviceId);assert.equal(stored.sequence,23n);
+    await request(server).put("/api/v1"+fav).set("Authorization","Bearer "+a.token).send({...set,sequence:undefined}).expect(400);
+    await request(server).put("/api/v1"+fav).set("Authorization","Bearer "+a.token).send({...set,operationId:uuid(),version:f.version}).expect(409);
     assert.equal(
       (await call(a, "/favorites")).items[0].snapshot.priceVnd,
       1000,

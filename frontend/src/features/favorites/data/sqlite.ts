@@ -22,6 +22,9 @@ type Queue = {
 };
 
 export const favoritesSchema = `
+CREATE TABLE IF NOT EXISTS tv2_installation(singleton INTEGER PRIMARY KEY CHECK(singleton=1),device TEXT NOT NULL);
+INSERT OR IGNORE INTO tv2_installation VALUES(1,lower(hex(randomblob(16))));
+CREATE TABLE IF NOT EXISTS tv2_sync_order(account_id TEXT PRIMARY KEY,head_op TEXT NOT NULL,device_seq INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS tv2_availability(account_id TEXT,listing_id TEXT,state TEXT NOT NULL,PRIMARY KEY(account_id,listing_id));
 CREATE TABLE IF NOT EXISTS tv2_cover_access(account_id TEXT, uri TEXT,last_used INTEGER NOT NULL,PRIMARY KEY(account_id,uri));
 CREATE TABLE IF NOT EXISTS tv2_viewed (
@@ -104,6 +107,20 @@ export function sqliteFavorites(db: NativeDb) {
           account,
         );
         if (!item || item.next_retry < 0 || item.next_retry > now) return;
+        // Only the FIFO head can be claimed. Preserve its number across retries and restarts.
+        await tx.runAsync(
+          "INSERT INTO tv2_sync_order VALUES (?, ?, 1) ON CONFLICT(account_id) DO UPDATE SET head_op=excluded.head_op,device_seq=device_seq+1 WHERE head_op<>excluded.head_op",
+          account,
+          item.operation_id,
+        );
+        const order = await tx.getFirstAsync<{
+          device: string;
+          device_seq: number;
+        }>(
+          "SELECT device,device_seq FROM tv2_sync_order CROSS JOIN tv2_installation WHERE account_id=?",
+          account,
+        );
+        if (!order) throw Error("Thiếu thông tin đồng bộ");
         const cached =
           item.base_version === null
             ? await tx.getFirstAsync<{ version: number }>(
@@ -124,7 +141,8 @@ export function sqliteFavorites(db: NativeDb) {
           operationId: item.operation_id,
           listingId: item.listing_id,
           present: !!item.present,
-          sequence: item.seq,
+          deviceId: order.device,
+          sequence: order.device_seq,
           baseVersion: version,
           retryCount: item.retry_count,
         };

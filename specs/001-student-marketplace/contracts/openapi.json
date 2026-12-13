@@ -7608,6 +7608,17 @@
                   "present": {
                     "type": "boolean"
                   },
+                  "deviceId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$",
+                    "description": "ID cài đặt SQLite, luôn đi cùng sequence. Web trực tuyến và phiên bản cũ có thể bỏ cả hai."
+                  },
+                  "sequence": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Thứ tự theo tài khoản trên thiết bị, giữ nguyên khi thử lại."
+                  },
                   "operationId": {
                     "type": "string",
                     "format": "uuid"
