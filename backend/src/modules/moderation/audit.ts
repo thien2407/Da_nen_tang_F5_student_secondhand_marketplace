@@ -26,6 +26,7 @@ export async function record(
 ) {
   return tx.audit.create({
     data: {
+      actorId: uuid.parse(actorId),
     },
     select: { id: true },
   });
