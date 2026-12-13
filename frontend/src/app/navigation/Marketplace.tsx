@@ -723,6 +723,30 @@ export function Detail({
         )
         .catch(() => {});
   }, [unavailable, sold, owner, aiSession, id, queryClient]);
+  if (unavailable && sold)
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+        <BrowseTitle title="Chi tiết sản phẩm" />
+        <View
+          style={{
+            padding: 20,
+            alignSelf: "center",
+            maxWidth: 540,
+            width: "100%",
+          }}
+        >
+          <CardSection title="Tin đã bán.">
+            <Text style={[type.body, { color: c.muted }]}>
+              Sản phẩm này đã có người mua.
+            </Text>
+            <Action
+              label="Khám phá sản phẩm khác"
+              press={() => navigation.navigate("Home")}
+            />
+          </CardSection>
+        </View>
+      </SafeAreaView>
+    );
   if (unavailable)
     return (
       <View style={{ padding: 24, gap: 16 }}>
