@@ -1,3 +1,6 @@
+import { ModerationScreen } from "../../features/moderation/presentation/Screen";
+import { pages, validRoute } from "../../features/moderation/domain/useCases";
+import { uploadUri } from "../../core/api/photo";
 import { useStore } from "zustand";
 import { useAppState } from "../providers/AppProviders";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -10,10 +13,25 @@ import type { RootStackParams } from "./routes";
 const Stack = createNativeStackNavigator<RootStackParams>();
 
 export function RootNavigator() {
-  const { session } = useAppState();
+  const { session, api } = useAppState();
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
     <Stack.Navigator initialRouteName="Launch">
+      <Stack.Screen
+        name="Moderation"
+        options={({ route }) => ({
+          title: validRoute(route.params) ? pages[route.params.page] : "Chợ Sinh Viên",
+        })}
+      >
+        {({ navigation, route }) => (
+          <ModerationScreen
+            params={route.params}
+            login={() => navigation.navigate("Account")}
+            go={(params) => navigation.push("Moderation", params)}
+            upload={async (uri) => (await uploadUri(api, uri, "REPORT_EVIDENCE")).id}
+          />
+        )}
+      </Stack.Screen>
       <Stack.Screen
         name="Seller"
         component={Seller}

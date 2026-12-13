@@ -1,3 +1,4 @@
+import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { upload } from "../../../core/api/photo";
 import { useState } from "react";
 import { Text } from "react-native";
@@ -53,6 +54,9 @@ export function Account({
       >
         {signed ? "Tài khoản" : "Chợ Sinh Viên"}
       </Text>
+      {signed && (
+        <ModerationEntry go={(params) => navigation.navigate("Moderation", params)} />
+      )}
       {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
       {!!notice && (
         <Text accessibilityRole="alert" style={{ color: c.ink }}>

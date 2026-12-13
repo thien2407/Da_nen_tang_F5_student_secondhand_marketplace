@@ -392,7 +392,8 @@ export function Detail({
   navigation,
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
-  const { browse, catalog: browseCatalog } = useAppState(),
+  const { session, browse, catalog: browseCatalog } = useAppState(),
+    owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
   const query = useQuery({
@@ -451,6 +452,12 @@ export function Detail({
           "Sản phẩm"}{" "}
         · {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
       </Text>
+      {product.seller && product.seller.id !== owner && (
+        <Chip
+          label="Báo cáo vi phạm"
+          press={() => navigation.navigate("Moderation", { page: "C05", id })}
+        />
+      )}
       {product.seller && (
         <Chip
           label={"Người bán · " + product.seller.publicName}

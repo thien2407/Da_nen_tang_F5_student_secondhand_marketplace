@@ -1,4 +1,7 @@
+import type { Destination } from "../../features/moderation/domain/useCases";
+
 export type RootStackParams = {
+  Moderation: Destination;
   Account: { mode?: string; token?: string } | undefined;
   Launch: undefined;
   Home: undefined;
@@ -17,6 +20,7 @@ export const linking = {
       Home: "market",
       Seller: "users/:id",
       Sell: "sell",
+      Moderation: "moderation/:page/:id?",
       Detail: "listings/:id",
     },
   },

@@ -34,6 +34,7 @@ type Row = Omit<Form, "price"> & {
   id: string;
   version: number;
   status: string;
+  moderationReason?: string | null;
   priceVnd: number;
 };
 const empty: Form = {
@@ -559,6 +560,7 @@ function Editor({ owner }: { owner: string }) {
           }}
         >
           {text(row.title + " · " + (labels[row.status] ?? row.status))}
+          {!!row.moderationReason && text("Lý do xử lý: " + row.moderationReason)}
           {["ACTIVE", "HIDDEN"].includes(row.status) &&
             action("Sửa tin", async () => {
               await draft.ensureSaved();
