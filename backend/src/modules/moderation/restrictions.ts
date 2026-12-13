@@ -198,3 +198,57 @@ export async function restore(ctx: Context, accountId: string, input: unknown) {
   );
   return { id };
 }
+// Authorization uses endsAt directly, independently of this idempotent job.
+export async function expireRestrictions(
+  db: PrismaClient,
+  publish?: Publish,
+  at = new Date(),
+) {
+  const due = await db.restriction.findMany({
+    where: { restoredAt: null, endsAt: { lte: at } },
+    orderBy: { endsAt: "asc" },
+    take: 200,
+  });
+  for (const r of due) {
+    const original = await db.audit.findFirst({
+      where: {
+        targetId: r.accountId,
+        action: "USER_RESTRICTED",
+        after: { path: ["restrictionId"], equals: r.id },
+      },
+      select: { actorId: true as const },
+    });
+    await change(
+      db,
+      original?.actorId ?? r.accountId,
+      async (ctx) => {
+        const taken = await ctx.tx.restriction.updateMany({
+          where: { id: r.id, restoredAt: null },
+          data: { restoredAt: r.endsAt },
+        });
+        if (!taken.count) return;
+        // Never reactivate a disabled, deleted or pending account.
+        if (original)
+          await record(
+            ctx.tx,
+            original.actorId,
+            "USER_RESTORED",
+            r.accountId,
+            "Tự động hết hạn theo quyết định ban đầu",
+            { ...r, restrictionId: r.id },
+            { restoredAt: r.endsAt },
+          );
+        const account = await ctx.tx.account.findUnique({
+          where: { id: r.accountId },
+          select: { status: true as const },
+        });
+        if (
+          account?.status === "ACTIVE" &&
+          !(await currentRestriction(ctx.tx, r.accountId, at))
+        )
+          await accountNotice(ctx, r.accountId, "USER_RESTORED");
+      },
+      publish,
+    );
+  }
+}
