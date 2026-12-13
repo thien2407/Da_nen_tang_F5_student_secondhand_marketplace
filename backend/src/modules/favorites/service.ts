@@ -112,5 +112,104 @@ export function favoritesService(db: PrismaClient, secret: string) {
     return sendPage(res, rows.map(favorite), input.limit, scope, null);
   });
 
-  return { list };
+  const setFavorite = route(async (req: Request, res: Response) => {
+    const session = await actor(db, secret, req);
+    const { accountId } = session;
+    const listingId = uuid.parse(req.params.id);
+    const input = mutationInput.parse(req.body);
+    const repository = favoriteRepository(db, accountId);
+    const result = await repository.write(async (tx) => {
+      const previous = await tx.operation.findUnique({
+        where: {
+          accountId_operationId: { accountId, operationId: input.operationId },
+        },
+      });
+      if (previous) {
+        check(
+          previous.listingId === listingId &&
+            previous.present === input.present &&
+            previous.baseVersion === input.version,
+          409,
+          "IDEMPOTENCY_CONFLICT",
+          "Mã thao tác đã được dùng với nội dung khác.",
+        );
+        const payload = journalEntry.parse(previous.result);
+        return {
+          receipt: {
+            present: payload.present,
+            version: payload.version,
+            revision: payload.revision,
+          },
+        };
+      }
+      const current = await tx.favorite.findUnique({
+        where: repository.key(listingId),
+      });
+      if ((current?.version ?? 0) !== input.version)
+        return {
+          conflict: current
+            ? favorite(current)
+            : {
+                listingId,
+                present: false,
+                version: 0,
+                revision: "0",
+                deletedAt: null,
+              },
+        };
+      if (input.present || !current) {
+        const listing = await tx.listing.findUnique({
+          where: { id: listingId },
+          select: { status: true },
+        });
+        check(
+          listing?.status === "ACTIVE",
+          404,
+          "NOT_FOUND",
+          "Tin không còn khả dụng.",
+        );
+      }
+      const deletedAt = input.present
+        ? null
+        : (current?.deletedAt ?? new Date());
+      const changes = { present: input.present, deletedAt };
+      const row = await tx.favorite.upsert({
+        where: repository.key(listingId),
+        create: { accountId, listingId, ...changes },
+        update: changes,
+      });
+      const state = favorite(row);
+      const receipt = {
+        present: state.present,
+        version: state.version,
+        revision: state.revision,
+      };
+      await tx.operation.create({
+        data: {
+          accountId,
+          listingId,
+          operationId: input.operationId,
+          present: input.present,
+          baseVersion: input.version,
+          deviceId: session.id,
+          sequence: row.revision,
+          revision: row.revision,
+          result: { ...receipt, deletedAt: state.deletedAt },
+        },
+      });
+      return { receipt };
+    });
+    if (result.conflict) {
+      res.locals.errorCode = "VERSION_CONFLICT";
+      return res.status(409).json({
+        code: "VERSION_CONFLICT",
+        message: "Yêu thích đã thay đổi trên thiết bị khác.",
+        fields: { current: result.conflict },
+        requestId: res.locals.requestId,
+      });
+    }
+    return result.receipt;
+  });
+
+  return { list, setFavorite };
 }

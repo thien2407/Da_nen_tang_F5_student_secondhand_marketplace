@@ -7,5 +7,6 @@ export function favoritesRouter(
   const service = favoritesService(...dependencies);
   const router = Router();
   router.get("/favorites", service.list);
+  router.put("/listings/:id/favorite", service.setFavorite);
   return router;
 }
