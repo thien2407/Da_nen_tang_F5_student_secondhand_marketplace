@@ -279,6 +279,9 @@ function Submit({
         close={() => (back ? back() : dismiss(true))}
       >
         <Line>Mã báo cáo · {receipt.id}</Line>
+        <Line>
+          Bạn có thể theo dõi kết quả xử lý trong mục báo cáo của mình.
+        </Line>
         <Action
           label="Xem kết quả"
           onPress={() => go({ page: "H03", id: receipt.id })}
@@ -698,7 +701,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
         </Line>
         {!r && (
           <Line>
-            {violationType} · {severity} · đến{" "}
+            {violationType} · {severity} · đến
             {endsAt ? date(endsAt) : "Hạn đã qua"}
           </Line>
         )}
