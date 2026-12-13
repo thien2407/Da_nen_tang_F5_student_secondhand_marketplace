@@ -20764,15 +20764,16 @@
         "T075.06"
       ],
       "targetFiles": [
-        "frontend/eas.json"
+        "frontend/eas.json",
+        "docs/qa/release.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Tạo Development Build — lưu log chạy và kết quả kiểm tra môi trường",
       "commit": "ci(devops): [T075.07] Tạo Development Build",
-      "sha": "26e75e0ba1e6b5000ff40b663bc6459bbb28a112",
+      "sha": "c055e42a60186b8d437bcce867c2c7e819b8528a",
       "pr": null,
-      "evidence": "Expo và CI/CD. Xem release.md để phân biệt dev và release. docs/qa/tv1-phase78.md | F02 · frontend/app.json · Cần nghiệm thu đúng môi trường.",
+      "evidence": "F06.09 · docs/qa/release.md · EAS Development 0909de65-52d0-4507-807f-eb33031fb344 FINISHED, nguồn native 26e75e0. Chưa xác nhận cài trên máy.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
