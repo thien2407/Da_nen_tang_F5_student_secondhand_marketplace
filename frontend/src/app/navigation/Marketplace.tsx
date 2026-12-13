@@ -17,7 +17,8 @@ import {
   Pressable,
 } from "react-native";
 import { useStore } from "zustand";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useIsFocused } from "@react-navigation/native";
+import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAppState } from "../providers/AppProviders";
 import { usePalette } from "../../shared/theme/usePalette";
@@ -496,15 +497,23 @@ export function Detail({
     c = usePalette(),
     { id } = route.params;
   const comparisonKey = ["comparison", aiSession];
-  const { data: chosen } = useQuery({
+  const focused = useIsFocused();
+  const { data: selected } = useQuery({
     queryKey: comparisonKey,
-    queryFn: async (): Promise<
-      import("../../features/catalog/domain/Browse").Card[]
-    > => [],
+    queryFn: async (): Promise<string[]> => [],
     initialData: [],
     enabled: false,
     staleTime: Infinity,
   });
+  const details = useQueries({
+    queries: selected.map((listingId) => ({
+      queryKey: ["public", "listing", listingId],
+      queryFn: () => browse.detail(listingId),
+      enabled: focused,
+      staleTime: 0,
+    })),
+  });
+  const chosen = details.flatMap((r) => (r.data ? [r.data] : []));
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
@@ -517,9 +526,9 @@ export function Detail({
     (query.error as { status?: number } | null)?.status === 404;
   useEffect(() => {
     if (!unavailable || !owner) return;
-    queryClient.setQueryData<
-      import("../../features/catalog/domain/Browse").Card[]
-    >(["comparison", aiSession], (rows) => rows?.filter((x) => x.id !== id));
+    queryClient.setQueryData<string[]>(["comparison", aiSession], (rows) =>
+      rows?.filter((x) => x !== id),
+    );
     if (typeof indexedDB !== "undefined")
       void viewedHistory(owner, id)
         .then(() =>
@@ -566,27 +575,37 @@ export function Detail({
       )}
       {aiSession && (
         <View>
-          {chosen.length < 3 && !chosen.some((x) => x.id === id) && (
+          {selected.length < 3 && !selected.includes(id) && (
             <Chip
               label="Thêm vào so sánh"
               press={() =>
                 queryClient.setQueryData(
                   comparisonKey,
-                  toggleComparison(chosen, product),
+                  toggleComparison(selected, id),
                 )
               }
             />
           )}
           {chosen.length > 0 && (
             <Text style={{ color: c.ink }}>
-              So sánh · Thông tin lúc chọn ({chosen.length}/3)
+              So sánh ·{" "}
+              {details.some((r) => r.isPaused || r.isError)
+                ? "Bản lưu"
+                : details.some((r) => r.isFetching)
+                  ? "Đang cập nhật"
+                  : "Thông tin mới nhất"}{" "}
+              ({chosen.length}/3)
             </Text>
           )}
           {chosen.map((row) => (
             <View key={row.id}>
               <Text style={{ color: c.ink }}>
                 {row.title} · {money(row.priceVnd)} ·{" "}
-                {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"} ·{" "}
+                {new Date(
+                  details.find((r) => r.data?.id === row.id)?.dataUpdatedAt ??
+                    0,
+                ).toLocaleString()}{" "}
+                · {conditions[row.condition ?? ""] ?? "Chưa rõ tình trạng"} ·{" "}
                 {categories.data?.find((x) => x.id === row.categoryId)?.name ??
                   "Chưa rõ danh mục"}
               </Text>
@@ -595,7 +614,7 @@ export function Detail({
                 press={() =>
                   queryClient.setQueryData(
                     comparisonKey,
-                    toggleComparison(chosen, row),
+                    toggleComparison(selected, row.id),
                   )
                 }
               />
