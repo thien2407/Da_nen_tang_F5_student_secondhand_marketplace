@@ -1,3 +1,4 @@
+import { Box, Line, Sheet } from "./Parts";
 import { Canvas } from "./Canvas";
 import { Button as Action } from "./Parts";
 import { ImageConsent } from "../../ai/presentation/ImageConsent";
@@ -362,12 +363,27 @@ function Editor({
   }
   return (
     <Canvas page={manage ? "manage" : preview ? "preview" : "form"}>
-      {!localOnly && (
-        <Action
-          label={manage ? "Đăng bán sản phẩm" : "Tin của tôi"}
-          onPress={() => mode(!manage)}
-        />
-      )}
+      <Line>
+        <Text
+          style={{ flex: 1, color: c.ink, fontSize: 20, fontWeight: "700" }}
+        >
+          {manage
+            ? "Quản lý tin đăng"
+            : preview
+              ? "Xem trước tin đăng"
+              : editing
+                ? "Chỉnh sửa tin"
+                : "Đăng bán sản phẩm"}
+        </Text>
+        {!localOnly && !preview && (
+          <Action
+            kind="light"
+            disabled={busy}
+            label={manage ? "Đăng bán sản phẩm" : "Tin của tôi"}
+            onPress={() => mode(!manage)}
+          />
+        )}
+      </Line>{" "}
       {manage && !!notice && text(notice)}
       {localOnly && (
         <View>
@@ -420,25 +436,69 @@ function Editor({
           {!!notice && text(notice)}
           {!editing && !!draft.status && text(draft.status)}
           <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
-            <Field
-              label="Tên sản phẩm"
-              editable={!busy}
-              value={form.title}
-              onChange={(title) => change({ title })}
-            />
-            <Field
-              label="Giá (VNĐ)"
-              editable={!busy}
-              value={form.price}
-              onChange={(price) => change({ price })}
-            />
-            <Field
-              label="Mô tả"
-              editable={!busy}
-              value={form.description}
-              onChange={(description) => change({ description })}
-            />
-            {text("Danh mục")}
+            <Box tint>
+              {text(
+                editing
+                  ? "Cập nhật thông tin sản phẩm"
+                  : "Đăng đồ cũ, tìm người cần",
+              )}
+            </Box>
+            <Box>
+              {text("Hình ảnh sản phẩm * · " + form.photoIds.length + "/5")}
+              <Text style={{ color: c.muted }}>
+                Chọn ảnh rõ nét. Ảnh bìa sẽ xuất hiện trong danh sách.
+              </Text>
+              {action("Chụp ảnh", () => addPhoto(true))}
+              {action("Chọn từ thư viện", () => addPhoto(false))}
+              {form.photoIds.map((id, i) => (
+                <View key={id} style={{ gap: 8 }}>
+                  <Image
+                    source={
+                      id.startsWith("file:")
+                        ? { uri: id }
+                        : uris[id]
+                          ? { uri: uris[id] }
+                          : {
+                              uri: api.getUri({ url: "/media/images/" + id }),
+                              headers: {
+                                Authorization: "Bearer " + token(),
+                              },
+                            }
+                    }
+                    style={{ width: "100%", height: 160, borderRadius: 12 }}
+                  />
+                  <Action
+                    label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
+                    onPress={() => change({ coverId: id })}
+                  />
+                  {i > 0 && (
+                    <Action
+                      label="Di chuyển lên"
+                      onPress={() => {
+                        const ids = [...form.photoIds];
+                        ids.splice(i, 1);
+                        ids.splice(i - 1, 0, id);
+                        change({ photoIds: ids });
+                      }}
+                    />
+                  )}
+                  {action("Thay ảnh", () => addPhoto(false, id))}
+                  <Action
+                    label="Bỏ ảnh"
+                    onPress={() => {
+                      const photoIds = form.photoIds.filter((v) => v !== id);
+                      change({
+                        photoIds,
+                        coverId:
+                          form.coverId === id
+                            ? (photoIds[0] ?? "")
+                            : form.coverId,
+                      });
+                    }}
+                  />
+                </View>
+              ))}
+            </Box>
             {__DEV__ &&
               durationMs !== null &&
               !form.categoryId &&
@@ -478,81 +538,54 @@ function Editor({
                 <Action label="Bỏ qua" onPress={() => ignore(form.coverId)} />
               </View>
             )}
-            {select("categoryId", available)}
-            {categories.isError && (
-              <Action
-                label="Tải lại danh mục"
-                onPress={() => categories.refetch()}
+            <Box>
+              <Field
+                label="Tên sản phẩm"
+                editable={!busy}
+                value={form.title}
+                onChange={(title) => change({ title })}
               />
-            )}
-            {text("Tình trạng")}
-            {select(
-              "condition",
-              Object.entries({
-                NEW: "Mới",
-                LIKE_NEW: "Như mới",
-                GOOD: "Tốt",
-                FAIR: "Đã qua sử dụng",
-                POOR: "Cần sửa chữa",
-              }).map(([id, name]) => ({ id, name })),
-            )}
-            {text("Khu vực giao dịch")}
-            {select("area", areas.data ?? [])}
-            {areas.isError && (
-              <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
-            )}
-            {/* controls */}
-            {action("Chụp ảnh", () => addPhoto(true))}
-            {action("Chọn từ thư viện", () => addPhoto(false))}
-            {form.photoIds.map((id, i) => (
-              <View key={id} style={{ gap: 8 }}>
-                <Image
-                  source={
-                    id.startsWith("file:")
-                      ? { uri: id }
-                      : uris[id]
-                        ? { uri: uris[id] }
-                        : {
-                            uri: api.getUri({ url: "/media/images/" + id }),
-                            headers: {
-                              Authorization: "Bearer " + token(),
-                            },
-                          }
-                  }
-                  style={{ width: "100%", height: 160, borderRadius: 12 }}
-                />
+              <Field
+                label="Giá (VNĐ)"
+                editable={!busy}
+                value={form.price}
+                onChange={(price) => change({ price })}
+              />
+              <Field
+                label="Mô tả"
+                editable={!busy}
+                value={form.description}
+                onChange={(description) => change({ description })}
+              />
+              {text("Danh mục")}
+              {select("categoryId", available)}
+              {categories.isError && (
                 <Action
-                  label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
-                  onPress={() => change({ coverId: id })}
+                  label="Tải lại danh mục"
+                  onPress={() => categories.refetch()}
                 />
-                {i > 0 && (
-                  <Action
-                    label="Di chuyển lên"
-                    onPress={() => {
-                      const ids = [...form.photoIds];
-                      ids.splice(i, 1);
-                      ids.splice(i - 1, 0, id);
-                      change({ photoIds: ids });
-                    }}
-                  />
-                )}
-                {action("Thay ảnh", () => addPhoto(false, id))}
+              )}
+              {text("Tình trạng")}
+              {select(
+                "condition",
+                Object.entries({
+                  NEW: "Mới",
+                  LIKE_NEW: "Như mới",
+                  GOOD: "Tốt",
+                  FAIR: "Đã qua sử dụng",
+                  POOR: "Cần sửa chữa",
+                }).map(([id, name]) => ({ id, name })),
+              )}
+              {text("Khu vực giao dịch")}
+              {select("area", areas.data ?? [])}
+              {areas.isError && (
                 <Action
-                  label="Bỏ ảnh"
-                  onPress={() => {
-                    const photoIds = form.photoIds.filter((v) => v !== id);
-                    change({
-                      photoIds,
-                      coverId:
-                        form.coverId === id
-                          ? (photoIds[0] ?? "")
-                          : form.coverId,
-                    });
-                  }}
+                  label="Tải lại khu vực"
+                  onPress={() => areas.refetch()}
                 />
-              </View>
-            ))}
-            {/* photos */}
+              )}
+              {/* controls */}
+            </Box>
             {action("Xem trước", async () => {
               await validated();
               show(true);
