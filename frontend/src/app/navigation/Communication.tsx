@@ -156,11 +156,17 @@ export function Heart({
       }}
     >
       <Text style={{ color: colors.primary }}>
-        {toggle.isError || list.isError
-          ? "Thử lại"
-          : saved
-            ? "♥ Đã lưu"
-            : "♡ Lưu tin"}
+        {toggle.isPaused
+          ? saved
+            ? "Chờ đồng bộ · Bỏ lưu"
+            : "Chờ đồng bộ · Lưu tin"
+          : toggle.isPending
+            ? "Đang đồng bộ…"
+            : toggle.isError || list.isError
+              ? "Thử lại"
+              : saved
+                ? "♥ Đã lưu"
+                : "♡ Lưu tin"}
       </Text>
     </Pressable>
   );
@@ -217,7 +223,11 @@ export function Favorites() {
             onPress={() => nav.navigate("Detail", { id: item.listingId })}
           />
           <Button
-            title="Bỏ lưu"
+            title={
+              toggle.variables?.id === item.listingId && toggle.isPaused
+                ? "Chờ đồng bộ · Bỏ lưu"
+                : "Bỏ lưu"
+            }
             disabled={
               toggle.isPending && toggle.variables?.id === item.listingId
             }
