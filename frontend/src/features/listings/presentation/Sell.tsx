@@ -145,20 +145,6 @@ function Editor({
     queryKey: ["categories"],
     queryFn: () => catalog.categories(),
   });
-  const select = (
-    key: "condition" | "categoryId" | "area",
-    items: readonly { id: string; name: string }[],
-  ) => (
-    <View style={{ gap: 8 }}>
-      {items.map(({ id, name }) => (
-        <Action
-          key={id}
-          label={(form[key] === id ? "✓ " : "") + name}
-          onPress={() => change({ [key]: id })}
-        />
-      ))}
-    </View>
-  );
   const areas = useQuery({
     queryKey: ["areas"],
     queryFn: async () => (await api.get("/areas")).data.data.items,
@@ -742,8 +728,14 @@ function Editor({
                 items={conditions}
                 apply={(condition) => change({ condition })}
               />
-              {text("Khu vực giao dịch")}
-              {select("area", areas.data ?? [])}
+              <Selector
+                title="Khu vực giao dịch"
+                error={problem("area")}
+                value={form.area}
+                loading={areas.isLoading}
+                items={areas.data ?? []}
+                apply={(area) => change({ area })}
+              />
               {areas.isError && (
                 <Action
                   label="Tải lại khu vực"
