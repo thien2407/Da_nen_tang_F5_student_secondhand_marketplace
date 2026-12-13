@@ -37,7 +37,12 @@ export function Gallery({
   const start = useRef(0),
     [scale, setScale] = useState(1);
   useEffect(() => {
-    if (!zoom || typeof window === "undefined") return;
+    if (
+      !zoom ||
+      typeof window === "undefined" ||
+      typeof window.addEventListener !== "function"
+    )
+      return;
     function key(e: KeyboardEvent) {
       if (e.key === "Escape") setZoom(false);
       if (e.key === "ArrowLeft") step(-1);

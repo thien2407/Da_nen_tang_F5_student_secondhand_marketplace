@@ -1,7 +1,7 @@
 import { ShareListing } from "../../features/catalog/presentation/ShareListing";
 import { Sheet } from "../../features/catalog/presentation/Sheet";
 import { Gallery } from "../../features/catalog/presentation/Gallery";
-export { Gallery };
+
 import {
   DetailFrame,
   CardSection,
@@ -53,6 +53,7 @@ import { appConfig } from "../../core/config/environment";
 import type { Card } from "../../features/catalog/domain/Browse";
 import { Feedback } from "../../shared/ui/Feedback";
 
+export { Gallery };
 const money = (v: number) => v.toLocaleString("vi-VN") + " ₫";
 function Chip({
   label,
@@ -731,7 +732,10 @@ export function Detail({
   if (unavailable && sold)
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-        <BrowseTitle title="Chi tiết sản phẩm" />
+        <BrowseTitle
+          fallback={() => navigation.navigate("Home")}
+          title="Chi tiết sản phẩm"
+        />
         <View
           style={{
             padding: 20,
@@ -755,7 +759,10 @@ export function Detail({
   if (!id || unavailable || !query.data || query.isError || query.isPaused)
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-        <BrowseTitle title="Chi tiết sản phẩm" />
+        <BrowseTitle
+          fallback={() => navigation.navigate("Home")}
+          title="Chi tiết sản phẩm"
+        />
         <View
           style={{
             padding: 20,
@@ -786,6 +793,7 @@ export function Detail({
   )?.name;
   return (
     <DetailFrame
+      fallback={() => navigation.navigate("Home")}
       tools={
         <>
           <IconButton
@@ -1057,7 +1065,10 @@ export function Seller({
   const name = String(seller.data?.publicName || "Người bán");
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-      <BrowseTitle title="Người bán">
+      <BrowseTitle
+        fallback={() => navigation.navigate("Home")}
+        title="Người bán"
+      >
         <IconButton
           label="Tùy chọn người bán"
           symbol="⋮"
@@ -1101,7 +1112,7 @@ export function Seller({
                 label="Thử tải thêm"
                 press={() => void query.fetchNextPage()}
               />
-            ) : null
+            ) : undefined
           }
           keyExtractor={(item) => item.id}
           ListHeaderComponent={

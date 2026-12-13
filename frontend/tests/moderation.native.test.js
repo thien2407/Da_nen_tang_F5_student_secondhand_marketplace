@@ -1,3 +1,9 @@
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+jest.mock("@expo-google-fonts/be-vietnam-pro", () => ({
+  useFonts: () => [true, null],
+}));
 import { test, expect, jest } from "@jest/globals";
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -189,5 +195,16 @@ test("K07 mock · racing decision causes refetch", async () => {
     ).toBeGreaterThan(1),
   );
   await view.findByText(/Xung đột/);
+  await view.unmount();
+});
+
+test("C05 camera rationale can be dismissed before requesting access", async () => {
+  const { view } = await open("C05", "USER", id);
+  await view.findByText("Xe P14");
+  preparePhoto.mockClear();
+  await fireEvent.press(view.getByText("Chọn ảnh"));
+  await fireEvent.press(await view.findByText("Chụp ảnh"));
+  await view.findByText("Quyền máy ảnh");
+  expect(preparePhoto).not.toHaveBeenCalled();
   await view.unmount();
 });

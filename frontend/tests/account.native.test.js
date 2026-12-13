@@ -1,3 +1,6 @@
+jest.mock("@expo-google-fonts/be-vietnam-pro", () => ({
+  useFonts: () => [true, null],
+}));
 import { test, expect, jest } from "@jest/globals";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render } from "@testing-library/react-native";

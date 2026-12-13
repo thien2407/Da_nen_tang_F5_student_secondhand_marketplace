@@ -1,7 +1,8 @@
+import { appConfig } from "../../../core/config/environment";
+import { Image } from "expo-image";
 import { useState } from "react";
-import { Share } from "react-native";
+import { Share, Text, Platform } from "react-native";
 import { Action } from "./BrowseUI";
-import { Text, Platform } from "react-native";
 import { Sheet } from "./Sheet";
 import { type } from "../../../shared/theme/typography";
 import { usePalette } from "../../../shared/theme/usePalette";
@@ -17,8 +18,21 @@ export function ShareListing({
     origin =
       Platform.OS === "web"
         ? window.location.origin
-        : "https://vku-market-web-staging.vercel.app",
+        : appConfig.stage === "staging"
+          ? "https://vku-market-web-staging.vercel.app"
+          : process.env.EXPO_PUBLIC_WEB_ORIGIN,
     link = origin + "/listings/" + encodeURIComponent(product.id);
+  const unavailable = () => {
+    if (!origin || (!origin.startsWith("https://") && Platform.OS !== "web"))
+      return (
+        <Sheet title="Chia sẻ sản phẩm" close={close}>
+          <Text style={{ color: c.ink }}>
+            Chưa cấu hình địa chỉ Web cho môi trường này.
+          </Text>
+        </Sheet>
+      );
+    return null;
+  };
   async function publish(copy: boolean) {
     if (copy) return navigator.clipboard.writeText(link);
     if (Platform.OS === "web")
@@ -43,8 +57,20 @@ export function ShareListing({
       );
     }
   }
+  const missing = unavailable();
+  if (missing) return missing;
   return (
     <Sheet title="Chia sẻ sản phẩm" close={close}>
+      {product.coverId && (
+        <Image
+          source={
+            appConfig.apiOrigin +
+            "/api/v1/media/images/" +
+            encodeURIComponent(product.coverId)
+          }
+          style={{ width: 80, height: 80, borderRadius: 12 }}
+        />
+      )}
       <Text style={[type.title, { color: c.ink }]}>{product.title}</Text>
       <Text style={[type.price, { color: c.primary }]}>
         {product.priceVnd.toLocaleString("vi-VN")} ₫

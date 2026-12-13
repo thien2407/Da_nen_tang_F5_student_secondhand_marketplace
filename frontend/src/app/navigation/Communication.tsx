@@ -1,4 +1,4 @@
-import { useRef as useContactLock } from "react";
+import { useRef as useContactLock , useEffect, useMemo, useState } from "react";
 import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
 import { MarketIcon } from "../../shared/components/MarketIcon";
 import { viewedHistory } from "./viewed";
@@ -13,7 +13,6 @@ import {
   savedRows,
   savedAvailability,
 } from "../../features/favorites/data/api";
-import { useEffect, useMemo, useState } from "react";
 import {
   Button,
   Text,

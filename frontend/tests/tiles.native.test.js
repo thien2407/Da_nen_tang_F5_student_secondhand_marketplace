@@ -39,3 +39,27 @@ test("F02-08 select thumbnail and close viewer with selection intact", async () 
   );
   await ui.unmount();
 });
+
+import { detailLayout } from "../src/features/catalog/domain/detailLayout";
+test.each([1, 1.3, 1.5, 2])("UI03 responsive sizing at %s", (scale) => {
+  for (const [w, h] of [
+    [320, 568],
+    [360, 800],
+    [375, 667],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+    [844, 390],
+    [768, 1024],
+    [820, 1180],
+    [1024, 768],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    const shape = detailLayout(w, h, scale);
+    expect(shape.photoHeight).toBeLessThanOrEqual(Math.min(w - 32, h * 0.55));
+    if (w / scale < 740) expect(shape.wide).toBe(false);
+    if (h / scale < 490) expect(shape.dock).toBe(false);
+  }
+});

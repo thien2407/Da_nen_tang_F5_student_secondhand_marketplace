@@ -34,12 +34,14 @@ export function CardSection({
   );
 }
 export function DetailFrame({
+  fallback,
   media,
   summary,
   children,
   tools,
   actions,
 }: {
+  fallback: () => void;
   media: ReactNode;
   summary: ReactNode;
   children: ReactNode;
@@ -51,7 +53,9 @@ export function DetailFrame({
     c = usePalette();
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-      <BrowseTitle title="Chi tiết sản phẩm">{tools}</BrowseTitle>
+      <BrowseTitle fallback={fallback} title="Chi tiết sản phẩm">
+        {tools}
+      </BrowseTitle>
       <ScrollView
         contentContainerStyle={{
           alignSelf: "center",

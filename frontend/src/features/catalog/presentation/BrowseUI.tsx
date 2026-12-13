@@ -41,8 +41,10 @@ export function IconButton({
 export function BrowseTitle({
   title,
   children,
+  fallback,
 }: {
   title: string;
+  fallback?: () => void;
   children?: ReactNode;
 }) {
   const c = usePalette(),
@@ -58,7 +60,11 @@ export function BrowseTitle({
         gap: 6,
       }}
     >
-      <IconButton label="Quay lại" symbol="←" press={() => nav.goBack()} />
+      <IconButton
+        label="Quay lại"
+        symbol="←"
+        press={() => (nav.canGoBack() ? nav.goBack() : fallback?.())}
+      />
       <Text
         accessibilityRole="header"
         style={[type.title, { flex: 1, color: c.ink }]}

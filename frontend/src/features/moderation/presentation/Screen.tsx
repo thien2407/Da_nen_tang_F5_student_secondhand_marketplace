@@ -1,3 +1,8 @@
+import {
+  usePreventRemove,
+  useNavigation,
+  type NavigationAction,
+} from "@react-navigation/native";
 import { Sheet, Radios } from "../../catalog/presentation/Sheet";
 import { CardSection } from "../../catalog/presentation/DetailFrame";
 import { appConfig } from "../../../core/config/environment";
@@ -127,7 +132,7 @@ export function ModerationScreen({
     );
   return (
     <Panel>
-      <Line title>{pages[params.page]}</Line>
+      {params.page !== "C05" && <Line title>{pages[params.page]}</Line>}
       <Content
         back={back}
         key={owner + params.page + params.id}
@@ -206,6 +211,27 @@ function useChange() {
     }
   }
   return { run, busy, notice: message ? <Line>{message}</Line> : null };
+}
+function DraftGuard({ busy, dirty }: { busy: boolean; dirty: boolean }) {
+  const navigation = useNavigation(),
+    [pending, setPending] = useState<NavigationAction>();
+  usePreventRemove(busy || dirty, ({ data }) => {
+    if (!busy) setPending(data.action);
+  });
+  return pending ? (
+    <Sheet
+      center
+      title="Bỏ báo cáo đang soạn?"
+      close={() => setPending(undefined)}
+    >
+      <Line>Ảnh và nội dung chưa gửi sẽ bị mất.</Line>
+      <Action label="Tiếp tục soạn" onPress={() => setPending(undefined)} />
+      <Action
+        label="Bỏ bản nháp"
+        onPress={() => navigation.dispatch(pending)}
+      />
+    </Sheet>
+  ) : null;
 }
 function Submit({
   back,
@@ -294,6 +320,9 @@ function Submit({
     }, "Đã gửi báo cáo.");
   return (
     <>
+      {back && (
+        <DraftGuard busy={sending} dirty={!!(reason || description || photo)} />
+      )}
       <CardSection title="Sản phẩm bị báo cáo">
         {listing.data?.coverId && (
           <Image
