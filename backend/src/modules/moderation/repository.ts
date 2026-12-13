@@ -1,0 +1,26 @@
+export async function reports(tx: Tx, input: unknown) {
+  const q = z
+    .strictObject({
+      ...paging,
+      ...dates,
+      status: z.enum(ReportStatus).optional(),
+      sellerId: uuid.optional(),
+      listingId: uuid.optional(),
+    })
+    .parse(input);
+  const rows = await tx.report.findMany({
+    where: {
+      status: q.status,
+      listingId: q.listingId,
+      listing: { sellerId: q.sellerId },
+      createdAt: range(q),
+    },
+    select: { ...receipt, listing: { select: { title: true } } },
+    orderBy: newest,
+    ...windowOf(q),
+  });
+  return page(
+    rows.map(({ listing, ...row }) => ({ ...row, title: listing.title })),
+    q.limit,
+  );
+}
