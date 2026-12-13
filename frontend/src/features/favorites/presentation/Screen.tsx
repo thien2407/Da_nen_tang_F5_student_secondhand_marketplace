@@ -80,6 +80,17 @@ export function FavoritesScreen({
   const colors = usePalette();
   const [tab, setTab] = useState<"favorites" | "viewed">("favorites");
   const [query, setQuery] = useState("");
+  const [manage, setManage] = useState(false),
+    [ids, select] = useState<string[]>([]);
+  const selected = ids.filter((id) =>
+    items.some(
+      (i) =>
+        i.listingId === id &&
+        i.present &&
+        i.status === "SYNCED" &&
+        busyId !== id,
+    ),
+  );
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
   const conflict = items.find(
     (i) => (i.blocked || i.error === "VERSION_CONFLICT") && i.operationId,
@@ -140,9 +151,24 @@ export function FavoritesScreen({
               <Pill
                 label="Đã xem"
                 active={tab === "viewed"}
-                run={() => setTab("viewed")}
+                run={() => {
+                  setManage(false);
+                  select([]);
+                  setTab("viewed");
+                }}
               />
             </View>
+            {tab === "favorites" && !!items.length && (
+              <Pill
+                label={
+                  manage ? "Xong · " + selected.length + " đã chọn" : "Quản lý"
+                }
+                run={() => {
+                  setManage(!manage);
+                  select([]);
+                }}
+              />
+            )}
             {conflict && (
               <View style={{ gap: 10 }}>
                 <Text accessibilityRole="alert" style={textStyle}>
@@ -216,6 +242,20 @@ export function FavoritesScreen({
               borderRadius: 16,
             }}
           >
+            {manage && item.present && (
+              <Pill
+                label={selected.includes(item.listingId) ? "Đã chọn" : "Chọn"}
+                disabled={item.status !== "SYNCED" || busyId === item.listingId}
+                active={selected.includes(item.listingId)}
+                run={() =>
+                  select(
+                    selected.includes(item.listingId)
+                      ? selected.filter((id) => id !== item.listingId)
+                      : [...selected, item.listingId],
+                  )
+                }
+              />
+            )}
             <Pressable
               accessibilityRole="button"
               disabled={!!item.availability && item.availability !== "ACTIVE"}
