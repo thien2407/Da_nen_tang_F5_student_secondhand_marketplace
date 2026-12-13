@@ -42,16 +42,16 @@ async function run() {
     await shot("dark");
     await p.emulateMedia({ colorScheme: "light" });
     await button("Bộ lọc").click();
-    await button("Mới").waitFor();
+    await p.getByRole("radio", { name: "Mới", exact: true }).waitFor();
     await shot("filters");
-    await button("Bộ lọc").click();
+    await button("Đóng").click();
     const req = p.waitForRequest((r) =>
       new URL(r.url()).searchParams.has("categoryId"),
     );
     await button("Điện tử").click();
     await req;
     await shot("category");
-    await p.reload();
+    await button("Về trang chủ").click();
     await button("Khám phá ngay").click();
     await button("Về trang chủ").waitFor();
     await shot("results");
@@ -72,7 +72,7 @@ async function run() {
     for (const name of ["Tin nhắn", "Đăng bán", "Yêu thích"]) {
       await tab(name);
       await button("Đăng nhập").waitFor();
-      await tab("Trang chủ");
+      await button("Để sau").click();
       await button("Khám phá ngay").waitFor();
     }
     if (process.env.F10_EMAIL && process.env.F10_PASSWORD) {

@@ -1,5 +1,5 @@
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
-import { useState } from "react";
+
 import { SearchScreen } from "../../features/catalog/presentation/SearchScreen";
 import { Categories } from "../../features/catalog/presentation/Categories";
 import { AiAssistantScreen } from "../../features/ai/presentation/AiAssistantScreen";
@@ -21,7 +21,7 @@ import { moderationParams, type RootStackParams } from "./routes";
 import { View } from "react-native";
 import { BottomNavigation } from "./BottomNavigation";
 import { useAppearance } from "../../shared/theme/usePalette";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const Stack = createNativeStackNavigator<RootStackParams>();
 
@@ -174,6 +174,7 @@ export function RootNavigator() {
         />
         <Stack.Screen
           name="Results"
+          navigationKey={identity ?? "guest"}
           component={Home}
           options={{ headerShown: false }}
         />

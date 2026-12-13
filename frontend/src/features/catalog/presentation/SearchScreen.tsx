@@ -1,3 +1,4 @@
+import { useIsFocused } from "@react-navigation/native";
 import { Sheet } from "./Sheet";
 import { useState, useEffect } from "react";
 import { Text, TextInput, ScrollView, Pressable, View } from "react-native";
@@ -18,17 +19,18 @@ export function SearchScreen({
   const { filters, session, catalog, browse } = useAppState(),
     account = useStore(session, (s) => s.accountId),
     c = usePalette();
+  const focused = useIsFocused();
   const history = searchHistory(AsyncStorage, account ?? "guest");
   const recent = useQuery({
     queryKey: ["history", account],
     queryFn: history.list,
   });
+  const [value, set] = useState(filters.getState().search),
+    [term, debounce] = useState("");
   useEffect(
     () => navigation.addListener("focus", () => set(filters.getState().search)),
     [navigation, filters],
   );
-  const [value, set] = useState(filters.getState().search),
-    [term, debounce] = useState("");
   const [confirm, ask] = useState(false);
   const [error, fail] = useState(false);
   useEffect(() => {
@@ -42,7 +44,7 @@ export function SearchScreen({
   const matches = useQuery({
     queryKey: ["public", "suggestions", term],
     queryFn: () => browse.search(term),
-    enabled: !!term,
+    enabled: focused && !!term && term === value.trim(),
   });
   const suggestions = term
     ? Array.from(new Set(matches.data?.map((x) => x.title))).slice(0, 6)
@@ -177,7 +179,17 @@ export function SearchScreen({
               <Pressable
                 key={name}
                 accessibilityRole="button"
-                onPress={() => submit(name)}
+                onPress={() => {
+                  if (term) {
+                    submit(name);
+                    return;
+                  }
+                  const item = cats.data?.find((x) => x.name === name);
+                  if (item) {
+                    filters.setState({ categoryId: item.id, search: "" });
+                    navigation.navigate("Results", undefined, { pop: true });
+                  }
+                }}
                 style={({ pressed }) => ({
                   width: "47%",
                   minHeight: 50,

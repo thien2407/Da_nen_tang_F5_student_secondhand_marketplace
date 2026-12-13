@@ -77,7 +77,7 @@ export function CategoryGrid({
               key={item.id}
               style={{
                 width: (100 / columns + "%") as `${number}%`,
-                paddingHorizontal: 8,
+                paddingHorizontal: full ? 12 : 8,
               }}
             >
               <Pressable
@@ -103,11 +103,11 @@ export function CategoryGrid({
                     height: 48,
                     alignItems: "center",
                     justifyContent: "center",
-                    backgroundColor: bg,
+                    backgroundColor: full ? c.tint : bg,
                     borderRadius: 15,
                   }}
                 >
-                  <MarketIcon name={icon} />
+                  <MarketIcon name={icon} tint={full ? c.primary : undefined} />
                 </View>
                 <Text
                   style={[type.small, { color: c.ink, textAlign: "center" }]}

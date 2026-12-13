@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type } from "../../../shared/theme/typography";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { MarketIcon } from "../../../shared/components/MarketIcon";
@@ -21,6 +22,7 @@ export function ProductCard({
   open: (id: string) => void;
   children: ReactNode;
 }) {
+  const [failed, setFailed] = useState<string>();
   const c = usePalette();
   return (
     <View
@@ -49,9 +51,10 @@ export function ProductCard({
             alignItems: "center",
           }}
         >
-          {photo ? (
+          {photo && photo !== failed ? (
             <Image
               source={photo}
+              onError={() => setFailed(photo)}
               cachePolicy="memory-disk"
               recyclingKey={item.coverId}
               style={{ width: "100%", height: "100%" }}

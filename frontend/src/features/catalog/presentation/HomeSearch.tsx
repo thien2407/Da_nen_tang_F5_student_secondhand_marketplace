@@ -27,7 +27,7 @@ export function HomeSearch({
         alignItems: "center",
         paddingLeft: 16,
         paddingRight: 4,
-        gap: 16,
+        gap: value ? 2 : 16,
       }}
     >
       <MarketIcon name="Search" tint={c.ink} />

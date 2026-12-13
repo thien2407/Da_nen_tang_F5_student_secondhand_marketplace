@@ -172,10 +172,10 @@ export function Home({
     maxPrice: values.maxPrice || undefined,
     condition: values.condition || undefined,
     sort: values.sort,
-    // params
   };
   const preferred = ranked?.key === appliedKey ? ranked.area : undefined;
   const feed = useInfiniteQuery({
+    enabled: visibleFeed,
     queryKey: ["public", "listings", params, preferred],
     staleTime: 30000,
     initialPageParam: undefined as string | undefined,
@@ -299,6 +299,13 @@ export function Home({
           expanded={expanded}
           filter={() => toggle(!expanded)}
         >
+          {!!values.search && (
+            <IconButton
+              label="Xóa từ khóa"
+              symbol="×"
+              press={() => enter({ search: "" })}
+            />
+          )}
           {aiSession && (
             <Pressable
               accessibilityRole="button"
@@ -364,7 +371,7 @@ export function Home({
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <Text
           accessibilityRole="header"
-          style={[type.title, { flex: 1, color: c.ink }]}
+          style={[results ? type.body : type.title, { flex: 1, color: c.ink }]}
         >
           {results
             ? feed.isPending
@@ -372,8 +379,8 @@ export function Home({
               : items.length + " sản phẩm" + (feed.hasNextPage ? " đã tải" : "")
             : "Sản phẩm mới nhất"}
         </Text>
-        {(active || exploring) && !expanded && (
-          <Chip label="Về trang chủ" press={reset} />
+        {results && (
+          <IconButton label="Về trang chủ" icon="Home" press={reset} />
         )}
         {results && !values.search && (
           <IconButton
@@ -619,7 +626,7 @@ export function Home({
               key={feed.errorUpdatedAt}
               retry={() => void feed.refetch()}
             />
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <View

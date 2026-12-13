@@ -94,7 +94,8 @@ async function run() {
     await button("Trợ lý mua sắm").waitFor();
     await page.reload();
     await button("Trợ lý mua sắm").waitFor();
-    const field = page.locator("input:visible").first();
+    await click("Tìm sản phẩm");
+    const field = page.getByLabel("Từ khóa tìm kiếm");
     await field.fill("h16empty");
     await field.press("Enter");
     await button("Bỏ bộ lọc và tìm lại").waitFor();
@@ -114,15 +115,16 @@ async function run() {
         r.method() === "GET" &&
         new URL(r.url()).searchParams.get("condition") === "NEW",
     );
-    await click("Mới");
+    await page.getByRole("radio", { name: "Mới", exact: true }).click();
+    await click("Áp dụng");
     await filterRequest;
     await page.waitForTimeout(500);
     const filtered = search;
     await click("Bỏ bộ lọc và tìm lại");
     await page.waitForTimeout(750);
     assert.equal(search, filtered + 1, "fresh results after clearing filters");
-    await click("Bộ lọc");
     await click("Xem tất cả tin");
+    await click("Về trang chủ");
     const open = async (i) => {
       await click(new RegExp("^Giáo trình " + i));
       await text("Hỏi trợ lý về tin này");
