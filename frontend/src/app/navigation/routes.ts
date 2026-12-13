@@ -62,6 +62,7 @@ export type RootStackParams = {
   Launch: undefined;
   Home: undefined;
   Categories: undefined;
+  Results: undefined;
   Assistant: { id?: string } | undefined;
   Compare: { ids: string[] };
   Favorites: undefined;
@@ -81,6 +82,7 @@ export const linking = {
       Launch: "",
       Home: "market",
       Categories: "market/categories",
+      Results: "market/results",
       Favorites: "favorites",
       Chat: "chat/:id?",
       Notices: "notifications",

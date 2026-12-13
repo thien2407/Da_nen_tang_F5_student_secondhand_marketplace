@@ -37,7 +37,7 @@ export function Categories({
                 { ...filters.getInitialState(), categoryId },
                 true,
               );
-              navigation.goBack();
+              navigation.navigate("Results");
             }}
           />
         ) : (

@@ -76,6 +76,11 @@ export function ProductCard({
               {area}
             </Text>
           )}
+          {item.createdAt && Number.isFinite(Date.parse(item.createdAt)) && (
+            <Text style={[type.caption, { color: c.muted }]}>
+              {new Date(item.createdAt).toLocaleDateString("vi-VN")}
+            </Text>
+          )}
         </View>
       </Pressable>
       <View style={{ position: "absolute", right: 7, top: 7, maxWidth: "90%" }}>

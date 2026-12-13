@@ -1,3 +1,4 @@
+import { BrowseTitle } from "../../features/catalog/presentation/BrowseUI";
 import { marketColumns } from "../../shared/theme/grid";
 import { widthLimit } from "../../shared/theme/layout";
 import { HomeSkeleton } from "../../features/catalog/presentation/HomeSkeleton";
@@ -160,14 +161,22 @@ export const MemoTile = memo(Tile);
 // helpers
 export function Home({
   navigation,
-}: NativeStackScreenProps<RootStackParams, "Home">) {
+  route,
+}: NativeStackScreenProps<RootStackParams, "Home" | "Results">) {
+  const results = route.name === "Results";
   const { api, browse, filters, session, catalog, scroll, queryClient } =
       useAppState(),
     c = usePalette();
   const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
 
-  const values = useStore(filters);
+  const values = useStore(filters, (state) =>
+    results ? state : filters.getInitialState(),
+  );
+  const enter = (patch: Partial<typeof values> = {}) => {
+    filters.setState({ ...values, ...patch }, true);
+    if (!results) navigation.navigate("Results");
+  };
   const [expanded, toggle] = useState(false);
   const [ranked, rank] = useState<{ key: string; area: string }>();
   const appliedKey = JSON.stringify([aiSession, values]);
@@ -241,7 +250,7 @@ export function Home({
   const columns = marketColumns(Math.min(width, widthLimit), fontScale);
   const online = useStore(useAppState().network, (s) => s.online);
   const [fonts, fontError] = useMarketFonts();
-  const [exploring, explore] = useState(false);
+  const exploring = results;
   const active = !!(
     values.search.trim() ||
     values.area ||
@@ -259,7 +268,7 @@ export function Home({
   const reset = () => {
     filters.setState(filters.getInitialState(), true);
     setTerm("");
-    explore(false);
+    if (results) navigation.navigate("Home", undefined, { pop: true });
     toggle(false);
     rank(undefined);
   };
@@ -277,15 +286,17 @@ export function Home({
         paddingBottom: 16,
       }}
     >
-      <HomeHeader
-        area={areas.find((x) => x.id === values.area)?.name}
-        location={() => toggle(true)}
-        notices={() =>
-          account
-            ? navigation.navigate("Notices")
-            : navigation.navigate("Account")
-        }
-      />
+      {!results && (
+        <HomeHeader
+          area={areas.find((x) => x.id === values.area)?.name}
+          location={() => toggle(true)}
+          notices={() =>
+            account
+              ? navigation.navigate("Notices")
+              : navigation.navigate("Account")
+          }
+        />
+      )}
       <HomeSearch
         value={values.search}
         change={(search) => filters.setState({ search })}
@@ -432,7 +443,7 @@ export function Home({
 
       {showIntro && (
         <>
-          <HomeBanner explore={() => explore(true)} />
+          <HomeBanner explore={() => enter()} />
           {cats.isError && (
             <Chip
               label="Thử tải lại danh mục"
@@ -442,7 +453,7 @@ export function Home({
           <CategoryGrid
             items={cats.data ?? []}
             more={() => navigation.navigate("Categories")}
-            select={(categoryId) => filters.setState({ categoryId })}
+            select={(categoryId) => enter({ categoryId })}
           />
         </>
       )}
@@ -485,6 +496,14 @@ export function Home({
       edges={["top", "left", "right"]}
       style={{ flex: 1, backgroundColor: c.paper }}
     >
+      {results && (
+        <BrowseTitle
+          title={
+            category?.name ??
+            (values.search ? "Kết quả tìm kiếm" : "Tất cả sản phẩm")
+          }
+        />
+      )}
       <FlatList
         ref={list}
         data={items}
@@ -608,7 +627,9 @@ export function Home({
               open={open}
               photo={item.coverId ? imageUrl(item.coverId) : undefined}
               condition={conditions[item.condition ?? ""]}
-              area={areas.find((x) => x.id === item.areaId)?.name}
+              area={
+                areas.find((x) => x.id === (item.areaId ?? item.area))?.name
+              }
             >
               <Heart item={item} compact />
             </ProductCard>

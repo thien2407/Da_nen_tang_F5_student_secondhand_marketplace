@@ -5,6 +5,8 @@ export type Card = {
   coverId?: string;
   condition?: string;
   areaId?: string;
+  area?: string;
+  createdAt?: string;
   categoryId?: string;
 };
 export type Product = Card & {

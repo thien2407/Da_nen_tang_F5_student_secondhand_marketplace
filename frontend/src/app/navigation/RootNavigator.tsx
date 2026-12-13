@@ -154,6 +154,11 @@ export function RootNavigator() {
           options={{ title: "Tài khoản" }}
         />
         <Stack.Screen
+          name="Results"
+          component={Home}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
           name="Categories"
           component={Categories}
           options={{ headerShown: false }}
