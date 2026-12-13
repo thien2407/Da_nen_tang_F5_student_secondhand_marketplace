@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/v1/auth/:path*",
+      "destination": "https://da-nen-tang-f5-student-secondhand.onrender.com/api/v1/auth/:path*"
+    },
+    {
       "source": "/moderation/:path*",
       "destination": "/index.html"
     },
