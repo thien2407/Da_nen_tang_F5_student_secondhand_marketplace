@@ -62,3 +62,16 @@ Bản ứng dụng kiểm tra tại commit `170d3a8` trên PR nháp #15, CI đ�
 - Tệp 137026401 byte, SHA-256 `e9d47ceeefc0db164034bc60000b2e43e38ffab2bd061109e98e9d0c80ee886c`. Đã so khớp bản tải với bản sao, kiểm tra CRC toàn bộ và xác minh chữ ký v2 bằng apksigner, exit 0.
 - aapt xác nhận vn.edu.vku.chosinhvien 1.0.0 (1), minSdk 24, targetSdk 36, MainActivity, arm64-v8a, armeabi-v7a, x86 và x86_64. Bundle Hermes chứa địa chỉ Render Staging và đường dẫn /ai/. Không thấy các chuỗi đánh dấu khóa Gemini, DATABASE_URL, RESEND_API_KEY hoặc CLOUDINARY_URL trong bundle.
 - SC-019 còn mở. Chưa kiểm thử cài đặt, đăng nhập, tìm kiếm, tư vấn, so sánh, duyệt ảnh, đổi phiên và fallback trên thiết bị. Chưa đo hiệu năng Android.
+
+## T061.47 · Tổng hợp thời gian xử lý tại backend
+
+Từ thư mục backend, sau npm run build, chạy node --test scripts/ai-metrics.test.cjs. Tách hai khoảng đo đã xác minh theo cùng bản triển khai. Dùng log Pino NDJSON nguyên dòng từ riêng đợt thử, không commit log. Trong PowerShell có thể chuyển từng luồng vào các lệnh sau.
+
+```powershell
+Get-Content $warmLog | node scripts/ai-metrics.cjs warm
+Get-Content $coldLog | node scripts/ai-metrics.cjs cold
+```
+
+- Mỗi nền tảng có số phản hồi 2xx, P95 theo thứ hạng làm tròn lên, lỗi theo HTTP và số lần bắt đầu gọi provider kể cả khi thất bại. all-generation gộp bốn tác vụ, không cộng lại với từng dòng. usage được tách riêng. Không có mẫu thành công thì P95 là null.
+- Chỉ đối chiếu ngưỡng SC-AI-11 với mẫu warm. Việc phân loại warm/cold thuộc người đo. Cần xác nhận cold qua sự kiện khởi động Render và ghi thêm thời gian phía client vì log Express bỏ qua thời gian đánh thức máy, mạng và yêu cầu bị ngắt trước finish. Đối chiếu số lượt với AI Studio, không suy ra chi phí từ log.
+- Kiểm thử bộ tổng hợp bằng dữ liệu giả lập và một phản hồi 401 của Express qua Pino. Chưa có kết quả đo Gemini Staging.
