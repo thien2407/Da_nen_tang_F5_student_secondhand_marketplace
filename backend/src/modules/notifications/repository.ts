@@ -18,16 +18,13 @@ export function noticeView(row: Notification) {
   };
 }
 
-// Called by a trusted producer in the same transaction as the originating write.
-export async function saveNotification(
+export async function storeNotification(
   tx: Prisma.TransactionClient,
   event: NoticeEvent,
 ) {
   const { recipientId, eventId } = event;
   await tx.notification.createMany({ data: [event], skipDuplicates: true });
-  return noticeView(
-    await tx.notification.findUniqueOrThrow({
-      where: { recipientId_eventId: { recipientId, eventId } },
-    }),
-  );
+  return tx.notification.findUniqueOrThrow({
+    where: { recipientId_eventId: { recipientId, eventId } },
+  });
 }

@@ -7,7 +7,7 @@ import { actor, check, route } from "../auth/service";
 import { withChatAccess } from "../availability/chat";
 import { chatAllowed } from "../availability/policy";
 import { conversationRows, unreadAfter } from "./repository";
-import { saveNotification } from "../notifications/repository";
+import { saveNotification } from "../notifications/service";
 import {
   messageDelivery,
   noticeDelivery,

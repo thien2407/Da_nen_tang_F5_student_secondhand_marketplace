@@ -3,7 +3,18 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { withActor } from "../../db/withActor";
 import { actor, check, route } from "../auth/service";
-import { noticeView } from "./repository";
+import { deviceHandlers, type DeviceIntegration } from "./devices";
+import { noticeView, storeNotification, type NoticeEvent } from "./repository";
+
+export type NotificationView = ReturnType<typeof noticeView>;
+
+// The producer supplies its transaction so the write commits with the originating action.
+export async function saveNotification(
+  tx: Prisma.TransactionClient,
+  event: NoticeEvent,
+): Promise<NotificationView> {
+  return noticeView(await storeNotification(tx, event));
+}
 
 const listInput = z.strictObject({
   cursor: z.string().max(500).optional(),
@@ -42,7 +53,11 @@ function countUnread(tx: Prisma.TransactionClient, recipientId: string) {
   return tx.notification.count({ where: { recipientId, readAt: null } });
 }
 
-export function notificationsService(db: PrismaClient, secret: string) {
+export function notificationsService(
+  db: PrismaClient,
+  secret: string,
+  deviceIntegration?: DeviceIntegration,
+) {
   const list = route(async (req, res) => {
     const session = await actor(db, secret, req);
     const input = listInput.parse(req.query);
@@ -131,5 +146,13 @@ export function notificationsService(db: PrismaClient, secret: string) {
     });
   });
 
-  return { list, unreadCount, read, readAll };
+  return {
+    list,
+    unreadCount,
+    read,
+    readAll,
+    devices: deviceIntegration
+      ? deviceHandlers(db, secret, deviceIntegration)
+      : undefined,
+  };
 }

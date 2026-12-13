@@ -1,23 +1,18 @@
 import { Router } from "express";
-import type { PrismaClient } from "@prisma/client";
-import { deviceHandlers, type DeviceIntegration } from "./devices";
 import { notificationsService } from "./service";
 
 export function notificationsRouter(
-  db: PrismaClient,
-  secret: string,
-  deviceIntegration?: DeviceIntegration,
+  ...dependencies: Parameters<typeof notificationsService>
 ) {
-  const service = notificationsService(db, secret);
+  const service = notificationsService(...dependencies);
   const router = Router();
   router.get("/notifications", service.list);
   router.get("/notifications/unread-count", service.unreadCount);
   router.patch("/notifications/:id/read", service.read);
   router.patch("/notifications/read-all", service.readAll);
-  if (deviceIntegration) {
-    const devices = deviceHandlers(db, secret, deviceIntegration);
-    router.post("/devices", devices.register);
-    router.delete("/devices/:id", devices.revoke);
+  if (service.devices) {
+    router.post("/devices", service.devices.register);
+    router.delete("/devices/:id", service.devices.revoke);
   }
   return router;
 }

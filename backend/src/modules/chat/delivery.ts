@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Message } from "@prisma/client";
-import type { noticeView } from "../notifications/repository";
+import type { NotificationView } from "../notifications/service";
 
 export type Delivery =
   | {
@@ -79,7 +79,7 @@ export function unreadDelivery(
 
 export function noticeDelivery(
   recipientId: string,
-  notice: ReturnType<typeof noticeView>,
+  notice: NotificationView,
 ): Delivery {
   return {
     accountIds: [recipientId],

@@ -28,6 +28,12 @@ npm run test:native -- --testMatch '**/*.native.test.js' --testTimeout=20000 --d
 
 Kết quả máy phát triển. Backend **35 đạt, 21 bỏ qua**, frontend **51 ca Node và 47 ca Jest Expo đạt**. Kiểm tra kiểu, lint hai ứng dụng, kiểm tra phân công và hợp đồng nguồn đều đạt. Thời hạn 20 giây cho Jest Expo khi bật kiểm tra open handle trên máy Windows. SQLite được kiểm tra trên Node với lớp mô phỏng API Expo, HTTP bằng Supertest và kho giả, client bằng Node và Jest Expo. Bằng chứng này chưa bao gồm DB staging, ứng dụng cài trên thiết bị hoặc push thực.
 
+## Rà soát kiến trúc PR #13
+
+Kiểm tra `node scripts/check-architecture.cjs` đã đạt trên 115 tệp nguồn và 5 ca kiểm tra quy tắc. Chat lưu thông báo qua service công khai của module notifications trong cùng giao dịch gửi tin. Controller thông báo chỉ gắn route từ service, gồm route thiết bị khi bootstrap cấp `DeviceIntegration`.
+
+TV1 cần duyệt và ghép `contracts/openapi.json`, chạy kiểm tra hợp đồng mặc định và bộ test hợp đồng. Sau khi nối bootstrap, quyền DB và các adapter dùng chung theo bảng bên dưới, chạy nghiệm thu trên staging và thiết bị trước khi duyệt merge.
+
 ## Đầu vào bàn giao
 
 | Nhóm | Đầu ra cần có |
