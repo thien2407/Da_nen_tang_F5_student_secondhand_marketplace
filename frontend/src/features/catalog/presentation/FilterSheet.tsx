@@ -1,3 +1,4 @@
+import { LookupSheet } from "./LookupSheet";
 import { useState } from "react";
 import { View, Text, TextInput } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
@@ -30,6 +31,20 @@ export function FilterSheet({
     [draft, set] = useState(initial);
   const reset = () =>
     set({ ...defaults, search: initial.search, sort: initial.sort });
+  const [picker, pick] = useState<"area">();
+  if (picker)
+    return (
+      <LookupSheet
+        items={areas}
+        value={draft.area}
+        retry={retry}
+        close={() => pick(undefined)}
+        choose={(area) => {
+          set({ ...draft, area });
+          pick(undefined);
+        }}
+      />
+    );
   const problem = priceProblem(draft);
   const heading = (title: string) => (
     <Text style={[type.label, { color: c.ink }]}>{title}</Text>
@@ -106,11 +121,10 @@ export function FilterSheet({
         choose={(v) => set({ ...draft, condition: v })}
       />
       {heading("Khu vực")}
-      <Radios
-        label="Khu vực"
-        items={[{ id: "", name: "Tất cả khu vực" }, ...areas]}
-        value={draft.area}
-        choose={(v) => set({ ...draft, area: v })}
+      <Action
+        kind="soft"
+        label={areas.find((i) => i.id === draft.area)?.name ?? "Chọn khu vực"}
+        press={() => pick("area")}
       />
       {heading("Trường học")}
       <Radios

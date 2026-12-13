@@ -1,3 +1,4 @@
+import { LookupSheet } from "../../features/catalog/presentation/LookupSheet";
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
 import { SortSheet } from "../../features/catalog/presentation/SortSheet";
 import { FilterSheet } from "../../features/catalog/presentation/FilterSheet";
@@ -153,6 +154,7 @@ export function Home({
     filters.setState({ ...values, ...patch }, true);
     if (!results) navigation.navigate("Results");
   };
+  const [region, locate] = useState(false);
   const [guest, prompt] = useState(false);
   const [sorting, sortOpen] = useState(false);
   const [expanded, toggle] = useState(false);
@@ -279,7 +281,7 @@ export function Home({
       {!results && (
         <HomeHeader
           area={areas.find((x) => x.id === values.area)?.name}
-          location={() => toggle(true)}
+          location={() => locate(true)}
           notices={() =>
             account ? navigation.navigate("Notices") : prompt(true)
           }
@@ -415,6 +417,18 @@ export function Home({
             />
           )}
         </BrowseTitle>
+      )}
+      {region && (
+        <LookupSheet
+          items={areas}
+          value={values.area}
+          close={() => locate(false)}
+          retry={lookups.isError ? () => void lookups.refetch() : undefined}
+          choose={(area) => {
+            locate(false);
+            if (area) enter({ area });
+          }}
+        />
       )}
       {guest && !account && (
         <GuestPrompt
