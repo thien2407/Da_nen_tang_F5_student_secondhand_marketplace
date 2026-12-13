@@ -4,6 +4,10 @@ Nguồn: spec.md, user-stories-fe.md, plan.md, data-model.md, contracts/, quicks
 Đã duyệt Phase 1–12 ngày 12/12/2026. Có 76 task cha, 74 trong phạm vi hiện tại và 2 HOLD. 589 subtask được giao theo mã TV1, TV2, TV3. Phê duyệt phạm vi không đồng nghĩa với hoàn thành.
 FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ liệu, QA kiểm thử, DEVOPS phụ trách hạ tầng và DOC phụ trách tài liệu. Trạng thái gồm TODO, IN_PROGRESS, IN_REVIEW, BLOCKED, DONE và HOLD.
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
+## F02 · Đối chiếu trên nhánh tích hợp
+
+Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). T058 và T061 tiếp tục HOLD. Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
+
 ## Giai đoạn 1. Chuẩn bị
 
 TV1 đã gửi 19 subtask vào trạng thái IN_REVIEW cục bộ. Xem [minh chứng](../../docs/qa/phase-1.md) và SHA trong task-matrix.json. Chỉ đánh dấu hoàn thành khi đạt điều kiện review.
