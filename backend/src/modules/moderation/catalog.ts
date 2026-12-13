@@ -57,3 +57,17 @@ const listingQuery = z.strictObject({
   q: text(100).optional(),
   status: z.enum(ListingStatus).optional(),
 });
+export async function listing(tx: Tx, id: string) {
+  const { photos, ...row } = found(
+    await tx.listing.findUnique({
+      where: { id },
+      select: {
+        ...card,
+        previousStatus: true,
+        description: true,
+        photos: { select: { assetId: true }, orderBy: { position: "asc" } },
+      },
+    }),
+  );
+  return { ...toCard(row), photoIds: photos.map((p) => p.assetId) };
+}
