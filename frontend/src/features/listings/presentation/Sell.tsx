@@ -251,7 +251,12 @@ function Editor({
     mine.data && matching(mine.data, filter, query, order, focus);
   function begin(row: Row | null) {
     mode(false);
-    if (row) draft.reset();
+    if (row) {
+      draft.reset();
+      remember({});
+      ignore("");
+      resetConsent((n) => n + 1);
+    }
     mark(false);
     check(false);
     edit(row);
@@ -470,6 +475,7 @@ function Editor({
       });
     setPending(null);
     begin(null);
+    if (editing) mode(true);
     await refresh();
     return cleanupFailed
       ? "Đã đăng tin. Không gửi lại, hãy xóa nháp còn sót."
@@ -522,7 +528,20 @@ function Editor({
                 ? "Chỉnh sửa tin"
                 : "Đăng bán sản phẩm"}
         </Text>
-        {!localOnly && !preview && (
+        {editing && !preview && (
+          <Action
+            label="Hủy chỉnh sửa"
+            disabled={busy}
+            kind="plain"
+            onPress={() =>
+              guard(() => {
+                begin(null);
+                mode(true);
+              })
+            }
+          />
+        )}
+        {!editing && !localOnly && !preview && (
           <Action
             kind="light"
             disabled={busy}
@@ -1272,9 +1291,6 @@ function Editor({
                     await draft.ensureSaved();
                     begin(row);
                   })}
-                {editing?.id === row.id && (
-                  <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
-                )}
                 {row.status === "ACTIVE" &&
                   action("Đã bán", async () =>
                     setRequest({ row, status: "SOLD" }),
