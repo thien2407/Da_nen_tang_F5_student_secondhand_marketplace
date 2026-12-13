@@ -8,7 +8,7 @@ import { Sell } from "../../features/listings/presentation/Sell";
 import { Account } from "../../features/auth/presentation/Account";
 import { LaunchScreen } from "../bootstrap/LaunchScreen";
 import { Home, Detail, Seller } from "./Marketplace";
-import type { RootStackParams } from "./routes";
+import { moderationParams, type RootStackParams } from "./routes";
 
 const Stack = createNativeStackNavigator<RootStackParams>();
 
@@ -25,7 +25,7 @@ export function RootNavigator() {
       >
         {({ navigation, route }) => (
           <ModerationScreen
-            params={route.params}
+            params={moderationParams(route.params)}
             login={() => navigation.navigate("Account")}
             go={(params) => navigation.push("Moderation", params)}
             upload={async (uri) => (await uploadUri(api, uri, "REPORT_EVIDENCE")).id}
