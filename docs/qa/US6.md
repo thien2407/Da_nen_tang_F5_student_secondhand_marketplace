@@ -54,3 +54,11 @@ Bản ứng dụng kiểm tra tại commit `170d3a8` trên PR nháp #15, CI đ�
 - Web trả HTTP 200 tại /, /market và /account/verify. Bundle tham chiếu đúng Render và tạo đường dẫn /ai/ theo tác vụ. Đây là kiểm tra phân phối tệp, chưa xác nhận thao tác người dùng.
 - Render trả 200 tại /api/health. Với Origin của Web Staging, cả GET usage và POST search, advice, compare, describe dưới /api/v1/ai/ trả 204 cho OPTIONS và 401 UNAUTHORIZED kèm Cache-Control no-store khi thiếu phiên. Cả hai phản hồi của từng route đều trả đúng origin. Không dùng ảnh hay dữ liệu tài khoản.
 - Xác thực chạy trước kiểm tra cấu hình AI. HTTP 401 không chứng minh Gemini hoạt động. Khi triển khai, Render chưa đặt AI_ENABLED hoặc khóa Gemini. Chưa kiểm thử phiên đăng nhập với Google trên Staging, chưa có P95 hoặc cold start thật cho SC-AI-11. Chưa kiểm thử SC-019 trên APK đã ký và iOS. Giữ mở T061.45–48.
+
+## T061.46 · APK Preview ngày 13/12/2026
+
+[Expo Build fadcad3d](https://expo.dev/accounts/trongnd1695/projects/cho-sinh-vien/builds/fadcad3d-6a11-426a-855e-639dc34f4368) hoàn tất với profile preview, phân phối nội bộ. Nguồn là git archive của thư mục frontend tại 3c121dc, trùng mã ứng dụng 170d3a8. Không dùng bản Development cũ. EAS tạo keystore từ xa. Chưa cấu hình Firebase push.
+
+- Tệp 137026401 byte, SHA-256 `e9d47ceeefc0db164034bc60000b2e43e38ffab2bd061109e98e9d0c80ee886c`. Đã so khớp bản tải với bản sao, kiểm tra CRC toàn bộ và xác minh chữ ký v2 bằng apksigner, exit 0.
+- aapt xác nhận vn.edu.vku.chosinhvien 1.0.0 (1), minSdk 24, targetSdk 36, MainActivity, arm64-v8a, armeabi-v7a, x86 và x86_64. Bundle Hermes chứa địa chỉ Render Staging và đường dẫn /ai/. Không thấy các chuỗi đánh dấu khóa Gemini, DATABASE_URL, RESEND_API_KEY hoặc CLOUDINARY_URL trong bundle.
+- SC-019 còn mở. Chưa kiểm thử cài đặt, đăng nhập, tìm kiếm, tư vấn, so sánh, duyệt ảnh, đổi phiên và fallback trên thiết bị. Chưa đo hiệu năng Android.
