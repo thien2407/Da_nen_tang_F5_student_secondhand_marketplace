@@ -328,5 +328,14 @@ jest.setTimeout(60000);
         await post(buyer, { listingId }).expect(200);
       }
     });
+    test("T070.08 required reasons, no partial writes", async () => {
+      const { id } = (await post(buyer, { listingId: (await listing()).id }))
+        .body.data;
+      await review(id).expect(200);
+      for (const status of ["RESOLVED", "REJECTED"])
+        await decide(id, status, "  ").expect(400);
+      expect(await db.notification.count({ where: { targetId: id } })).toBe(0);
+      await moderate(product, "REMOVE", " ").expect(400);
+    });
   },
 );
