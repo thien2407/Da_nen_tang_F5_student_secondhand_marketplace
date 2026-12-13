@@ -308,6 +308,7 @@ export function Account({
         </>
       )}
       {signed &&
+        mode === "login" &&
         submit("Hồ sơ", async () => {
           const [me, list] = await Promise.all([
             api.get("/me"),
@@ -315,6 +316,7 @@ export function Account({
           ]);
           go("profile");
           update({
+            avatar: me.data.data.avatarAssetId ?? "",
             publicName: me.data.data.publicName,
             schoolId: me.data.data.schoolId ?? "",
           });
@@ -322,6 +324,9 @@ export function Account({
         })}
       {signed && mode === "profile" && (
         <>
+          <Text style={{ color: c.muted }}>
+            Hoàn thiện hồ sơ để người mua nhận ra bạn. Trường học là tùy chọn.
+          </Text>
           {field("publicName", "Tên hiển thị")}
           {schools.map((s) => (
             <Action
