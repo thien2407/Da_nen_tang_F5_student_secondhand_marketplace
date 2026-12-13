@@ -1,0 +1,29 @@
+import {search,advice,compare} from "./schemas";
+import {verify} from "./verify";
+import type {Store} from "./catalog";
+import {rank,advise} from "./advice";
+import {comparison} from "./compare";
+import {interpret} from "./intent";
+import {filters} from "./filters";
+import type {Provider} from "./geminiClient";
+export async function consult(mode:"compare"|"advice"|"search",input:unknown,store:Store,call:Provider,signal:AbortSignal){
+  if(mode==="compare"){
+    const {listingIds,purpose}=compare.parse(input);
+    const items=await verify(store,listingIds,true);
+    const {order}=await rank(call,signal,purpose??"So sánh theo giá và tình trạng",items);
+    const {areas}=await store.refs();
+    return comparison(await verify(store,order,true),areas);
+  }
+  const body=mode==="search"?advice.parse(search.parse(input)):advice.parse(input);
+  const selected=body.selectedListingIds??[];
+  const history=body.context?.slice(-6).map(pair=>pair.question)??[];
+  const previous=await verify(store,selected,true);
+  const refs=await store.refs();
+  const {result,unknown}=previous.length?{result:{},unknown:false}:filters(await interpret(call,signal,body.question,history),body.question,refs);
+  const rows=previous.length?previous:unknown?[]:await store.find(result);
+  if(mode==="search")return {filters:result,items:await verify(store,rows.map(i=>i.id),false,result),
+    notice:unknown?"Chưa xác định được danh mục, trường hoặc khu vực.":undefined};
+  if(!rows.length)return advise([]);
+  const {order}=await rank(call,signal,[...history,body.question].join("\n"),rows);
+  return advise(await verify(store,order,selected.length>0,result));
+}
