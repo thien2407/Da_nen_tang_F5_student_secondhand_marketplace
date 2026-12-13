@@ -312,6 +312,10 @@ export function ChatScreen(props: Props) {
             >
               {picker && (
                 <Ask title="Thêm hình ảnh" close={() => pick(false)}>
+                  <Text style={ink}>
+                    Chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB. Bạn có thể xem
+                    lại trước khi gửi.
+                  </Text>
                   {Platform.OS !== "web" && (
                     <Text style={ink}>
                       Chụp ảnh cần quyền camera. Bạn có thể cấp lại trong cài
