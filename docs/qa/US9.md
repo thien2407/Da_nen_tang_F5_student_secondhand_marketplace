@@ -2,7 +2,14 @@
 
 Ngày kiểm tra 13/12/2026. Phạm vi TV3 theo mục 5.11 và 5.15.3 của [NOTE ĐNT](https://docs.google.com/document/d/1Yj0fhcE_B2HKsXUCQvzAOSA6VqTwwTQ5JKdigfr1K2E). Gốc là main tại `3d95390`. Chỉ dùng dữ liệu thử cục bộ.
 
-## Phạm vi bàn giao
+## H12.10 · Kiểm chứng tích hợp TV1 trên main db2647b
+
+- PostgreSQL 17 trong Docker cục bộ, 10 migration. H12 dùng 00800 cho lịch sử danh mục, 00900 cho lý do xử lý và 01000 cho hai role. Đối chiếu tên đầy đủ trong backend/prisma/migrations trước khi triển khai.
+- Seed hai lần, RLS trước và sau diễn tập rollback, catalog, vòng đời tin và xác thực đều đạt. Chạy node scripts/test-moderation.cjs từ backend sau khi build trên cụm CI tạm. 19 ca US9 qua HTTP nội bộ với login NOINHERIT và 2 ca kiểm tra đường phát sự kiện giả lập đạt. Fixture dùng quyền tạo dữ liệu, dịch vụ ảnh và email giả lập.
+- Frontend đạt 39 ca Node, 28 ca Jest Expo, kiểm tra dependency và export web. Hợp đồng đạt 15 ca, 52/67 thao tác đã nối Express. Chưa thử máy thật, staging hoặc realtime TV2.
+- Trước khi triển khai cần cấp quyền SET cho vku_report và vku_moderation theo docs/deployment.md. Chưa áp dụng lên Supabase.
+
+## Phạm vi bàn giao ban đầu của TV3
 
 - Nhánh `codex/tv3-moderation-levantien266` chứa hợp đồng nguồn T063, module quản trị T064–T069 và các ca kiểm thử T070. Mỗi mã con có một commit. Bảng phân công và trạng thái duyệt của nhóm được giữ nguyên.
 - Nhánh `codex/tv3-integration-levantien266` có thêm phần đề nghị TV1 duyệt. Các kết quả tích hợp bên dưới dùng nhánh này. Cần phần đăng ký router, navigation, media, quyền đăng bán và chat, GET /me, G01, migration, hợp đồng ghép cùng kiểm tra schema để chạy đầy đủ.
