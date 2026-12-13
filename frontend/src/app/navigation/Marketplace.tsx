@@ -1,4 +1,7 @@
-import { BrowseTitle } from "../../features/catalog/presentation/BrowseUI";
+import {
+  BrowseTitle,
+  IconButton,
+} from "../../features/catalog/presentation/BrowseUI";
 import { marketColumns } from "../../shared/theme/grid";
 import { widthLimit } from "../../shared/theme/layout";
 import { HomeSkeleton } from "../../features/catalog/presentation/HomeSkeleton";
@@ -277,11 +280,28 @@ export function Home({
       list.current?.scrollToOffset({ offset: 0, animated: false });
   }, [scroll, filterKey]);
   if (!fonts && !fontError) return <Feedback status="loading" />;
+  const summary = [
+    values.search ? category?.name : undefined,
+    conditions[values.condition],
+    areas.find((x) => x.id === values.area)?.name,
+    (lookups.data?.[0] as { id: string; name: string }[] | undefined)?.find(
+      (x) => x.id === values.school,
+    )?.name,
+    values.minPrice && "Từ " + money(Number(values.minPrice)),
+    values.maxPrice && "Đến " + money(Number(values.maxPrice)),
+    values.sort === "price_desc"
+      ? "Giá giảm"
+      : values.sort === "price_asc"
+        ? "Giá tăng"
+        : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const header = (
     <View
       style={{
         paddingHorizontal: 8,
-        gap: 24,
+        gap: results ? 12 : 24,
         paddingTop: 16,
         paddingBottom: 16,
       }}
@@ -297,31 +317,33 @@ export function Home({
           }
         />
       )}
-      <HomeSearch
-        value={values.search}
-        open={() => {
-          if (!results) filters.setState(filters.getInitialState(), true);
-          navigation.navigate("Search");
-        }}
-        expanded={expanded}
-        filter={() => toggle(!expanded)}
-      >
-        {aiSession && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Trợ lý mua sắm"
-            onPress={() => navigation.navigate("Assistant")}
-            style={{
-              width: 44,
-              height: 44,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontSize: 23, color: c.primary }}>✦</Text>
-          </Pressable>
-        )}
-      </HomeSearch>
+      {(!results || !!values.search) && (
+        <HomeSearch
+          value={values.search}
+          open={() => {
+            if (!results) filters.setState(filters.getInitialState(), true);
+            navigation.navigate("Search");
+          }}
+          expanded={expanded}
+          filter={() => toggle(!expanded)}
+        >
+          {aiSession && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Trợ lý mua sắm"
+              onPress={() => navigation.navigate("Assistant")}
+              style={{
+                width: 44,
+                height: 44,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontSize: 23, color: c.primary }}>✦</Text>
+            </Pressable>
+          )}
+        </HomeSearch>
+      )}
       {aiSession && values.search.trim() !== "" && (
         <AiSearchBar
           key={aiSession + values.search}
@@ -438,6 +460,9 @@ export function Home({
         </ScrollView>
       )}
 
+      {!!summary && (
+        <Text style={[type.label, { color: c.primary }]}>{summary}</Text>
+      )}
       {showIntro && (
         <>
           <HomeBanner explore={() => enter()} />
@@ -459,15 +484,21 @@ export function Home({
           accessibilityRole="header"
           style={[type.title, { flex: 1, color: c.ink }]}
         >
-          {category?.name ??
-            (active
-              ? "Kết quả tìm kiếm"
-              : exploring
-                ? "Tất cả sản phẩm"
-                : "Sản phẩm mới nhất")}
+          {results
+            ? feed.isPending
+              ? "Đang tìm…"
+              : items.length + " sản phẩm" + (feed.hasNextPage ? " đã tải" : "")
+            : "Sản phẩm mới nhất"}
         </Text>
         {(active || exploring) && !expanded && (
           <Chip label="Về trang chủ" press={reset} />
+        )}
+        {results && !values.search && (
+          <IconButton
+            label="Bộ lọc"
+            icon="FilterList"
+            press={() => toggle(true)}
+          />
         )}
         <Pressable
           accessibilityRole="button"

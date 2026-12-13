@@ -156,6 +156,7 @@ export function RootNavigator() {
         />
         <Stack.Screen
           name="Search"
+          navigationKey={identity ?? "guest"}
           component={SearchScreen}
           options={{ headerShown: false }}
         />
