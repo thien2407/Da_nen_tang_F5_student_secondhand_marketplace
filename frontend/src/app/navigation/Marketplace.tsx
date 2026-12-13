@@ -1,3 +1,7 @@
+import {
+  DetailFrame,
+  CardSection,
+} from "../../features/catalog/presentation/DetailFrame";
 import { ConnectionError } from "../../features/catalog/presentation/ConnectionError";
 import { LookupSheet } from "../../features/catalog/presentation/LookupSheet";
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
@@ -663,6 +667,15 @@ export function Detail({
     owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
+  const { api } = useAppState();
+  const areas = useQuery({
+    queryKey: ["public", "areas"],
+    queryFn: async () =>
+      (await api.get("/areas")).data.data.items as {
+        id: string;
+        name: string;
+      }[],
+  });
   const comparisonKey = ["comparison", aiSession];
   const focused = useIsFocused();
   const { data: selected } = useQuery({
@@ -730,15 +743,52 @@ export function Detail({
       />
     );
   const product = query.data;
+  const area = areas.data?.find(
+    (x) => x.id === (product.area ?? product.areaId),
+  )?.name;
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      <Gallery product={product} />
-      <Text style={{ fontWeight: "700", fontSize: 23, color: c.ink }}>
-        {product.title}
-      </Text>
-      <Text style={{ fontWeight: "700", color: c.primary }}>
-        {money(product.priceVnd)}
-      </Text>
+    <DetailFrame
+      media={<Gallery key={id} product={product} />}
+      summary={
+        <CardSection>
+          <Text
+            accessibilityRole="header"
+            style={[type.title, { color: c.ink }]}
+          >
+            {product.title}
+          </Text>
+          <Text style={[type.hero, { color: c.primary }]}>
+            {money(product.priceVnd)}
+          </Text>
+          <Text style={[type.body, { color: c.ink }]}>
+            Đang bán ·{" "}
+            {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
+          </Text>
+          <Text style={[type.body, { color: c.muted }]}>
+            {[
+              categories.data?.find((x) => x.id === product.categoryId)?.name ??
+                "Sản phẩm",
+              area,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+        </CardSection>
+      }
+    >
+      <CardSection title="Mô tả sản phẩm">
+        <Text style={[type.body, { color: c.ink }]}>
+          {product.description || "Chưa có mô tả."}
+        </Text>
+      </CardSection>
+      {product.seller && (
+        <CardSection title="Người bán">
+          <Chip
+            label={"Người bán · " + product.seller.publicName}
+            press={() => navigation.push("Seller", { id: product.seller!.id })}
+          />
+        </CardSection>
+      )}{" "}
       {aiSession && (
         <Chip
           label="Hỏi trợ lý về tin này"
@@ -844,31 +894,15 @@ export function Detail({
       )}
       <Heart item={product} viewed savedAt={query.dataUpdatedAt} />
       {owner !== product.seller?.id && <Contact id={id} />}
-      <Text style={{ color: c.ink }}>{product.description}</Text>
-      <Text style={{ color: c.muted }}>
-        Đang bán ·{" "}
-        {categories.data?.find((x) => x.id === product.categoryId)?.name ??
-          "Sản phẩm"}{" "}
-        · {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
-      </Text>
       {product.seller && product.seller.id !== owner && (
         <Chip
           label="Báo cáo vi phạm"
           press={() => navigation.navigate("Moderation", { page: "C05", id })}
         />
       )}
-      {product.seller && (
-        <Chip
-          label={"Người bán · " + product.seller.publicName}
-          press={() =>
-            navigation.navigate("Seller", { id: product.seller!.id })
-          }
-        />
-      )}
-    </ScrollView>
+    </DetailFrame>
   );
 }
-
 export function Seller({
   route,
   navigation,

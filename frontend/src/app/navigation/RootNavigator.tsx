@@ -191,7 +191,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="Detail"
           component={Detail}
-          options={{ title: "Chi tiết tin" }}
+          options={{ headerShown: false, title: "Chi tiết tin" }}
         />
       </Stack.Navigator>
     </>
