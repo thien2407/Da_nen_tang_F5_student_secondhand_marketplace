@@ -54,3 +54,30 @@ export async function users(tx: Tx, input: unknown) {
   });
   return page(rows.map(user), q.limit);
 }
+const userQuery = z.strictObject({
+  ...dates,
+  ...paging,
+  status: z.enum(AccountStatus).optional(),
+  q: text(100).optional(),
+  restricted: z.stringbool({ truthy: ["true"], falsy: ["false"] }).optional(),
+});
+function userFilters(q: z.infer<typeof userQuery>, at: Date) {
+  const search = { contains: q.q, mode: "insensitive" as const };
+  return {
+    createdAt: range(q),
+    status: q.status,
+    OR: q.q
+      ? [
+          { publicName: search },
+          { email: search },
+          ...(uuid.safeParse(q.q).success ? [{ id: q.q }] : []),
+        ]
+      : undefined,
+    restrictions:
+      q.restricted === undefined
+        ? undefined
+        : q.restricted
+          ? { some: active(at) }
+          : { none: active(at) },
+  };
+}
