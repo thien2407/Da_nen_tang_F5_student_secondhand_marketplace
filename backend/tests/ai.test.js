@@ -33,3 +33,19 @@ test("authenticated search and disabled fallback",async()=>{
  await request(off.app).get("/api/health").expect(200);
  expect(off.provider).not.toHaveBeenCalled();
 });
+test("guest unverified disabled and restricted access",async()=>{
+ await request(setup().app).post("/api/v1/ai/search").expect(401);
+ for(const state of [{verified:false},{status:"DISABLED"}]){
+ const {send,provider}=setup(state);
+ await send().send({question:"Laptop"}).expect(401);
+ expect(provider).not.toHaveBeenCalled();
+ }
+ for(const role of ["USER","ADMIN"]){
+ const {send,provider}=setup({role,restricted:true});
+ const usage=await send("usage").expect(200);
+ expect(usage.body.data.remaining).toBe(18);
+ await send("describe").expect(403);
+ expect(provider).not.toHaveBeenCalled();
+ await send().send({question:"Bàn"}).expect(200);
+ }
+});
