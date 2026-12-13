@@ -703,6 +703,9 @@ export function Detail({
   const query = useQuery({
     queryKey: ["public", "listing", id],
     queryFn: () => browse.detail(id),
+    enabled: focused && !!id,
+    staleTime: 0,
+    retry: false,
   });
   const categories = useQuery({
     queryKey: ["categories"],
@@ -747,28 +750,33 @@ export function Detail({
         </View>
       </SafeAreaView>
     );
-  if (unavailable)
+  if (!id || unavailable || !query.data || query.isError || query.isPaused)
     return (
-      <View style={{ padding: 24, gap: 16 }}>
-        <Text accessibilityRole="alert" style={{ color: c.ink }}>
-          {sold ? "Tin đã bán." : "Tin không còn khả dụng."}
-        </Text>
-        <Chip
-          label="Quay lại"
-          press={() =>
-            navigation.canGoBack()
-              ? navigation.goBack()
-              : navigation.navigate("Home")
-          }
-        />
-      </View>
-    );
-  if (!query.data)
-    return (
-      <Feedback
-        status={query.isError ? "error" : "loading"}
-        retry={() => query.refetch()}
-      />
+      <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+        <BrowseTitle title="Chi tiết sản phẩm" />
+        <View
+          style={{
+            padding: 20,
+            maxWidth: 540,
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          {unavailable || !id ? (
+            <CardSection title="Tin không còn khả dụng.">
+              <Action
+                label="Về trang chủ"
+                press={() => navigation.navigate("Home")}
+              />
+            </CardSection>
+          ) : (
+            <Feedback
+              status={query.isError || query.isPaused ? "error" : "loading"}
+              retry={() => query.refetch()}
+            />
+          )}
+        </View>
+      </SafeAreaView>
     );
   const product = query.data;
   const area = areas.data?.find(
