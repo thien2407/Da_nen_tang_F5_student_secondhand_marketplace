@@ -1,16 +1,61 @@
 type Snapshot = {
   id: string;
   title: string;
-  priceVnd: number;
+  priceVnd?: number;
   description?: string;
   at: number;
+  savedAt?: number;
+  sold?: boolean;
 };
-export function recentViews(rows: Snapshot[], item: Snapshot) {
-  return [item, ...rows.filter((x) => x.id !== item.id)].slice(0, 30);
+export const lifetime = 30 * 86400000;
+type Change = Snapshot | Map<string, string> | { touch: string };
+export function recentViews(
+  rows: Snapshot[],
+  change?: Change,
+  now = Date.now(),
+): Snapshot[] {
+  const valid = rows.filter(
+    (row) => Number.isFinite(row.at) && row.at > now - lifetime,
+  );
+  if (!change) return valid;
+  if (change instanceof Map) {
+    return valid
+      .filter(
+        (row) => !["UNAVAILABLE", "DELETED"].includes(change.get(row.id) ?? ""),
+      )
+      .map((row) => {
+        const status = change.get(row.id);
+        if (status === "SOLD")
+          return {
+            id: row.id,
+            at: row.at,
+            savedAt: row.savedAt ?? row.at,
+            sold: true,
+            title: "Tin đã bán",
+          };
+        if (status === "ACTIVE" && row.sold)
+          return {
+            ...row,
+            sold: false,
+            title: "Tin đã mở bán lại · Mở để cập nhật",
+          };
+        return row;
+      });
+  }
+  if ("touch" in change) {
+    const found = valid.find((row) => row.id === change.touch);
+    if (!found) return valid;
+    return [
+      { ...found, at: now, savedAt: found.savedAt ?? found.at },
+      ...valid.filter((row) => row !== found),
+    ];
+  }
+  if (!(change.at > now - lifetime)) return valid;
+  return [change, ...valid.filter((row) => row.id !== change.id)];
 }
 export function viewedHistory(
   account: string,
-  item?: Snapshot | string,
+  item?: Change,
 ): Promise<Snapshot[]> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("vku-viewed", 1);
@@ -18,19 +63,14 @@ export function viewedHistory(
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;
-      const tx = db.transaction("history", item ? "readwrite" : "readonly");
+      const tx = db.transaction("history", "readwrite");
       const store = tx.objectStore("history"),
         read = store.get(account);
       let rows: Snapshot[] = [];
       read.onsuccess = () => {
-        rows = read.result ?? [];
-        if (item) {
-          rows =
-            typeof item === "string"
-              ? rows.filter((x) => x.id !== item)
-              : recentViews(rows, item);
-          store.put(rows, account);
-        }
+        const original: Snapshot[] = read.result ?? [];
+        rows = recentViews(original, item);
+        if (item || original.length !== rows.length) store.put(rows, account);
       };
       tx.oncomplete = () => {
         db.close();

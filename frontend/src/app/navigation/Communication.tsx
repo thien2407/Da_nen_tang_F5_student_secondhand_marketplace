@@ -6,7 +6,10 @@ import {
   transientFavoriteError,
 } from "../../features/favorites/data/webRetry";
 import { writeFavorite } from "../../features/favorites/data/writeLock";
-import { savedRows } from "../../features/favorites/data/api";
+import {
+  savedRows,
+  savedAvailability,
+} from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -203,9 +206,11 @@ function useSaved() {
 export function Heart({
   item,
   viewed = false,
+  savedAt,
 }: {
   item: Card | Product;
   viewed?: boolean;
+  savedAt?: number;
 }) {
   const { account, list, toggle, pending } = useSaved();
   const writing = pending.find((x) => x.id === item.id);
@@ -219,6 +224,7 @@ export function Heart({
         title: item.title,
         priceVnd: item.priceVnd,
         description: "description" in item ? item.description : undefined,
+        savedAt,
         at: Date.now(),
       })
         .then(() =>
@@ -237,7 +243,7 @@ export function Heart({
         queryClient.invalidateQueries({ queryKey: ["tv2", "viewed", account] }),
       )
       .catch(() => {});
-  }, [viewed, favorites, account, item, queryClient]);
+  }, [viewed, favorites, account, item, queryClient, savedAt]);
   if (appConfig.source === "mock") return null;
   const saved = list.data?.find((row) => row.listingId === item.id)?.present;
   return (
@@ -269,33 +275,76 @@ export function Heart({
 function Viewed({ account, online }: { account: string; online: boolean }) {
   const nav = useNavigation<Nav>();
   const [selected, select] = useState("");
+  const { api, session, queryClient } = useAppState();
+  const focused = useIsFocused();
   const rows = useQuery({
-    queryKey: ["webViewed", account],
-    queryFn: () => viewedHistory(account),
+    queryKey: ["webViewed", account, online],
+    enabled: focused,
+    queryFn: async ({ signal }) => {
+      const local = await viewedHistory(account);
+      if (
+        !online ||
+        !local.length ||
+        signal.aborted ||
+        session.getState().accountId !== account
+      )
+        return local;
+      const availability = await savedAvailability(
+        api,
+        signal,
+        local.map((row) => row.id),
+      );
+      if (signal.aborted || session.getState().accountId !== account)
+        return local;
+      const updated = await viewedHistory(account, availability);
+      queryClient.setQueryData(["webViewed", account, false], updated);
+      return updated;
+    },
     networkMode: "always",
     retry: false,
   });
   return (
     <View>
       <Text>Đã xem · Bản lưu trên thiết bị</Text>
-      {rows.isError && <Text>Không đọc được lịch sử</Text>}
+      {rows.isError && (
+        <Button
+          title="Không đồng bộ được lịch sử · Thử lại"
+          onPress={() => void rows.refetch()}
+        />
+      )}
       {rows.data?.map((row) => (
         <View key={row.id}>
           <Button
             title={row.title}
-            onPress={() =>
-              online
-                ? nav.navigate("Detail", { id: row.id })
-                : select(selected === row.id ? "" : row.id)
-            }
+            disabled={!online && (row.sold || row.priceVnd === undefined)}
+            onPress={() => {
+              if (online) {
+                nav.navigate("Detail", { id: row.id });
+                return;
+              }
+              if (selected === row.id) {
+                select("");
+                return;
+              }
+              void viewedHistory(account, { touch: row.id })
+                .then((next) => {
+                  queryClient.setQueryData(["webViewed", account, false], next);
+                  select(row.id);
+                })
+                .catch(() => void rows.refetch());
+            }}
           />
-          {selected === row.id && (
-            <Text>
-              {row.priceVnd} đ · {new Date(row.at).toLocaleString()}
-              {"\n"}
-              {row.description}
-            </Text>
-          )}
+          {!online &&
+            row.priceVnd !== undefined &&
+            !row.sold &&
+            selected === row.id && (
+              <Text>
+                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc{" "}
+                {new Date(row.savedAt ?? row.at).toLocaleString()}
+                {"\n"}
+                {row.description}
+              </Text>
+            )}
         </View>
       ))}
     </View>

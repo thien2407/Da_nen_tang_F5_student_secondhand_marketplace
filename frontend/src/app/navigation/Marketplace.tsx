@@ -553,6 +553,7 @@ export function Detail({
     queryKey: ["categories"],
     queryFn: () => browseCatalog.categories(),
   });
+  const sold = (query.error as { code?: string })?.code === "LISTING_SOLD";
   const unavailable =
     (query.error as { status?: number } | null)?.status === 404;
   useEffect(() => {
@@ -561,19 +562,17 @@ export function Detail({
       rows?.filter((x) => x !== id),
     );
     if (typeof indexedDB !== "undefined")
-      void viewedHistory(owner, id)
+      void viewedHistory(owner, new Map([[id, sold ? "SOLD" : "UNAVAILABLE"]]))
         .then(() =>
           queryClient.invalidateQueries({ queryKey: ["webViewed", owner] }),
         )
         .catch(() => {});
-  }, [unavailable, owner, aiSession, id, queryClient]);
+  }, [unavailable, sold, owner, aiSession, id, queryClient]);
   if (unavailable)
     return (
       <View style={{ padding: 24, gap: 16 }}>
         <Text accessibilityRole="alert" style={{ color: c.ink }}>
-          {(query.error as { code?: string })?.code === "LISTING_SOLD"
-            ? "Tin đã bán."
-            : "Tin không còn khả dụng."}
+          {sold ? "Tin đã bán." : "Tin không còn khả dụng."}
         </Text>
         <Chip
           label="Quay lại"
@@ -705,7 +704,7 @@ export function Detail({
             )}
         </View>
       )}
-      <Heart item={product} viewed />
+      <Heart item={product} viewed savedAt={query.dataUpdatedAt} />
       {owner !== product.seller?.id && <Contact id={id} />}
       <Text style={{ color: c.ink }}>{product.description}</Text>
       <Text style={{ color: c.muted }}>
