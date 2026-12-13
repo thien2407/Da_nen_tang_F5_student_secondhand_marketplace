@@ -1,4 +1,4 @@
-import { savedAvailability } from "../../features/favorites/data/api";
+import { savedRows } from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -49,7 +49,7 @@ function useIdentity() {
   return { accountId, sessionId, localOwner, signal: controller.signal };
 }
 function useSaved() {
-  const { favorites, api, browse, session } = useAppState();
+  const { favorites, api, session } = useAppState();
   const account = useStore(session, (s) => s.accountId ?? s.localOwner) ?? "";
   const cache = useQueryClient();
   const key = favoriteQueryKey(account);
@@ -71,27 +71,19 @@ function useSaved() {
         for (const row of batch) byId.set(row.listingId, row);
         cursor = page.meta.nextCursor;
       } while (cursor && !signal.aborted);
-      const rows: (FavoriteServerState & {
-        snapshot: ListingSnapshot | null;
-      })[] = [];
-      const states = await savedAvailability(api, signal);
-      const current = [...byId.values()].filter(
-        (r) => states.get(r.listingId) !== "DELETED",
+      const cards = new Map(
+        (await savedRows(api, signal)).map((r) => [r.listingId, r]),
       );
-      for (let i = 0; i < current.length && !signal.aborted; i += 5)
-        rows.push(
-          ...(await Promise.all(
-            current.slice(i, i + 5).map(async (r) => ({
+      return [...byId.values()]
+        .map(
+          (r) =>
+            cards.get(r.listingId) ?? {
               ...r,
-              availability: states.get(r.listingId),
-              snapshot:
-                r.present && states.get(r.listingId) === "ACTIVE"
-                  ? await browse.detail(r.listingId).catch(() => null)
-                  : null,
-            })),
-          )),
-        );
-      return rows;
+              snapshot: null,
+              availability: "UNAVAILABLE",
+            },
+        )
+        .filter((r) => r.availability !== "DELETED");
     },
   });
   const toggle = useMutation({
@@ -192,6 +184,14 @@ export function Favorites() {
       listingId: string;
       snapshot: ListingSnapshot | null;
     }>
+      ListHeaderComponent={
+        list.isError ? (
+          <Button
+            title="Không tải được danh sách · Thử lại"
+            onPress={() => void list.refetch()}
+          />
+        ) : undefined
+      }
       data={list.data?.filter((r) => r.present) ?? []}
       keyExtractor={(row) => row.listingId}
       ListEmptyComponent={

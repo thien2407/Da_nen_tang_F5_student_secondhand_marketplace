@@ -21,7 +21,12 @@ export async function savedAvailability(
   api: AxiosInstance,
   signal: AbortSignal,
 ) {
-  const states = new Map<string, string>();
+  return new Map(
+    (await savedRows(api, signal)).map((r) => [r.listingId, r.availability]),
+  );
+}
+export async function savedRows(api: AxiosInstance, signal: AbortSignal) {
+  const states = [];
   let cursor: string | undefined;
   do {
     const result = await api.get("/favorites", {
@@ -33,6 +38,13 @@ export async function savedAvailability(
         data: z.object({
           items: z.array(
             row.extend({
+              snapshot: z
+                .object({
+                  id: z.uuid(),
+                  title: z.string(),
+                  priceVnd: z.number(),
+                })
+                .nullable(),
               availability: z.enum([
                 "ACTIVE",
                 "SOLD",
@@ -44,7 +56,7 @@ export async function savedAvailability(
         }),
       })
       .parse(result.data);
-    for (const r of parsed.data.items) states.set(r.listingId, r.availability);
+    states.push(...parsed.data.items);
     cursor = parsed.meta.nextCursor ?? undefined;
   } while (cursor && !signal.aborted);
   return states;

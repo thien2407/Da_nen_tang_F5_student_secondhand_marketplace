@@ -106,6 +106,10 @@ async function main(runtime) {
     const set = { present: true, version: 0, operationId: uuid() };
     const f = await call(a, fav, "put", set);
     assert.deepEqual(await call(a, fav, "put", set), f);
+    assert.equal(
+      (await call(a, "/favorites")).items[0].snapshot.priceVnd,
+      1000,
+    );
     assert.equal((await call(c, "/favorites")).items.length, 0);
     await call(a, fav, "put", {
       operationId: uuid(),
@@ -176,6 +180,7 @@ async function main(runtime) {
         row.availability,
         status === "HIDDEN" ? "UNAVAILABLE" : status,
       );
+      assert.equal(row.snapshot, null);
       assert.equal(row.revision, saved.revision);
       assert.equal((await call(c, "/favorites")).items.length, 0);
     }

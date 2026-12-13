@@ -113,7 +113,22 @@ export function favoritesService(db: PrismaClient, secret: string) {
         { listingId: string; availability: string }[]
       >`SELECT * FROM public.vku_saved_availability WHERE "listingId"=ANY(${saved.map((r) => r.listingId)}::uuid[])`;
       const lookup = new Map(states.map((r) => [r.listingId, r.availability]));
+      const active = await tx.listing.findMany({
+        where: {
+          id: {
+            in: saved
+              .filter((r) => lookup.get(r.listingId) === "ACTIVE")
+              .map((r) => r.listingId),
+          },
+          status: "ACTIVE",
+        },
+        select: { id: true, title: true, priceVnd: true },
+      });
+      const cards = new Map(
+        active.map((r) => [r.id, { ...r, priceVnd: Number(r.priceVnd) }]),
+      );
       return saved.map((r) => ({
+        snapshot: cards.get(r.listingId) ?? null,
         ...favorite(r),
         availability: lookup.get(r.listingId) ?? "UNAVAILABLE",
       }));

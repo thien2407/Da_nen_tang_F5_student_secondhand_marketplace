@@ -7210,6 +7210,29 @@
                                   "UNAVAILABLE",
                                   "DELETED"
                                 ]
+                              },
+                              "snapshot": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "priceVnd": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "title",
+                                  "priceVnd"
+                                ]
                               }
                             },
                             "required": [
@@ -7218,7 +7241,8 @@
                               "version",
                               "revision",
                               "deletedAt",
-                              "availability"
+                              "availability",
+                              "snapshot"
                             ],
                             "additionalProperties": false
                           }
