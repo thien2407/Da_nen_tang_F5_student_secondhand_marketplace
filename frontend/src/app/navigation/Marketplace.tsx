@@ -1,3 +1,4 @@
+import { SortSheet } from "../../features/catalog/presentation/SortSheet";
 import { FilterSheet } from "../../features/catalog/presentation/FilterSheet";
 import {
   BrowseTitle,
@@ -150,6 +151,7 @@ export function Home({
     filters.setState({ ...values, ...patch }, true);
     if (!results) navigation.navigate("Results");
   };
+  const [sorting, sortOpen] = useState(false);
   const [expanded, toggle] = useState(false);
   const [ranked, rank] = useState<{ key: string; area: string }>();
   const appliedKey = JSON.stringify([aiSession, values]);
@@ -378,10 +380,7 @@ export function Home({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Sắp xếp sản phẩm"
-          onPress={() => {
-            toggle(!expanded);
-            list.current?.scrollToOffset({ offset: 0, animated: false });
-          }}
+          onPress={() => sortOpen(true)}
           style={{
             minWidth: 44,
             minHeight: 44,
@@ -415,6 +414,16 @@ export function Home({
             />
           )}
         </BrowseTitle>
+      )}
+      {sorting && (
+        <SortSheet
+          initial={values.sort}
+          close={() => sortOpen(false)}
+          apply={(sort) => {
+            sortOpen(false);
+            enter({ sort });
+          }}
+        />
       )}
       {expanded && (
         <FilterSheet
