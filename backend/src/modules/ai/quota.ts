@@ -15,3 +15,18 @@ export async function reserve(db:PrismaClient,id:string,cap:number,first:boolean
     if(!rows[0]?.ok) throw new AiFailure(429);
   });
 }
+
+import type {Provider} from "./geminiClient";
+export function metered(db:PrismaClient,id:string,cap:number,provider:Provider):Provider{
+  let first=true;
+  return async(input,signal)=>{
+    await reserve(db,id,cap,first,signal);
+    first=false;
+    signal.throwIfAborted();
+    try{return await provider(input,signal)}
+    catch(e){
+      signal.throwIfAborted();
+      throw new AiFailure(e instanceof SyntaxError?502:(e as {status?:number})?.status===429?429:503);
+    }
+  };
+}
