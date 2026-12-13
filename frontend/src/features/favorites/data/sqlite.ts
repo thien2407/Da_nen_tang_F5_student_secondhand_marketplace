@@ -310,7 +310,7 @@ export function sqliteFavorites(db: NativeDb) {
     },
     async acceptServer(account: string, operationId: string) {
       await db.runAsync(
-        "DELETE FROM tv2_favorite_outbox WHERE account_id=? AND operation_id=? AND last_error='VERSION_CONFLICT' AND next_retry=-1",
+        "DELETE FROM tv2_favorite_outbox WHERE account_id=? AND operation_id=? AND last_error IS NOT NULL AND next_retry=-1",
         account,
         operationId,
       );
@@ -318,8 +318,8 @@ export function sqliteFavorites(db: NativeDb) {
     async retry(account: string, operationId: string, replacementId: string) {
       await db.runAsync(
         `UPDATE tv2_favorite_outbox SET
-           operation_id=CASE WHEN last_error='VERSION_CONFLICT' THEN ? ELSE operation_id END,
-           base_version=CASE WHEN last_error='VERSION_CONFLICT' THEN NULL ELSE base_version END,
+           operation_id=CASE WHEN last_error IN ('VERSION_CONFLICT','IDEMPOTENCY_CONFLICT') THEN ? ELSE operation_id END,
+           base_version=CASE WHEN last_error IN ('VERSION_CONFLICT','IDEMPOTENCY_CONFLICT') THEN NULL ELSE base_version END,
            retry_count=0,next_retry=0,last_error=NULL
          WHERE account_id=? AND operation_id=? AND last_error IS NOT NULL`,
         replacementId,
@@ -414,6 +414,7 @@ export function sqliteFavorites(db: NativeDb) {
         snapshot: string | null;
         availability: string | null;
         seq: number | null;
+        blocked: number;
         last_error: string | null;
         operation_id: string | null;
       };
@@ -423,7 +424,7 @@ export function sqliteFavorites(db: NativeDb) {
            UNION SELECT listing_id FROM tv2_favorite_outbox WHERE account_id=?
          )
          SELECT ids.listing_id,a.state AS availability,coalesce(o.present,c.present,0) AS present,c.snapshot,o.seq,
-            COALESCE(f.last_error,o.last_error) AS last_error,
+            f.next_retry=-1 AS blocked, COALESCE(f.last_error,o.last_error) AS last_error,
             COALESCE(f.operation_id,o.operation_id) AS operation_id
          FROM ids LEFT JOIN tv2_favorite_cache c ON c.account_id=? AND c.listing_id=ids.listing_id
          LEFT JOIN tv2_availability a ON a.account_id=c.account_id AND a.listing_id=c.listing_id LEFT JOIN tv2_favorite_outbox o ON o.seq=(
@@ -452,6 +453,7 @@ export function sqliteFavorites(db: NativeDb) {
           : row.seq
             ? ("PENDING" as const)
             : ("SYNCED" as const),
+        blocked: !!row.blocked,
         error: row.last_error,
         operationId: row.operation_id,
       }));

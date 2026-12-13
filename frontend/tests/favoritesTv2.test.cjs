@@ -362,3 +362,25 @@ test("broken cover recovery drops the stale URI only and keeps offline details",
   assert.equal((await s.viewed("a"))[0].cachedUri, undefined);
   assert.equal((await s.items("a"))[0].snapshot.description, "ok");
 });
+
+test("H13.38 permanent operation collision retries with fresh ID or cancels without losing next item", async (t) => {
+  const s = setup(t),
+    signal = new AbortController().signal,
+    calls = [];
+  await s.enqueue("a", "one", "p", true);
+  await s.enqueue("a", "two", "q", true);
+  const sync = favoriteSync(s, {
+    changes: async () => ({ items: [] }),
+    set: async (_, id, m) => {
+      calls.push(m.operationId);
+      throw { status: 409, code: "IDEMPOTENCY_CONFLICT" };
+    },
+  });
+  await sync("a", signal);
+  assert.ok((await s.items("a")).find((x) => x.blocked));
+  await s.retry("a", "one", "fresh");
+  await sync("a", signal);
+  assert.deepEqual(calls, ["one", "fresh"]);
+  await s.acceptServer("a", "fresh");
+  assert.equal((await s.claim("a", 1)).operationId, "two");
+});

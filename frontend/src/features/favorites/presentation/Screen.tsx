@@ -5,6 +5,7 @@ import { usePalette } from "../../../shared/theme/usePalette";
 import type { ListingSnapshot } from "../domain/useCases";
 
 type Favorite = {
+  blocked?: boolean;
   availability?: string | null;
   listingId: string;
   present: boolean;
@@ -46,7 +47,7 @@ export function FavoritesScreen({
   const [query, setQuery] = useState("");
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
   const conflict = items.find(
-    (i) => i.error === "VERSION_CONFLICT" && i.operationId,
+    (i) => (i.blocked || i.error === "VERSION_CONFLICT") && i.operationId,
   );
   const byListing = new Map(items.map((item) => [item.listingId, item]));
   const rows = (
@@ -95,7 +96,7 @@ export function FavoritesScreen({
       {conflict && (
         <View style={{ gap: 10 }}>
           <Text accessibilityRole="alert" style={textStyle}>
-            Đồng bộ đang chờ bạn xử lý thay đổi trên máy khác ·{" "}
+            Đồng bộ đang chờ bạn xử lý thay đổi ·{" "}
             {conflict.snapshot?.title ?? conflict.listingId}
           </Text>
           <Pressable
@@ -176,6 +177,7 @@ export function FavoritesScreen({
             </Pressable>
             {"status" in item &&
               item.status === "ERROR" &&
+              !item.blocked &&
               item.error !== "VERSION_CONFLICT" &&
               item.operationId && (
                 <Pressable
