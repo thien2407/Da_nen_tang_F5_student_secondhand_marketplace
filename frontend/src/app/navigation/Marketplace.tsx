@@ -1,3 +1,4 @@
+import { ShareListing } from "../../features/catalog/presentation/ShareListing";
 import { Sheet } from "../../features/catalog/presentation/Sheet";
 import { Gallery } from "../../features/catalog/presentation/Gallery";
 export { Gallery };
@@ -677,6 +678,7 @@ export function Detail({
         name: string;
       }[],
   });
+  const [sharing, setSharing] = useState(false);
   const [menu, setMenu] = useState(false);
   const comparisonKey = ["comparison", aiSession];
   const focused = useIsFocused();
@@ -751,11 +753,18 @@ export function Detail({
   return (
     <DetailFrame
       tools={
-        <IconButton
-          label="Tùy chọn tin"
-          symbol="⋮"
-          press={() => setMenu(true)}
-        />
+        <>
+          <IconButton
+            label="Chia sẻ tin"
+            symbol="↗"
+            press={() => setSharing(true)}
+          />
+          <IconButton
+            label="Tùy chọn tin"
+            symbol="⋮"
+            press={() => setMenu(true)}
+          />
+        </>
       }
       actions={
         <View
@@ -929,6 +938,9 @@ export function Detail({
               />
             )}
         </View>
+      )}
+      {sharing && (
+        <ShareListing product={product} close={() => setSharing(false)} />
       )}
       {menu && (
         <Sheet title="Tùy chọn tin" close={() => setMenu(false)}>
