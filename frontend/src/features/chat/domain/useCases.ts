@@ -1,4 +1,16 @@
+export type ChatContext = {
+  name: string;
+  buying: boolean;
+  status: string;
+  title: string | null;
+  price: string | null;
+  avatarId: string | null;
+  coverId: string | null;
+};
 export type ChatSummary = {
+  context?: ChatContext;
+  preview?: string | null;
+  activityAt?: string;
   conversationId: string;
   listingId: string;
   otherAccountId: string;

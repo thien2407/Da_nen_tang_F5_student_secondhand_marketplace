@@ -60,6 +60,63 @@
                             "unreadCount": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "context": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "buying": {
+                                  "type": "boolean"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "avatarId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "coverId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "title": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "price": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "buying",
+                                "status",
+                                "avatarId",
+                                "coverId",
+                                "title",
+                                "price"
+                              ]
+                            },
+                            "preview": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "activityAt": {
+                              "type": "string",
+                              "format": "date-time"
                             }
                           },
                           "required": [
@@ -557,11 +614,60 @@
                   "meta": {
                     "type": "object",
                     "properties": {
-                      "canSend": { "type": "boolean" },
+                      "canSend": {
+                        "type": "boolean"
+                      },
                       "nextCursor": {
                         "type": "string",
                         "minLength": 1,
                         "nullable": true
+                      },
+                      "context": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "buying": {
+                            "type": "boolean"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "avatarId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "coverId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "price": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "buying",
+                          "status",
+                          "avatarId",
+                          "coverId",
+                          "title",
+                          "price"
+                        ]
                       }
                     },
                     "required": [

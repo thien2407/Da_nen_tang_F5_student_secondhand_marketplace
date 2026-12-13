@@ -10,7 +10,18 @@ import { Feedback } from "../../../shared/ui/Feedback";
 import { usePalette } from "../../../shared/theme/usePalette";
 import type { ChatMessage, ChatSummary, DraftState } from "../domain/useCases";
 
+function stamp(value?: string) {
+  return value
+    ? new Date(value).toLocaleString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "";
+}
 type SharedProps = {
+  media?: (id: string, size: number) => React.ReactNode;
   status: "ready" | "loading" | "error";
   source: "mock" | "remote";
   reload: () => void;
@@ -25,6 +36,8 @@ type Props = SharedProps &
       }
     | {
         mode: "thread";
+        accountId?: string;
+        context?: ChatSummary["context"];
         messages: readonly ChatMessage[];
         canSend: boolean;
         draft: DraftState;
@@ -41,6 +54,43 @@ export function ChatScreen(props: Props) {
   const colors = usePalette();
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
+  function identity(c?: ChatSummary["context"]) {
+    if (!c) return null;
+    return (
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          paddingVertical: 8,
+        }}
+      >
+        {c.avatarId && props.media ? (
+          props.media(c.avatarId, 42)
+        ) : (
+          <Text style={{ ...action, fontSize: 21, fontWeight: "700" }}>
+            {c.name.slice(0, 1)}
+          </Text>
+        )}
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text style={{ ...ink, fontWeight: "700" }}>
+            {c.name} · {c.buying ? "Người bán" : "Người mua"}
+          </Text>
+          <Text numberOfLines={1} style={ink}>
+            {c.title ?? "Tin không còn khả dụng"}
+          </Text>
+          <Text style={action}>
+            {c.status === "SOLD"
+              ? "Đã bán"
+              : c.price
+                ? Number(c.price).toLocaleString("vi-VN") + " đ"
+                : ""}
+          </Text>
+        </View>
+        {c.coverId && props.media?.(c.coverId, 50)}
+      </View>
+    );
+  }
   if (props.status !== "ready")
     return <Feedback status={props.status} retry={props.reload} />;
   return (
@@ -67,7 +117,18 @@ export function ChatScreen(props: Props) {
                 accessibilityRole="button"
                 onPress={() => props.open(item.conversationId)}
               >
-                <Text style={ink}>
+                {identity(item.context)}
+                <Text
+                  style={{
+                    ...ink,
+                    fontWeight: item.unreadCount ? "700" : "400",
+                  }}
+                  numberOfLines={1}
+                >
+                  {item.preview ?? "Chưa có tin nhắn"}
+                </Text>
+                <Text style={ink}>{stamp(item.activityAt)}</Text>
+                <Text style={item.unreadCount ? action : ink}>
                   Hội thoại · {item.unreadCount} tin chưa đọc
                 </Text>
               </Pressable>
@@ -82,8 +143,10 @@ export function ChatScreen(props: Props) {
         />
       ) : (
         <>
+          {identity(props.context)}
           {!props.canSend && <Text style={ink}>Hội thoại chỉ đọc</Text>}
           <FlatList
+            inverted
             data={props.messages}
             keyExtractor={(item) => item.messageId}
             ListFooterComponent={
@@ -94,18 +157,41 @@ export function ChatScreen(props: Props) {
               ) : undefined
             }
             ListEmptyComponent={<Text style={ink}>Chưa có tin nhắn.</Text>}
-            renderItem={({ item }) =>
-              item.type === "TEXT" ? (
-                <Text style={{ ...ink, marginBottom: 10 }}>{item.text}</Text>
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => props.openPhoto(item.assetId)}
+            renderItem={({ item }) => {
+              const mine = item.senderId === props.accountId;
+              return (
+                <View
+                  style={{
+                    alignSelf: mine ? "flex-end" : "flex-start",
+                    maxWidth: "84%",
+                    borderRadius: 16,
+                    padding: 12,
+                    marginBottom: 10,
+                    borderWidth: 1,
+                    borderColor: mine ? colors.primary : colors.ink,
+                    gap: 4,
+                  }}
                 >
-                  <Text style={action}>Xem ảnh đính kèm</Text>
-                </Pressable>
-              )
-            }
+                  <Text style={{ ...action, fontWeight: "600" }}>
+                    {mine ? "Bạn" : (props.context?.name ?? "Người trò chuyện")}
+                  </Text>
+                  {item.type === "TEXT" ? (
+                    <Text style={ink}>{item.text}</Text>
+                  ) : (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => props.openPhoto(item.assetId)}
+                    >
+                      {props.media?.(item.assetId, 150)}
+                      <Text style={action}>Xem ảnh đính kèm</Text>
+                    </Pressable>
+                  )}
+                  <Text style={{ ...ink, fontSize: 11 }}>
+                    {stamp(item.createdAt)}
+                  </Text>
+                </View>
+              );
+            }}
           />
           {props.canSend && (
             <View style={{ paddingVertical: 10, gap: 8 }}>

@@ -11,6 +11,7 @@ import {
 import { ChatScreen } from "./Screen";
 
 type Props = {
+  media?: (id: string, size: number) => React.ReactNode;
   initialConversation?: string;
   accountId: string;
   sessionId: string;
@@ -36,6 +37,7 @@ export function ConnectedChat(props: Props) {
 }
 
 function SessionChat({
+  media,
   initialConversation,
   accountId,
   sessionId,
@@ -136,6 +138,7 @@ function SessionChat({
         {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
         <ChatScreen
           mode="inbox"
+          media={media}
           source={source}
           status={
             inbox.isError ? "error" : inbox.isPending ? "loading" : "ready"
@@ -178,6 +181,10 @@ function SessionChat({
       {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
       <ChatScreen
         mode="thread"
+        key={selected}
+        accountId={accountId}
+        media={media}
+        context={history.data?.pages[0]?.meta.context ?? conversation?.context}
         source={source}
         status={
           history.isError ? "error" : history.isPending ? "loading" : "ready"

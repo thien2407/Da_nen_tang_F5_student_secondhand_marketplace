@@ -130,11 +130,22 @@ async function main(runtime) {
     assert.equal((await open()).conversationId, id);
     assert.equal((await call(a, "/conversations")).items[0].conversationId, id);
     await call(c, chat + "/messages", "get", undefined, 404);
+    const summary = (await call(b, "/conversations")).items[0];
+    assert.equal(summary.preview, msg.text);
+    assert.equal(summary.context.name, "Test");
+    assert.equal(summary.context.price, "1000");
+    assert.equal(summary.context.buying, false);
+    assert.ok(summary.context.coverId);
+    assert.equal((await call(c, "/conversations")).items.length, 0);
     const image = await asset(a.id, "CHAT");
     await call(a, chat + "/messages", "post", {
       clientMessageId: uuid(),
       assetId: image,
     });
+    assert.equal(
+      (await call(b, "/conversations")).items[0].preview,
+      "Ảnh đính kèm",
+    );
     await call(b, "/media/images/" + image);
     await call(c, "/media/images/" + image, "get", undefined, 403);
     const inbox = await call(b, "/notifications");

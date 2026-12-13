@@ -81,3 +81,33 @@ test("tapping an inbox row carries its record to the detail", async () => {
   expect(view.getByText("Chi tiết thông báo")).toBeTruthy();
   expect(view.getByText("Báo cáo đã được xử lý")).toBeTruthy();
 });
+
+test("chat inbox identifies participant, item and latest message", async () => {
+  const view = await render(
+    <ChatScreen
+      mode="inbox"
+      status="ready"
+      items={[
+        {
+          conversationId: "c",
+          context: {
+            name: "Mai",
+            buying: true,
+            status: "SOLD",
+            title: "Bàn học",
+          },
+          preview: "Còn hàng?",
+          unreadCount: 2,
+        },
+      ]}
+    />,
+  );
+  for (const label of [
+    "Mai · Người bán",
+    "Bàn học",
+    "Đã bán",
+    "Còn hàng?",
+    "Hội thoại · 2 tin chưa đọc",
+  ])
+    expect(view.getByText(label)).toBeTruthy();
+});

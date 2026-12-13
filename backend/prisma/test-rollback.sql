@@ -18,13 +18,15 @@ BEGIN
       '20261213001000_moderation_roles',
       '20261213001100_category_name_unique',
       '20261213001200_communication',
-      '20261213001300_saved_availability'
+      '20261213001300_saved_availability',
+      '20261213001400_chat_context'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
   END IF;
 END $$;
 
+DROP VIEW public.vku_chat_context;
 DROP VIEW public.vku_saved_availability;
 DROP TABLE "School",
   "Account",

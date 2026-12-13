@@ -2,7 +2,21 @@ import type { AxiosInstance } from "axios";
 import { z } from "zod";
 import type { SendData } from "../domain/useCases";
 
+const context = z
+  .object({
+    name: z.string(),
+    buying: z.boolean(),
+    status: z.string(),
+    title: z.string().nullable(),
+    price: z.string().nullable(),
+    avatarId: z.uuid().nullable(),
+    coverId: z.uuid().nullable(),
+  })
+  .optional();
 const summary = z.object({
+  context,
+  preview: z.string().nullable().optional(),
+  activityAt: z.iso.datetime().optional(),
   conversationId: z.uuid(),
   listingId: z.uuid(),
   otherAccountId: z.uuid(),
@@ -26,7 +40,11 @@ const message = z.discriminatedUnion("type", [
 const paged = <T extends z.ZodType>(item: T) =>
   z.object({
     data: z.object({ items: z.array(item) }),
-    meta: z.object({ nextCursor: z.string().nullable(),canSend:z.boolean().optional() }),
+    meta: z.object({
+      context,
+      nextCursor: z.string().nullable(),
+      canSend: z.boolean().optional(),
+    }),
   });
 
 export function chatApi(client: AxiosInstance) {

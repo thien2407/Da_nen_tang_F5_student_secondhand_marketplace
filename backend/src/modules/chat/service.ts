@@ -53,6 +53,7 @@ function envelope<T>(
   scope: string,
   last: { id: string; time: Date } | null,
   canSend?: boolean,
+  context?: unknown,
 ) {
   const nextCursor = last
     ? Buffer.from(
@@ -61,7 +62,7 @@ function envelope<T>(
     : null;
   return res.json({
     data: { items: data },
-    meta: { nextCursor, canSend },
+    meta: { nextCursor, canSend, context },
     requestId: res.locals.requestId,
   });
 }
@@ -125,6 +126,9 @@ export function chatService(
         listingId: row.listingId,
         otherAccountId: row.otherAccountId,
         listingStatus: row.listingStatus,
+        context: row.context,
+        preview: row.preview,
+        activityAt: row.activityAt,
         unreadCount: Number(row.unreadCount),
         canSend: chatAllowed(
           row.listingStatus,
@@ -195,14 +199,20 @@ export function chatService(
     const input = listInput.parse(req.query);
     const scope = scopeKey(accountId, "messages", chatId, input.limit);
     const cursor = decode(input.cursor, scope);
+    let context: unknown;
     let canSend = false;
     const rows = await withActor(db, accountId, (tx) =>
       withChatAccess(
         tx,
         accountId,
         { operation: "read", chatId },
-        (_, allowed) => {
+        async (_, allowed) => {
           canSend = allowed;
+          context = (
+            await tx.$queryRaw<
+              { context: unknown }[]
+            >`SELECT context FROM public.vku_chat_context WHERE id=${chatId}::uuid`
+          )?.[0]?.context;
           return tx.message.findMany({
             where: {
               chatId,
@@ -231,6 +241,7 @@ export function chatService(
         ? { id: last.id, time: last.createdAt }
         : null,
       canSend,
+      context,
     );
   });
 

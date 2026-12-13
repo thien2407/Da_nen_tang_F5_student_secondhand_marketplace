@@ -3,6 +3,7 @@ import {
   Button,
   Text,
   Modal,
+  Platform,
   Pressable,
   View,
   FlatList,
@@ -252,10 +253,52 @@ async function pickPhoto() {
       }
     : null;
 }
+function ChatImage({ id, size }: { id: string; size?: number }) {
+  const { api, token } = useAppState();
+  const [blob, setBlob] = useState<string>();
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const controller = new AbortController();
+    let url: string | undefined;
+    void api
+      .get("/media/images/" + id, {
+        responseType: "blob",
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(data);
+        setBlob(url);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [id, api]);
+  const source =
+    Platform.OS === "web"
+      ? blob
+        ? { uri: blob }
+        : undefined
+      : {
+          uri: appConfig.apiOrigin + "/api/v1/media/images/" + id,
+          headers: { Authorization: "Bearer " + token() },
+        };
+  return (
+    <Image
+      source={source}
+      resizeMode={size ? "cover" : "contain"}
+      style={
+        size ? { width: size, height: size, borderRadius: 12 } : { flex: 1 }
+      }
+    />
+  );
+}
 export function Chat({
   route,
 }: NativeStackScreenProps<RootStackParams, "Chat">) {
-  const { api, token } = useAppState();
+  const { api } = useAppState();
   const { accountId, sessionId, signal } = useIdentity();
   const [image, show] = useState<string>();
   const client = useMemo(() => chatApi(api), [api]);
@@ -291,18 +334,12 @@ export function Chat({
         makeId={randomUUID}
         pickPhoto={pickPhoto}
         upload={upload}
+        media={(id, size) => <ChatImage key={id} id={id} size={size} />}
         openPhoto={show}
       />
       {image && (
         <Modal onRequestClose={() => show(undefined)}>
-          <Image
-            resizeMode="contain"
-            style={{ flex: 1 }}
-            source={{
-              uri: appConfig.apiOrigin + "/api/v1/media/images/" + image,
-              headers: { Authorization: "Bearer " + token() },
-            }}
-          />
+          <ChatImage key={sessionId + image} id={image} />
           <Button title="Đóng" onPress={() => show(undefined)} />
         </Modal>
       )}
