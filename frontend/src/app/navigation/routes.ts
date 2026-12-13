@@ -72,7 +72,7 @@ export type RootStackParams = {
   Chat: { id: string } | undefined;
   Notices: undefined;
   Seller: { id: string };
-  Sell: { listingId: string } | undefined;
+  Sell: { listingId?: string; manage?: boolean } | undefined;
   Detail: { id: string };
 };
 

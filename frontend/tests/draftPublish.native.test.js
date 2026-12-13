@@ -140,6 +140,7 @@ test("offline owner can restore and preview a draft without access to publish", 
 test("F02-01 deletion requires explicit confirmation", async () => {
   const { ui, press, post } = await setup();
   post.mockReset().mockResolvedValue({});
+  await press("Tin của tôi");
   await press("Xóa tin");
   await press("Hủy");
   expect(post).not.toHaveBeenCalled();
@@ -152,6 +153,7 @@ test("F02-01 deletion requires explicit confirmation", async () => {
 
 test("F02-05 filter by status and return to all", async () => {
   const { ui, press } = await setup();
+  await press("Tin của tôi");
   await press("Đã bán (0)");
   expect(ui.getByText("Chưa có tin trong nhóm này.")).toBeTruthy();
   await press("Tất cả (1)");

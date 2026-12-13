@@ -25,18 +25,32 @@ import { usePalette } from "../../../shared/theme/usePalette";
 import { labels, empty, type Form, type Row } from "./model";
 export function Sell({
   route,
-}: { route?: { params?: { listingId: string } } } = {}) {
+}: { route?: { params?: { listingId?: string; manage?: boolean } } } = {}) {
   const { session } = useAppState();
   const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
   return owner ? (
-    <Editor key={owner} owner={owner} focus={route?.params?.listingId} />
+    <Editor
+      key={owner}
+      owner={owner}
+      initial={route?.params?.manage}
+      focus={route?.params?.listingId}
+    />
   ) : (
     <Panel>
       <Text>Vui lòng đăng nhập để đăng tin.</Text>
     </Panel>
   );
 }
-function Editor({ owner, focus }: { owner: string; focus?: string }) {
+function Editor({
+  owner,
+  focus,
+  initial,
+}: {
+  initial?: boolean;
+  owner: string;
+  focus?: string;
+}) {
+  const [manage, mode] = useState(!!focus || !!initial);
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
@@ -70,6 +84,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   async function restore(key: string) {
     const d = await draft.open(key);
     if (!d) return;
+    mode(false);
     const photos = restoredImages(
       d,
       owner,
@@ -179,6 +194,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
       row.status !== "DELETED" && (filter === "ALL" || filter === row.status),
   );
   function begin(row: Row | null) {
+    mode(false);
     if (row) draft.reset();
     edit(row);
     show(false);
@@ -351,7 +367,13 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   // setup
   return (
     <Panel>
-      {text(editing ? "Chỉnh sửa tin" : "Đăng tin")}
+      {!localOnly && (
+        <Action
+          label={manage ? "Đăng bán sản phẩm" : "Tin của tôi"}
+          onPress={() => mode(!manage)}
+        />
+      )}
+      {manage && !!notice && text(notice)}
       {localOnly && (
         <View>
           {text("Ngoại tuyến · chỉ soạn nháp trên máy")}
@@ -397,277 +419,297 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
           ))}
         </View>
       )}
-      {busy && text("Đang xử lý…")}
-      {!!notice && text(notice)}
-      {!editing && !!draft.status && text(draft.status)}
-      <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
-        <Field
-          label="Tên sản phẩm"
-          editable={!busy}
-          value={form.title}
-          onChange={(title) => change({ title })}
-        />
-        <Field
-          label="Giá (VNĐ)"
-          editable={!busy}
-          value={form.price}
-          onChange={(price) => change({ price })}
-        />
-        <Field
-          label="Mô tả"
-          editable={!busy}
-          value={form.description}
-          onChange={(description) => change({ description })}
-        />
-        {text("Danh mục")}
-        {__DEV__ &&
-          durationMs !== null &&
-          !form.categoryId &&
-          ignored !== form.coverId &&
-          form.coverId.startsWith("file:") &&
-          text(
-            "Đo nhận diện · " +
-              durationMs.toFixed(1) +
-              " ms · " +
-              (option?.name ??
-                (labelStatus && labelStatus !== "ok"
-                  ? {
-                      "invalid-image": "Ảnh không hợp lệ",
-                      unavailable: "Thiếu mô-đun ML Kit",
-                      failed: "Lỗi nhận diện",
-                      empty: "Ảnh không có nhãn",
-                    }[labelStatus]
-                  : "Không khớp danh mục")),
-          )}
-        {aiSession && uris[form.coverId] && (
-          <ImageConsent
-            key={restoreCount + aiSession + form.coverId + uris[form.coverId]}
-            uri={uris[form.coverId]!}
-            apply={change}
-            categories={categories.data ?? []}
-          />
-        )}
-        {option && !form.categoryId && ignored !== form.coverId && (
-          <View>
-            {text("Gợi ý từ ảnh bìa: " + option.name)}
-            <Action
-              label="Dùng gợi ý"
-              onPress={() => change({ categoryId: option.id })}
+      {!manage && (
+        <>
+          {busy && text("Đang xử lý…")}
+          {!!notice && text(notice)}
+          {!editing && !!draft.status && text(draft.status)}
+          <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
+            <Field
+              label="Tên sản phẩm"
+              editable={!busy}
+              value={form.title}
+              onChange={(title) => change({ title })}
             />
-            <Action label="Bỏ qua" onPress={() => ignore(form.coverId)} />
-          </View>
-        )}
-        {select("categoryId", available)}
-        {categories.isError && (
-          <Action
-            label="Tải lại danh mục"
-            onPress={() => categories.refetch()}
-          />
-        )}
-        {text("Tình trạng")}
-        {select(
-          "condition",
-          Object.entries({
-            NEW: "Mới",
-            LIKE_NEW: "Như mới",
-            GOOD: "Tốt",
-            FAIR: "Đã qua sử dụng",
-            POOR: "Cần sửa chữa",
-          }).map(([id, name]) => ({ id, name })),
-        )}
-        {text("Khu vực giao dịch")}
-        {select("area", areas.data ?? [])}
-        {areas.isError && (
-          <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
-        )}
-        {/* controls */}
-        {action("Chụp ảnh", () => addPhoto(true))}
-        {action("Chọn từ thư viện", () => addPhoto(false))}
-        {form.photoIds.map((id, i) => (
-          <View key={id} style={{ gap: 8 }}>
-            <Image
-              source={
-                id.startsWith("file:")
-                  ? { uri: id }
-                  : uris[id]
-                    ? { uri: uris[id] }
-                    : {
-                        uri: api.getUri({ url: "/media/images/" + id }),
-                        headers: {
-                          Authorization: "Bearer " + token(),
-                        },
-                      }
-              }
-              style={{ width: "100%", height: 160, borderRadius: 12 }}
+            <Field
+              label="Giá (VNĐ)"
+              editable={!busy}
+              value={form.price}
+              onChange={(price) => change({ price })}
             />
-            <Action
-              label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
-              onPress={() => change({ coverId: id })}
+            <Field
+              label="Mô tả"
+              editable={!busy}
+              value={form.description}
+              onChange={(description) => change({ description })}
             />
-            {i > 0 && (
+            {text("Danh mục")}
+            {__DEV__ &&
+              durationMs !== null &&
+              !form.categoryId &&
+              ignored !== form.coverId &&
+              form.coverId.startsWith("file:") &&
+              text(
+                "Đo nhận diện · " +
+                  durationMs.toFixed(1) +
+                  " ms · " +
+                  (option?.name ??
+                    (labelStatus && labelStatus !== "ok"
+                      ? {
+                          "invalid-image": "Ảnh không hợp lệ",
+                          unavailable: "Thiếu mô-đun ML Kit",
+                          failed: "Lỗi nhận diện",
+                          empty: "Ảnh không có nhãn",
+                        }[labelStatus]
+                      : "Không khớp danh mục")),
+              )}
+            {aiSession && uris[form.coverId] && (
+              <ImageConsent
+                key={
+                  restoreCount + aiSession + form.coverId + uris[form.coverId]
+                }
+                uri={uris[form.coverId]!}
+                apply={change}
+                categories={categories.data ?? []}
+              />
+            )}
+            {option && !form.categoryId && ignored !== form.coverId && (
+              <View>
+                {text("Gợi ý từ ảnh bìa: " + option.name)}
+                <Action
+                  label="Dùng gợi ý"
+                  onPress={() => change({ categoryId: option.id })}
+                />
+                <Action label="Bỏ qua" onPress={() => ignore(form.coverId)} />
+              </View>
+            )}
+            {select("categoryId", available)}
+            {categories.isError && (
               <Action
-                label="Di chuyển lên"
-                onPress={() => {
-                  const ids = [...form.photoIds];
-                  ids.splice(i, 1);
-                  ids.splice(i - 1, 0, id);
-                  change({ photoIds: ids });
-                }}
+                label="Tải lại danh mục"
+                onPress={() => categories.refetch()}
               />
             )}
-            {action("Thay ảnh", () => addPhoto(false, id))}
-            <Action
-              label="Bỏ ảnh"
-              onPress={() => {
-                const photoIds = form.photoIds.filter((v) => v !== id);
-                change({
-                  photoIds,
-                  coverId:
-                    form.coverId === id ? (photoIds[0] ?? "") : form.coverId,
-                });
-              }}
-            />
-          </View>
-        ))}
-        {/* photos */}
-        {action("Xem trước", async () => {
-          await validated();
-          show(true);
-        })}
-        {preview && (
-          <View
-            style={{
-              padding: 16,
-              gap: 10,
-              backgroundColor: c.card,
-              borderRadius: 16,
-            }}
-          >
-            {form.coverId && (
-              <Image
-                source={
-                  form.coverId.startsWith("file:")
-                    ? { uri: form.coverId }
-                    : uris[form.coverId]
-                      ? { uri: uris[form.coverId] }
-                      : {
-                          uri: api.getUri({
-                            url: "/media/images/" + form.coverId,
-                          }),
-                          headers: {
-                            Authorization: "Bearer " + token(),
-                          },
-                        }
-                }
-                style={{ width: "100%", height: 160, borderRadius: 12 }}
-              />
+            {text("Tình trạng")}
+            {select(
+              "condition",
+              Object.entries({
+                NEW: "Mới",
+                LIKE_NEW: "Như mới",
+                GOOD: "Tốt",
+                FAIR: "Đã qua sử dụng",
+                POOR: "Cần sửa chữa",
+              }).map(([id, name]) => ({ id, name })),
             )}
-            {text(form.title)}
-            {text(
-              (available.find((x) => x.id === form.categoryId)?.name ??
-                "Danh mục đã chọn") +
-                " · " +
-                ({
-                  NEW: "Mới",
-                  LIKE_NEW: "Như mới",
-                  GOOD: "Tốt",
-                  FAIR: "Đã qua sử dụng",
-                  POOR: "Cần sửa chữa",
-                }[form.condition] ?? form.condition),
+            {text("Khu vực giao dịch")}
+            {select("area", areas.data ?? [])}
+            {areas.isError && (
+              <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
             )}
-            <Action label="Quay lại chỉnh sửa" onPress={() => show(false)} />
-            {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
-            {text(form.description)}
-            {localOnly
-              ? text("Xác thực lại để đăng tin.")
-              : action(editing ? "Lưu thay đổi" : "Đăng tin", async () =>
-                  confirmPublish(true),
+            {/* controls */}
+            {action("Chụp ảnh", () => addPhoto(true))}
+            {action("Chọn từ thư viện", () => addPhoto(false))}
+            {form.photoIds.map((id, i) => (
+              <View key={id} style={{ gap: 8 }}>
+                <Image
+                  source={
+                    id.startsWith("file:")
+                      ? { uri: id }
+                      : uris[id]
+                        ? { uri: uris[id] }
+                        : {
+                            uri: api.getUri({ url: "/media/images/" + id }),
+                            headers: {
+                              Authorization: "Bearer " + token(),
+                            },
+                          }
+                  }
+                  style={{ width: "100%", height: 160, borderRadius: 12 }}
+                />
+                <Action
+                  label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
+                  onPress={() => change({ coverId: id })}
+                />
+                {i > 0 && (
+                  <Action
+                    label="Di chuyển lên"
+                    onPress={() => {
+                      const ids = [...form.photoIds];
+                      ids.splice(i, 1);
+                      ids.splice(i - 1, 0, id);
+                      change({ photoIds: ids });
+                    }}
+                  />
                 )}
-            {publishing && (
-              <Confirm
-                message={
-                  (editing ? "Lưu thay đổi" : "Đăng bán") +
-                  " “" +
-                  form.title +
-                  "”?"
-                }
-                cancel={() => confirmPublish(false)}
-                confirm={() => {
-                  confirmPublish(false);
-                  void run(publish);
+                {action("Thay ảnh", () => addPhoto(false, id))}
+                <Action
+                  label="Bỏ ảnh"
+                  onPress={() => {
+                    const photoIds = form.photoIds.filter((v) => v !== id);
+                    change({
+                      photoIds,
+                      coverId:
+                        form.coverId === id
+                          ? (photoIds[0] ?? "")
+                          : form.coverId,
+                    });
+                  }}
+                />
+              </View>
+            ))}
+            {/* photos */}
+            {action("Xem trước", async () => {
+              await validated();
+              show(true);
+            })}
+            {preview && (
+              <View
+                style={{
+                  padding: 16,
+                  gap: 10,
+                  backgroundColor: c.card,
+                  borderRadius: 16,
                 }}
-              />
+              >
+                {form.coverId && (
+                  <Image
+                    source={
+                      form.coverId.startsWith("file:")
+                        ? { uri: form.coverId }
+                        : uris[form.coverId]
+                          ? { uri: uris[form.coverId] }
+                          : {
+                              uri: api.getUri({
+                                url: "/media/images/" + form.coverId,
+                              }),
+                              headers: {
+                                Authorization: "Bearer " + token(),
+                              },
+                            }
+                    }
+                    style={{ width: "100%", height: 160, borderRadius: 12 }}
+                  />
+                )}
+                {text(form.title)}
+                {text(
+                  (available.find((x) => x.id === form.categoryId)?.name ??
+                    "Danh mục đã chọn") +
+                    " · " +
+                    ({
+                      NEW: "Mới",
+                      LIKE_NEW: "Như mới",
+                      GOOD: "Tốt",
+                      FAIR: "Đã qua sử dụng",
+                      POOR: "Cần sửa chữa",
+                    }[form.condition] ?? form.condition),
+                )}
+                <Action
+                  label="Quay lại chỉnh sửa"
+                  onPress={() => show(false)}
+                />
+                {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
+                {text(form.description)}
+                {localOnly
+                  ? text("Xác thực lại để đăng tin.")
+                  : action(editing ? "Lưu thay đổi" : "Đăng tin", async () =>
+                      confirmPublish(true),
+                    )}
+                {publishing && (
+                  <Confirm
+                    message={
+                      (editing ? "Lưu thay đổi" : "Đăng bán") +
+                      " “" +
+                      form.title +
+                      "”?"
+                    }
+                    cancel={() => confirmPublish(false)}
+                    confirm={() => {
+                      confirmPublish(false);
+                      void run(publish);
+                    }}
+                  />
+                )}
+              </View>
             )}
           </View>
-        )}
-      </View>
-      {text("Tin của tôi")}
-      {mine.isError && (
-        <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
+        </>
       )}
-      {mine.data && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
+      {manage && (
+        <>
+          {mine.isError && (
             <Action
-              key={id}
-              label={
-                (filter === id ? "✓ " : "") +
-                (id === "ALL" ? "Tất cả" : labels[id]) +
-                " (" +
-                mine.data!.filter(
-                  (x) =>
-                    x.status !== "DELETED" && (id === "ALL" || x.status === id),
-                ).length +
-                ")"
-              }
-              onPress={() => setFilter(id)}
+              label="Tải lại tin của tôi"
+              onPress={() => mine.refetch()}
             />
-          ))}
-        </View>
+          )}
+          {mine.data && (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
+                <Action
+                  key={id}
+                  label={
+                    (filter === id ? "✓ " : "") +
+                    (id === "ALL" ? "Tất cả" : labels[id]) +
+                    " (" +
+                    mine.data!.filter(
+                      (x) =>
+                        x.status !== "DELETED" &&
+                        (id === "ALL" || x.status === id),
+                    ).length +
+                    ")"
+                  }
+                  onPress={() => setFilter(id)}
+                />
+              ))}
+            </View>
+          )}
+          {visibleRows?.length === 0 && text("Chưa có tin trong nhóm này.")}
+          {visibleRows
+            ?.slice()
+            .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
+            .map((row) => (
+              <View
+                key={row.id}
+                style={{
+                  padding: 14,
+                  gap: 10,
+                  backgroundColor: c.card,
+                  borderRadius: 16,
+                }}
+              >
+                {row.id === focus && text("Tin từ thông báo")}
+                {text(row.title + " · " + (labels[row.status] ?? row.status))}
+                {!!row.moderationReason &&
+                  text("Lý do xử lý: " + row.moderationReason)}
+                {["ACTIVE", "HIDDEN"].includes(row.status) &&
+                  action("Sửa tin", async () => {
+                    await draft.ensureSaved();
+                    begin(row);
+                  })}
+                {editing?.id === row.id && (
+                  <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
+                )}
+                {row.status === "ACTIVE" &&
+                  action("Đã bán", async () =>
+                    setRequest({ row, status: "SOLD" }),
+                  )}
+                {row.status === "ACTIVE" &&
+                  action("Ẩn tin", async () =>
+                    setRequest({ row, status: "HIDDEN" }),
+                  )}
+                {["HIDDEN", "SOLD"].includes(row.status) &&
+                  action("Đăng lại", async () =>
+                    setRequest({ row, status: "ACTIVE" }),
+                  )}
+                {!["REMOVED", "DELETED"].includes(row.status) &&
+                  action("Xóa tin", async () =>
+                    setRequest({ row, status: "DELETED" }),
+                  )}
+                {/* manage */}
+              </View>
+            ))}
+        </>
       )}
-      {visibleRows?.length === 0 && text("Chưa có tin trong nhóm này.")}
-      {visibleRows
-        ?.slice()
-        .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
-        .map((row) => (
-          <View
-            key={row.id}
-            style={{
-              padding: 14,
-              gap: 10,
-              backgroundColor: c.card,
-              borderRadius: 16,
-            }}
-          >
-            {row.id === focus && text("Tin từ thông báo")}
-            {text(row.title + " · " + (labels[row.status] ?? row.status))}
-            {!!row.moderationReason &&
-              text("Lý do xử lý: " + row.moderationReason)}
-            {["ACTIVE", "HIDDEN"].includes(row.status) &&
-              action("Sửa tin", async () => {
-                await draft.ensureSaved();
-                begin(row);
-              })}
-            {editing?.id === row.id && (
-              <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
-            )}
-            {row.status === "ACTIVE" &&
-              action("Đã bán", async () => setRequest({ row, status: "SOLD" }))}
-            {row.status === "ACTIVE" &&
-              action("Ẩn tin", async () =>
-                setRequest({ row, status: "HIDDEN" }),
-              )}
-            {["HIDDEN", "SOLD"].includes(row.status) &&
-              action("Đăng lại", async () =>
-                setRequest({ row, status: "ACTIVE" }),
-              )}
-            {!["REMOVED", "DELETED"].includes(row.status) &&
-              action("Xóa tin", async () =>
-                setRequest({ row, status: "DELETED" }),
-              )}
-            {/* manage */}
-          </View>
-        ))}
       {request && (
         <Confirm
           message={

@@ -529,7 +529,7 @@ export function Account({
           <Action label="Đã xem gần đây" onPress={() => go("recent")} />
           <Action
             label="Tin đăng của tôi"
-            onPress={() => navigation.navigate("Sell")}
+            onPress={() => navigation.navigate("Sell", { manage: true })}
           />
           <Action
             label="Yêu thích"
