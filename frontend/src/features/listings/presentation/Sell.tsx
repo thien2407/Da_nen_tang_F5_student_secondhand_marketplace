@@ -1172,6 +1172,7 @@ function Editor({
               {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
                 <Action
                   key={id}
+                  kind={filter === id ? "primary" : "light"}
                   label={
                     (filter === id ? "✓ " : "") +
                     (id === "ALL" ? "Tất cả" : labels[id]) +
@@ -1228,31 +1229,32 @@ function Editor({
                 </Line>
                 {!!row.moderationReason &&
                   text("Lý do xử lý: " + row.moderationReason)}
-                {["ACTIVE", "HIDDEN"].includes(row.status) &&
-                  action("Sửa tin", async () => {
-                    await draft.ensureSaved();
-                    begin(row);
-                  })}
-                {editing?.id === row.id && (
-                  <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
-                )}
-                {row.status === "ACTIVE" &&
-                  action("Đã bán", async () =>
-                    setRequest({ row, status: "SOLD" }),
+                <Line>
+                  {["ACTIVE", "HIDDEN"].includes(row.status) &&
+                    action("Sửa tin", async () => {
+                      await draft.ensureSaved();
+                      begin(row);
+                    })}
+                  {editing?.id === row.id && (
+                    <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
                   )}
-                {row.status === "ACTIVE" &&
-                  action("Ẩn tin", async () =>
-                    setRequest({ row, status: "HIDDEN" }),
-                  )}
-                {["HIDDEN", "SOLD"].includes(row.status) &&
-                  action("Đăng lại", async () =>
-                    setRequest({ row, status: "ACTIVE" }),
-                  )}
-                {!["REMOVED", "DELETED"].includes(row.status) &&
-                  action("Xóa tin", async () =>
-                    setRequest({ row, status: "DELETED" }),
-                  )}
-                {/* manage */}
+                  {row.status === "ACTIVE" &&
+                    action("Đã bán", async () =>
+                      setRequest({ row, status: "SOLD" }),
+                    )}
+                  {row.status === "ACTIVE" &&
+                    action("Ẩn tin", async () =>
+                      setRequest({ row, status: "HIDDEN" }),
+                    )}
+                  {["HIDDEN", "SOLD"].includes(row.status) &&
+                    action("Đăng lại", async () =>
+                      setRequest({ row, status: "ACTIVE" }),
+                    )}
+                  {!["REMOVED", "DELETED"].includes(row.status) &&
+                    action("Xóa tin", async () =>
+                      setRequest({ row, status: "DELETED" }),
+                    )}
+                </Line>
               </View>
             ))}
         </>
