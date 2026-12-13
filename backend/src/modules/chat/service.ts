@@ -124,5 +124,50 @@ export function chatService(db: PrismaClient, secret: string) {
     );
   });
 
-  return { list };
+  const open = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    const { listingId } = z
+      .strictObject({ listingId: z.uuid() })
+      .parse(req.body);
+    return withActor(db, accountId, async (tx) => {
+      const existing = () =>
+        tx.chat.findFirst({
+          where: { listingId, buyerId: accountId },
+          select: { id: true },
+        });
+      const previous = await existing();
+      if (previous)
+        return withChatAccess(
+          tx,
+          accountId,
+          { operation: "read", chatId: previous.id },
+          async () => ({ conversationId: previous.id }),
+        );
+      return withChatAccess(
+        tx,
+        accountId,
+        { operation: "create", listingId },
+        async () => {
+          const raced = await existing();
+          if (raced) return { conversationId: raced.id };
+          const listing = await tx.listing.findUniqueOrThrow({
+            where: { id: listingId },
+            select: { sellerId: true },
+          });
+          const chat = await tx.chat.create({
+            data: { listingId, buyerId: accountId, sellerId: listing.sellerId },
+          });
+          await tx.membership.createMany({
+            data: [
+              { chatId: chat.id, accountId },
+              { chatId: chat.id, accountId: listing.sellerId },
+            ],
+          });
+          return { conversationId: chat.id };
+        },
+      );
+    });
+  });
+
+  return { list, open };
 }
