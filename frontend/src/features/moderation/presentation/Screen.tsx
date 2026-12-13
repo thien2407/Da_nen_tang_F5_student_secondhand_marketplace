@@ -479,3 +479,26 @@ function Listings({ api, go, initial }: Props & { initial: Filters }) {
     </>
   );
 }
+function ListingFilters({ f, set }: { f: Filters; set: (q: Filters) => void }) {
+  return (
+    <>
+      <Search
+        label="Tiêu đề tin"
+        current={f.q}
+        apply={(q) => set({ ...f, q: q || undefined })}
+      />
+      <Choices
+        options={{
+          "": "Tất cả",
+          ACTIVE: "Đang bán",
+          SOLD: "Đã bán",
+          HIDDEN: "Đã ẩn",
+          REMOVED: "Đã gỡ",
+          DELETED: "Đã xóa",
+        }}
+        value={f.status || ""}
+        select={(s) => set({ ...f, status: s || undefined })}
+      />
+    </>
+  );
+}
