@@ -109,3 +109,13 @@ async function transition(
   await record(tx, actorId, action, id, why, { status: previous }, { status });
   return tx.report.findUniqueOrThrow({ where: { id }, select: receipt });
 }
+export async function resolve(ctx: Context, id: string, input: unknown) {
+  const body = decision.parse(input);
+  if (body.status === "RESOLVED") {
+    const report = await transition(ctx, id, "RESOLVED", body.reason);
+    // The client cannot supply a different listing ID. A stale listing rolls
+    // back the whole decision including both recipients and the audit entries.
+    if (body.moderation) await moderate(ctx, report.listingId, body.moderation);
+    return report;
+  }
+}
