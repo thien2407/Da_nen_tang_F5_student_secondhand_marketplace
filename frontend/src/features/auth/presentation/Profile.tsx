@@ -36,7 +36,9 @@ export function School({
             onChange={search}
           />
           {!rows.length && (
-            <Text style={{ color: c.muted }}>Không tìm thấy trường</Text>
+            <Text style={{ color: c.muted }}>
+              Không tìm thấy trường. Bạn có thể để trống và chọn lại sau.
+            </Text>
           )}
           {rows.map((o) => (
             <Action

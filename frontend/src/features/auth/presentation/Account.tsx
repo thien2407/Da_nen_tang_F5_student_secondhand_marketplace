@@ -360,6 +360,18 @@ export function Account({
           })}
         </>
       )}
+      {signed && mode === "login" && (
+        <Action
+          label="Khu vực tìm kiếm"
+          onPress={() => {
+            services.filters.setState(
+              { ...services.filters.getInitialState() },
+              true,
+            );
+            navigation.push("Results", undefined);
+          }}
+        />
+      )}
       {signed && <Action label="Đổi mật khẩu" onPress={() => go("change")} />}
       {signed && mode === "change" && (
         <>
