@@ -1,3 +1,4 @@
+import { ScrollView } from "react-native";
 import { useState } from "react";
 import { Banner, Pill } from "../../../shared/ui/Flow";
 import { FlatList, Pressable, Text, View } from "react-native";
@@ -28,8 +29,14 @@ export function NotificationScreen(props: Props) {
   const { selected } = props;
   if (selected)
     return (
-      <View
-        style={{ backgroundColor: colors.paper, flex: 1, padding: 16, gap: 12 }}
+      <ScrollView
+        contentContainerStyle={{
+          padding: 16,
+          gap: 14,
+          width: "100%",
+          maxWidth: 740,
+          alignSelf: "center",
+        }}
       >
         <Pressable
           accessibilityRole="button"
@@ -40,7 +47,14 @@ export function NotificationScreen(props: Props) {
         <Text accessibilityRole="header" style={textStyle}>
           Chi tiết thông báo
         </Text>
-        <Text style={textStyle}>{noticeTitle(selected.type)}</Text>
+        <Banner
+          title={noticeTitle(selected.type)}
+          hint={
+            props.openTarget
+              ? "Mở nội dung liên quan để xem chi tiết."
+              : "Thông báo này không có liên kết khả dụng."
+          }
+        />
         <Text style={textStyle}>
           {new Date(selected.createdAt).toLocaleString("vi-VN")}
         </Text>
@@ -49,7 +63,7 @@ export function NotificationScreen(props: Props) {
             <Text style={textStyle}>Mở nội dung liên quan</Text>
           </Pressable>
         )}
-      </View>
+      </ScrollView>
     );
   if (props.status !== "ready")
     return <Feedback status={props.status} retry={props.reload} />;
