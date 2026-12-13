@@ -28,6 +28,7 @@ export async function expireAccounts(db: PrismaClient, now = new Date()) {
           status: "DELETED",
           title: "Tin đã xóa",
           description: "",
+          moderationReason: null,
           version: { increment: 1 },
         },
       });

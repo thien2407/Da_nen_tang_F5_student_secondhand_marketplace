@@ -13,7 +13,8 @@ BEGIN
       '20261213000500_owner_write',
       '20261213000600_service_roles',
       '20261213000700_expiry_attachment',
-      '20261213000800_category_history'
+      '20261213000800_category_history',
+      '20261213000900_moderation_reason'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';

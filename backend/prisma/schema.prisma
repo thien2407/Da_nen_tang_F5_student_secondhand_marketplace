@@ -152,6 +152,7 @@ model Area {
 }
 
 model Listing {
+  moderationReason String?
   requestKey String?
   requestHash String?
   @@unique([sellerId, requestKey])
