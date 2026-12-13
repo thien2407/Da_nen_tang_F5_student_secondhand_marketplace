@@ -394,5 +394,13 @@ jest.setTimeout(60000);
       for (const kind of ["text", "image"])
         await expect(chat(u, c.id, kind)).resolves.toBe(kind);
     });
+    test("T070.11 early restoration targets the selected restriction only", async () => {
+      const u = await createUser();
+      const { id } = (await restrict(u).expect(200)).body.data;
+      await restore(u, uuid()).expect(409);
+      await restore(u, id).expect(200);
+      await restore(u, id).expect(409);
+      expect(await db.audit.count({ where: { targetId: u.id } })).toBe(2);
+    });
   },
 );
