@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useState, type ReactNode } from "react";
 import {
   Text,
@@ -32,6 +34,18 @@ export function Gallery({
   function step(n: number) {
     choose(photos[(index + n + photos.length) % photos.length]);
   }
+  const start = useRef(0),
+    [scale, setScale] = useState(1);
+  useEffect(() => {
+    if (!zoom || typeof window === "undefined") return;
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") setZoom(false);
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
   const controls = photos.length > 1 && (
     <View
       style={{
@@ -127,8 +141,55 @@ export function Gallery({
       )}
       {zoom && (
         <Modal onRequestClose={() => setZoom(false)}>
-          <Image source={url(active)} style={{ flex: 1 }} />
-          <Text onPress={() => setZoom(false)}>Đóng ảnh</Text>
+          <SafeAreaView style={{ flex: 1, backgroundColor: "#101513" }}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-around",
+                flexWrap: "wrap",
+              }}
+            >
+              {["Đóng ảnh", "−", "+"].map((t, i) => (
+                <Pressable
+                  key={t}
+                  accessibilityRole="button"
+                  accessibilityLabel={["Đóng ảnh", "Thu nhỏ", "Phóng to"][i]}
+                  style={{ padding: 14 }}
+                  onPress={() =>
+                    i
+                      ? setScale(
+                          Math.max(1, Math.min(3, scale + (i === 1 ? -1 : 1))),
+                        )
+                      : (setScale(1), setZoom(false))
+                  }
+                >
+                  <Text style={{ color: "white" }}>{t}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View
+              style={{ flex: 1 }}
+              onTouchStart={(e) => (start.current = e.nativeEvent.pageX)}
+              onTouchEnd={(e) => {
+                const dx = e.nativeEvent.pageX - start.current;
+                if (scale === 1 && Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+              }}
+            >
+              <ScrollView key={active} contentContainerStyle={{ flexGrow: 1 }}>
+                <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+                  <Image
+                    source={url(active)}
+                    contentFit="contain"
+                    style={{
+                      width: width * scale,
+                      height: Math.max(100, height - 155) * scale,
+                    }}
+                  />
+                </ScrollView>
+              </ScrollView>
+            </View>
+            {controls}
+          </SafeAreaView>
         </Modal>
       )}
     </View>
