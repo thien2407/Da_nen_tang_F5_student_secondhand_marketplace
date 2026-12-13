@@ -38,3 +38,8 @@ test('single consented image',()=>{
   assert.deepEqual(m.AiDescribeRequest.properties.consent.enum,[true])
   assert.equal(m.AiDescribeRequest.properties.image.format,'binary')
 })
+
+test('usage reset',()=>{
+  assert.equal(m.AiUsage.properties.remaining.maximum,20)
+  assert.equal(m.AiUsage.properties.resetAt.format,'date-time')
+})
