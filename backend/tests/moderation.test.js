@@ -557,5 +557,25 @@ jest.setTimeout(60000);
       );
       await api(admin, "/admin/categories?limit=2").expect(200);
     });
+    test("T070.16 read-only and redacted audit", async () => {
+      const p = await listing();
+      await moderate(
+        p,
+        "REMOVE",
+        "Cảnh báo user@example.test token=hidden",
+      ).expect(200);
+      const r = await api(
+        admin,
+        "/admin/audit-logs?targetId=" + p.id + "&action=LISTING_REMOVED",
+      ).expect(200);
+      const path = "/admin/audit-logs/" + r.body.data.items[0].id;
+      const entry = (await api(admin, path).expect(200)).body.data;
+      expect(entry.actorId).toBe(admin.id);
+      expect(entry.before.status).toBe("ACTIVE");
+      expect(entry.after.status).toBe("REMOVED");
+      expect(JSON.stringify(entry)).not.toMatch(/hidden|example.test|sellerId/);
+      for (const m of ["delete", "patch", "post"])
+        await api(admin, path, m, {}).expect(404);
+    });
   },
 );
