@@ -53,7 +53,9 @@ export async function consult(
     ? previous
     : unknown
       ? []
-      : await store.find(result);
+      : preferred
+        ? await prioritized(store, result, preferred)
+        : await store.find(result);
   if (mode === "search") {
     const items = await verify(
       store,
@@ -67,6 +69,7 @@ export async function consult(
       );
     return {
       filters: result,
+      preferredAreaId: preferred,
       items,
       notice: unknown
         ? "Chưa xác định được danh mục, trường hoặc khu vực."
@@ -87,4 +90,17 @@ export async function consult(
       (a, b) => Number(b.area === preferred) - Number(a.area === preferred),
     );
   return advise(fresh);
+}
+
+async function prioritized(
+  store: Store,
+  filters: Parameters<Store["find"]>[0],
+  areaId: string,
+) {
+  const local = await store.find({ ...filters, areaId });
+  if (local.length >= 5) return local.slice(0, 5);
+  const other = await store.find(filters);
+  return Array.from(
+    new Map([...local, ...other].map((item) => [item.id, item])).values(),
+  ).slice(0, 5);
 }

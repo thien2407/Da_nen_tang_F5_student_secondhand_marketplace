@@ -655,6 +655,10 @@
           "minItems": 0,
           "maxItems": 5
         },
+        "preferredAreaId": {
+          "type": "string",
+          "format": "uuid"
+        },
         "notice": {
           "type": "string",
           "minLength": 1,

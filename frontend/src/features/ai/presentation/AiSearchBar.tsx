@@ -8,7 +8,7 @@ export function AiSearchBar({
   edit,
 }: {
   question: string;
-  edit: () => void;
+  edit: (preferredAreaId?: string) => void;
 }) {
   const { filters } = useAppState();
   const ai = useAi();
@@ -35,7 +35,11 @@ export function AiSearchBar({
                 f.maxPrice != null ? "Đến " + f.maxPrice + " đ" : "",
                 f.condition,
                 f.schoolId ? "Theo trường" : "",
-                f.areaId ? "Theo khu vực" : "",
+                f.areaId
+                  ? "Theo khu vực"
+                  : preview.preferredAreaId
+                    ? "Ưu tiên khu vực"
+                    : "",
                 f.categoryId ? "Theo danh mục" : "",
               ]
                 .filter(Boolean)
@@ -55,7 +59,7 @@ export function AiSearchBar({
                   condition: f.condition ?? "",
                   sort: f.sort ?? "newest",
                 });
-                edit();
+                edit(preview.preferredAreaId);
               }}
             />
           )}

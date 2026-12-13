@@ -18,6 +18,7 @@ test('closed inputs',()=>{
 })
 
 test('price and location filters',()=>{
+  assert.equal(m.AiSearchResult.properties.preferredAreaId.format,'uuid')
   const f=m.AiSearchIntent.properties
   assert.equal(f.maxPrice.type,'integer')
   for(const k of ['schoolId','areaId']) assert.equal(f[k].format,'uuid')

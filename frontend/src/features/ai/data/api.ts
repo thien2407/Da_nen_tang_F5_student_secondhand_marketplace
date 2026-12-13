@@ -14,6 +14,7 @@ const items = z.array(card).max(5);
 const results = {
   search: z.object({
     items,
+    preferredAreaId: id.optional(),
     notice: text.optional(),
     filters: z.object({
       keyword: text.optional(),

@@ -46,3 +46,39 @@ test("F02-03 third cover wins without mutating stored order", () => {
   assert.deepEqual(item.photoIds, ["a", "b", "c"]);
   assert.equal(coverFor({ ...item, coverId: "bad" }), "a");
 });
+
+test("area preference refreshes active rows without reviving stale listings", async () => {
+  const { rankedPage } = require("../src/features/catalog/domain/Browse.ts");
+  let available = true,
+    calls = 0;
+  const browse = {
+    page: async (input) => {
+      calls++;
+      assert.equal(input.maxPrice, "500");
+      return {
+        items:
+          input.area === "X"
+            ? available
+              ? [{ id: "old" }, { id: "both" }]
+              : []
+            : [{ id: "other" }, { id: "both" }],
+        nextCursor: input.area ? "local" : "all",
+      };
+    },
+  };
+  const input = { maxPrice: "500" };
+  const first = await rankedPage(browse, input, "X");
+  assert.equal(first.nextCursor, "all");
+  assert.deepEqual(
+    first.items.map((x) => x.id),
+    ["old", "both", "other"],
+  );
+  available = false;
+  assert.deepEqual(
+    (await rankedPage(browse, input, "X")).items.map((x) => x.id),
+    ["other", "both"],
+  );
+  await rankedPage(browse, { ...input, cursor: "all" }, "X");
+  await rankedPage(browse, { ...input, area: "Y" }, "X");
+  assert.equal(calls, 6);
+});

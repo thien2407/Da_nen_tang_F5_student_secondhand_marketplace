@@ -1,5 +1,5 @@
 import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
-import { galleryFor } from "../../features/catalog/domain/Browse";
+import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
@@ -152,6 +152,9 @@ export function Home({
   const localOwner = useStore(session, (s) => s.localOwner);
   const values = useStore(filters);
   const [expanded, toggle] = useState(false);
+  const [ranked, rank] = useState<{ key: string; area: string }>();
+  const appliedKey = JSON.stringify([aiSession, values]);
+  if (ranked && ranked.key !== appliedKey) rank(undefined);
   const [term, setTerm] = useState(values.search);
   useEffect(() => {
     const timer = setTimeout(() => setTerm(values.search), 320);
@@ -168,11 +171,13 @@ export function Home({
     sort: values.sort,
     // params
   };
+  const preferred = ranked?.key === appliedKey ? ranked.area : undefined;
   const feed = useInfiniteQuery({
-    queryKey: ["public", "listings", params],
+    queryKey: ["public", "listings", params, preferred],
     staleTime: 30000,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => browse.page({ ...params, cursor: pageParam }),
+    queryFn: ({ pageParam }) =>
+      rankedPage(browse, { ...params, cursor: pageParam }, preferred),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
   const items = Array.from(
@@ -203,7 +208,7 @@ export function Home({
         ),
       ),
   });
-  const filterKey = JSON.stringify(params);
+  const filterKey = JSON.stringify([params, preferred]);
   const history = searchHistory(AsyncStorage, account ?? "guest");
   const recent = useQuery({
     queryKey: ["history", account],
@@ -262,7 +267,16 @@ export function Home({
             <AiSearchBar
               key={aiSession + values.search}
               question={values.search}
-              edit={() => toggle(true)}
+              edit={(area) => {
+                const next = filters.getState();
+                setTerm(next.search);
+                rank(
+                  area
+                    ? { key: JSON.stringify([aiSession, next]), area }
+                    : undefined,
+                );
+                toggle(true);
+              }}
             />
           )}
         </>
@@ -409,7 +423,7 @@ export function Home({
         }}
         scrollEventThrottle={100}
         refreshing={feed.isRefetching}
-        onRefresh={() => feed.refetch()}
+        onRefresh={() => void feed.refetch()}
         onEndReachedThreshold={0.4}
         onEndReached={() => {
           if (

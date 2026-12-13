@@ -344,3 +344,47 @@ test("area phrase is excluded from the product keyword for case 24", () => {
   expect(result.keyword).toBe("giáo trình");
   expect(result.areaId).toBe(ids[0]);
 });
+
+test.each([1, 2, 6])(
+  "preferred area before top five with %i local listings",
+  async (count) => {
+    const all = Array.from({ length: 7 + count }, (_, i) => ({
+      ...cards[0],
+      id: require("node:crypto").randomUUID(),
+      area: i < 7 ? "Y" : "X",
+    }));
+    const store = {
+      refs: async () => ({
+        areas: [{ id: "X", name: "X" }],
+        schools: [],
+        categories: [],
+      }),
+      find: async (f, requested) =>
+        all
+          .filter(
+            (x) =>
+              (!requested || requested.includes(x.id)) &&
+              (!f.areaId || f.areaId === x.area),
+          )
+          .slice(0, 5),
+    };
+    for (const mode of ["search", "advice"]) {
+      const result = await consult(
+        mode,
+        { question: "Sách ưu tiên khu vực X" },
+        store,
+        async ({ data }) =>
+          data.items
+            ? { order: data.items.map((i) => i.id), priority: "location" }
+            : { keyword: "Sách", area: "X" },
+        new AbortController().signal,
+      );
+      if (mode === "search") expect(result.preferredAreaId).toBe("X");
+      expect(result.items.map((x) => x.area)).toEqual([
+        ...Array(Math.min(count, 5)).fill("X"),
+        ...Array(Math.max(0, 5 - count)).fill("Y"),
+      ]);
+      expect(new Set(result.items.map((x) => x.id)).size).toBe(5);
+    }
+  },
+);
