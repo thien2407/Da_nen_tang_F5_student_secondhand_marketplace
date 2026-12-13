@@ -175,3 +175,47 @@ test("new device hydrates missing snapshot only once", async (t) => {
   assert.deepEqual((await store.items("alice"))[0].snapshot, listing);
   assert.deepEqual(await store.items("bob"), []);
 });
+
+test("add then remove a gone listing drains both 404s before another listing", async (t) => {
+  const s = setup(t),
+    sent = [];
+  await s.enqueue("a", "1", "gone", true);
+  await s.enqueue("a", "2", "gone", false);
+  await s.enqueue("a", "3", "live", true);
+  await s.enqueue("b", "4", "gone", true);
+  await favoriteSync(s, {
+    changes: async () => ({ items: [], nextCursor: null }),
+    set: async (_, id, m) => {
+      sent.push(m.operationId);
+      if (id === "gone")
+        throw Object.assign(Error(), { status: 404, code: "NOT_FOUND" });
+      return { version: 1, revision: "1", present: true };
+    },
+  })("a", new AbortController().signal);
+  assert.deepEqual(sent, ["1", "2", "3"]);
+  assert.deepEqual(
+    (await s.items("a")).map((i) => i.listingId),
+    ["live"],
+  );
+  assert.equal((await s.claim("b", 0)).operationId, "4");
+});
+test("expired session preserves a claim until reauthentication, forbidden is not discarded", async (t) => {
+  const s = setup(t);
+  await s.enqueue("a", "one", "p", true);
+  let status = 401;
+  const run = favoriteSync(s, {
+    changes: async () => ({ items: [], nextCursor: null }),
+    set: async () => {
+      throw Object.assign(Error(), {
+        status,
+        code: status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN",
+      });
+    },
+  });
+  await assert.rejects(run("a", new AbortController().signal));
+  assert.equal((await s.claim("a", 0)).operationId, "one");
+  status = 403;
+  await run("a", new AbortController().signal);
+  assert.equal((await s.items("a"))[0].error, "FORBIDDEN");
+  assert.equal(await s.nextRetryAt("a"), null);
+});

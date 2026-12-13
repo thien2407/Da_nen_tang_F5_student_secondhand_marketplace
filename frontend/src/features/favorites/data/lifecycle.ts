@@ -52,7 +52,12 @@ export function createFavoriteLifecycle({
           if (!signal.aborted) {
             changed(id);
             failed(error);
-            if (online && !requested) stopTimer = after(schedule, 5000);
+            if (
+              online &&
+              !requested &&
+              (error as { status?: number } | null)?.status !== 401
+            )
+              stopTimer = after(schedule, 5000);
           }
         }
       }

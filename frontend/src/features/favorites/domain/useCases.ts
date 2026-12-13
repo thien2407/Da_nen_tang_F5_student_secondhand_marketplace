@@ -125,14 +125,12 @@ export function favoriteSync(
       } catch (error) {
         if (signal.aborted) return;
         const failure = errorInfo(error);
-        if (
-          failure.status === 404 &&
-          failure.code === "NOT_FOUND" &&
-          item.present
-        ) {
+        if (failure.status === 404 && failure.code === "NOT_FOUND") {
           await store.discardMissing(accountId, item);
           continue;
         }
+        // A new authenticated session resumes the same operation, including its version.
+        if (failure.status === 401) throw error;
         const transient =
           failure.code === "NETWORK" ||
           failure.status === 429 ||
