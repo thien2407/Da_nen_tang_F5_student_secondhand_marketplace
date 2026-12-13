@@ -31,6 +31,7 @@ model School {
 }
 
 model Account {
+  aiUsage AiDailyUsage[]
   pushDevices      PushDevice[]
   notifications    Notification[]
   audits           Audit[]
@@ -406,4 +407,15 @@ model PushOutbox {
  createdAt DateTime @default(now()) @db.Timestamptz(3)
  @@unique([notificationId,deviceId])
  @@index([dueAt])
+}
+
+model AiDailyUsage {
+  accountId String @db.Uuid
+  account Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  usageDate DateTime @db.Date
+  requestCount Int @default(0)
+  providerCallCount Int @default(0)
+  updatedAt DateTime @default(now()) @db.Timestamptz(6)
+  @@id([accountId, usageDate])
+  @@index([usageDate])
 }

@@ -42,3 +42,20 @@ export function galleryFor(product: Product) {
     ? [cover, ...(product.photoIds ?? []).filter((id) => id !== cover)]
     : [];
 }
+
+// Keep pagination on the general feed. Re-read active listings on each refresh.
+export async function rankedPage(
+  browse: Pick<Browse, "page">,
+  input: Search,
+  preferred?: string,
+) {
+  if (!preferred || input.cursor || input.area) return browse.page(input);
+  const [page, local] = await Promise.all([
+    browse.page(input),
+    browse.page({ ...input, area: preferred }),
+  ]);
+  const items = new Map(
+    [...local.items.slice(0, 5), ...page.items].map((item) => [item.id, item]),
+  );
+  return { ...page, items: [...items.values()] };
+}

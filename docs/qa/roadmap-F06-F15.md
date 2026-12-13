@@ -4,7 +4,14 @@ Mốc F05 · c5790a1. [Phân loại F03](F03.md) gồm 65 BLOCKED và 2 IN_PROGR
 
 TV1 chủ trì tích hợp, dịch vụ, AI, phát hành và nghiệm thu. TV2 phụ trách offline, chat, push và minh chứng hai thiết bị. TV3 phụ trách quản trị, phân quyền và hỗ trợ báo cáo. Dự kiến 10–15 ngày làm việc song song nếu đủ thiết bị và quyền truy cập.
 
-Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo SHA, môi trường, thiết bị. Duyệt phương án trước khi sửa UI và lưu ảnh đối chiếu sau khi sửa. F06 được duyệt riêng. Mọi thay đổi Staging, triển khai và phát hành cần duyệt riêng. T058 và T061 giữ HOLD, iOS tùy điều kiện.
+Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo SHA, môi trường, thiết bị. Duyệt phương án trước khi sửa UI và lưu ảnh đối chiếu sau khi sửa. F06 được duyệt riêng. Mọi thay đổi Staging, triển khai và phát hành cần duyệt riêng. T058 và T061 mở lại theo D01–D16, TV1 phụ trách 60 subtask bổ sung, iOS tùy điều kiện.
+
+## Thứ tự tiếp tục sau thử sơ bộ ngày 13/12/2026
+
+1. F06–F07. PR #14 đã merge tại 9e0ed23, Supabase Staging đủ 17 migration. Rà PR #15 cùng các commit QA local trước khi xin duyệt merge. Kiểm tra F07.08–10 về đồng bộ, danh mục, khu vực và dữ liệu demo.
+2. F08–F09. Ưu tiên kiểm tra Web, API và DB bằng tài khoản thử. Xác minh lại secret, email, ảnh, realtime và deep link. Làm song song Firebase, FCM và hai thiết bị. APK Preview fadcad3d đã ký, chưa thử cài máy.
+3. F10–F11. Kiểm tra chức năng A–E và rà Figma theo từng luồng. Sau khi tích hợp các phần còn lại, chạy F10.F theo [danh sách AI](US6.md#nghiem-thu-ai). T058 và T061 đều IN_REVIEW.
+4. F12–F15. Đo ML Kit, hiệu năng, bảo mật và AI. Đối soát Spec Kit, kiểm tra phát hành, hoàn thiện bàn giao. Chỉ triển khai Production khi được duyệt riêng.
 
 ## F06 · Tích hợp source
 
@@ -28,6 +35,10 @@ Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo 
 - F07.08 · Thử transaction và đồng bộ offline
 - F07.09 · Chuẩn bị danh mục và khu vực
 - F07.10 · Xác nhận dữ liệu demo cách ly
+
+## F07-AI · Gemini
+
+Đã triển khai migration 017 và ký APK Preview. Chờ thử Gemini qua Staging và chạy trên thiết bị. Giữ nghiệm thu ML Kit. Xem [Plan](../../specs/001-student-marketplace/plan.md).
 
 ## F08 · Backend và Web Staging
 
@@ -57,13 +68,15 @@ Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo 
 - F09.11 · Cài hai thiết bị
 - F09.12 · So khớp dữ liệu Android và Web
 
-## F10 · Nghiệm thu 27 User Stories
+## F10 · Nghiệm thu 30 User Stories FE
 
 - F10.A · Đăng ký, email, đăng nhập, khôi phục mật khẩu, hồ sơ, quản lý phiên và vòng đời tài khoản
 - F10.B · Nháp, ảnh, đăng tin, chỉnh sửa, trạng thái, quản lý, tìm lọc, phân trang và xung đột hai máy
 - F10.C · Cache offline, yêu thích, khôi phục, retry, chống trùng và cách ly tài khoản
 - F10.D · Chat, ảnh, chưa đọc, reconnect, push, đổi tài khoản và nhiều thiết bị
 - F10.E · Báo cáo, kiểm duyệt, danh mục, trạng thái tài khoản, phân quyền và lịch sử
+
+- F10.F · Tìm theo câu, tư vấn, so sánh, duyệt ảnh và mô tả. Thử từ chối, hết lượt, lỗi và chế độ thủ công.
 
 ## F11 · UI/UX theo Figma
 
@@ -96,8 +109,8 @@ Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo 
 - F13.04 · Checklist
 - F13.05 · Plan
 - F13.06 · Tasks
-- F13.07 · Đối chiếu 27 US
-- F13.08 · Đối chiếu 589 subtask
+- F13.07 · Đối chiếu 9 US và 30 FE
+- F13.08 · Đối chiếu 649 subtask
 - F13.09 · Đối chiếu API contract
 - F13.10 · Gắn SHA, minh chứng và trạng thái
 - F13.11 · Chạy Spec Kit Analyze
@@ -127,4 +140,4 @@ Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo 
 
 ## Điều kiện bàn giao
 
-Web HTTPS, API thật, APK độc lập, offline, chat, push, ML Kit, UI và phân quyền đạt nghiệm thu. CI xanh, không còn lỗi nghiêm trọng, đủ 27 US và 589 dòng đã đối soát. Mọi ngoại lệ phải có lý do và phê duyệt. Đủ README, báo cáo, video và liên kết tải đã thử.
+Web HTTPS, API thật, APK độc lập, offline, chat, push, ML Kit, UI và phân quyền đạt nghiệm thu. CI xanh, không còn lỗi nghiêm trọng, đủ 30 FE trong 9 US và 649 dòng đã đối soát. Mọi ngoại lệ phải có lý do và phê duyệt. Đủ README, báo cáo, video và liên kết tải đã thử.

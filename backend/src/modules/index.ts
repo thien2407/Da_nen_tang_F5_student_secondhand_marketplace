@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 
 export type Modules = Partial<
   Record<
+    | "ai"
     | "auth"
     | "catalog"
     | "listings"

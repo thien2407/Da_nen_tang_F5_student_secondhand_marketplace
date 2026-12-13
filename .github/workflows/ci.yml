@@ -54,6 +54,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Test AI metrics aggregation
+        if: matrix.project == 'backend'
+        run: node --test scripts/ai-metrics.test.cjs
       - if: matrix.project == 'backend'
         run: npm run test:schema && node scripts/check-f04-upgrade.cjs
       - if: matrix.project == 'frontend'
@@ -104,6 +107,8 @@ jobs:
           npm run db:seed
           npm run test:rls
           node scripts/check-routes.cjs
+          node scripts/test-ai-sdk.cjs
+          node scripts/test-ai.cjs
           node scripts/test-catalog.cjs
           node scripts/test-market.cjs
           npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql

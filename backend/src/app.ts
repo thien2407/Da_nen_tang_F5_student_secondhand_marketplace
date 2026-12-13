@@ -35,6 +35,7 @@ export function createApp(log = logger, modules: Modules = {}) {
           requestId: res.locals.requestId,
           status: res.statusCode,
           code: res.locals.errorCode,
+          ...(res.locals.aiTask ? { aiTask: res.locals.aiTask, providerCalls: res.locals.providerCalls, platform: ["android","ios","web"].find(p=>p===_req.get("X-Platform")) ?? "other" } : {}),
           durationMs: Math.round(performance.now() - start),
         },
         "response",

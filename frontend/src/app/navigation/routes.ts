@@ -61,6 +61,8 @@ export type RootStackParams = {
   Account: { mode?: string; token?: string } | undefined;
   Launch: undefined;
   Home: undefined;
+  Assistant: { id?: string } | undefined;
+  Compare: { ids: string[] };
   Favorites: undefined;
   Chat: { id: string } | undefined;
   Notices: undefined;

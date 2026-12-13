@@ -111,6 +111,8 @@ export function sessionManager(
       if ((reason as { status?: number }).status === 401) await clear();
       throw reason;
     }
+    // Refresh the session, but sending a prompt or image again needs a new user action.
+    if (config.url?.startsWith("/ai/")) throw error;
     return api.request(config);
   });
   return { accept, clear, renew, restore };

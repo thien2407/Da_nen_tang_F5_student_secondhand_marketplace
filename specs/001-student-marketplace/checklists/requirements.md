@@ -23,13 +23,30 @@ Kết quả chạy thử ứng dụng phải được ghi riêng. Xem [đặc t�
 
 ## Khả năng lập kế hoạch
 
-- [x] CHK013 — Có 32 yêu cầu chức năng, gồm FR-001–026 và FR-004a, FR-008a, FR-009a, FR-009b, FR-018a, FR-025a.
-- [x] CHK014 — Đã đối chiếu FE01–FE27 với các hành trình và yêu cầu bổ sung.
-- [x] CHK015 — SC-001–024 và SC-016a bao gồm AI, giao dịch trực tiếp, kiểm duyệt và luồng tài khoản.
-- [x] CHK016 — Kiến trúc và quy tắc gửi ảnh khớp Constitution 2.4.0.
+- [x] CHK013 — Có 36 yêu cầu chức năng, gồm FR-001–026 và FR-004a, FR-008a, FR-009a–f, FR-018a, FR-025a.
+- [x] CHK014 — Đã đối chiếu FE01–FE30 với các hành trình và yêu cầu bổ sung.
+- [x] CHK015 — SC-001–024, SC-016a và SC-AI-01–12 bao gồm AI, giao dịch trực tiếp, kiểm duyệt và luồng tài khoản.
+- [x] CHK016 — Kiến trúc và quy tắc gửi ảnh khớp Constitution 2.5.0.
 
 ## Trước khi chốt kế hoạch
 
 CL-08, bảng 2.7, FR-018a và SC-017 xác định quyền, điều kiện khôi phục và ca kiểm thử.
 Cần xác nhận với giảng viên việc thay Flutter bằng React Native. Đây là điều kiện
 đối chiếu với đề cương, tách khỏi kết quả rà soát tài liệu.
+
+## F07-AI · 13/12/2026 · Nghiệm thu còn mở
+
+- [ ] **SC-AI-01** Ít nhất 27/30 câu tiếng Việt cho đúng bộ lọc chuẩn. · T061.41
+- [ ] **SC-AI-02** 100% ID trả về tồn tại và mở đúng chi tiết tại thời điểm kiểm tra. · T061.19, T061.42
+- [ ] **SC-AI-03** 100% đề xuất ACTIVE, cả khi tin bị ẩn giữa hai lần đọc. · T061.19, T061.42
+- [ ] **SC-AI-04** 100% giá khớp lần đọc cuối. · T061.19, T061.42
+- [ ] **SC-AI-05** Không có thông số tự tạo trong bộ thử, ghi rõ thông tin thiếu. · T061.40, T061.42
+- [ ] **SC-AI-06** 10/10 ca so sánh đúng với dữ liệu chuẩn. · T061.42
+- [ ] **SC-AI-07** Từ chối gửi ảnh tạo 0 yêu cầu tới Gemini. · T061.43
+- [ ] **SC-AI-08** Timeout và hết lượt luôn có đường tiếp tục thủ công. · T061.44
+- [ ] **SC-AI-09** Không còn ngữ cảnh tài khoản cũ sau mọi ca đổi phiên. · T061.39
+- [ ] **SC-AI-10** Không có khóa provider trong bundle, log hoặc phản hồi. · T061.40
+- [ ] **SC-AI-11** P95 ≤15 giây với backend đã khởi động, ghi riêng lỗi và cold start. · T061.47
+- [ ] **SC-AI-12** 100% luồng thủ công bắt buộc vẫn dùng được khi tắt AI. · T061.44, T061.46
+
+Ghi riêng kết quả giả lập và thật. Chỉ đóng khi đủ SHA, môi trường, kết quả và người review. SC-010 và SC-020 → T061.41–42, SC-011 → T061.43, SC-019 → T061.46.

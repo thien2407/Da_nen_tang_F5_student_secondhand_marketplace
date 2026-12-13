@@ -1,4 +1,5 @@
-import { galleryFor } from "../../features/catalog/domain/Browse";
+import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
+import { galleryFor, rankedPage } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
@@ -146,10 +147,14 @@ export function Home({
 }: NativeStackScreenProps<RootStackParams, "Home">) {
   const { api, browse, filters, session, catalog, scroll } = useAppState(),
     c = usePalette();
+  const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
   const localOwner = useStore(session, (s) => s.localOwner);
   const values = useStore(filters);
   const [expanded, toggle] = useState(false);
+  const [ranked, rank] = useState<{ key: string; area: string }>();
+  const appliedKey = JSON.stringify([aiSession, values]);
+  if (ranked && ranked.key !== appliedKey) rank(undefined);
   const [term, setTerm] = useState(values.search);
   useEffect(() => {
     const timer = setTimeout(() => setTerm(values.search), 320);
@@ -166,11 +171,13 @@ export function Home({
     sort: values.sort,
     // params
   };
+  const preferred = ranked?.key === appliedKey ? ranked.area : undefined;
   const feed = useInfiniteQuery({
-    queryKey: ["public", "listings", params],
+    queryKey: ["public", "listings", params, preferred],
     staleTime: 30000,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam }) => browse.page({ ...params, cursor: pageParam }),
+    queryFn: ({ pageParam }) =>
+      rankedPage(browse, { ...params, cursor: pageParam }, preferred),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
   const items = Array.from(
@@ -201,7 +208,7 @@ export function Home({
         ),
       ),
   });
-  const filterKey = JSON.stringify(params);
+  const filterKey = JSON.stringify([params, preferred]);
   const history = searchHistory(AsyncStorage, account ?? "guest");
   const recent = useQuery({
     queryKey: ["history", account],
@@ -250,6 +257,30 @@ export function Home({
           }
         />
       </View>
+      {aiSession && (
+        <>
+          <Chip
+            label="Trợ lý mua sắm"
+            press={() => navigation.navigate("Assistant")}
+          />
+          {values.search.trim() !== "" && (
+            <AiSearchBar
+              key={aiSession + values.search}
+              question={values.search}
+              edit={(area) => {
+                const next = filters.getState();
+                setTerm(next.search);
+                rank(
+                  area
+                    ? { key: JSON.stringify([aiSession, next]), area }
+                    : undefined,
+                );
+                toggle(true);
+              }}
+            />
+          )}
+        </>
+      )}
       {appConfig.source === "mock" && (
         <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
       )}
@@ -392,7 +423,7 @@ export function Home({
         }}
         scrollEventThrottle={100}
         refreshing={feed.isRefetching}
-        onRefresh={() => feed.refetch()}
+        onRefresh={() => void feed.refetch()}
         onEndReachedThreshold={0.4}
         onEndReached={() => {
           if (
@@ -429,6 +460,7 @@ export function Detail({
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
   const { session, browse, catalog: browseCatalog } = useAppState(),
+    aiSession = useStore(session, (s) => s.sessionId),
     owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
@@ -471,6 +503,12 @@ export function Detail({
       <Text style={{ fontWeight: "700", color: c.primary }}>
         {money(product.priceVnd)}
       </Text>
+      {aiSession && (
+        <Chip
+          label="Hỏi trợ lý về tin này"
+          press={() => navigation.push("Assistant", { id })}
+        />
+      )}
       <Heart item={product} viewed />
       {owner !== product.seller?.id && <Contact id={id} />}
       <Text style={{ color: c.ink }}>{product.description}</Text>

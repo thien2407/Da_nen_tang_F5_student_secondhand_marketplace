@@ -7,6 +7,7 @@ const { draftSchema } = require("../src/features/drafts/data/draftSchema.ts"),
     sqliteDrafts,
     storageMessage,
     recoverPhotos,
+    restoredImages,
   } = require("../src/features/drafts/data/sqliteDrafts.ts"),
   { checkDraft } = require("../src/features/drafts/domain/DraftRepository.ts");
 const input = {
@@ -238,4 +239,16 @@ test("account deletion waits for an active write and rejects queued, background 
   await barrier.writer(a).run(() => repo.save(input));
   assert.equal((await repo.list(a)).length, 1);
   db.close();
+});
+
+test("reopen only owner photos and allow switching surviving covers", () => {
+  const d = { ...input, photoPaths: ["a", "b", "lost"], coverIndex: 2 };
+  const reopen = (owner, key) =>
+    restoredImages(d, owner, key, (path) => path !== "lost");
+  const { cover, uris } = reopen(input.accountId, input.id);
+  assert.equal(uris[cover], "a");
+  assert.equal(uris.b, "b");
+  assert.equal(uris.lost, undefined);
+  assert.throws(() => reopen(randomUUID(), input.id));
+  assert.throws(() => reopen(input.accountId, randomUUID()));
 });

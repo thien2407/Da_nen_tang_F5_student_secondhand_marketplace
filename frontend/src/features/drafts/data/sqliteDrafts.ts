@@ -170,3 +170,18 @@ export function recoverPhotos(d: Draft, exists: (path: string) => boolean) {
     missing: paths.length !== d.photoPaths.length,
   };
 }
+
+export function restoredImages(
+  d: Draft,
+  owner: string,
+  key: string,
+  exists: (path: string) => boolean,
+) {
+  if (d.accountId !== owner || d.id !== key)
+    throw Error("Nháp không thuộc phiên hiện tại.");
+  const photos = recoverPhotos(d, exists);
+  return {
+    ...photos,
+    uris: Object.fromEntries(photos.paths.map((path) => [path, path])),
+  };
+}

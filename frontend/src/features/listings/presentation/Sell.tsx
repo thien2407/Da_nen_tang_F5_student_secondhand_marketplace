@@ -1,8 +1,9 @@
+import { ImageConsent } from "../../ai/presentation/ImageConsent";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import { listingSchema } from "../../../shared/hooks/marketForms";
 import { useSuggestion } from "../../ai/presentation/useSuggestion";
 import { useLocalDraft } from "../../drafts/useLocalDraft";
-import { recoverPhotos } from "../../drafts/data/sqliteDrafts";
+import { restoredImages } from "../../drafts/data/sqliteDrafts";
 import { draftFiles } from "../../drafts/data/draftFiles";
 import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
@@ -72,8 +73,10 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
+  const aiSession = useStore(session, (s) => s.sessionId);
   const localOnly = useStore(session, (s) => !!s.localOwner);
   const { busy, run, notice } = useAction();
+  const [restoreCount, resetConsent] = useState(0);
   const [form, set] = useState(empty);
   const [preview, show] = useState(false);
   const [editing, edit] = useState<Row | null>(null);
@@ -100,10 +103,14 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   async function restore(key: string) {
     const d = await draft.open(key);
     if (!d) return;
-    const photos = recoverPhotos(
+    const photos = restoredImages(
       d,
+      owner,
+      key,
       (path) => !!draftFiles?.exists(owner, key, path),
     );
+    remember(photos.uris);
+    resetConsent((n) => n + 1);
     set({
       title: d.title ?? "",
       description: d.description ?? "",
@@ -465,6 +472,14 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
                     }[labelStatus]
                   : "Không khớp danh mục")),
           )}
+        {aiSession && uris[form.coverId] && (
+          <ImageConsent
+            key={restoreCount + aiSession + form.coverId + uris[form.coverId]}
+            uri={uris[form.coverId]!}
+            apply={change}
+            categories={categories.data ?? []}
+          />
+        )}
         {option && !form.categoryId && ignored !== form.coverId && (
           <View>
             {text("Gợi ý từ ảnh bìa: " + option.name)}

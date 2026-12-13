@@ -21,13 +21,16 @@ BEGIN
       '20261213001300_saved_availability',
       '20261213001400_chat_context',
       '20261213001500_push_outbox',
-      '20261213001600_viewed_availability'
+      '20261213001600_viewed_availability',
+      '20261213001700_ai_daily_usage'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
   END IF;
 END $$;
 
+DROP FUNCTION public.vku_ai_reserve(date,integer,boolean);
+DROP TABLE public."AiDailyUsage";
 DROP FUNCTION public.vku_viewed_availability(uuid[]);
 DROP TABLE "PushOutbox";
 DROP TRIGGER queue_notice ON "Notification";
@@ -82,7 +85,7 @@ ROLLBACK;
 
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND rowsecurity) <> 21
+  IF (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND rowsecurity) <> 22
     OR (SELECT count(*) FROM pg_roles WHERE rolname IN
         ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report','vku_communication','vku_devices')
         AND NOT rolcanlogin AND NOT rolbypassrls) <> 9 THEN

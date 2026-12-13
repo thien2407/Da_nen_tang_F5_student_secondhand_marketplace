@@ -1,3 +1,4 @@
+import { AiUsage } from "../../ai/presentation/AiUsage";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import {
   registerSchema,
@@ -30,6 +31,7 @@ export function Account({
     profile = useValidatedForm(profileSchema);
   const services = useAppState(),
     { api } = services;
+  const aiSession = useStore(services.session, (s) => s.sessionId);
   const signed = useStore(services.session, (s) => !!s.accountId);
   const c = usePalette(),
     { busy, notice, run } = useAction();
@@ -141,6 +143,7 @@ export function Account({
           update({});
           navigation.replace("Home");
         })}
+      {aiSession && <AiUsage key={aiSession} />}
       {signed && (
         <Action
           label="Đăng xuất"

@@ -1,13 +1,13 @@
-# TV1 · 336 subtask
+# TV1 · 396 subtask
 
 [Hướng dẫn Codex](prompts/member-1.md) · [Phụ thuộc](integration.md) · [Quy ước](README.md)
 
-## INDEPENDENT · 39
+## INDEPENDENT · 40
 
-- T001.01 [FE] Đối chiếu FE01–FE27 với Flow làm đầu vào sinh mã
-- T001.02 [BE] Đối chiếu 67 thao tác API v1 theo module
+- T001.01 [FE] Đối chiếu FE01–FE30 với Flow làm đầu vào sinh mã
+- T001.02 [BE] Đối chiếu 72 thao tác API v1 theo module
 - T001.03 [DOC] Ghi phạm vi theo H04, loại Orders, Offers và Reviews khỏi v1
-- T002.01 [FE] Ánh xạ 27 FE với màn hình Figma và Flow
+- T002.01 [FE] Ánh xạ 30 FE với màn hình Figma và Flow
 - T002.02 [FE] Kiểm tra route, navigation và màn đích
 - T002.03 [FE] Xác định vị trí chuyển mock data sang dữ liệu thật
 - T003.01 [BE] Cấu hình Backend TypeScript
@@ -17,7 +17,7 @@
 - T004.04 [FE] Cấu hình SQLite, AsyncStorage và SecureStore
 - T005.01 [DEVOPS] Thiết lập Development, Staging, Production
 - T005.02 [DEVOPS] Tạo và chuẩn hóa .env.example
-- T013.08 [BE] H01 — 67 thao tác HTTP thuộc 9 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini và Socket.IO không tính vào 67 thao tác.
+- T013.08 [BE] H01 — 72 thao tác HTTP thuộc 10 module dưới /api/v1. Hoàn thiện và review hợp đồng mỗi module trước khi FE và BE triển khai song song. Chốt tham số, schema, quyền, lỗi, ví dụ và tiêu chí kiểm thử. OpenAPI là danh mục đã duyệt, không phải kết quả triển khai. Gemini gồm 5 thao tác, Socket.IO nằm ngoài HTTP.
 - T017.01 [DOC] Authentication API Contract. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích.
 - T017.02 [DOC] Profile API Contract
 - T017.03 [DOC] Account Lifecycle API Contract
@@ -36,15 +36,16 @@
 - T053.02 [FE] Định nghĩa giao diện kho nháp
 - T053.03 [FE] Một tài khoản được lưu nhiều nháp SQLite, mỗi nháp có id riêng. Bảng drafts tách các cột id, account_id, title, description, price_vnd, category_id, condition, area, photo_paths, cover_index, created_at, updated_at và schema_version. photo_paths chứa JSON tối đa 5 đường dẫn bền theo thứ tự. cover_index phải trỏ tới ảnh có sẵn hoặc để trống. updated_at là lần lưu thành công gần nhất. Chỉ yêu cầu nhập đủ khi xác nhận đăng.
 - T053.04 [DOC] Quy định vòng đời nháp
-- T071.01 [QA] Đối chiếu 27 FE với task
-- T071.02 [QA] Đối chiếu 32 FR
+- T058.01 [DOC] Chốt phạm vi Gemini và ML Kit
+- T071.01 [QA] Đối chiếu 30 FE với task
+- T071.02 [QA] Đối chiếu 36 FR
 - T071.03 [QA] Đối chiếu NFR
 - T071.04 [QA] Đối chiếu BR
 - T071.05 [QA] Đối chiếu 25 SC
 - T071.06 [QA] Đối chiếu 17 nguyên tắc Constitution
 - T071.07 [DOC] Đối chiếu 50 quyết định Plan
 
-## MOCK_READY · 54
+## MOCK_READY · 67
 
 - T014.02 [FE] Domain và Repository Interface
 - T015.03 [FE] Chuẩn hóa trạng thái Loading, Empty, Error
@@ -94,6 +95,19 @@
 - T060.02 [FE] Hiển thị danh mục gợi ý
 - T060.03 [FE] Cho phép xác nhận, sửa hoặc bỏ qua
 - T060.04 [FE] Bảo toàn danh mục đã chọn khi kết quả trả về muộn hoặc đổi ảnh
+- T061.24 [FE] AI Repository
+- T061.25 [FE] AI Mock Repository
+- T061.26 [FE] Tìm kiếm AI
+- T061.27 [FE] Màn trợ lý
+- T061.28 [FE] Trạng thái hội thoại
+- T061.29 [FE] Thẻ đề xuất
+- T061.30 [FE] Màn so sánh
+- T061.31 [FE] Chọn sản phẩm so sánh
+- T061.32 [FE] Xác nhận gửi ảnh
+- T061.33 [FE] Xem trước nội dung AI
+- T061.34 [FE] Áp dụng trường vào biểu mẫu
+- T061.35 [FE] Hiển thị quota
+- T061.36 [FE] Offline, loading và lỗi
 - T072.02 [QA] Domain với kho giả
 - T072.03 [QA] Unit test xác thực
 - T072.04 [QA] Unit test tin đăng
@@ -101,7 +115,7 @@
 - T072.07 [QA] Unit test nháp
 - T072.10 [QA] Unit test kiểm duyệt
 
-## DEPENDENCY_REQUIRED · 117
+## DEPENDENCY_REQUIRED · 159
 
 - T001.04 [QA] Ghi kết quả kiểm thử ban đầu
 - T003.02 [BE] Cấu hình Prisma
@@ -196,11 +210,53 @@
 - T054.05 [FE] Xóa nháp và tệp liên quan
 - T054.06 [FE] Tách theo tài khoản
 - T054.07 [FE] Xử lý đầy bộ nhớ và thiếu ảnh
+- T058.02 [DOC] Chốt quyền và quyền riêng tư
+- T058.03 [BE] Chuẩn hóa DTO AI
+- T058.04 [BE] Đặc tả tìm kiếm
+- T058.05 [BE] Đặc tả tư vấn
+- T058.06 [BE] Đặc tả so sánh
+- T058.07 [BE] Đặc tả phân tích ảnh
+- T058.08 [BE] Đặc tả quota
+- T058.09 [BE] Chuẩn hóa lỗi
+- T058.10 [BE] Quy định timeout và fallback
+- T058.11 [BE] Ghép OpenAPI và kiểm tra schema
+- T058.12 [QA] Kiểm thử hồi quy hợp đồng
 - T059.03 [FE] Chuẩn hóa ảnh đầu vào
 - T059.04 [FE] Xây dựng Image Classification Adapter
 - T059.05 [FE] Ánh xạ nhãn sang danh mục đang hoạt động từ bản lưu cục bộ
 - T059.06 [FE] Bỏ gợi ý khi độ tin cậy thấp, cho chọn thủ công
 - T059.07 [DOC] Ghi nguồn, phiên bản, giấy phép và thông tin mô hình
+- T061.01 [BE] Cài SDK @google/genai
+- T061.02 [BE] Kiểm tra biến môi trường
+- T061.03 [BE] Khởi tạo Gemini Client
+- T061.04 [BE] Cờ bật AI theo môi trường
+- T061.05 [BE] Giới hạn thời gian và hủy yêu cầu
+- T061.06 [BE] Structured Outputs với Zod
+- T061.07 [BE] Tách prompt và dữ liệu
+- T061.08 [DB] Thiết kế schema quota
+- T061.09 [DB] Migration 017 và RLS
+- T061.10 [BE] Giới hạn lượt tài khoản
+- T061.11 [BE] Giới hạn lượt provider
+- T061.12 [BE] Đọc lượt còn lại
+- T061.13 [BE] Phân tích ý định tiếng Việt
+- T061.14 [BE] Chuẩn hóa giá VND
+- T061.15 [BE] Ánh xạ danh mục, trường và khu vực
+- T061.16 [BE] Tích hợp Catalog Service
+- T061.17 [BE] Tư vấn sản phẩm
+- T061.18 [BE] So sánh theo mục đích
+- T061.19 [BE] Đối chiếu trước phản hồi
+- T061.20 [BE] Kiểm tra ảnh đầu vào
+- T061.21 [BE] Phân tích ảnh Gemini
+- T061.22 [BE] Gợi ý tiêu đề và mô tả
+- T061.23 [BE] Giới hạn ngữ cảnh tư vấn
+- T061.37 [QA] Unit test backend AI
+- T061.38 [QA] Unit test frontend AI
+- T061.39 [QA] Phân quyền và cách ly tài khoản
+- T061.40 [QA] Kiểm tra đầu ra sai
+- T061.41 [QA] Kiểm thử 30 câu tìm kiếm
+- T061.42 [QA] Kiểm thử tư vấn và so sánh
+- T061.43 [QA] Kiểm thử đồng ý gửi ảnh
+- T061.44 [QA] Kiểm thử quota và timeout
 - T062.01 [QA] Chuẩn bị 30 ảnh có nhãn thuộc ít nhất 3 danh mục
 - T072.01 [QA] Tách môi trường kiểm thử
 - T074.01 [DEVOPS] Chuẩn bị Staging
@@ -221,7 +277,7 @@
 - T076.20 [DOC] Báo cáo kỹ thuật theo đề cương
 - T076.21 [DOC] Tổng hợp liên kết và sản phẩm bàn giao
 
-## INTEGRATION · 126
+## INTEGRATION · 130
 
 - T011.01 [DB] Kết nối Supabase PostgreSQL
 - T011.02 [DB] Thiết lập Prisma Migration
@@ -293,6 +349,10 @@
 - T057.07 [QA] Không tự đăng khi có mạng
 - T059.01 [FE] Kiểm tra tương thích ML Kit với Expo và native build
 - T059.02 [FE] Tích hợp mô hình Image Labeling đóng gói trên máy
+- T061.45 [QA] Kiểm thử Gemini thật trên Staging
+- T061.46 [QA] Nghiệm thu Android và Web
+- T061.47 [QA] Đo thời gian và lượt dùng
+- T061.48 [DOC] Tổng hợp minh chứng AI
 - T062.02 [QA] Kiểm thử hoàn toàn ngoại tuyến trên thiết bị thật
 - T062.03 [QA] Đo độ chính xác và thời gian suy luận. Ít nhất 24/30 đúng và 27/30 trong 3 giây
 - T062.04 [DOC] Tổng hợp kết quả theo thiết bị và danh mục

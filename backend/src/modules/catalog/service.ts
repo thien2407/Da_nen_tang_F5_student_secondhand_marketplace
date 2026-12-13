@@ -16,7 +16,7 @@ const schema = z.strictObject({
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
   cursor: z.string().max(500).optional(),
 });
-const card = {
+export const card = {
   id: true,
   title: true,
   priceVnd: true,
@@ -32,7 +32,7 @@ const card = {
   },
 } satisfies Prisma.ListingSelect;
 type Item = Prisma.ListingGetPayload<{ select: typeof card }>;
-function present({ photos, areaId, priceVnd, ...fields }: Item) {
+export function present({ photos, areaId, priceVnd, ...fields }: Item) {
   return {
     ...fields,
     priceVnd: Number(priceVnd),

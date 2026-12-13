@@ -1,6 +1,6 @@
 # Chợ Sinh Viên · Bàn giao chỉnh sửa Figma trước khi cập nhật FE
 
-Ngày 12/12/2026 · [All Screens & Prototype](https://www.figma.com/design/3B2rAfrRxgiydTzeYTVBwl/Cho-Sinh-Vien?node-id=25-15) · [Yêu cầu](../specs/001-student-marketplace/spec.md) · [27 User Stories](../specs/001-student-marketplace/user-stories-fe.md)
+Ngày 12/12/2026 · [All Screens & Prototype](https://www.figma.com/design/3B2rAfrRxgiydTzeYTVBwl/Cho-Sinh-Vien?node-id=25-15) · [Yêu cầu](../specs/001-student-marketplace/spec.md) · [30 User Stories FE](../specs/001-student-marketplace/user-stories-fe.md)
 
 Ưu tiên sửa những điểm sai quy tắc trước, sau đó bổ sung trạng thái và kiểm tra các đường chuyển màn. 135 frame được dẫn bên dưới gồm cả frame tham chiếu và đích chuyển màn. Không phải cả 135 frame đều cần sửa.
 
@@ -518,3 +518,10 @@ Chọn adapter trong src/app/bootstrap/AppRoot.tsx và truyền qua src/app/prov
 | FE23 | notifications | /notifications, /devices và push thật | T046 |
 
 Không tự rơi về mock khi API lỗi. Dùng nhãn dữ liệu mẫu trong dev/test. Không dùng mock ở staging hoặc production.
+
+## F07-AI · Flow cần thiết kế, chưa sửa Figma
+
+- Giữ Bottom Navigation. Home hoặc Search ✨ → AI-S01 trợ lý → AI-S02 hội thoại → AI-S03 thẻ gợi ý → chi tiết → liên hệ theo quyền. FE09 cho sửa chip bộ lọc. Settings hiển thị lượt và quyền riêng tư. Tách trợ lý khỏi chat mua bán.
+- Card hoặc FE10 → AI-S05 chọn 2–3 tin → AI-S04 màn so sánh → chi tiết hoặc chọn lại khi tin thay đổi.
+- Tạo hoặc sửa tin → FE17 chọn ảnh → AI-S06 xác nhận từng lần → AI-S07 xem trước → áp dụng trường được duyệt → sửa và đăng thủ công. Hủy giữ nguyên nháp.
+- AI-S08 hết lượt, AI-S09 offline, AI-S10 đang xử lý hoặc lỗi. Giữ câu hỏi, có lối về thủ công. Chỉ AI-S01 và AI-S04 là màn hình mới. Kiểm tra Android, Web và iOS khi đủ điều kiện.

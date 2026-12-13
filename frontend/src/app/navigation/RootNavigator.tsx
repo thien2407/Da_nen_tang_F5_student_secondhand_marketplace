@@ -1,3 +1,5 @@
+import { AiAssistantScreen } from "../../features/ai/presentation/AiAssistantScreen";
+import { AiCompareScreen } from "../../features/ai/presentation/AiCompareScreen";
 import { Chat, Notices, Favorites } from "./Communication";
 import { Live } from "../bootstrap/Live";
 import { ModerationScreen } from "../../features/moderation/presentation/Screen";
@@ -39,6 +41,7 @@ export function RootNavigator() {
       stop();
     };
   }, []);
+  const identity = useStore(session, (s) => s.sessionId);
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
     <>
@@ -92,6 +95,20 @@ export function RootNavigator() {
           )
         }
       >
+        {identity && (
+          <Stack.Group navigationKey={identity}>
+            <Stack.Screen
+              name="Assistant"
+              component={AiAssistantScreen}
+              options={{ title: "Trợ lý mua sắm" }}
+            />
+            <Stack.Screen
+              name="Compare"
+              component={AiCompareScreen}
+              options={{ title: "So sánh" }}
+            />
+          </Stack.Group>
+        )}
         <Stack.Screen
           name="Favorites"
           component={Favorites}
