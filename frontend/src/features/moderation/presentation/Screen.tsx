@@ -82,6 +82,52 @@ export function ModerationEntry({ go }: { go: Go }) {
     );
   return null;
 }
+export function ModerationScreen({ params, go, login, upload }: ScreenProps) {
+  const { me, owner, service } = useIdentity();
+  if (!validRoute(params))
+    return (
+      <Panel>
+        <Line>Đường dẫn không hợp lệ.</Line>
+      </Panel>
+    );
+  if (!owner || (me.error as { status?: number })?.status === 401)
+    return (
+      <Panel>
+        <Line>Vui lòng đăng nhập để tiếp tục.</Line>
+        <Action label="Đăng nhập" onPress={login} />
+      </Panel>
+    );
+  if (me.error)
+    return (
+      <Panel>
+        <Failure error={me.error} retry={me.refetch} />
+      </Panel>
+    );
+  if (!me.data)
+    return (
+      <Panel>
+        <Line>Đang xác minh quyền…</Line>
+      </Panel>
+    );
+  if (owner !== me.data.id || !permitted(params.page, me.data.role))
+    return (
+      <Panel>
+        <Line>Bạn không có quyền quản trị.</Line>
+      </Panel>
+    );
+  return (
+    <Panel>
+      <Line title>{pages[params.page]}</Line>
+      <Content
+        key={owner + params.page + params.id}
+        api={service}
+        go={go}
+        params={params}
+        upload={upload}
+      />
+    </Panel>
+  );
+}
 function useChange() {
   const client = useQueryClient();
   const [message, set] = useState(""),

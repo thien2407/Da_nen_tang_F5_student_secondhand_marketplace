@@ -36,6 +36,13 @@ test("K07 mock · open the reported listing, not the report ID", async () => {
   expect(go).toHaveBeenCalledWith({ page: "K05", id });
   await view.unmount();
 });
+test("mock · no session, no admin read", async () => {
+  const { view, api, login } = await open("K01", null);
+  await fireEvent.press(await view.findByText("Đăng nhập"));
+  expect(api.get).not.toHaveBeenCalled();
+  expect(login).toHaveBeenCalled();
+  await view.unmount();
+});
 test("K07 mock · racing decision causes refetch", async () => {
   const { api, view } = await open("K07", "ADMIN", owner, {
     request: jest.fn(async () => {
