@@ -11,6 +11,7 @@ const titles: Record<string, string> = {
   recent: "Đã xem gần đây",
   info: "Thông tin cá nhân",
   profile: "Chỉnh sửa hồ sơ",
+  restore: "Khôi phục tài khoản",
   delete: "Xóa tài khoản",
   change: "Đổi mật khẩu",
   terms: "Điều khoản sử dụng",
@@ -584,12 +585,25 @@ export function Account({
           })}
         </>
       )}
-      {!signed &&
-        mode === "login" &&
-        submit("Khôi phục tài khoản chờ xóa", async () => {
-          await api.post("/auth/restore-account", credentials);
-          return "Đã khôi phục. Hãy đăng nhập.";
-        })}
+      {!signed && mode === "login" && (
+        <Action
+          label="Khôi phục tài khoản chờ xóa"
+          onPress={() => go("restore")}
+        />
+      )}
+      {!signed && mode === "restore" && (
+        <>
+          {loginFields}
+          <Text style={{ color: c.muted }}>
+            Chỉ có thể khôi phục trước thời hạn đã thông báo.
+          </Text>
+          {submit("Khôi phục tài khoản", async () => {
+            await api.post("/auth/restore-account", credentials);
+            go("login");
+            return "Đã khôi phục. Hãy đăng nhập.";
+          })}
+        </>
+      )}
       {/* actions */}
     </Frame>
   );
