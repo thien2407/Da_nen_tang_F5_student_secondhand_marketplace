@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePalette } from "../../../shared/theme/usePalette";
 import {
@@ -14,6 +14,7 @@ import { FavoritesScreen } from "./Screen";
 
 type Props = {
   accountId: string;
+  coordinator?: ReturnType<typeof createFavoriteLifecycle>;
   online: boolean;
   source: "mock" | "local";
   operationId: () => string;
@@ -45,7 +46,7 @@ export function ConnectedFavorites(props: Props) {
     () => favoriteSync(store, remote),
     [store, remote],
   );
-  const lifecycle = useMemo(
+  const fallback = useMemo(
     () =>
       createFavoriteLifecycle({
         run: async (id, signal) => {
@@ -60,6 +61,7 @@ export function ConnectedFavorites(props: Props) {
       }),
     [cache, store, favoriteSyncRunner],
   );
+  const lifecycle=props.coordinator??fallback;
   function refresh() {
     void items.refetch();
     void viewed.refetch();
@@ -73,9 +75,10 @@ export function ConnectedFavorites(props: Props) {
   );
 
   useEffect(() => {
+    if(props.coordinator)return;
     lifecycle.update(accountId, online);
     return lifecycle.dispose;
-  }, [lifecycle, accountId, online]);
+  }, [lifecycle, accountId, online,props.coordinator]);
   useEffect(() => onResume?.(lifecycle.resume), [lifecycle, onResume]);
 
   useEffect(
@@ -117,6 +120,7 @@ export function ConnectedFavorites(props: Props) {
         <Text style={{ color: colors.ink }}>
           {detail.priceVnd.toLocaleString("vi-VN")} đ
         </Text>
+        {detail.cachedUri && <Image source={{uri:detail.cachedUri}} style={{width:220,height:160}}/>}
         {!!detail.description && (
           <Text style={{ color: colors.ink }}>{detail.description}</Text>
         )}

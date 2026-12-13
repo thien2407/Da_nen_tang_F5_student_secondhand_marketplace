@@ -3,6 +3,7 @@ export type ListingSnapshot = Readonly<{
   title: string;
   priceVnd: number;
   description?: string;
+  cachedUri?:string;
   photoIds?: readonly string[];
 }>;
 
