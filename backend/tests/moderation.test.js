@@ -263,5 +263,17 @@ jest.setTimeout(60000);
       await post(buyer, { reason: "R08" }).expect(400);
       await post(buyer, { description: "x".repeat(501) }).expect(400);
     });
+    test("T070.03 duplicate concurrent submissions and in review", async () => {
+      const listingId = (await listing()).id;
+      const results = await Promise.all([
+        post(buyer, { listingId }),
+        post(buyer, { listingId }),
+      ]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      await review(results.find((r) => r.status === 200).body.data.id).expect(
+        200,
+      );
+      await post(buyer, { listingId }).expect(409);
+    });
   },
 );
