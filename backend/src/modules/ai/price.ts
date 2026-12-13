@@ -10,15 +10,27 @@ export function prices(text: string) {
       Number(n.replace(",", ".")) *
         (u?.startsWith("tr") ? 1e6 : /^(k|ng)/.test(u ?? "") ? 1000 : 1),
     );
-  const range = new RegExp(
-    amount + "\\s*(?:[-–]|đến|tới)\\s*" + amount,
-    "u",
-  ).exec(normalized);
-  if (range && (range[4] || range[2]))
+  const ranges = new RegExp(amount + "\\s*(?:[-–]|đến|tới)\\s*" + amount, "gu");
+  // Only short amounts inherit the other unit (1–2 triệu, 200–500k).
+  // A full amount such as 500.000 is already in đồng.
+  const full = (n: string) => Number(n.replace(",", ".")) >= 1000;
+  for (const range of normalized.matchAll(ranges)) {
+    const lower = range[1]!,
+      upper = range[3]!;
+    if (!range[2] && !range[4]) {
+      if (!full(lower) || !full(upper)) continue;
+      // Do not interpret model years as a budget without a price cue.
+      if (
+        [lower, upper].every((n) => /^(19|20)\d{2}$/.test(n)) &&
+        !/(giá|ngân sách)/u.test(normalized.slice(0, range.index))
+      )
+        continue;
+    }
     return {
-      minPrice: vnd(range[1]!, range[2] ?? range[4]),
-      maxPrice: vnd(range[3]!, range[4] ?? range[2]),
+      minPrice: vnd(lower, range[2] ?? (full(lower) ? undefined : range[4])),
+      maxPrice: vnd(upper, range[4] ?? (full(upper) ? undefined : range[2])),
     };
+  }
   for (const match of normalized.matchAll(
     new RegExp(
       "(tối đa|không quá|không vượt quá|<=|dưới|ít hơn|<|tối thiểu|ít nhất|>=|trên|hơn|>|từ)\\s*" +

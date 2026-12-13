@@ -420,3 +420,57 @@ test("comparison ties and tradeoffs stay attached to listing IDs", () => {
   expect(pros.values[1].value).toContain("Rẻ hơn");
   expect(cons.values.every((v) => v.value.includes("Chưa có"))).toBe(true);
 });
+
+test.each([
+  ["từ 500.000 đến 1 triệu", 500000, 1000000],
+  ["200k đến 500000", 200000, 500000],
+  ["từ 500000 đến 1000000", 500000, 1000000],
+  ["500.000–1.000.000", 500000, 1000000],
+  ["từ 1 triệu đến 2.000.000", 1000000, 2000000],
+  ["từ 100.000 tới 250k", 100000, 250000],
+  ["từ 1 đến 2 triệu", 1000000, 2000000],
+  ["200–500k", 200000, 500000],
+  ["1,5 đến 2 triệu", 1500000, 2000000],
+  ["500k tới 1,5 triệu", 500000, 1500000],
+  ["500.000 đ đến 1 triệu", 500000, 1000000],
+  ["đời 2020–2023 dưới 7 triệu, giá 200–500k", 200000, 500000],
+  ["24–27 inch giá 200–500k", 200000, 500000],
+])("VND bounds %s", (q, minPrice, maxPrice) =>
+  expect(prices(q)).toEqual({ minPrice, maxPrice }),
+);
+test.each(["search", "advice"])(
+  "%s respects both edges of mixed VND ranges",
+  async (mode) => {
+    const rows = [200000, 500000, 750000, 1000000, 2000000].map((priceVnd) => ({
+      ...cards[0],
+      id: require("node:crypto").randomUUID(),
+      priceVnd,
+    }));
+    const store = {
+      refs,
+      find: async (f, allowed) =>
+        rows.filter(
+          (x) =>
+            (!allowed || allowed.includes(x.id)) &&
+            x.priceVnd >= f.minPrice &&
+            x.priceVnd <= f.maxPrice,
+        ),
+    };
+    for (const [question, expected] of [
+      ["Bàn từ 500.000 đến 1 triệu", [500000, 750000, 1000000]],
+      ["Bàn 200k đến 500000", [200000, 500000]],
+    ]) {
+      const result = await consult(
+        mode,
+        { question },
+        store,
+        async ({ data }) =>
+          data.items
+            ? { order: data.items.map((x) => x.id), priority: "price" }
+            : { minPrice: 0, maxPrice: 2000000 },
+        new AbortController().signal,
+      );
+      expect(result.items.map((x) => x.priceVnd)).toEqual(expected);
+    }
+  },
+);
