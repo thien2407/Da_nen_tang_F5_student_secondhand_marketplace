@@ -1,3 +1,4 @@
+import { Feedback } from "./Feedback";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
 type Nav = NativeStackNavigationProp<RootStackParams, "Sell">;
@@ -565,10 +566,10 @@ function Editor({
               })
             }
           />
-          {!!notice && text(notice)}
+          {!!notice && <Feedback message={notice} />}
         </Sheet>
       )}
-      {manage && !!notice && text(notice)}
+      {manage && !!notice && <Feedback message={notice} />}
       {!draft.enabled && !editing && !manage && !preview && (
         <Text style={{ color: c.muted }}>
           Phiên này không lưu nháp trên thiết bị. Hãy giữ trang mở khi soạn.
@@ -660,7 +661,7 @@ function Editor({
               })
             }
           />
-          {!!notice && text(notice)}
+          {!!notice && <Feedback message={notice} />}
         </Sheet>
       )}
       {!manage && (
@@ -673,7 +674,7 @@ function Editor({
           ) : (
             busy && text("Đang xử lý…")
           )}
-          {!!notice && text(notice)}
+          {!!notice && <Feedback message={notice} />}
           {!editing && !!draft.status && text(draft.status)}
           <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
             {!preview && (
