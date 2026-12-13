@@ -205,11 +205,13 @@ function useSaved() {
   return { account, list, toggle: { mutate, failure }, pending };
 }
 export function Heart({
+  guest,
   item,
   compact = false,
   viewed = false,
   savedAt,
 }: {
+  guest?: () => void;
   item: Card | Product;
   compact?: boolean;
   viewed?: boolean;
@@ -271,8 +273,10 @@ export function Heart({
       disabled={!!account && (list.isPending || !!writing)}
       onPress={(e) => {
         e.stopPropagation();
-        if (!account) nav.navigate("Account");
-        else if (list.isError) void list.refetch();
+        if (!account) {
+          if (guest) guest();
+          else nav.navigate("Account");
+        } else if (list.isError) void list.refetch();
         else toggle.mutate(item);
       }}
     >

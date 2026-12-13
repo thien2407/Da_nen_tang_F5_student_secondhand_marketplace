@@ -1,3 +1,4 @@
+import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
 import { SortSheet } from "../../features/catalog/presentation/SortSheet";
 import { FilterSheet } from "../../features/catalog/presentation/FilterSheet";
 import {
@@ -152,6 +153,7 @@ export function Home({
     filters.setState({ ...values, ...patch }, true);
     if (!results) navigation.navigate("Results");
   };
+  const [guest, prompt] = useState(false);
   const [sorting, sortOpen] = useState(false);
   const [expanded, toggle] = useState(false);
   const [ranked, rank] = useState<{ key: string; area: string }>();
@@ -279,9 +281,7 @@ export function Home({
           area={areas.find((x) => x.id === values.area)?.name}
           location={() => toggle(true)}
           notices={() =>
-            account
-              ? navigation.navigate("Notices")
-              : navigation.navigate("Account")
+            account ? navigation.navigate("Notices") : prompt(true)
           }
         />
       )}
@@ -415,6 +415,15 @@ export function Home({
             />
           )}
         </BrowseTitle>
+      )}
+      {guest && !account && (
+        <GuestPrompt
+          close={() => prompt(false)}
+          go={(mode) => {
+            prompt(false);
+            navigation.push("Account", { mode });
+          }}
+        />
       )}
       {sorting && (
         <SortSheet
@@ -593,7 +602,7 @@ export function Home({
                 areas.find((x) => x.id === (item.areaId ?? item.area))?.name
               }
             >
-              <Heart item={item} compact />
+              <Heart item={item} compact guest={() => prompt(true)} />
             </ProductCard>
           </View>
         )}

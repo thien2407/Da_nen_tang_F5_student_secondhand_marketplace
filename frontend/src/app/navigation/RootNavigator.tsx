@@ -1,3 +1,5 @@
+import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
+import { useState } from "react";
 import { SearchScreen } from "../../features/catalog/presentation/SearchScreen";
 import { Categories } from "../../features/catalog/presentation/Categories";
 import { AiAssistantScreen } from "../../features/ai/presentation/AiAssistantScreen";
@@ -43,6 +45,7 @@ export function RootNavigator() {
       stop();
     };
   }, []);
+  const [guestRoute, prompt] = useState<string>();
   const identity = useStore(session, (s) => s.sessionId);
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
@@ -56,6 +59,15 @@ export function RootNavigator() {
           (route.name === "Sell" && !route.params?.listingId) ? (
             <View style={{ flex: 1 }}>
               <View style={{ flex: 1 }}>{children}</View>
+              {!identity && guestRoute === route.key && (
+                <GuestPrompt
+                  close={() => prompt(undefined)}
+                  go={(mode) => {
+                    prompt(undefined);
+                    navigation.push("Account", { mode });
+                  }}
+                />
+              )}
               <BottomNavigation
                 active={route.name}
                 go={(name) => {
@@ -66,7 +78,7 @@ export function RootNavigator() {
                       !identity &&
                       !localOwner)
                   )
-                    name = "Account";
+                    return prompt(route.key);
                   if (name !== route.name)
                     navigation.navigate(name, undefined, { pop: true });
                 }}
