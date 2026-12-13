@@ -869,7 +869,10 @@ function Listings({ api, go, initial }: Props & { initial: Filters }) {
         load={api.listings}
         render={(r) => (
           <>
-            <Line title>{r.title}</Line>
+            <Banner
+              title={r.title}
+              hint={r.priceVnd.toLocaleString("vi-VN") + " ₫"}
+            />
             <Line>
               {r.seller.publicName} · {labels[r.status]} · {date(r.createdAt)}
             </Line>
