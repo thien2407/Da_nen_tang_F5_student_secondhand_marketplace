@@ -1093,6 +1093,10 @@ function Review({ api, go, id }: Props & { id: string }) {
       ) : (
         <Line>Không có ảnh minh chứng</Line>
       )}
+      <Banner
+        title="Xử lý báo cáo"
+        hint="Kiểm tra minh chứng và nội dung tin trước khi kết luận."
+      />
       <Decision api={api} row={r} />
     </>
   );
