@@ -1,0 +1,225 @@
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { chatQueryKey } from "../data/communicationQueries";
+import type { chatApi } from "../data/api";
+import {
+  chatDrafts,
+  type DraftState,
+  type PhotoDraft,
+} from "../domain/useCases";
+import { ChatScreen } from "./Screen";
+
+type Props = {
+  accountId: string;
+  sessionId: string;
+  signal: AbortSignal;
+  api: Pick<
+    ReturnType<typeof chatApi>,
+    "list" | "history" | "send" | "read" | "hide"
+  >;
+  source: "mock" | "remote";
+  makeId: () => string;
+  pickPhoto: () => Promise<PhotoDraft | null>;
+  upload: Parameters<typeof chatDrafts>[3];
+  openPhoto: (assetId: string) => void;
+};
+
+export function ConnectedChat(props: Props) {
+  return (
+    <SessionChat
+      key={JSON.stringify([props.accountId, props.sessionId])}
+      {...props}
+    />
+  );
+}
+
+function SessionChat({
+  accountId,
+  sessionId,
+  signal,
+  api,
+  source,
+  makeId,
+  pickPhoto,
+  upload,
+  openPhoto,
+}: Props) {
+  const [selected, select] = useState<string | null>(null);
+  const [warning, setWarning] = useState("");
+  const [, renderDraft] = useState<DraftState>();
+  const cache = useQueryClient();
+  const root = useMemo(
+    () => chatQueryKey(accountId, sessionId),
+    [accountId, sessionId],
+  );
+  const drafts = useMemo(
+    () =>
+      chatDrafts(
+        accountId,
+        makeId,
+        async (_owner, id, data, session) => {
+          await api.send(id, data, session);
+        },
+        upload,
+      ),
+    [accountId, makeId, api, upload],
+  );
+  const inbox = useInfiniteQuery({
+    queryKey: [...root, "inbox"],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal: request }) => api.list(pageParam, request),
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+  const history = useInfiniteQuery({
+    queryKey: [...root, "thread", selected],
+    enabled: selected !== null,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal: request }) =>
+      api.history(selected!, pageParam, request),
+    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+  const summaries = inbox.data?.pages.flatMap((page) => page.data.items) ?? [];
+  const messages = history.data?.pages.flatMap((page) => page.data.items) ?? [];
+  const uniqueMessages = [
+    ...new Map(
+      messages.map((message) => [message.messageId, message]),
+    ).values(),
+  ];
+  const latest = uniqueMessages[0]?.messageId;
+  const conversation = summaries.find((row) => row.conversationId === selected);
+  const canSend = conversation?.canSend === true;
+
+  useEffect(() => {
+    const cancel = () => {
+      void cache.cancelQueries({ queryKey: root });
+    };
+    signal.addEventListener("abort", cancel);
+    if (signal.aborted) cancel();
+    return () => signal.removeEventListener("abort", cancel);
+  }, [cache, root, signal]);
+
+  useEffect(() => {
+    if (!selected || !latest || signal.aborted) return;
+    let current = true;
+    void api
+      .read(selected, latest, signal)
+      .then(() => {
+        if (current && !signal.aborted)
+          void cache.invalidateQueries({ queryKey: [...root, "inbox"] });
+      })
+      .catch(() => {
+        if (current && !signal.aborted)
+          setWarning("Chưa cập nhật được trạng thái đã đọc.");
+      });
+    return () => {
+      current = false;
+    };
+  }, [api, cache, root, selected, latest, signal]);
+
+  function safe(action: () => Promise<unknown>, error: string) {
+    if (signal.aborted) return;
+    setWarning("");
+    void action().catch(() => {
+      if (!signal.aborted) setWarning(error);
+    });
+  }
+
+  if (!selected)
+    return (
+      <View style={{ flex: 1 }}>
+        {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
+        <ChatScreen
+          mode="inbox"
+          source={source}
+          status={
+            inbox.isError ? "error" : inbox.isPending ? "loading" : "ready"
+          }
+          reload={() => void inbox.refetch()}
+          items={summaries}
+          open={(id) => {
+            setWarning("");
+            select(id);
+          }}
+          hide={(id) =>
+            safe(async () => {
+              await api.hide(id, signal);
+              if (!signal.aborted) await inbox.refetch();
+            }, "Chưa ẩn được hội thoại.")
+          }
+        />
+        {inbox.hasNextPage && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void inbox.fetchNextPage()}
+          >
+            <Text>Tải thêm hội thoại</Text>
+          </Pressable>
+        )}
+      </View>
+    );
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          setWarning("");
+          select(null);
+        }}
+      >
+        <Text>Quay lại</Text>
+      </Pressable>
+      {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
+      <ChatScreen
+        mode="thread"
+        source={source}
+        status={
+          history.isError ? "error" : history.isPending ? "loading" : "ready"
+        }
+        reload={() => void history.refetch()}
+        canSend={canSend}
+        messages={uniqueMessages}
+        draft={drafts.get(selected)}
+        editText={(text) =>
+          renderDraft(drafts.edit(selected, { ...drafts.get(selected), text }))
+        }
+        choosePhoto={() =>
+          safe(async () => {
+            const photo = await pickPhoto();
+            if (photo && !signal.aborted)
+              renderDraft(
+                drafts.edit(selected, {
+                  text: drafts.get(selected).text,
+                  photo,
+                }),
+              );
+          }, "Không thể dùng ảnh. Hãy chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB.")
+        }
+        cancelPhoto={() =>
+          renderDraft(
+            drafts.edit(selected, {
+              text: drafts.get(selected).text,
+              photo: null,
+            }),
+          )
+        }
+        openPhoto={openPhoto}
+        send={() =>
+          safe(async () => {
+            const pending = drafts.submit(selected, canSend, signal);
+            renderDraft(drafts.get(selected));
+            const result = await pending;
+            if (signal.aborted) return;
+            renderDraft(result);
+            if (result.phase !== "failed")
+              await Promise.all([history.refetch(), inbox.refetch()]);
+          }, "Không gửi được tin nhắn.")
+        }
+        older={
+          history.hasNextPage ? () => void history.fetchNextPage() : undefined
+        }
+      />
+    </View>
+  );
+}
