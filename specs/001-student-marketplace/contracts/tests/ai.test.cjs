@@ -22,3 +22,8 @@ test('price and location filters',()=>{
   assert.equal(f.maxPrice.type,'integer')
   for(const k of ['schoolId','areaId']) assert.equal(f[k].format,'uuid')
 })
+
+test('advice bounds',()=>{
+  assert.equal(m.AiAdviceResult.properties.items.maxItems,5)
+  assert.deepEqual(m.AiRecommendation.required,['listingId','reasons','limitations'])
+})
