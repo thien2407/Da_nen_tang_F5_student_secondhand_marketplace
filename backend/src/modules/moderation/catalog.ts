@@ -109,6 +109,17 @@ export async function moderate(ctx: Context, id: string, input: unknown) {
   if (action !== "WARN") listingChanged(ctx, saved);
   return saved;
 }
+function nextState(
+  row: { status: ListingStatus; previousStatus: ListingStatus | null },
+  action: "WARN" | "REMOVE" | "RESTORE",
+) {
+  if (action !== "RESTORE") {
+    conflict(row.status !== "REMOVED");
+    return action === "REMOVE"
+      ? { status: ListingStatus.REMOVED, previousStatus: row.status }
+      : { status: row.status, previousStatus: row.previousStatus };
+  }
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
