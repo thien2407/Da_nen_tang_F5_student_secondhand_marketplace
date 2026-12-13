@@ -1,3 +1,4 @@
+import { Sheet } from "./Sheet";
 import { useState, useEffect } from "react";
 import { Text, TextInput, ScrollView, Pressable, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -24,6 +25,7 @@ export function SearchScreen({
   });
   const [value, set] = useState(filters.getState().search),
     [term, debounce] = useState("");
+  const [confirm, ask] = useState(false);
   const [error, fail] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => debounce(value.trim()), 320);
@@ -54,6 +56,25 @@ export function SearchScreen({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
       <BrowseTitle title="Tìm kiếm" />
+      {confirm && (
+        <Sheet center title="Xóa lịch sử tìm kiếm?" close={() => ask(false)}>
+          <Text style={[type.body, { color: c.muted }]}>
+            Các từ khóa gần đây sẽ được xóa khỏi thiết bị này.
+          </Text>
+          <Action
+            label="Xóa lịch sử"
+            kind="danger"
+            press={() => {
+              ask(false);
+              void history
+                .clear()
+                .then(() => recent.refetch())
+                .catch(() => fail(true));
+            }}
+          />
+          <Action label="Hủy" kind="plain" press={() => ask(false)} />
+        </Sheet>
+      )}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -116,26 +137,32 @@ export function SearchScreen({
               <Text style={[type.title, { color: c.ink }]}>
                 Tìm kiếm gần đây
               </Text>
-              <Action
-                label="Xóa tất cả"
-                kind="plain"
-                press={() =>
-                  void history
-                    .clear()
-                    .then(() => recent.refetch())
-                    .catch(() => fail(true))
-                }
-              />
+              <Action label="Xóa tất cả" kind="plain" press={() => ask(true)} />
             </View>
             {recent.data.map(({ query }) => (
-              <Pressable
+              <View
                 key={query}
-                accessibilityRole="button"
-                onPress={() => submit(query)}
-                style={{ minHeight: 56, justifyContent: "center" }}
+                style={{ flexDirection: "row", alignItems: "center" }}
               >
-                <Text style={[type.body, { color: c.ink }]}>◷　{query}</Text>
-              </Pressable>
+                <Pressable
+                  accessibilityLabel={query}
+                  accessibilityRole="button"
+                  onPress={() => submit(query)}
+                  style={{ flex: 1, minHeight: 56, justifyContent: "center" }}
+                >
+                  <Text style={[type.body, { color: c.ink }]}>◷　{query}</Text>
+                </Pressable>
+                <IconButton
+                  label={"Xóa từ khóa " + query}
+                  symbol="×"
+                  press={() =>
+                    void history
+                      .remove(query)
+                      .then(() => recent.refetch())
+                      .catch(() => fail(true))
+                  }
+                />
+              </View>
             ))}
           </View>
         )}
