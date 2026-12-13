@@ -831,7 +831,9 @@ export function Detail({
             {owner && owner === product.seller?.id ? (
               <Action
                 label="Chỉnh sửa tin"
-                press={() => navigation.navigate("Sell", { listingId: id })}
+                press={() =>
+                  navigation.push("Sell", { listingId: id, intent: "edit" })
+                }
               />
             ) : owner ? (
               <Contact id={id} />

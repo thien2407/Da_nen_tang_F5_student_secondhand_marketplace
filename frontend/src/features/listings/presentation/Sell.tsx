@@ -1,3 +1,4 @@
+import { initialEdit, ownedError, toForm } from "./owned";
 import { LeaveGuard } from "./LeaveGuard";
 import { Related } from "./Related";
 import { orders, matching } from "./sort";
@@ -43,13 +44,55 @@ export function Sell({
   route,
 }: {
   navigation?: Nav;
-  route?: { params?: { listingId?: string; manage?: boolean } };
+  route?: { params?: RootStackParams["Sell"] };
 } = {}) {
-  const { session } = useAppState();
+  const { session, api } = useAppState();
   const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
+  const focus = route?.params?.listingId;
+  const sid = useStore(session, (s) => s.sessionId);
+  const detail = useQuery<Row>({
+    queryKey: ["owned-listing", owner, sid, focus],
+    enabled: !!owner && !!focus && !!sid,
+    retry: false,
+    gcTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => {
+      const row = (
+        await api.get("/me/listings/" + encodeURIComponent(focus!), { signal })
+      ).data.data;
+      if (row?.id !== focus) throw Error("Tin không hợp lệ");
+      return row;
+    },
+  });
+  if (owner && focus && !detail.data)
+    return (
+      <Panel>
+        {sid && detail.isPending ? (
+          <ActivityIndicator accessibilityLabel="Đang tải tin" />
+        ) : (
+          <>
+            <Line>
+              {sid
+                ? ownedError((detail.error as { status?: number })?.status)
+                : "Cần kết nối để mở tin của bạn."}
+            </Line>
+            {!!sid && (
+              <Action label="Thử lại" onPress={() => void detail.refetch()} />
+            )}
+            <Action
+              label="Tin của tôi"
+              onPress={() => navigation?.replace("Sell", { manage: true })}
+            />
+          </>
+        )}
+      </Panel>
+    );
   return owner ? (
     <Editor
-      key={owner}
+      key={JSON.stringify([owner, focus, route?.params?.intent])}
+      targetRow={detail.data}
+      intent={route?.params?.intent}
       navigation={navigation}
       owner={owner}
       initial={route?.params?.manage}
@@ -62,19 +105,24 @@ export function Sell({
   );
 }
 function Editor({
+  targetRow,
+  intent,
   owner,
   focus,
   navigation,
   initial,
 }: {
   navigation?: Nav;
+  targetRow?: Row;
+  intent?: string;
   initial?: boolean;
   owner: string;
   focus?: string;
 }) {
   const [discard, askDiscard] = useState<string>();
   const [drawer, expand] = useState(false);
-  const [manage, mode] = useState(!!focus || !!initial);
+  const start = initialEdit(targetRow, intent);
+  const [manage, mode] = useState(!start && (!!focus || !!initial));
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
@@ -82,10 +130,10 @@ function Editor({
   const localOnly = useStore(session, (s) => !!s.localOwner);
   const { busy, run, notice } = useAction();
   const [restoreCount, resetConsent] = useState(0);
-  const [form, set] = useState(empty);
+  const [form, set] = useState(() => (start ? toForm(start) : empty));
   const [slide, selectSlide] = useState("");
   const [preview, show] = useState(false);
-  const [editing, edit] = useState<Row | null>(null);
+  const [editing, edit] = useState<Row | null>(start);
   const [checked, check] = useState(false);
   const resultCheck = checked ? listingSchema.safeParse(form) : null;
   const problem = (field: string) =>
@@ -227,6 +275,8 @@ function Editor({
   async function refresh() {
     await Promise.all([
       mine.refetch(),
+      client.invalidateQueries({ queryKey: ["profileListings", owner] }),
+      client.invalidateQueries({ queryKey: ["owned-listing", owner] }),
       client.invalidateQueries({ queryKey: ["public"] }),
     ]);
   }
@@ -250,8 +300,13 @@ function Editor({
       search("");
     }
   }
-  const visibleRows =
-    mine.data && matching(mine.data, filter, query, order, focus);
+  const visibleRows = matching(
+    mine.data ?? (targetRow ? [targetRow] : []),
+    filter,
+    query,
+    order,
+    focus,
+  );
   function begin(row: Row | null) {
     retry(false);
     mode(false);
@@ -269,26 +324,7 @@ function Editor({
       set(empty);
       return;
     }
-    const {
-      title,
-      description,
-      condition,
-      categoryId,
-      area,
-      coverId,
-      photoIds,
-      priceVnd,
-    } = row;
-    set({
-      title,
-      description,
-      condition,
-      categoryId,
-      area,
-      coverId,
-      photoIds,
-      price: String(priceVnd),
-    });
+    set(toForm(row));
   }
   const [related, threads] = useState<string>();
   const [options, menu] = useState<Row>();
@@ -1389,7 +1425,9 @@ function Editor({
                 borderRadius: 16,
               }}
             >
-              {row.id === focus && text("Tin từ thông báo")}
+              {row.id === focus &&
+                intent === "notification" &&
+                text("Tin từ thông báo")}
               <Line>
                 {!!row.coverId && (
                   <Image

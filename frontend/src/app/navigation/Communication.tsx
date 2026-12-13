@@ -700,7 +700,7 @@ export function Notices({
         else if (d.screen === "report")
           navigation.navigate("Moderation", { page: "H03", id: d.id });
         else if (d.screen === "sellerListing")
-          navigation.navigate("Sell", { listingId: d.id });
+          navigation.push("Sell", { listingId: d.id, intent: "notification" });
         else navigation.navigate("Account");
       }}
     />
