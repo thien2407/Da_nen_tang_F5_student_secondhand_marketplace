@@ -62,9 +62,7 @@ export function NotificationScreen(props: Props) {
           <Pill label="Đánh dấu đã đọc" run={() => props.select(selected)} />
         )}
         {props.openTarget && (
-          <Pressable accessibilityRole="button" onPress={props.openTarget}>
-            <Text style={textStyle}>Mở nội dung liên quan</Text>
-          </Pressable>
+          <Pill active label="Mở nội dung liên quan" run={props.openTarget} />
         )}
       </ScrollView>
     );
