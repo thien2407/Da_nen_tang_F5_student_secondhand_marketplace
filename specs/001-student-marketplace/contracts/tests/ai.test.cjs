@@ -27,3 +27,8 @@ test('advice bounds',()=>{
   assert.equal(m.AiAdviceResult.properties.items.maxItems,5)
   assert.deepEqual(m.AiRecommendation.required,['listingId','reasons','limitations'])
 })
+
+test('unique comparisons',()=>{
+  const a=m.AiCompareRequest.properties.listingIds
+  assert.deepEqual([a.minItems,a.maxItems,a.uniqueItems],[2,3,true])
+})
