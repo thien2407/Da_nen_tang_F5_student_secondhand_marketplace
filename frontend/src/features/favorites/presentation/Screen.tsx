@@ -275,7 +275,8 @@ export function FavoritesScreen({
               <View style={{ gap: 10 }}>
                 <Text accessibilityRole="alert" style={textStyle}>
                   Đồng bộ đang chờ bạn xử lý thay đổi ·
-                  {conflict.snapshot?.title ?? conflict.listingId}
+                  {conflict.snapshot?.title ?? conflict.listingId} ·
+                  {conflict.present ? "Lưu tin" : "Bỏ lưu"}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
