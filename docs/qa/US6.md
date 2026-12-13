@@ -45,3 +45,12 @@ Ngày 13/12/2026, mã 4d6db8b, gemini-3.1-flash-lite. Một câu kiểm tra kế
 
 - Tư vấn 2 tin mẫu trong 2340 ms, so sánh 2 tin theo 4 tiêu chí trong 1043 ms. Ảnh minh họa tổng hợp được nhận diện là máy tính xách tay trong 1788 ms. Các phép thử gọi module trực tiếp, chưa qua Staging.
 - Chạy lại câu 24 tái hiện từ khóa thừa “giao dịch”. Sau chuẩn hóa, lần thử riêng trả “giáo trình” và đúng ID khu vực X trong 1339 ms. Giữ nguyên điểm gốc 29/30. Bộ test AI backend đạt 51/51.
+
+## T061.48 · Staging ngày 13/12/2026
+
+Bản ứng dụng kiểm tra tại commit `170d3a8` trên PR nháp #15, CI đạt 4/4. Render xác nhận Live cho đúng commit triển khai thủ công. Vercel Preview `dpl_9DxfRCfenzaZ1evBkHT8EqQEPdHo` đã nhận tên miền https://vku-market-web-staging.vercel.app.
+
+- Supabase có 17/17 migration sau khi áp dụng 017. Đã kiểm tra giải mã và danh mục bản sao lưu schema public trước 017, chưa phục hồi thử. Kết nối dùng TLS. Khi chuyển sang vku_runtime như backend, RLS bật, không có quyền ghi trực tiếp vào AiDailyUsage, được gọi vku_ai_reserve và hàm từ chối phiên thiếu actor.
+- Web trả HTTP 200 tại /, /market và /account/verify. Bundle tham chiếu đúng Render và tạo đường dẫn /ai/ theo tác vụ. Đây là kiểm tra phân phối tệp, chưa xác nhận thao tác người dùng.
+- Render trả 200 tại /api/health. Với Origin của Web Staging, cả GET usage và POST search, advice, compare, describe dưới /api/v1/ai/ trả 204 cho OPTIONS và 401 UNAUTHORIZED kèm Cache-Control no-store khi thiếu phiên. Cả hai phản hồi của từng route đều trả đúng origin. Không dùng ảnh hay dữ liệu tài khoản.
+- Xác thực chạy trước kiểm tra cấu hình AI. HTTP 401 không chứng minh Gemini hoạt động. Khi triển khai, Render chưa đặt AI_ENABLED hoặc khóa Gemini. Chưa kiểm thử phiên đăng nhập với Google trên Staging, chưa có P95 hoặc cold start thật cho SC-AI-11. Chưa kiểm thử SC-019 trên APK đã ký và iOS. Giữ mở T061.45–48.
