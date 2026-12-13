@@ -18572,12 +18572,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Thiết lập Supabase PostgreSQL — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.03] Thiết lập Supabase PostgreSQL",
       "sha": "990be59271a0ab84609efb304845fa832f701b4d",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18593,12 +18593,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Chạy Prisma Migration trên Staging — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.04] Chạy Prisma Migration trên Staging",
       "sha": "edcf18865b89488eb9c3710fa2016362ca8e086e",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
@@ -18614,12 +18614,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Đối soát sau migration — kiểm tra migration và ràng buộc trên dữ liệu thử",
       "commit": "feat(db): [T074.05] Đối soát sau migration",
-      "sha": "93f54779b180bd388716ff04b915033b3e31979c",
+      "sha": "8836af54d4952d4ee7fd3bb4c6ea456cbe58be95",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Supabase staging, PostgreSQL 17.12, 5/5 migrations, runtime TLS + RLS, rollback OK. docs/deployment.md T074.05",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
