@@ -314,5 +314,19 @@ jest.setTimeout(60000);
         (await api(admin, "/admin/reports/" + otherId)).body.data.evidenceId,
       ).toBeNull();
     });
+    test("T070.07 resolve or reject only after review, then allow another submission", async () => {
+      for (const result of ["RESOLVED", "REJECTED"]) {
+        const listingId = (await listing()).id;
+        const { id } = (await post(buyer, { listingId })).body.data;
+        await decide(id, result).expect(409);
+        await review(id).expect(200);
+        await decide(id, result).expect(200);
+        await decide(id, result).expect(409);
+        expect(
+          (await api(buyer, "/me/reports/" + id).expect(200)).body.data.status,
+        ).toBe(result);
+        await post(buyer, { listingId }).expect(200);
+      }
+    });
   },
 );
