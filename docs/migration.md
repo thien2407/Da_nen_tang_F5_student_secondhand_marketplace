@@ -25,3 +25,7 @@ Trên cụm thử mới chưa có role `vku_runtime`, đặt DATABASE_URL và TE
 ## T011.06 · rehearse transactional schema reversal and verify recovery
 
 Chỉ trên cụm thử riêng đã chạy đúng ba migration, chạy `npx prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql`. Bài thử gỡ bảng, hàm, enum và role trong giao dịch, kiểm tra không còn bảng nghiệp vụ rồi ROLLBACK để giữ nguyên dữ liệu và lịch sử Prisma. Kiểm tra lại 19 bảng, role, `npm run db:status` và `npm run test:rls`. Đây là diễn tập, không phải lệnh hạ phiên bản production. Khi đã triển khai có dữ liệu, dùng bản sao lưu đã xác minh và migration sửa tiếp.
+
+## F05.01 · Trước khi nâng qua migration 011
+
+Đối chiếu lịch sử Prisma và checksum với repo, dừng nếu có drift hoặc migration lỗi. Sau khi có bản sao lưu đã xác minh, dùng tài khoản migration trên PostgreSQL 17 chạy [truy vấn chỉ đọc](../backend/scripts/preflight-category.sql). Chỉ tiếp tục khi safe_to_continue là true. Nếu false, kiểm tra quyền xem toàn bảng và nhóm tên danh mục trùng sau chuẩn hóa. Không tự xóa hay đổi tên. Migration 011 vẫn kiểm tra lại dưới khóa bảng. Thử local bằng node backend/scripts/check-f04-upgrade.cjs.

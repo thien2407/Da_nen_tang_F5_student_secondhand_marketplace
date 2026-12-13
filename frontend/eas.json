@@ -17,6 +17,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_API_ORIGIN": "https://da-nen-tang-f5-student-secondhand.onrender.com",
         "EXPO_PUBLIC_DATA_SOURCE": "http"
       }
     },

@@ -2,14 +2,208 @@
   "/notifications": {
     "get": {
       "summary": "Danh sách và lọc",
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "unreadOnly",
+          "in": "query",
+          "schema": {
+            "type": "boolean",
+            "default": false
+          },
+          "description": "Chỉ lấy thông báo chưa đọc khi true."
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Mã loại thông báo."
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Dùng nguyên meta.nextCursor với cùng bộ lọc và phiên."
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "description": "Số mục tối đa trong một trang."
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "notificationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "eventId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "type": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "targetId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "readAt": {
+                              "type": "string",
+                              "format": "date-time",
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "notificationId",
+                            "eventId",
+                            "type",
+                            "targetId",
+                            "createdAt",
+                            "readAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "minLength": 1,
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "items": [
+                    {
+                      "notificationId": "00000000-0000-4000-8000-000000000004",
+                      "eventId": "00000000-0000-4000-8000-000000000005",
+                      "type": "LISTING_WARNED",
+                      "targetId": "00000000-0000-4000-8000-000000000002",
+                      "createdAt": "2026-12-13T01:00:00Z",
+                      "readAt": null
+                    }
+                  ]
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006",
+                "meta": {
+                  "nextCursor": null
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -32,6 +226,14 @@
       "operationId": "get_notifications",
       "x-task-ids": [
         "T045.02"
+      ],
+      "description": "Lấy đúng thông báo của người nhận từ phiên. unreadOnly=true chỉ trả readAt=null; type lọc theo loại khi được cung cấp. Sắp xếp createdAt và notificationId giảm dần. H01/H02/H03 dùng notificationId của mục được chọn; tra quyền tài nguyên khi mở targetId.",
+      "x-review-task": "T041.04",
+      "x-acceptance": [
+        "FR-024",
+        "FR-025a",
+        "SC-016",
+        "SC-016a"
       ]
     }
   },
@@ -44,7 +246,82 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "unreadCount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "unreadCount": 2
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -64,10 +341,18 @@
       "tags": [
         "Notification"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_notifications_unread_count",
       "x-task-ids": [
         "T045.02"
+      ],
+      "description": "Đếm chính xác thông báo có readAt=null thuộc tài khoản gọi. Không đếm giá trị do client cung cấp.",
+      "x-review-task": "T041.04",
+      "x-acceptance": [
+        "FR-024",
+        "FR-025a",
+        "SC-016",
+        "SC-016a"
       ]
     }
   },
@@ -91,7 +376,109 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "notificationId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "readAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "notificationId",
+                      "readAt",
+                      "unreadCount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "notificationId": "00000000-0000-4000-8000-000000000004",
+                  "readAt": "2026-12-13T01:00:00Z",
+                  "unreadCount": 1
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -111,10 +498,18 @@
       "tags": [
         "Notification"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_notifications_id_read",
       "x-task-ids": [
         "T045.04"
+      ],
+      "description": "Chỉ người nhận được đánh dấu đã đọc. Trả 404 cho mã không thuộc người gọi. Giữ readAt lần đọc đầu khi thử lại và trả lại số chưa đọc mới nhất.",
+      "x-review-task": "T041.04",
+      "x-acceptance": [
+        "FR-024",
+        "FR-025a",
+        "SC-016",
+        "SC-016a"
       ]
     }
   },
@@ -127,7 +522,88 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "updatedCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "unreadCount": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "updatedCount",
+                      "unreadCount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "updatedCount": 2,
+                  "unreadCount": 0
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -147,10 +623,18 @@
       "tags": [
         "Notification"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_notifications_read_all",
       "x-task-ids": [
         "T045.05"
+      ],
+      "description": "Chỉ cập nhật các thông báo chưa đọc của người gọi trong giao dịch hiện tại. Thông báo đến sau có thể vẫn chưa đọc. Gọi lại an toàn và số chưa đọc phản ánh kết quả sau thao tác.",
+      "x-review-task": "T041.04",
+      "x-acceptance": [
+        "FR-024",
+        "FR-025a",
+        "SC-016",
+        "SC-016a"
       ]
     }
   },
@@ -163,7 +647,126 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "installationId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "platform": {
+                        "$ref": "#/components/schemas/DevicePlatform"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "lastSeenAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "revokedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "installationId",
+                      "platform",
+                      "enabled",
+                      "lastSeenAt",
+                      "revokedAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "installationId": "demo-installation",
+                  "platform": "ANDROID",
+                  "enabled": true,
+                  "lastSeenAt": "2026-12-13T01:00:00Z",
+                  "revokedAt": null
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "FORBIDDEN",
+                "message": "FORBIDDEN",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -191,34 +794,44 @@
           "application/json": {
             "schema": {
               "type": "object",
+              "properties": {
+                "installationId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "expoPushToken": {
+                  "type": "string",
+                  "pattern": "^(ExpoPushToken|ExponentPushToken)\\[[^\\]\\s]+\\]$",
+                  "maxLength": 512
+                },
+                "platform": {
+                  "$ref": "#/components/schemas/DevicePlatform"
+                }
+              },
               "required": [
                 "installationId",
                 "expoPushToken",
                 "platform"
               ],
-              "properties": {
-                "installationId": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "expoPushToken": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "platform": {
-                  "type": "string",
-                  "enum": [
-                    "ANDROID",
-                    "IOS"
-                  ]
-                }
-              }
+              "additionalProperties": false
+            },
+            "example": {
+              "installationId": "demo-installation",
+              "expoPushToken": "ExpoPushToken[placeholder]",
+              "platform": "ANDROID"
             }
           }
         }
       },
       "x-task-ids": [
         "T045.06"
+      ],
+      "description": "Chỉ đăng ký PushDevice sau khi người dùng đồng ý nhận push trên Android hoặc iOS. accountId và sessionId lấy từ phiên; đăng ký lại cùng phiên và installationId cập nhật token, không nhân bản thiết bị. Khi đổi tài khoản trên cùng thiết bị, ngừng liên kết phiên cũ của cài đặt đó trước khi bật phiên mới; giữ thiết bị khác của tài khoản. Không trả hoặc ghi token vào log.",
+      "x-review-task": "T041.05",
+      "x-acceptance": [
+        "FR-025a",
+        "SC-016a"
       ]
     }
   },
@@ -242,7 +855,111 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "enabled": {
+                        "type": "boolean",
+                        "enum": [
+                          false
+                        ]
+                      },
+                      "revokedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "enabled",
+                      "revokedAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "data",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "data": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "enabled": false,
+                  "revokedAt": "2026-12-13T01:00:00Z"
+                },
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "VALIDATION_ERROR",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "VALIDATION_ERROR",
+                "message": "VALIDATION_ERROR",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "UNAUTHENTICATED",
+                "message": "UNAUTHENTICATED",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "NOT_FOUND",
+                "message": "NOT_FOUND",
+                "requestId": "00000000-0000-4000-8000-000000000006"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "SERVICE_UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "code": "SERVICE_UNAVAILABLE",
+                "message": "SERVICE_UNAVAILABLE",
+                "requestId": "00000000-0000-4000-8000-000000000006"
               }
             }
           }
@@ -262,10 +979,16 @@
       "tags": [
         "Notification"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_devices_id",
       "x-task-ids": [
         "T045.07"
+      ],
+      "description": "Chỉ phiên đã liên kết được hủy thiết bị của mình. Ghi revokedAt và tắt enabled. Hủy lại giữ lần thu hồi đầu. Không ảnh hưởng các phiên trên thiết bị khác. Đăng xuất thu hồi liên kết phiên hiện tại; token không còn nhận push phải bị vô hiệu hóa. Push chỉ mang dữ liệu định tuyến tối thiểu và ứng dụng kiểm tra lại phiên trước khi mở đích.",
+      "x-review-task": "T041.05",
+      "x-acceptance": [
+        "FR-025a",
+        "SC-016a"
       ]
     }
   }

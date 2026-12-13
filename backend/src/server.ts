@@ -1,3 +1,7 @@
+import { withPush } from "./push";
+import { moderationEvents } from "./moderationEvents";
+import { realtime } from "./realtime";
+import { communication } from "./communication";
 import { moderationRouter } from "./modules/moderation/controller";
 import { expireRestrictions } from "./modules/moderation/restrictions";
 import { mediaRouter, purgeMedia } from "./modules/listings/media";
@@ -21,11 +25,15 @@ const mail = resendEmail(
   process.env.MAIL_FROM ?? "",
   process.env.APP_ORIGIN ?? "",
 );
+const live = realtime(db, secret, process.env.APP_ORIGIN ?? "");
+const publish = withPush(db, live.publish);
+const onModeration = moderationEvents(db, publish);
 const app = createApp(logger, {
+  ...communication(db, secret, publish),
   auth: authRouter(db, mail, secret),
   catalog: catalogRouter(db),
   listings: listingRouter(db, secret),
-  moderation: moderationRouter(db, secret),
+  moderation: moderationRouter(db, secret, onModeration),
   media: mediaRouter(db, secret),
 });
 const expire = () =>
@@ -33,11 +41,14 @@ const expire = () =>
     .then(() => purgeMedia(db))
     .catch(() => logger.error("Account expiry failed"));
 const restore = () =>
-  expireRestrictions(db).catch(() => logger.error("Restriction expiry failed"));
+  expireRestrictions(db, onModeration).catch(() =>
+    logger.error("Restriction expiry failed"),
+  );
 void restore();
 setInterval(restore, 60000).unref();
 void expire();
 setInterval(expire, 3600000).unref();
-app.listen(port, () =>
+const http = app.listen(port, () =>
   logger.info({ module: "server", port, stage }, "listening"),
 );
+live.io.attach(http);

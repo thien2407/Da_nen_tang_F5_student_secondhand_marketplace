@@ -47,7 +47,20 @@ async function setup(saved = { key: null, uploads: {} }, offline = false) {
   useAppState.mockReturnValue({
     ...state,
     draftWriter: createWriteBarrier().writer,
-    api: { get: async () => ({ data: { data: { items: [] } } }), post },
+    api: {
+      delete: post,
+      get: async (url) => ({
+        data: {
+          data: {
+            items:
+              url === "/me/listings"
+                ? [{ id: "x", title: "Desk", status: "ACTIVE", version: 3 }]
+                : [],
+          },
+        },
+      }),
+      post,
+    },
     catalog: { categories: async () => [] },
     drafts: async () => ({
       list: async () => [draft],
@@ -76,8 +89,10 @@ test("retry after failure keeps the same key and deletes only on success", async
   const { post, remove, press, ui } = await setup();
   await press("Xem trước");
   await press("Đăng tin");
+  await press("Xác nhận");
   expect(remove).not.toHaveBeenCalled();
   await press("Đăng tin");
+  await press("Xác nhận");
   expect(post).toHaveBeenCalledTimes(2);
   expect(post.mock.calls[0][2]).toEqual(post.mock.calls[1][2]);
   expect(remove).toHaveBeenCalledTimes(1);
@@ -99,6 +114,7 @@ test("retry after editor restart reuses persisted request and photo ids", async 
   const first = await setup(saved);
   await first.press("Xem trước");
   await first.press("Đăng tin");
+  await first.press("Xác nhận");
   const request = first.post.mock.calls[0];
   expect(saved.uploads["file:///a.jpg"]).toBe("asset");
   await first.ui.unmount();
@@ -106,6 +122,7 @@ test("retry after editor restart reuses persisted request and photo ids", async 
   second.post.mockReset().mockResolvedValue({});
   await second.press("Xem trước");
   await second.press("Đăng tin");
+  await second.press("Xác nhận");
   expect(second.post.mock.calls[0]).toEqual(request);
   expect(second.remove).toHaveBeenCalledTimes(1);
   await second.ui.unmount();
@@ -116,6 +133,38 @@ test("offline owner can restore and preview a draft without access to publish", 
   await press("Xem trước");
   expect(ui.getByText("Xác thực lại để đăng tin.")).toBeTruthy();
   expect(ui.queryByRole("button", { name: "Đăng tin" })).toBeNull();
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
+
+test("F02-01 deletion requires explicit confirmation", async () => {
+  const { ui, press, post } = await setup();
+  post.mockReset().mockResolvedValue({});
+  await press("Xóa tin");
+  await press("Hủy");
+  expect(post).not.toHaveBeenCalled();
+  await press("Xóa tin");
+  await press("Xác nhận");
+  expect(post).toHaveBeenCalledWith("/listings/x", { params: { version: 3 } });
+  expect(post).toHaveBeenCalledTimes(1);
+  await ui.unmount();
+});
+
+test("F02-05 filter by status and return to all", async () => {
+  const { ui, press } = await setup();
+  await press("Đã bán (0)");
+  expect(ui.getByText("Chưa có tin trong nhóm này.")).toBeTruthy();
+  await press("Tất cả (1)");
+  expect(ui.getByText(/Desk ·/)).toBeTruthy();
+  await ui.unmount();
+});
+
+test("F02-09 cancellation before publishing sends nothing", async () => {
+  const { ui, post, press } = await setup();
+  await press("Xem trước");
+  await press("Đăng tin");
+  await press("Hủy");
+  await press("Quay lại chỉnh sửa");
   expect(post).not.toHaveBeenCalled();
   await ui.unmount();
 });

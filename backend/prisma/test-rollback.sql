@@ -16,13 +16,24 @@ BEGIN
       '20261213000800_category_history',
       '20261213000900_moderation_reason',
       '20261213001000_moderation_roles',
-      '20261213001100_category_name_unique'
+      '20261213001100_category_name_unique',
+      '20261213001200_communication',
+      '20261213001300_saved_availability',
+      '20261213001400_chat_context',
+      '20261213001500_push_outbox',
+      '20261213001600_viewed_availability'
     ] OR EXISTS (SELECT FROM "_prisma_migrations"
                  WHERE finished_at IS NULL AND rolled_back_at IS NULL) THEN
     RAISE EXCEPTION 'Unexpected migration history';
   END IF;
 END $$;
 
+DROP FUNCTION public.vku_viewed_availability(uuid[]);
+DROP TABLE "PushOutbox";
+DROP TRIGGER queue_notice ON "Notification";
+DROP FUNCTION vku_queue_notice();
+DROP VIEW public.vku_chat_context;
+DROP VIEW public.vku_saved_availability;
 DROP TABLE "School",
   "Account",
   "Session",
@@ -56,14 +67,14 @@ DROP TYPE "UserRole",
   "MediaPurpose",
   "VerificationPurpose",
   "DevicePlatform";
-REVOKE USAGE ON SCHEMA public FROM vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_moderation, vku_report;
-DROP ROLE vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_moderation, vku_report;
+REVOKE USAGE ON SCHEMA public FROM vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_moderation, vku_report, vku_communication, vku_devices;
+DROP ROLE vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_moderation, vku_report, vku_communication, vku_devices;
 
 DO $$
 BEGIN
   IF EXISTS (SELECT FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations')
     OR EXISTS (SELECT FROM pg_roles WHERE rolname IN
-               ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report')) THEN
+               ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report','vku_communication','vku_devices')) THEN
     RAISE EXCEPTION 'Incomplete reversal';
   END IF;
 END $$;
@@ -71,10 +82,10 @@ ROLLBACK;
 
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND rowsecurity) <> 20
+  IF (SELECT count(*) FROM pg_tables WHERE schemaname='public' AND rowsecurity) <> 21
     OR (SELECT count(*) FROM pg_roles WHERE rolname IN
-        ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report')
-        AND NOT rolcanlogin AND NOT rolbypassrls) <> 7 THEN
+        ('vku_runtime','vku_auth','vku_catalog','vku_media','vku_expiry','vku_moderation','vku_report','vku_communication','vku_devices')
+        AND NOT rolcanlogin AND NOT rolbypassrls) <> 9 THEN
     RAISE EXCEPTION 'Failed to restore schema and role';
   END IF;
 END $$;

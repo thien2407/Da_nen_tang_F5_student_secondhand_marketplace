@@ -55,7 +55,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - if: matrix.project == 'backend'
-        run: npm run test:schema
+        run: npm run test:schema && node scripts/check-f04-upgrade.cjs
       - if: matrix.project == 'frontend'
         run: npm run check:expo && npm run build:web
       - if: matrix.project == 'frontend'
@@ -109,3 +109,4 @@ jobs:
           npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql
           npm run test:rls
           node scripts/test-moderation.cjs
+          node scripts/check-communication.cjs

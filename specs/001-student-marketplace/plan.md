@@ -41,6 +41,8 @@ PL-23B — Tìm trong dữ liệu đã lưu và ghi rõ phạm vi. Chỉ yêu th
 PL-24A — Expo Image Picker và Image Manipulator. Kiểm tra 1–5 ảnh JPEG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh trước nén. Giữ thứ tự và bìa.
 
 ## 4.8. AI
+
+F02-11 · Giữ T058, T061, FR-009a, FR-009b, SC-010 và SC-011 ở HOLD. Phần Gemini trong SC-019 chưa nghiệm thu đợt này. ML Kit và tìm kiếm thủ công vẫn bắt buộc.
 PL-25A — Gemini cho tác vụ trực tuyến. ML Kit Image Labeling đóng gói trên máy gợi ý danh mục từ ảnh bìa khi ngoại tuyến. Người bán được sửa hoặc bỏ qua.
 PL-26A — Express giữ khóa, giới hạn lượt và thời gian chờ. Chỉ gửi ảnh đã chọn khi người bán đồng ý cho lần phân tích đó. Không gửi hồ sơ hoặc chat riêng.
 PL-27A — Chuyển câu hỏi thành bộ lọc hợp lệ rồi truy vấn tin ACTIVE. Tách trường của người bán và khu vực giao dịch.

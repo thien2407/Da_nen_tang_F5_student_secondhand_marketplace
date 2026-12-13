@@ -46,6 +46,7 @@ for (const stage of ["staging", "production"]) {
       assert.equal(run(file, stage, env).status, 0);
       for (const patch of [
         { SEED_DEMO: "true" },
+        { EXPO_PUSH_ENABLED: "yes" },
         { JWT_SECRET: "" },
         { RESEND_API_KEY: "" },
         { CLOUDINARY_URL: "" },

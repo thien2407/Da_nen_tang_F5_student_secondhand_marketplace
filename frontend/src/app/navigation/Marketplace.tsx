@@ -1,8 +1,11 @@
+import { galleryFor } from "../../features/catalog/domain/Browse";
+import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
 import { Image } from "expo-image";
 import { useState, useEffect, memo, useCallback } from "react";
 import {
+  Modal,
   FlatList,
   ScrollView,
   TextInput,
@@ -49,7 +52,15 @@ function Chip({
     </Pressable>
   );
 }
-function Tile({ item, open }: { item: Card; open: (id: string) => void }) {
+function Tile({
+  item,
+  open,
+  save = false,
+}: {
+  save?: boolean;
+  item: Card;
+  open: (id: string) => void;
+}) {
   const c = usePalette();
   return (
     <Pressable
@@ -84,6 +95,7 @@ function Tile({ item, open }: { item: Card; open: (id: string) => void }) {
         <Text style={{ color: c.primary, fontWeight: "700" }}>
           {money(item.priceVnd)}
         </Text>
+        {save && <Heart item={item} />}
       </View>
     </Pressable>
   );
@@ -203,6 +215,30 @@ export function Home({
   return (
     <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
       <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <Chip
+          label="Yêu thích"
+          press={() =>
+            account || localOwner
+              ? navigation.navigate("Favorites")
+              : navigation.navigate("Account")
+          }
+        />
+        <Chip
+          label="Tin nhắn"
+          press={() =>
+            account
+              ? navigation.navigate("Chat")
+              : navigation.navigate("Account")
+          }
+        />
+        <Chip
+          label="Thông báo"
+          press={() =>
+            account
+              ? navigation.navigate("Notices")
+              : navigation.navigate("Account")
+          }
+        />
         <Chip label="Tài khoản" press={() => navigation.navigate("Account")} />
         <Chip
           label="Đăng tin và quản lý"
@@ -383,7 +419,7 @@ export function Home({
             retry={() => feed.refetch()}
           />
         }
-        renderItem={({ item }) => <MemoTile item={item} open={open} />}
+        renderItem={({ item }) => <MemoTile save item={item} open={open} />}
       />
     </View>
   );
@@ -428,23 +464,15 @@ export function Detail({
   const product = query.data;
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      <ScrollView horizontal pagingEnabled>
-        {product.photoIds?.map((photo) => (
-          <Image
-            key={photo}
-            source={imageUrl(photo)}
-            contentFit="contain"
-            style={{ width: 310, height: 280 }}
-            accessibilityLabel={product.title}
-          />
-        ))}
-      </ScrollView>
+      <Gallery product={product} />
       <Text style={{ fontWeight: "700", fontSize: 23, color: c.ink }}>
         {product.title}
       </Text>
       <Text style={{ fontWeight: "700", color: c.primary }}>
         {money(product.priceVnd)}
       </Text>
+      <Heart item={product} viewed />
+      {owner !== product.seller?.id && <Contact id={id} />}
       <Text style={{ color: c.ink }}>{product.description}</Text>
       <Text style={{ color: c.muted }}>
         Đang bán ·{" "}
@@ -522,11 +550,81 @@ export function Seller({
       }
       ListEmptyComponent={<Feedback status="empty" />}
       renderItem={({ item }) => (
-        <Tile item={item} open={(id) => navigation.push("Detail", { id })} />
+        <Tile
+          save
+          item={item}
+          open={(id) => navigation.push("Detail", { id })}
+        />
       )}
       onEndReached={() => {
         if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
       }}
     />
+  );
+}
+
+export function Gallery({
+  product,
+}: {
+  product: import("../../features/catalog/domain/Browse").Product;
+}) {
+  const c = usePalette();
+  const [chosen, choose] = useState<string>(),
+    [zoom, setZoom] = useState(false);
+  const photos = galleryFor(product);
+  const active = chosen && photos.includes(chosen) ? chosen : photos[0];
+  return (
+    <>
+      {active && (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Xem ảnh lớn"
+            onPress={() => setZoom(true)}
+          >
+            <Image
+              source={imageUrl(active)}
+              contentFit="contain"
+              style={{ width: "100%", height: 280 }}
+              accessibilityLabel={product.title}
+            />
+          </Pressable>
+          <ScrollView horizontal>
+            {photos.map((photo, i) => (
+              <Pressable
+                key={photo}
+                accessibilityLabel={"Ảnh " + (i + 1)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: photo === active }}
+                onPress={() => choose(photo)}
+                style={{
+                  marginRight: 8,
+                  borderWidth: 2,
+                  borderRadius: 8,
+                  borderColor: active === photo ? c.primary : c.tint,
+                }}
+              >
+                <Image
+                  source={imageUrl(photo)}
+                  style={{ width: 60, height: 60, borderRadius: 6 }}
+                />
+              </Pressable>
+            ))}
+          </ScrollView>
+          <Modal visible={zoom} onRequestClose={() => setZoom(false)}>
+            <View
+              style={{ flex: 1, paddingVertical: 60, backgroundColor: c.paper }}
+            >
+              <Image
+                source={imageUrl(active)}
+                contentFit="contain"
+                style={{ flex: 1 }}
+              />
+              <Chip label="Đóng ảnh" press={() => setZoom(false)} />
+            </View>
+          </Modal>
+        </>
+      )}
+    </>
   );
 }

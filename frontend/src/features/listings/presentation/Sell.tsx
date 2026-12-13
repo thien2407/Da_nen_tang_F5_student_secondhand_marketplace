@@ -1,3 +1,5 @@
+import { useValidatedForm } from "../../../shared/hooks/formOptions";
+import { listingSchema } from "../../../shared/hooks/marketForms";
 import { useSuggestion } from "../../ai/presentation/useSuggestion";
 import { useLocalDraft } from "../../drafts/useLocalDraft";
 import { recoverPhotos } from "../../drafts/data/sqliteDrafts";
@@ -9,7 +11,13 @@ import { useState } from "react";
 import { Alert, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
+import {
+  Confirm,
+  Action,
+  Field,
+  Panel,
+  useAction,
+} from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
@@ -47,18 +55,20 @@ const empty: Form = {
   photoIds: [],
   coverId: "",
 };
-export function Sell() {
+export function Sell({
+  route,
+}: { route?: { params?: { listingId: string } } } = {}) {
   const { session } = useAppState();
   const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
   return owner ? (
-    <Editor key={owner} owner={owner} />
+    <Editor key={owner} owner={owner} focus={route?.params?.listingId} />
   ) : (
     <Panel>
       <Text>Vui lòng đăng nhập để đăng tin.</Text>
     </Panel>
   );
 }
-function Editor({ owner }: { owner: string }) {
+function Editor({ owner, focus }: { owner: string; focus?: string }) {
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
@@ -160,23 +170,21 @@ function Editor({ owner }: { owner: string }) {
     queryKey: ["areas"],
     queryFn: async () => (await api.get("/areas")).data.data.items,
   });
-  function validated() {
+  const validation = useValidatedForm(listingSchema);
+  async function validated() {
+    validation.reset(form);
+    await validation.handleSubmit(
+      () => {},
+      (errors) => {
+        throw Error(
+          Object.values(errors)
+            .map((e) => e?.message)
+            .filter(Boolean)
+            .join(" · "),
+        );
+      },
+    )();
     const { price, ...data } = form;
-    if (
-      !data.title.trim() ||
-      !data.description.trim() ||
-      !data.categoryId ||
-      !data.area
-    )
-      throw Error("Hãy nhập đủ thông tin.");
-    if (!/^\d+$/.test(price) || !Number.isSafeInteger(Number(price)))
-      throw Error("Giá phải là số nguyên không âm.");
-    if (
-      data.photoIds.length < 1 ||
-      data.photoIds.length > 5 ||
-      !data.photoIds.includes(data.coverId)
-    )
-      throw Error("Chọn 1–5 ảnh và ảnh bìa.");
     return { ...data, priceVnd: Number(price) };
   }
   const client = useQueryClient();
@@ -186,11 +194,16 @@ function Editor({ owner }: { owner: string }) {
       client.invalidateQueries({ queryKey: ["public"] }),
     ]);
   }
+  const [filter, setFilter] = useState("ALL");
   const mine = useQuery<Row[]>({
     queryKey: ["my-listings", owner],
     enabled: !localOnly,
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
   });
+  const visibleRows = mine.data?.filter(
+    (row) =>
+      row.status !== "DELETED" && (filter === "ALL" || filter === row.status),
+  );
   function begin(row: Row | null) {
     if (row) draft.reset();
     edit(row);
@@ -220,6 +233,7 @@ function Editor({ owner }: { owner: string }) {
       price: String(priceVnd),
     });
   }
+  const [request, setRequest] = useState<{ row: Row; status: string }>();
   async function transition(row: Row, status: string) {
     if (status === "DELETED")
       await api.delete("/listings/" + row.id, {
@@ -231,6 +245,7 @@ function Editor({ owner }: { owner: string }) {
         status,
       });
     if (editing?.id === row.id) begin(null);
+    setFilter(status === "DELETED" ? "ALL" : status);
     await refresh();
   }
   const [uris, remember] = useState<Record<string, string>>({});
@@ -239,6 +254,7 @@ function Editor({ owner }: { owner: string }) {
     categories: available,
     option,
     durationMs,
+    status: labelStatus,
   } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
   async function addPhoto(camera: boolean, replace?: string) {
     if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
@@ -266,6 +282,7 @@ function Editor({ owner }: { owner: string }) {
   const [pending, setPending] = useState<{ key: string; body: string } | null>(
     null,
   );
+  const [publishing, confirmPublish] = useState(false);
   async function publish() {
     try {
       return await saveListing();
@@ -285,7 +302,7 @@ function Editor({ owner }: { owner: string }) {
   async function saveListing() {
     if (localOnly || !token())
       throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
-    const payload = validated();
+    const payload = await validated();
     let savedKey: string | undefined;
     if (!editing && draftFiles && drafts) {
       await draft.ensureSaved();
@@ -438,7 +455,15 @@ function Editor({ owner }: { owner: string }) {
             "Đo nhận diện · " +
               durationMs.toFixed(1) +
               " ms · " +
-              (option?.name ?? "Không gợi ý"),
+              (option?.name ??
+                (labelStatus && labelStatus !== "ok"
+                  ? {
+                      "invalid-image": "Ảnh không hợp lệ",
+                      unavailable: "Thiếu mô-đun ML Kit",
+                      failed: "Lỗi nhận diện",
+                      empty: "Ảnh không có nhãn",
+                    }[labelStatus]
+                  : "Không khớp danh mục")),
           )}
         {option && !form.categoryId && ignored !== form.coverId && (
           <View>
@@ -524,7 +549,7 @@ function Editor({ owner }: { owner: string }) {
         ))}
         {/* photos */}
         {action("Xem trước", async () => {
-          validated();
+          await validated();
           show(true);
         })}
         {preview && (
@@ -536,12 +561,61 @@ function Editor({ owner }: { owner: string }) {
               borderRadius: 16,
             }}
           >
+            {form.coverId && (
+              <Image
+                source={
+                  form.coverId.startsWith("file:")
+                    ? { uri: form.coverId }
+                    : uris[form.coverId]
+                      ? { uri: uris[form.coverId] }
+                      : {
+                          uri: api.getUri({
+                            url: "/media/images/" + form.coverId,
+                          }),
+                          headers: {
+                            Authorization: "Bearer " + token(),
+                          },
+                        }
+                }
+                style={{ width: "100%", height: 160, borderRadius: 12 }}
+              />
+            )}
             {text(form.title)}
+            {text(
+              (available.find((x) => x.id === form.categoryId)?.name ??
+                "Danh mục đã chọn") +
+                " · " +
+                ({
+                  NEW: "Mới",
+                  LIKE_NEW: "Như mới",
+                  GOOD: "Tốt",
+                  FAIR: "Đã qua sử dụng",
+                  POOR: "Cần sửa chữa",
+                }[form.condition] ?? form.condition),
+            )}
+            <Action label="Quay lại chỉnh sửa" onPress={() => show(false)} />
             {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
             {text(form.description)}
             {localOnly
               ? text("Xác thực lại để đăng tin.")
-              : action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
+              : action(editing ? "Lưu thay đổi" : "Đăng tin", async () =>
+                  confirmPublish(true),
+                )}
+            {publishing && (
+              <Confirm
+                message={
+                  (editing ? "Lưu thay đổi" : "Đăng bán") +
+                  " “" +
+                  form.title +
+                  "”?"
+                }
+                cancel={() => confirmPublish(false)}
+                confirm={() => {
+                  confirmPublish(false);
+                  void run(publish);
+                }}
+              />
+            )}
           </View>
         )}
       </View>
@@ -549,38 +623,89 @@ function Editor({ owner }: { owner: string }) {
       {mine.isError && (
         <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
       )}
-      {mine.data?.map((row) => (
-        <View
-          key={row.id}
-          style={{
-            padding: 14,
-            gap: 10,
-            backgroundColor: c.card,
-            borderRadius: 16,
-          }}
-        >
-          {text(row.title + " · " + (labels[row.status] ?? row.status))}
-          {!!row.moderationReason && text("Lý do xử lý: " + row.moderationReason)}
-          {["ACTIVE", "HIDDEN"].includes(row.status) &&
-            action("Sửa tin", async () => {
-              await draft.ensureSaved();
-              begin(row);
-            })}
-          {editing?.id === row.id && (
-            <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
-          )}
-          {row.status === "ACTIVE" &&
-            action("Đã bán", () => transition(row, "SOLD"))}
-          {row.status === "ACTIVE" &&
-            action("Ẩn tin", () => transition(row, "HIDDEN"))}
-          {["HIDDEN", "SOLD"].includes(row.status) &&
-            action("Đăng lại", () => transition(row, "ACTIVE"))}
-          {!["REMOVED", "DELETED"].includes(row.status) &&
-            action("Xóa tin", () => transition(row, "DELETED"))}
-          {/* manage */}
+      {mine.data && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
+            <Action
+              key={id}
+              label={
+                (filter === id ? "✓ " : "") +
+                (id === "ALL" ? "Tất cả" : labels[id]) +
+                " (" +
+                mine.data!.filter(
+                  (x) =>
+                    x.status !== "DELETED" && (id === "ALL" || x.status === id),
+                ).length +
+                ")"
+              }
+              onPress={() => setFilter(id)}
+            />
+          ))}
         </View>
-      ))}
-      {/* mine */}
+      )}
+      {visibleRows?.length === 0 && text("Chưa có tin trong nhóm này.")}
+      {visibleRows
+        ?.slice()
+        .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
+        .map((row) => (
+          <View
+            key={row.id}
+            style={{
+              padding: 14,
+              gap: 10,
+              backgroundColor: c.card,
+              borderRadius: 16,
+            }}
+          >
+            {row.id === focus && text("Tin từ thông báo")}
+            {text(row.title + " · " + (labels[row.status] ?? row.status))}
+            {!!row.moderationReason &&
+              text("Lý do xử lý: " + row.moderationReason)}
+            {["ACTIVE", "HIDDEN"].includes(row.status) &&
+              action("Sửa tin", async () => {
+                await draft.ensureSaved();
+                begin(row);
+              })}
+            {editing?.id === row.id && (
+              <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
+            )}
+            {row.status === "ACTIVE" &&
+              action("Đã bán", async () => setRequest({ row, status: "SOLD" }))}
+            {row.status === "ACTIVE" &&
+              action("Ẩn tin", async () =>
+                setRequest({ row, status: "HIDDEN" }),
+              )}
+            {["HIDDEN", "SOLD"].includes(row.status) &&
+              action("Đăng lại", async () =>
+                setRequest({ row, status: "ACTIVE" }),
+              )}
+            {!["REMOVED", "DELETED"].includes(row.status) &&
+              action("Xóa tin", async () =>
+                setRequest({ row, status: "DELETED" }),
+              )}
+            {/* manage */}
+          </View>
+        ))}
+      {request && (
+        <Confirm
+          message={
+            ({
+              DELETED: "Xóa vĩnh viễn",
+              HIDDEN: "Ẩn",
+              ACTIVE: "Đăng lại",
+              SOLD: "Đánh dấu đã bán",
+            }[request.status] ?? "Cập nhật") +
+            " tin “" +
+            request.row.title +
+            "”?"
+          }
+          cancel={() => setRequest(undefined)}
+          confirm={() => {
+            setRequest(undefined);
+            void run(() => transition(request.row, request.status));
+          }}
+        />
+      )}
     </Panel>
   );
 }

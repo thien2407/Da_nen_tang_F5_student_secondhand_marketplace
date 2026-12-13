@@ -19,6 +19,8 @@ Các tiêu chí kỹ thuật và bằng chứng phát hành nằm trong nguyên 
 
 ## Clarifications
 
+**F02-11 · Phạm vi nghiệm thu 13/12/2026.** T058 và T061 tiếp tục HOLD. Hoãn tìm kiếm, tư vấn và phân tích trực tuyến qua Gemini, kể cả phần liên quan ở NFR-04 và NFR-06. Kiểm tra tìm kiếm thủ công và ML Kit ngoại tuyến theo FR-009 và SC-005.
+
 ### Session 2026-12-12
 
 - Q: Ứng dụng chính thức sẽ dùng nền tảng nào? → A: Tiếp tục phát triển `frontend/` bằng React Native, Expo và TypeScript, với Zustand, SQLite và Supabase.
@@ -221,10 +223,10 @@ Kiểm thử độc lập với một quản trị viên, một sinh viên và h
 - **FR-008a** Trao đổi qua chat không tự giữ chỗ, tạo đơn hoặc chuyển tin sang đã bán.
   Chủ tin có thể đánh dấu đã bán mà không cần xác nhận thanh toán trong ứng dụng.
 - **FR-009** Phải dùng AI trên thiết bị để gợi ý danh mục từ ảnh khi không có mạng. Phải cho phép chọn thủ công, xác nhận và sửa trước khi đăng.
-- **FR-009a** Khi có mạng, người bán có thể yêu cầu phân tích ảnh và gợi ý mô tả.
+- **FR-009a** [HOLD · Gemini] Khi có mạng, người bán có thể yêu cầu phân tích ảnh và gợi ý mô tả.
   Phải thông báo và xin xác nhận trước khi gửi ảnh đã chọn. Không tự gửi bản nháp
   hoặc ghi đè nội dung chưa được người bán duyệt.
-- **FR-009b** Cho phép tìm kiếm bằng câu tiếng Việt và hỏi đáp để so sánh sản phẩm.
+- **FR-009b** [HOLD · Gemini] Cho phép tìm kiếm bằng câu tiếng Việt và hỏi đáp để so sánh sản phẩm.
   Mỗi đề xuất phải mở được tin tương ứng và chỉ dựa vào dữ liệu công khai của tin
   đang bán. Nếu thiếu thông số, phải nêu rõ thay vì suy đoán.
 - **FR-010** Phải có giao diện sáng và tối, điều hướng dưới tới trang chủ, yêu thích và hồ sơ. Các nút chính phải thao tác được khi mở bàn phím hoặc sau khi cuộn.
@@ -260,7 +262,7 @@ Kiểm thử độc lập với một quản trị viên, một sinh viên và h
 - **NFR-03 · Hiệu năng** — Đo tốc độ nhận diện và cuộn danh sách trên thiết bị thật theo SC-005 và SC-006.
 - **NFR-04 · Quyền riêng tư** — Chỉ gửi ảnh người bán đồng ý cho phân tích trực tuyến. Đo bằng SC-011.
 - **NFR-05 · Khả năng kiểm toán** — Mỗi thay đổi quản trị phải truy lại được người thực hiện và đối tượng theo SC-013.
-- **NFR-06 · Phạm vi nền tảng** — Cả ba nền tảng hỗ trợ mua bán, chat realtime, Gemini và quản trị. Android và iOS hỗ trợ lưu ngoại tuyến, đồng bộ và phân loại ảnh trên thiết bị. Web hỗ trợ ngoại tuyến tùy khả năng, không bắt buộc ML Kit.
+- **NFR-06 · Phạm vi nền tảng** — Cả ba nền tảng hỗ trợ mua bán, chat realtime và quản trị. Android và iOS hỗ trợ lưu ngoại tuyến, đồng bộ và phân loại ảnh trên thiết bị. Web hỗ trợ ngoại tuyến tùy khả năng, không bắt buộc ML Kit.
 
 ### 2.5. Business Rules
 
@@ -357,10 +359,10 @@ Tính 30 ngày từ khi máy chủ xác nhận yêu cầu. Trong thời gian PEN
 - **SC-008** Với mỗi trạng thái đã bán, tự ẩn, bị gỡ và đã xóa, thử tạo liên hệ từ màn hình cũ 3 lần. Không có hội thoại mới. Cả 12 lần quay lại đều giữ đúng bộ lọc. Bản sửa cũ không làm tin xuất hiện lại.
 - **SC-009** Mô phỏng mất phản hồi sau khi ghi thành công, sau đó thử lại 3 lần. Chỉ có một tin công khai. Với chuỗi thêm → bỏ → thêm yêu thích, thiết bị thứ hai thấy đúng một mục sau khi đồng bộ.
 
-- **SC-010** Với bộ tin gồm laptop đang bán giá 6 và 7 triệu, laptop đã bán giá 5 triệu
+- **SC-010** [HOLD · Gemini] Với bộ tin gồm laptop đang bán giá 6 và 7 triệu, laptop đã bán giá 5 triệu
   và điện thoại giá 4 triệu, cả tìm kiếm lẫn tư vấn “laptop dưới 7 triệu” chỉ được
   đề xuất laptop 6 triệu. Khi ẩn tin này, cả hai phải báo không có kết quả phù hợp.
-- **SC-011** Kiểm tra ba trường hợp từ chối gửi ảnh, đồng ý và dịch vụ lỗi.
+- **SC-011** [HOLD · Gemini] Kiểm tra ba trường hợp từ chối gửi ảnh, đồng ý và dịch vụ lỗi.
   Không gửi ảnh khi từ chối. Khi thành công chỉ áp dụng phần đã duyệt. Khi lỗi không mất dữ liệu.
 
 - **SC-012** Kiểm tra cả 9 màn quản trị bằng hai vai trò. Quản trị viên mở được
@@ -377,7 +379,7 @@ Tính 30 ngày từ khi máy chủ xác nhận yêu cầu. Trong thời gian PEN
 - **SC-017** Dùng tài khoản U đang đăng nhập và một tài khoản đối chứng. Thử hạn chế U khi chưa nhập lý do, yêu cầu phải bị từ chối. Khi có lý do, U vẫn đăng nhập, xem, tìm kiếm, lưu yêu thích, đọc lịch sử chat của mình và báo cáo được. Thử đăng bán, gửi văn bản và gửi ảnh từ màn hình đang mở và sau khi đăng nhập lại. Mọi lần đều phải bị chặn. Sau khi Admin khôi phục, cả ba thao tác hợp lệ phải thành công. Kiểm tra K11 có đủ hai bản ghi, đúng U và lý do hạn chế. Quyền của tài khoản đối chứng giữ nguyên. Thử hai vi phạm khác mức độ với hai hạn kết thúc do Admin chọn. Từ chối khi thiếu căn cứ hoặc hạn kết thúc không hợp lệ. Kiểm tra ngay trước hạn, đúng hạn và khi Admin khôi phục sớm. Thử DISABLED riêng, phiên cũ và đăng nhập đều bị chặn. Kích hoạt lại giữ hạn chế còn hiệu lực và kiểm tra K11. Xác nhận hệ thống dùng thời hạn đã chọn, không áp một mốc chung. Tài khoản chờ xóa vẫn bị chặn sau khi hết hạn hạn chế.
   Dùng tài khoản đối chứng kiểm tra danh sách, tìm kiếm, hồ sơ và liên kết trực tiếp trước và sau khi vô hiệu hóa. Thử gửi chat với phiên cũ. Khi kích hoạt lại, kiểm tra chỉ tin ACTIVE hiện lại, SOLD, HIDDEN, REMOVED và DELETED giữ nguyên. Kiểm tra hạn chế còn hạn và nhật ký K11.
 - **SC-018** Cho đăng với 1 hoặc 5 ảnh hợp lệ, gồm ảnh đúng 5 MB. Chặn đăng khi không có ảnh. Từ chối ảnh thứ 6, ảnh vượt 5 MB và tệp sai định dạng mà vẫn giữ ảnh hợp lệ. Đổi bìa, sắp xếp, xóa một ảnh khác rồi mở lại nháp ngoại tuyến. Kiểm tra thứ tự và bìa được giữ, AI dùng đúng bìa và ảnh được nén trước khi tải lên.
-- **SC-019** Cài APK đã ký trên Android và kiểm tra đủ chín hành trình. Trên website đã triển khai, thử đăng và tìm tin, chat hai chiều, tư vấn AI và xử lý báo cáo. Khi có thiết bị và môi trường iOS, kiểm tra cùng bộ ca như Android. Ghi riêng từng nền tảng, phiên bản và kết quả. Ca chưa chạy ghi “Chưa kiểm thử”.
+- **SC-019** Cài APK đã ký trên Android và kiểm tra đủ chín hành trình. Trên website đã triển khai, thử đăng và tìm tin, chat hai chiều, tìm kiếm thủ công và xử lý báo cáo. Phần tư vấn Gemini hoãn cùng T058 và T061. Khi có thiết bị và môi trường iOS, kiểm tra cùng bộ ca như Android. Ghi riêng từng nền tảng, phiên bản và kết quả. Ca chưa chạy ghi “Chưa kiểm thử”.
 - **SC-020** Chuẩn bị ba tin đang bán có cùng giá và loại sản phẩm. Tin A và B của người bán thuộc VKU, tin C thuộc trường khác. A và C giao dịch tại khu vực X, B tại Y. Lọc VKU trả A và B, lọc X trả A và C, kết hợp cả hai chỉ trả A. Khi người mua ưu tiên X, AI xếp A và C trước B. Thử khi không cấp quyền vị trí. Nhập 21 từ khóa khác nhau, chỉ giữ 20 từ khóa mới nhất. Tìm bằng hai tài khoản trên cùng máy. Mỗi tài khoản chỉ thấy lịch sử của mình sau khi mở lại. Xóa lịch sử của A không làm mất lịch sử của B.
 - **SC-021** Đăng tin hợp lệ và kiểm tra ngay bằng tài khoản thứ hai khi chưa có thao tác kiểm duyệt. Tin phải ở ACTIVE. Thử chuyển sang SOLD rồi chủ động mở bán lại. Khi Admin gỡ tin, phải có lý do và thông báo cho chủ tin. Chủ tin không thể mở lại REMOVED. Sau khi Admin khôi phục và chủ tin xóa mềm, tin không còn công khai, lịch sử chat và báo cáo vẫn còn.
 - **SC-022** Hai người liên hệ hai lần về tin A và một lần về tin B của cùng người bán. Phải có đúng hai hội thoại, không lẫn tin nhắn. Thử tự nhắn phải bị chặn. Ẩn hội thoại ở một bên, bên kia vẫn thấy toàn bộ lịch sử. Với từng trạng thái ở BR-07, thử tạo mới bằng người mua khác, gửi chữ và ảnh trong hội thoại cũ, rồi đọc lịch sử. Đối chiếu bảng và lặp lại với tài khoản Restricted.

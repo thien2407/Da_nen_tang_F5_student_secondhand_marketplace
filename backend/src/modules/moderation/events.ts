@@ -32,8 +32,9 @@ export async function change<T>(
     await scope(tx, actorId, admin);
     const data = await work({ tx, actorId, events });
     // PostgreSQL delivers NOTIFY only on commit. REST remains the durable source.
-    if (!publish) for (const e of events)
-      await tx.$queryRaw`SELECT pg_notify('moderation_events',${JSON.stringify(e)})::text`;
+    if (!publish)
+      for (const e of events)
+        await tx.$queryRaw`SELECT pg_notify('moderation_events',${JSON.stringify(e)})::text`;
     return data;
   });
   if (publish) await Promise.allSettled(events.map(async (e) => publish(e)));
@@ -46,6 +47,8 @@ export async function notify(
   targetId: string,
 ) {
   const eventId = randomUUID();
+  if (process.env.EXPO_PUSH_ENABLED === "true")
+    await tx.$executeRaw`SET LOCAL vku.push_enabled = 'true'`;
   await tx.notification.create({
     data: { recipientId, type, targetId, eventId },
   });

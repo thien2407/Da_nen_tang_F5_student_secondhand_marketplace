@@ -92,6 +92,13 @@ export function mediaRouter(
         const s = await actor(db, secret, req);
         const allowed =
           row.ownerId === s.accountId ||
+          (row.purpose === "CHAT" &&
+            await serviceQuery(db, "media", async tx => {
+              const [rowAccess] = await tx.$queryRaw<{allowed:boolean}[]>
+                `SELECT EXISTS(SELECT 1 FROM "Message" m JOIN "Chat" c ON c.id=m."chatId"
+                WHERE m."assetId"=${row.id}::uuid AND ${s.accountId}::uuid IN (c."buyerId",c."sellerId")) AS allowed`;
+              return rowAccess?.allowed === true;
+            })) ||
           (row.purpose === "REPORT_EVIDENCE" &&
             s.account.role === "ADMIN" &&
             (await serviceQuery(db, "media", async (tx) => {

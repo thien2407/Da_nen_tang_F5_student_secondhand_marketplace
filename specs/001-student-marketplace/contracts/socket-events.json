@@ -4,25 +4,238 @@
   "tasks": [
     "T041.03"
   ],
+  "acceptance": [
+    "BR-07",
+    "FR-025a",
+    "SC-016",
+    "SC-016a",
+    "PL-47A"
+  ],
+  "authentication": {
+    "handshake": "Dùng access token hiện tại, kiểm tra tài khoản và phiên trên máy chủ khi kết nối.",
+    "authorization": "Chỉ máy chủ thêm socket vào phạm vi của tài khoản hoặc hội thoại đã xác thực. Kiểm tra lại quyền khi phạm vi thay đổi, khi làm mới phiên và khi đăng xuất."
+  },
   "events": [
     {
       "name": "message.created",
       "required": [
         "eventId",
-        "targetId"
+        "occurredAt",
+        "targetId",
+        "conversationId",
+        "messageId"
       ],
       "publish": "after-commit",
-      "scope": "authorized-recipient"
+      "scope": "conversation-members",
+      "description": "Gửi cho đúng hai thành viên theo BR-07. targetId là messageId. Số chưa đọc lấy từ server; không tăng lặp từ sự kiện.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "targetId",
+          "conversationId",
+          "messageId"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "eventId": "00000000-0000-4000-8000-000000000005",
+        "occurredAt": "2026-12-13T01:00:00Z",
+        "targetId": "00000000-0000-4000-8000-000000000004",
+        "conversationId": "00000000-0000-4000-8000-000000000001",
+        "messageId": "00000000-0000-4000-8000-000000000004"
+      }
+    },
+    {
+      "name": "conversation.unread.changed",
+      "required": [
+        "eventId",
+        "occurredAt",
+        "targetId",
+        "conversationId",
+        "recipientId",
+        "unreadCount"
+      ],
+      "publish": "after-commit",
+      "scope": "authorized-recipient",
+      "description": "Gửi số tuyệt đối của hội thoại cho tài khoản bị ảnh hưởng. targetId là conversationId.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "targetId",
+          "conversationId",
+          "recipientId",
+          "unreadCount"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "eventId": "00000000-0000-4000-8000-000000000004",
+        "occurredAt": "2026-12-13T01:00:00Z",
+        "targetId": "00000000-0000-4000-8000-000000000001",
+        "conversationId": "00000000-0000-4000-8000-000000000001",
+        "recipientId": "00000000-0000-4000-8000-000000000003",
+        "unreadCount": 2
+      }
     },
     {
       "name": "notification.created",
       "required": [
         "eventId",
-        "targetId"
+        "occurredAt",
+        "targetId",
+        "notificationId",
+        "recipientId",
+        "type"
       ],
       "publish": "after-commit",
-      "scope": "authorized-recipient"
+      "scope": "authorized-recipient",
+      "description": "Gửi riêng cho người nhận. targetId là đích nghiệp vụ. Bridge kiểm duyệt dùng record đã ghi để bổ sung notificationId, type và occurredAt nếu tín hiệu nội bộ chỉ có eventId, recipientId và targetId. Không tạo thông báo mới khi phát lại tín hiệu.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "targetId",
+          "notificationId",
+          "recipientId",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "eventId": "00000000-0000-4000-8000-000000000005",
+        "occurredAt": "2026-12-13T01:00:00Z",
+        "targetId": "00000000-0000-4000-8000-000000000002",
+        "notificationId": "00000000-0000-4000-8000-000000000004",
+        "recipientId": "00000000-0000-4000-8000-000000000003",
+        "type": "LISTING_WARNED"
+      }
+    },
+    {
+      "name": "notification.read.changed",
+      "required": [
+        "eventId",
+        "occurredAt",
+        "recipientId",
+        "unreadCount"
+      ],
+      "publish": "after-commit",
+      "scope": "authorized-recipient",
+      "description": "Đối soát danh sách và số thông báo chưa đọc của tài khoản sau khi đọc một hoặc tất cả.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "recipientId",
+          "unreadCount"
+        ],
+        "additionalProperties": false
+      },
+      "example": {
+        "eventId": "00000000-0000-4000-8000-000000000005",
+        "occurredAt": "2026-12-13T01:00:00Z",
+        "recipientId": "00000000-0000-4000-8000-000000000003",
+        "unreadCount": 0
+      }
     }
   ],
-  "reconnect": "Read REST history and deduplicate by eventId"
+  "reconnect": "Dùng phiên hiện tại để mở lại kết nối, đọc bù lịch sử và đối soát số chưa đọc, thông báo qua REST. Loại trùng theo eventId trong phiên và dùng messageId, notificationId khi hợp nhất dữ liệu. Bỏ sự kiện của tài khoản hoặc phiên cũ. Không tự gửi lại tin nhắn.",
+  "delivery": "REST và DB là nguồn bền vững. Chỉ phát sau commit, lỗi phát push không đảo ngược ghi đã xác nhận. Không gửi nội dung tin, token hoặc chứng cứ trong sự kiện thông báo."
 }

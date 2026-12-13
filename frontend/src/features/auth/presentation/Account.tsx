@@ -1,11 +1,22 @@
+import { useValidatedForm } from "../../../shared/hooks/formOptions";
+import {
+  registerSchema,
+  profileSchema,
+} from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { upload } from "../../../core/api/photo";
 import { useState } from "react";
 import { Text } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
-import { Action, Panel, Field, useAction } from "../../../shared/ui/Controls";
-import { usePalette } from "../../../shared/theme/usePalette";
+import {
+  Confirm,
+  Action,
+  Panel,
+  Field,
+  useAction,
+} from "../../../shared/ui/Controls";
+import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
 
@@ -13,6 +24,10 @@ export function Account({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Account">) {
+  const [logout, askLogout] = useState(false);
+  const appearance = useAppearance();
+  const registration = useValidatedForm(registerSchema),
+    profile = useValidatedForm(profileSchema);
   const services = useAppState(),
     { api } = services;
   const signed = useStore(services.session, (s) => !!s.accountId);
@@ -55,7 +70,9 @@ export function Account({
         {signed ? "Tài khoản" : "Chợ Sinh Viên"}
       </Text>
       {signed && (
-        <ModerationEntry go={(params) => navigation.navigate("Moderation", params)} />
+        <ModerationEntry
+          go={(params) => navigation.navigate("Moderation", params)}
+        />
       )}
       {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
       {!!notice && (
@@ -74,10 +91,23 @@ export function Account({
           {loginFields}
           {field("publicName", "Tên hiển thị")}
           {submit("Tạo tài khoản", async () => {
-            await api.post("/auth/register", {
-              ...credentials,
-              publicName: values.publicName,
+            registration.reset({
+              email: values.email ?? "",
+              password: values.password ?? "",
+              publicName: values.publicName ?? "",
             });
+            await registration.handleSubmit(
+              async (data) => {
+                await api.post("/auth/register", data);
+              },
+              (errors) => {
+                throw Error(
+                  Object.values(errors)
+                    .map((e) => e?.message)
+                    .join(" · "),
+                );
+              },
+            )();
             go("verify");
             return "Kiểm tra email để xác minh tài khoản.";
           })}
@@ -111,15 +141,30 @@ export function Account({
           update({});
           navigation.replace("Home");
         })}
-      {signed &&
-        submit("Đăng xuất", async () => {
-          try {
-            await api.post("/auth/logout");
-          } finally {
-            await services.auth.clear();
-            go("login");
-          }
-        })}
+      {signed && (
+        <Action
+          label="Đăng xuất"
+          disabled={busy}
+          onPress={() => askLogout(true)}
+        />
+      )}
+      {signed && logout && (
+        <Confirm
+          message="Đăng xuất khỏi thiết bị này?"
+          cancel={() => askLogout(false)}
+          confirm={() => {
+            askLogout(false);
+            void run(async () => {
+              try {
+                await api.post("/auth/logout");
+              } finally {
+                await services.auth.clear();
+                go("login");
+              }
+            });
+          }}
+        />
+      )}
       {!signed && mode === "login" && (
         <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
       )}
@@ -171,10 +216,17 @@ export function Account({
             />
           ))}
           {submit("Lưu hồ sơ", async () => {
-            await api.patch("/me", {
-              publicName: values.publicName,
-              schoolId: values.schoolId || null,
-            });
+            profile.reset({ publicName: values.publicName ?? "" });
+            await profile.handleSubmit(
+              async (data) =>
+                await api.patch("/me", {
+                  publicName: data.publicName,
+                  schoolId: values.schoolId || null,
+                }),
+              (errors) => {
+                throw Error(errors.publicName?.message);
+              },
+            )();
             return "Đã lưu.";
           })}
           {submit("Gỡ ảnh đại diện", async () => {
@@ -209,10 +261,19 @@ export function Account({
       {mode === "help" && (
         <>
           <Text style={{ color: c.ink }}>
-            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Thay đổi trong
-            cài đặt thiết bị. Để lấy lại tài khoản, chọn Quên mật khẩu và kiểm
-            tra cả thư rác.
+            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Để lấy lại tài
+            khoản, chọn Quên mật khẩu và kiểm tra cả thư rác.
           </Text>
+          {(["system", "light", "dark"] as const).map((key) => (
+            <Action
+              key={key}
+              label={
+                (appearance.mode === key ? "✓ " : "") +
+                { system: "Theo thiết bị", light: "Sáng", dark: "Tối" }[key]
+              }
+              onPress={() => appearance.choose(key)}
+            />
+          ))}
           <Action label="Quay lại" onPress={() => go("login")} />
         </>
       )}
@@ -222,19 +283,31 @@ export function Account({
       {signed && mode === "delete" && (
         <>
           <Text style={{ color: c.ink }}>
-            Bạn sẽ đăng xuất ngay. Sau 30 ngày, tài khoản không thể khôi phục.
+            Bạn sẽ đăng xuất và mất ngay toàn bộ bản nháp trên máy. Sau 30 ngày,
+            tài khoản không thể khôi phục.
           </Text>
+          <Action
+            label="Hủy yêu cầu xóa"
+            disabled={busy}
+            onPress={() => go("login")}
+          />
           {field("password", "Xác nhận mật khẩu", true)}
           {submit("Xác nhận xóa", async () => {
             const id = services.session.getState().accountId;
-            await api.post("/me/deletion", { password: values.password });
+            const deletion = await api.post("/me/deletion", {
+              password: values.password,
+            });
             try {
               if (id) await services.clearDrafts(id);
             } finally {
               await services.auth.clear();
             }
             go("login");
-            return "Có thể khôi phục trước hạn 30 ngày.";
+            return (
+              "Có thể khôi phục trước " +
+              new Date(deletion.data.data.deleteAt).toLocaleString("vi-VN") +
+              "."
+            );
           })}
         </>
       )}

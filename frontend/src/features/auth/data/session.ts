@@ -2,7 +2,7 @@ import type { AxiosInstance } from "axios";
 import type { createAppState } from "../../../app/providers/state";
 import type { nativeStorage } from "../../../core/storage/nativeStorage";
 
-type Tokens = { accountId: string; accessToken: string; refreshToken?: string };
+type Tokens = { sessionId?: string; accountId: string; accessToken: string; refreshToken?: string };
 export function sessionManager(
   api: AxiosInstance,
   state: ReturnType<typeof createAppState>,
@@ -48,7 +48,7 @@ export function sessionManager(
       );
       if (version !== generation) throw Error("Phiên đã thay đổi.");
     }
-    state.setSession(data.accountId, data.accessToken);
+    state.setSession(data.accountId, data.accessToken,data.sessionId);
   }
   async function clear() {
     generation++;

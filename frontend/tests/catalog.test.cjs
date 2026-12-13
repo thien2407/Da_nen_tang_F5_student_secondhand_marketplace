@@ -34,3 +34,15 @@ test("navigation preserves selected filters and offset within session", async ()
   assert.equal(state.scroll.offset, 0);
   assert.equal(state.filters.getState().school, "");
 });
+
+test("F02-03 third cover wins without mutating stored order", () => {
+  const {
+    coverFor,
+    galleryFor,
+  } = require("../src/features/catalog/domain/Browse.ts");
+  const item = { photoIds: ["a", "b", "c"], coverId: "c" };
+  assert.equal(coverFor(item), "c");
+  assert.deepEqual(galleryFor(item), ["c", "a", "b"]);
+  assert.deepEqual(item.photoIds, ["a", "b", "c"]);
+  assert.equal(coverFor({ ...item, coverId: "bad" }), "a");
+});

@@ -1,0 +1,381 @@
+import { coverFor } from "../../features/catalog/domain/Browse";
+import { writeFavorite } from "../../features/favorites/data/writeLock";
+import { savedRows } from "../../features/favorites/data/api";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Button,
+  Text,
+  Modal,
+  Platform,
+  Pressable,
+  View,
+  FlatList,
+  Image,
+} from "react-native";
+import { useStore } from "zustand";
+import { useNavigation, useIsFocused } from "@react-navigation/native";
+import type {
+  NativeStackNavigationProp,
+  NativeStackScreenProps,
+} from "@react-navigation/native-stack";
+import { randomUUID } from "expo-crypto";
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useAppState } from "../providers/AppProviders";
+import type { RootStackParams } from "./routes";
+import { usePalette } from "../../shared/theme/usePalette";
+import { appConfig } from "../../core/config/environment";
+import { choose, uploadUri } from "../../core/api/photo";
+import { chatApi } from "../../features/chat/data/api";
+import { ConnectedChat } from "../../features/chat/presentation/ConnectedChat";
+import { ConnectedNotifications } from "../../features/notifications/presentation/ConnectedNotifications";
+import { notificationsApi } from "../../features/notifications/data/api";
+import { ConnectedFavorites } from "../../features/favorites/presentation/ConnectedFavorites";
+import { favoriteQueryKey } from "../../features/favorites/data/queries";
+import { cacheCover } from "../../features/favorites/data/covers";
+import type { Card, Product } from "../../features/catalog/domain/Browse";
+import type {
+  FavoriteServerState,
+  ListingSnapshot,
+} from "../../features/favorites/domain/useCases";
+import type { PhotoDraft } from "../../features/chat/domain/useCases";
+type Nav = NativeStackNavigationProp<RootStackParams>;
+function useIdentity() {
+  const { session } = useAppState();
+  const { accountId, sessionId, localOwner } = useStore(session);
+  const { controller } = useMemo(
+    () => ({ accountId, sessionId, controller: new AbortController() }),
+    [accountId, sessionId],
+  );
+  useEffect(() => () => controller.abort(), [controller]);
+  return { accountId, sessionId, localOwner, signal: controller.signal };
+}
+function useSaved() {
+  const { favorites, api, session } = useAppState();
+  const account = useStore(session, (s) => s.accountId ?? s.localOwner) ?? "";
+  const cache = useQueryClient();
+  const key = favoriteQueryKey(account);
+  const list = useQuery({
+    queryKey: key,
+    staleTime: 30000,
+    enabled: !!account && appConfig.source === "http",
+    networkMode: favorites ? "always" : "online",
+    queryFn: async ({ signal }) => {
+      if (favorites) return favorites.store.items(account);
+      const byId = new Map<string, FavoriteServerState>();
+      let cursor: string | undefined;
+      do {
+        const { data: page } = await api.get("/favorites/changes", {
+          params: { afterRevision: "0", cursor },
+          signal,
+        });
+        const batch: FavoriteServerState[] = page.data.items;
+        for (const row of batch) byId.set(row.listingId, row);
+        cursor = page.meta.nextCursor;
+      } while (cursor && !signal.aborted);
+      const cards = new Map(
+        (await savedRows(api, signal)).map((r) => [r.listingId, r]),
+      );
+      return [...byId.values()]
+        .map(
+          (r) =>
+            cards.get(r.listingId) ?? {
+              ...r,
+              snapshot: null,
+              availability: "UNAVAILABLE",
+            },
+        )
+        .filter((r) => r.availability !== "DELETED");
+    },
+  });
+  const toggle = useMutation({
+    networkMode: favorites ? "always" : "online",
+    mutationFn: (item: Card) =>
+      writeFavorite(account, item.id, async () => {
+        const row = cache
+          .getQueryData<typeof list.data>(key)
+          ?.find((r) => r.listingId === item.id);
+        const present = !row?.present;
+        const operationId = randomUUID();
+        if (favorites) {
+          await favorites.store.enqueue(
+            account,
+            operationId,
+            item.id,
+            present,
+            item,
+          );
+          favorites.coordinator.schedule();
+        } else {
+          const version = row && "version" in row ? row.version : 0;
+          const url = "/listings/" + item.id + "/favorite";
+          await api.put(url, { operationId, present, version });
+        }
+        await cache.invalidateQueries({ queryKey: key });
+      }),
+    onError: () => cache.invalidateQueries({ queryKey: key }),
+  });
+  return { account, list, toggle };
+}
+export function Heart({
+  item,
+  viewed = false,
+}: {
+  item: Card | Product;
+  viewed?: boolean;
+}) {
+  const { account, list, toggle } = useSaved();
+  const { favorites, queryClient } = useAppState();
+  const nav = useNavigation<Nav>();
+  const colors = usePalette();
+  useEffect(() => {
+    if (!viewed || !favorites || !account) return;
+    const cover = coverFor(item);
+    void cacheCover(favorites.store, account, cover)
+      .catch(() => undefined)
+      .then((cachedUri) =>
+        favorites.store.saveViewed(account, { ...item, cachedUri }),
+      )
+      .then(() =>
+        queryClient.invalidateQueries({ queryKey: ["tv2", "viewed", account] }),
+      )
+      .catch(() => {});
+  }, [viewed, favorites, account, item, queryClient]);
+  if (appConfig.source === "mock") return null;
+  const saved = list.data?.find((row) => row.listingId === item.id)?.present;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      hitSlop={6}
+      disabled={!!account && (list.isPending || toggle.isPending)}
+      onPress={(e) => {
+        e.stopPropagation();
+        if (!account) nav.navigate("Account");
+        else if (list.isError) void list.refetch();
+        else toggle.mutate(item);
+      }}
+    >
+      <Text style={{ color: colors.primary }}>
+        {toggle.isError || list.isError
+          ? "Thử lại"
+          : saved
+            ? "♥ Đã lưu"
+            : "♡ Lưu tin"}
+      </Text>
+    </Pressable>
+  );
+}
+export function Favorites() {
+  const { favorites, network } = useAppState();
+  const online = useStore(network, (s) => !!s.online);
+  const { account, list, toggle } = useSaved();
+  const nav = useNavigation<Nav>();
+  if (!account)
+    return <Button title="Đăng nhập" onPress={() => nav.navigate("Account")} />;
+  if (favorites)
+    return (
+      <ConnectedFavorites
+        key={account}
+        accountId={account}
+        online={online}
+        source="local"
+        operationId={randomUUID}
+        {...favorites}
+      />
+    );
+  return (
+    <FlatList<{
+      availability?: string | null;
+      listingId: string;
+      snapshot: ListingSnapshot | null;
+    }>
+      ListHeaderComponent={
+        list.isError ? (
+          <Button
+            title="Không tải được danh sách · Thử lại"
+            onPress={() => void list.refetch()}
+          />
+        ) : undefined
+      }
+      data={list.data?.filter((r) => r.present) ?? []}
+      keyExtractor={(row) => row.listingId}
+      ListEmptyComponent={
+        <Button
+          title={list.isError ? "Thử lại" : "Chưa có tin đã lưu · Làm mới"}
+          onPress={() => void list.refetch()}
+        />
+      }
+      renderItem={({ item }) => (
+        <View>
+          <Button
+            disabled={!item.snapshot}
+            title={
+              item.availability === "SOLD"
+                ? "Đã bán"
+                : (item.snapshot?.title ?? "Tin không còn khả dụng")
+            }
+            onPress={() => nav.navigate("Detail", { id: item.listingId })}
+          />
+          <Button
+            title="Bỏ lưu"
+            disabled={
+              toggle.isPending && toggle.variables?.id === item.listingId
+            }
+            onPress={() =>
+              toggle.mutate(
+                item.snapshot ?? { id: item.listingId, title: "", priceVnd: 0 },
+              )
+            }
+          />
+        </View>
+      )}
+    />
+  );
+}
+export function Contact({ id }: { id: string }) {
+  const { api } = useAppState();
+  const { accountId, signal } = useIdentity();
+  const nav = useNavigation<Nav>();
+  const open = useMutation({
+    mutationFn: () => chatApi(api).open(id, signal),
+    onSuccess: (data) => {
+      if (!signal.aborted) nav.push("Chat", { id: data.conversationId });
+    },
+  });
+  return (
+    <Button
+      disabled={open.isPending}
+      title={open.isError ? "Không thể liên hệ · Thử lại" : "Nhắn tin"}
+      onPress={() => (accountId ? open.mutate() : nav.navigate("Account"))}
+    />
+  );
+}
+async function pickPhoto() {
+  const photo = await choose(false);
+  return photo
+    ? {
+        uri: photo.uri,
+        mimeType: photo.mimeType ?? photo.file?.type ?? "",
+        sizeBytes: photo.fileSize ?? photo.file?.size ?? 0,
+      }
+    : null;
+}
+function ChatImage({ id, size }: { id: string; size?: number }) {
+  const { api, token } = useAppState();
+  const [blob, setBlob] = useState<string>();
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const controller = new AbortController();
+    let url: string | undefined;
+    void api
+      .get("/media/images/" + id, {
+        responseType: "blob",
+        signal: controller.signal,
+      })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        url = URL.createObjectURL(data);
+        setBlob(url);
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [id, api]);
+  const source =
+    Platform.OS === "web"
+      ? blob
+        ? { uri: blob }
+        : undefined
+      : {
+          uri: appConfig.apiOrigin + "/api/v1/media/images/" + id,
+          headers: { Authorization: "Bearer " + token() },
+        };
+  return (
+    <Image
+      source={source}
+      resizeMode={size ? "cover" : "contain"}
+      style={
+        size ? { width: size, height: size, borderRadius: 12 } : { flex: 1 }
+      }
+    />
+  );
+}
+export function Chat({
+  route,
+}: NativeStackScreenProps<RootStackParams, "Chat">) {
+  const { api } = useAppState();
+  const { accountId, sessionId, signal } = useIdentity();
+  const focused = useIsFocused();
+  const [image, show] = useState<string>();
+  const client = useMemo(() => chatApi(api), [api]);
+  const upload = useMemo(
+    () =>
+      async (
+        _owner: string,
+        _id: string,
+        photo: PhotoDraft,
+        scope: AbortSignal,
+      ) => {
+        const ctx = ImageManipulator.manipulate(photo.uri);
+        const rendered = await ctx.renderAsync();
+        const jpeg = await rendered.saveAsync({
+          format: SaveFormat.JPEG,
+          compress: 0.8,
+        });
+        if (scope.aborted) throw Error("Phiên đã đổi");
+        return (await uploadUri(api, jpeg.uri, "CHAT")).id;
+      },
+    [api],
+  );
+  if (!accountId || !sessionId) return <Text>Vui lòng đăng nhập lại.</Text>;
+  return (
+    <View style={{ flex: 1 }}>
+      <ConnectedChat
+        focused={focused && !image}
+        initialConversation={route.params?.id}
+        accountId={accountId}
+        sessionId={sessionId}
+        signal={signal}
+        api={client}
+        source="remote"
+        makeId={randomUUID}
+        pickPhoto={pickPhoto}
+        upload={upload}
+        media={(id, size) => <ChatImage key={id} id={id} size={size} />}
+        openPhoto={show}
+      />
+      {image && (
+        <Modal onRequestClose={() => show(undefined)}>
+          <ChatImage key={sessionId + image} id={image} />
+          <Button title="Đóng" onPress={() => show(undefined)} />
+        </Modal>
+      )}
+    </View>
+  );
+}
+export function Notices({
+  navigation,
+}: NativeStackScreenProps<RootStackParams, "Notices">) {
+  const { accountId, sessionId, signal } = useIdentity();
+  const { api } = useAppState();
+  const client = useMemo(() => notificationsApi(api), [api]);
+  if (!accountId || !sessionId) return <Text>Vui lòng đăng nhập lại.</Text>;
+  return (
+    <ConnectedNotifications
+      accountId={accountId}
+      session={{ id: sessionId, signal }}
+      api={client}
+      source="remote"
+      navigate={(d) => {
+        if (d.screen === "conversation") navigation.push("Chat", { id: d.id });
+        else if (d.screen === "report")
+          navigation.navigate("Moderation", { page: "H03", id: d.id });
+        else if (d.screen === "sellerListing")
+          navigation.navigate("Sell", { listingId: d.id });
+        else navigation.navigate("Account");
+      }}
+    />
+  );
+}

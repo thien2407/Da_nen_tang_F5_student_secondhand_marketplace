@@ -1,14 +1,21 @@
-import type { Destination, Filters } from "../../features/moderation/domain/useCases";
+import type {
+  Destination,
+  Filters,
+} from "../../features/moderation/domain/useCases";
 
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const uuid =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const allowed = new Map<string, Record<string, RegExp>>([
   ["K02", { restricted: /^(true|false)$/ }],
   ["K04", { sellerId: uuid }],
-  ["K06", {
-    sellerId: uuid,
-    listingId: uuid,
-    status: /^(PENDING|IN_REVIEW|RESOLVED|REJECTED)$/,
-  }],
+  [
+    "K06",
+    {
+      sellerId: uuid,
+      listingId: uuid,
+      status: /^(PENDING|IN_REVIEW|RESOLVED|REJECTED)$/,
+    },
+  ],
   ["K11", { targetId: uuid }],
 ]);
 
@@ -21,10 +28,19 @@ function parseFilters(value: string): unknown {
 }
 
 // Only accept filters passed between screens. Local search terms stay out of URLs.
-export function moderationParams({ page, id, filters }: Destination): Destination {
+export function moderationParams({
+  page,
+  id,
+  filters,
+}: Destination): Destination {
   const rules = allowed.get(page);
   const fallback = { page, id };
-  if (!rules || !filters || typeof filters !== "object" || Array.isArray(filters))
+  if (
+    !rules ||
+    !filters ||
+    typeof filters !== "object" ||
+    Array.isArray(filters)
+  )
     return fallback;
   for (const [key, value] of Object.entries(filters)) {
     if (typeof value !== "string") return fallback;
@@ -45,8 +61,11 @@ export type RootStackParams = {
   Account: { mode?: string; token?: string } | undefined;
   Launch: undefined;
   Home: undefined;
+  Favorites: undefined;
+  Chat: { id: string } | undefined;
+  Notices: undefined;
   Seller: { id: string };
-  Sell: undefined;
+  Sell: { listingId: string } | undefined;
   Detail: { id: string };
 };
 
@@ -58,6 +77,9 @@ export const linking = {
       Account: "account/:mode?",
       Launch: "",
       Home: "market",
+      Favorites: "favorites",
+      Chat: "chat/:id?",
+      Notices: "notifications",
       Seller: "users/:id",
       Sell: "sell",
       Moderation: {

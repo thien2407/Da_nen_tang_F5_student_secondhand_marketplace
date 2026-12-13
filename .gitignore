@@ -20,3 +20,6 @@ Thumbs.db
 deliverables/*.zip
 coverage/
 *.tsbuildinfo
+
+# Firebase client configuration is provided as an EAS file variable.
+google-services.json

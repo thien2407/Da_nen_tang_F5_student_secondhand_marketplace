@@ -46,7 +46,9 @@ Kiểm tra T074.08 ngày 13/12/2026 trên Windows với bản backend sạch t�
 
 T074.08 chỉ chuẩn bị. Đăng nhập Render, chọn workspace và kiểm tra quyền đọc repo thien2407/Da_nen_tang_F5_student_secondhand_marketplace. Dừng trước khi áp dụng Blueprint. T074.09 mới tạo và triển khai dịch vụ. Kiểm tra SHA trên GitHub trùng bản đã duyệt, kể cả migration 006 và 007. Không dùng bản cũ trên remote.
 
-1. Kiểm tra render.yaml tại gốc repo. Dịch vụ vku-market-staging dùng Free, Singapore, Node 24, root backend, tự động triển khai tắt. Lần tạo dịch vụ vẫn có thể khởi chạy ứng dụng.
+Mặc định EXPO_PUSH_ENABLED=false. Chỉ bật true trên dịch vụ sau khi xác nhận migration push_outbox, cấu hình Firebase, quyền gửi và thiết bị thử. Thay đổi blueprint không tự xác nhận cấu hình dashboard.
+
+1. Kiểm tra render.yaml tại gốc repo. Dịch vụ vku-market-staging dùng Free, Oregon, Node 24, root backend, tự động triển khai tắt. Lần tạo dịch vụ vẫn có thể khởi chạy ứng dụng.
 2. Render tự sinh JWT_SECRET lần đầu. Đặt APP_ORIGIN bằng origin HTTPS frontend staging thực tế, không dùng URL API. Nhập riêng CLOUDINARY_URL, MAIL_FROM và RESEND_API_KEY trong dashboard. Không nhập cả tệp .env.
 3. Dùng DATABASE_URL của vku_app. Đưa chứng chỉ CA vào Secret Files với tên prod-ca-2021.crt. Trong URL cho Render thay riêng giá trị sslcert bằng %2Fetc%2Fsecrets%2Fprod-ca-2021.crt, giữ sslmode=require và sslaccept=strict. Không dùng đường dẫn Windows hoặc tài khoản migration. Kiểm tra chứng chỉ có mặt trước khi nghiệm thu kết nối.
 4. Khi triển khai, kiểm tra PORT và log khởi động, chạy node scripts/db-check.cjs --runtime từ backend trong môi trường đích nếu có quyền chạy lệnh. Health không kiểm tra TLS hoặc RLS.
@@ -91,12 +93,14 @@ Migration 006 tạo bốn role NOLOGIN. Migration 007 cấp thêm quyền đọc
 | vku_media | Quản lý ảnh, kiểm tra tham chiếu qua ID. Express kiểm tra chủ sở hữu trước khi trả ảnh riêng tư. |
 | vku_report | Tạo và đọc báo cáo của chính mình. |
 | vku_moderation | Quản trị và xử lý hạn chế hết hạn. |
+| vku_communication | Yêu thích, hội thoại và thông báo theo tài khoản. |
+| vku_devices | Liên kết phiên, thiết bị và đối soát token. |
 | vku_expiry | Ẩn danh tài khoản đến hạn và dọn dữ liệu liên quan đến tài khoản đã xóa. |
 
-Trên PostgreSQL 17 sau khi deploy migration, DBA cấp membership cho login Express riêng của môi trường. Đã thực hiện trên staging. Login phải có NOINHERIT và không được sở hữu bảng.
+Trên PostgreSQL 17 sau khi deploy migration, DBA cấp membership cho login Express riêng của môi trường. Hai role H13 cần cấp sau migration 012 khi được duyệt, chưa áp dụng lên staging. Login phải có NOINHERIT và không được sở hữu bảng.
 
 ```sql
-GRANT vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_report, vku_moderation
+GRANT vku_runtime, vku_auth, vku_catalog, vku_media, vku_expiry, vku_report, vku_moderation, vku_communication, vku_devices
 TO vku_app WITH INHERIT FALSE, SET TRUE;
 ```
 
