@@ -43,3 +43,11 @@ test('usage reset',()=>{
   assert.equal(m.AiUsage.properties.remaining.maximum,20)
   assert.equal(m.AiUsage.properties.resetAt.format,'date-time')
 })
+
+test('endpoint errors',()=>{
+  for(const op of ai){
+    for(const code of [401,403,503]) assert.ok(op.responses[code])
+    if(op.operationId==='aiDescribe') for(const code of [413,422]) assert.ok(op.responses[code])
+    if(['aiCompare','aiAdvice'].includes(op.operationId)) assert.ok(op.responses[404])
+  }
+})
