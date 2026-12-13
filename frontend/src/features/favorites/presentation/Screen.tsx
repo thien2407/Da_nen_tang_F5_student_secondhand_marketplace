@@ -424,6 +424,7 @@ export function FavoritesScreen({
               item.operationId && (
                 <Pressable
                   accessibilityRole="button"
+                  disabled={!online}
                   onPress={() => onRetry(item.operationId!)}
                 >
                   <Text style={{ color: colors.primary }}>Thử lại</Text>
