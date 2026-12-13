@@ -1020,6 +1020,10 @@ function Reports({ api, go, initial }: Props & { initial: Filters }) {
   return (
     <>
       <Scope filters={f} reset={() => set({})} />
+      <Banner
+        title="Hàng đợi báo cáo"
+        hint={reportStates[f.status as keyof typeof reportStates] ?? "Tất cả"}
+      />
       <Choices
         options={reportStates}
         value={f.status || ""}
