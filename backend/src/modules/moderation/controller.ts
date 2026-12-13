@@ -123,5 +123,21 @@ export function moderationRouter(
     "/admin/listings/:id/moderation",
     write((ctx, req) => catalog.moderate(ctx, id(req), req.body)),
   );
+  router.get(
+    "/admin/categories",
+    read((tx, req) => catalog.categories(tx, req.query)),
+  );
+  router.post(
+    "/admin/categories",
+    write((ctx, req) => catalog.createCategory(ctx, req.body)),
+  );
+  router.patch(
+    "/admin/categories/:id",
+    write((ctx, req) => catalog.editCategory(ctx, id(req), req.body)),
+  );
+  router.delete(
+    "/admin/categories/:id",
+    write((ctx, req) => catalog.editCategory(ctx, id(req), req.body, true)),
+  );
   return router;
 }

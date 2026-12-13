@@ -139,6 +139,24 @@ export async function availableListings(tx: Tx, ids: string[]) {
     select: { id: true, version: true },
   });
 }
+export async function categories(tx: Tx, input: unknown) {
+  const q = z
+    .strictObject({ ...paging, status: z.enum(CategoryStatus).optional() })
+    .parse(input);
+  const rows = await tx.category.findMany({
+    where: { status: q.status },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+    ...windowOf(q),
+  });
+  const used = await usage(
+    tx,
+    rows.map((c) => c.id),
+  );
+  return page(
+    rows.map((c) => ({ ...c, used: used.has(c.id) })),
+    q.limit,
+  );
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
