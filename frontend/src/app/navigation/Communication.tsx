@@ -1,3 +1,4 @@
+import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
 import { MarketIcon } from "../../shared/components/MarketIcon";
 import { viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
@@ -477,10 +478,12 @@ export function Contact({ id }: { id: string }) {
     },
   });
   return (
-    <Button
+    <ContactAction
       disabled={open.isPending}
-      title={open.isError ? "Không thể liên hệ · Thử lại" : "Nhắn tin"}
-      onPress={() => (accountId ? open.mutate() : nav.navigate("Account"))}
+      label={
+        open.isError ? "Không thể liên hệ · Thử lại" : "Nhắn tin cho người bán"
+      }
+      press={() => (accountId ? open.mutate() : nav.navigate("Account"))}
     />
   );
 }

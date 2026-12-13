@@ -748,7 +748,36 @@ export function Detail({
   )?.name;
   return (
     <DetailFrame
-      media={<Gallery key={id} product={product} />}
+      actions={
+        <View
+          style={{
+            backgroundColor: c.card,
+            padding: 12,
+            gap: 10,
+            flexDirection: "row",
+            alignItems: "center",
+          }}
+        >
+          <Heart compact item={product} viewed savedAt={query.dataUpdatedAt} />
+          <View style={{ flex: 1 }}>
+            {owner && owner === product.seller?.id ? (
+              <Action
+                label="Chỉnh sửa tin"
+                press={() => navigation.navigate("Sell", { listingId: id })}
+              />
+            ) : (
+              <Contact id={id} />
+            )}
+          </View>
+        </View>
+      }
+      media={
+        <Gallery
+          key={id}
+          product={product}
+          overlay={<Heart compact item={product} />}
+        />
+      }
       summary={
         <CardSection>
           <Text
@@ -892,8 +921,6 @@ export function Detail({
             )}
         </View>
       )}
-      <Heart item={product} viewed savedAt={query.dataUpdatedAt} />
-      {owner !== product.seller?.id && <Contact id={id} />}
       {product.seller && product.seller.id !== owner && (
         <Chip
           label="Báo cáo vi phạm"
