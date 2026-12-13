@@ -31,16 +31,17 @@ export function FilterSheet({
     [draft, set] = useState(initial);
   const reset = () =>
     set({ ...defaults, search: initial.search, sort: initial.sort });
-  const [picker, pick] = useState<"area">();
+  const [picker, pick] = useState<"area" | "school">();
   if (picker)
     return (
       <LookupSheet
-        items={areas}
-        value={draft.area}
+        school={picker === "school"}
+        items={picker === "school" ? schools : areas}
+        value={draft[picker]}
         retry={retry}
         close={() => pick(undefined)}
-        choose={(area) => {
-          set({ ...draft, area });
+        choose={(id) => {
+          set({ ...draft, [picker]: id });
           pick(undefined);
         }}
       />
@@ -127,11 +128,12 @@ export function FilterSheet({
         press={() => pick("area")}
       />
       {heading("Trường học")}
-      <Radios
-        label="Trường học"
-        items={[{ id: "", name: "Tất cả trường" }, ...schools]}
-        value={draft.school}
-        choose={(v) => set({ ...draft, school: v })}
+      <Action
+        kind="soft"
+        label={
+          schools.find((i) => i.id === draft.school)?.name ?? "Chọn trường học"
+        }
+        press={() => pick("school")}
       />
     </Sheet>
   );
