@@ -965,6 +965,11 @@ function Moderate({ api, row }: { api: Api; row: Detail }) {
   );
   return (
     <Box>
+      <Banner
+        warn
+        title="Kiểm tra trước khi quyết định"
+        hint={row.title + " · " + labels[row.status]}
+      />
       <Field label="Lý do kiểm duyệt" value={reason} onChange={set} />
       {row.status === "REMOVED" ? (
         row.previousStatus &&
