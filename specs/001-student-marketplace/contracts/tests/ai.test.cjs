@@ -11,3 +11,8 @@ test('session boundaries',()=>{
   for(const op of ai) assert.deepEqual(op.security,[{jwt:[]}])
   assert.equal(m.AiConsultRequest.properties.context.maxItems,6)
 })
+
+test('closed inputs',()=>{
+  for(const [name,v] of Object.entries(m)) if(/^Ai.*Request$/.test(name)) assert.equal(v.additionalProperties,false)
+  assert.equal(m.AiSearchRequest.properties.question.maxLength,500)
+})
