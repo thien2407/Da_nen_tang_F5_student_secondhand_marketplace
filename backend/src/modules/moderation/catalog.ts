@@ -50,3 +50,10 @@ export async function listings(tx: Tx, input: unknown) {
   });
   return page(rows.map(toCard), q.limit);
 }
+const listingQuery = z.strictObject({
+  ...paging,
+  ...dates,
+  sellerId: uuid.optional(),
+  q: text(100).optional(),
+  status: z.enum(ListingStatus).optional(),
+});
