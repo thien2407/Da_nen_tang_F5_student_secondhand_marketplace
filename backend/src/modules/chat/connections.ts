@@ -10,13 +10,19 @@ type Verify = (session: Session) => Promise<boolean>;
 
 export function accountConnections(authorize: Authorize, valid: Verify) {
   const members = new Map<string, Map<Connection, Session>>();
-  let disconnectVersion = 0;
+  const pending = new Set<Set<string>>();
 
   async function attach(credential: string, connection: Connection) {
-    const version = disconnectVersion;
-    const session = await authorize(credential);
-    if (!(await valid(session)) || version !== disconnectVersion)
-      throw new Error("Cần xác thực lại phiên.");
+    const revoked = new Set<string>();
+    pending.add(revoked);
+    let session: Session;
+    try {
+      session = await authorize(credential);
+      if (!(await valid(session)) || revoked.has(session.sessionId))
+        throw new Error("Cần xác thực lại phiên.");
+    } finally {
+      pending.delete(revoked);
+    }
     const group =
       members.get(session.accountId) ?? new Map<Connection, Session>();
     members.set(session.accountId, group);
@@ -29,7 +35,7 @@ export function accountConnections(authorize: Authorize, valid: Verify) {
   }
 
   function disconnect(sessionId: string) {
-    disconnectVersion++;
+    for (const revoked of pending) revoked.add(sessionId);
     for (const [accountId, group] of members) {
       for (const [connection, session] of group)
         if (session.sessionId === sessionId) {
