@@ -21309,15 +21309,16 @@
       "wave": 9,
       "dependsOn": [],
       "targetFiles": [
-        "docs/qa/release.md"
+        "docs/qa/release.md",
+        "docs/qa/tv2-offline-sync.md"
       ],
       "api": [],
-      "status": "IN_PROGRESS",
+      "status": "IN_REVIEW",
       "acceptance": "Sơ đồ đồng bộ offline — đối chiếu tài liệu với minh chứng",
       "commit": "docs(doc): [T076.16] Sơ đồ đồng bộ offline",
-      "sha": "c387e4e0e030c2c14ce2e5f2e14c237ff3e478ad",
+      "sha": "f9d82c7718a363ac70563a77a3c6a89db3a5cca1",
       "pr": null,
-      "evidence": "F02 · docs/qa/tv2-offline-sync.md · Đối chiếu source. Chưa xác nhận toàn bộ tiêu chí.",
+      "evidence": "F06.09 · docs/qa/tv2-offline-sync.md · Sơ đồ Mermaid mô tả FIFO, retry, xung đột và đổi tài khoản. Đối chiếu với sqlite.ts và useCases.ts. Kiểm thử hai thiết bị thuộc T040.05.",
       "assignee": "TV2",
       "classification": "DEPENDENCY_REQUIRED",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
