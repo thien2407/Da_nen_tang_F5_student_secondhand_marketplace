@@ -1,19 +1,17 @@
 import { type } from "../../../shared/theme/typography";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { MarketIcon } from "../../../shared/components/MarketIcon";
-import { Pressable, TextInput, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { ReactNode } from "react";
 export function HomeSearch({
   value,
-  change,
-  submit,
+  open,
   expanded,
   filter,
   children,
 }: {
   value: string;
-  change: (s: string) => void;
-  submit: () => void;
+  open: () => void;
   expanded: boolean;
   filter: () => void;
   children?: ReactNode;
@@ -33,19 +31,19 @@ export function HomeSearch({
       }}
     >
       <MarketIcon name="Search" tint={c.ink} />
-      <TextInput
-        accessibilityLabel="Tìm sản phẩm"
-        placeholder="Bạn đang tìm gì?"
-        returnKeyType="search"
-        style={[
-          type.body,
-          { minWidth: 0, flex: 1, minHeight: 46, color: c.ink },
-        ]}
-        placeholderTextColor={c.muted}
-        value={value}
-        onChangeText={change}
-        onSubmitEditing={submit}
-      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={value ? "Sửa tìm kiếm" : "Tìm sản phẩm"}
+        onPress={open}
+        style={{ flex: 1, minHeight: 48, justifyContent: "center" }}
+      >
+        <Text
+          numberOfLines={1}
+          style={[type.body, { color: value ? c.ink : c.muted }]}
+        >
+          {value || "Bạn đang tìm gì?"}
+        </Text>
+      </Pressable>
       {children}
       <Pressable
         accessibilityRole="button"

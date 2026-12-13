@@ -299,15 +299,12 @@ export function Home({
       )}
       <HomeSearch
         value={values.search}
-        change={(search) => filters.setState({ search })}
+        open={() => {
+          if (!results) filters.setState(filters.getInitialState(), true);
+          navigation.navigate("Search");
+        }}
         expanded={expanded}
         filter={() => toggle(!expanded)}
-        submit={() =>
-          void history
-            .add(values.search)
-            .then(() => recent.refetch())
-            .catch(() => recent.refetch())
-        }
       >
         {aiSession && (
           <Pressable
