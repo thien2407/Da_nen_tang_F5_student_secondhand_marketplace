@@ -330,3 +330,40 @@ test("switching the route target opens the new thread for the same session", asy
   expect(v.queryByText("thread a")).toBeNull();
   sub.mockRestore();
 });
+test("H11.03 · reopen during a slow read only sends once", async () => {
+  let finish;
+  const read = jest.fn(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const item = {
+    notificationId: "n",
+    eventId: "e",
+    type: "MESSAGE_CREATED",
+    createdAt: new Date().toISOString(),
+    readAt: null,
+  };
+  const view = await host(
+    <ConnectedNotifications
+      source="mock"
+      accountId="a"
+      session={{ id: "s", signal: new AbortController().signal }}
+      api={{
+        list: async () => ({ items: [item], nextCursor: null }),
+        unreadCount: async () => 1,
+        read,
+      }}
+    />,
+  );
+  for (let n = 0; n < 2; n++) {
+    await fireEvent.press(
+      await view.findByText("Bạn có tin nhắn mới · Chưa đọc"),
+    );
+    expect(view.queryByText("Đánh dấu đã đọc")).toBeNull();
+    if (!n) await fireEvent.press(view.getByText("Quay lại"));
+  }
+  expect(read).toHaveBeenCalledTimes(1);
+  await act(async () => finish({ readAt: item.createdAt }));
+});

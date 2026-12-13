@@ -16,6 +16,7 @@ type Props = {
   more: boolean;
   setUnreadOnly: (enabled: boolean) => void;
   select: (notice: Notice | null) => void;
+  retryRead?: boolean;
   readAll: () => void;
   loadMore: () => void;
   openTarget?: () => void;
@@ -60,8 +61,11 @@ export function NotificationScreen(props: Props) {
         <Text style={textStyle}>
           {new Date(selected.createdAt).toLocaleString("vi-VN")}
         </Text>
-        {!selected.readAt && (
-          <Pill label="Đánh dấu đã đọc" run={() => props.select(selected)} />
+        {!selected.readAt && props.retryRead && (
+          <Pill
+            label="Thử lại đánh dấu đã đọc"
+            run={() => props.select(selected)}
+          />
         )}
         {props.openTarget && (
           <Pill active label="Mở nội dung liên quan" run={props.openTarget} />

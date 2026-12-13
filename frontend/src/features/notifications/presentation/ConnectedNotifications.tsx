@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { useNotificationQueries } from "../data/queries";
@@ -25,6 +25,8 @@ export function ConnectedNotifications(props: Props) {
 }
 
 function SessionInbox({ accountId, session, api, source, navigate }: Props) {
+  const activeReads = useRef(new Set<string>());
+  const [failed, fail] = useState<string>();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [selected, select] = useState<Notice | null>(null);
   const colors = usePalette();
@@ -68,6 +70,7 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
         source={source}
         items={items}
         selected={selected}
+        retryRead={!!selected && failed === selected.notificationId}
         unreadOnly={unreadOnly}
         status={feed.isError ? "error" : feed.isPending ? "loading" : "ready"}
         more={feed.hasNextPage}
@@ -75,15 +78,27 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
         select={(row) => {
           if (session.signal.aborted) return;
           select(row);
-          if (row && !row.readAt)
-            read.mutate(row.notificationId, {
-              onSuccess: ({ readAt }) =>
-                select((current) =>
-                  current?.notificationId === row.notificationId
-                    ? { ...current, readAt }
-                    : current,
-                ),
-            });
+          if (!row || row.readAt || activeReads.current.has(row.notificationId))
+            return;
+          const id = row.notificationId;
+          activeReads.current.add(id);
+          fail(undefined);
+          void read
+            .mutateAsync(id)
+            .then(
+              ({ readAt }) => {
+                if (!session.signal.aborted)
+                  select((current) =>
+                    current?.notificationId === id
+                      ? { ...current, readAt }
+                      : current,
+                  );
+              },
+              () => {
+                if (!session.signal.aborted) fail(id);
+              },
+            )
+            .finally(() => activeReads.current.delete(id));
         }}
         readAll={() => {
           if (!session.signal.aborted && !readAll.isPending) readAll.mutate();
