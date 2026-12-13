@@ -26,6 +26,10 @@ export function filters(
   const schoolId = resolve(refs.schools, school),
     areaId = resolve(refs.areas, area),
     categoryId = resolve(refs.categories, category);
+  // Keep transaction wording out of the item title when an area was parsed.
+  if (area && rest.keyword && /giao dịch (?:tại|ở)/iu.test(question)) {
+    rest.keyword = rest.keyword.replace(/\s+giao dịch$/iu, "").trim();
+  }
   const result = { ...rest, ...prices(question), schoolId, areaId, categoryId };
   if ((result.minPrice ?? 0) > (result.maxPrice ?? Infinity))
     throw new AiFailure(400);

@@ -333,3 +333,14 @@ test("SC-AI-01 grades complete filters and rejects missing or swapped IDs", () =
   expect(grade(records, refs).pass).toBe(false);
   expect(() => grade(records.slice(1), refs)).toThrow();
 });
+
+test("area phrase is excluded from the product keyword for case 24", () => {
+  const { filters } = require("../dist/modules/ai/filters");
+  const { result } = filters(
+    { keyword: "giáo trình giao dịch", area: "X" },
+    "Tìm giáo trình giao dịch tại khu vực X",
+    { areas: [{ id: ids[0], name: "X" }], schools: [], categories: [] },
+  );
+  expect(result.keyword).toBe("giáo trình");
+  expect(result.areaId).toBe(ids[0]);
+});
