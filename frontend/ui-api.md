@@ -60,11 +60,11 @@
 |DELETE /listings/{id}|features/listings/presentation/Sell.tsx|
 |PATCH /listings/{id}/status|features/listings/presentation/Sell.tsx|
 |GET /me/listings|features/listings/presentation/Sell.tsx|
-|GET /me/listings/{id}|Thiếu gọi riêng · Sell lấy danh sách của tôi|
+|GET /me/listings/{id}|features/listings/presentation/Sell.tsx · H11.01|
 |GET /categories|app/navigation/Marketplace.tsx + features/catalog|
 |GET /areas|app/navigation/Marketplace.tsx + features/catalog|
 |POST /media/images|core/api/photo.ts|
-|DELETE /media/images/{id}|Thiếu gọi riêng · bỏ ảnh khỏi form chưa xóa tài nguyên|
+|DELETE /media/images/{id}|features/listings/presentation/Sell.tsx · H11.02|
 |GET /media/images/{id}|app/navigation/Communication.tsx|
 |GET /me|features/auth/presentation/Account.tsx|
 |PATCH /me|features/auth/presentation/Account.tsx|
@@ -112,9 +112,10 @@
 |POST /reports|features/moderation/data/api.ts|
 |GET /me/reports/{id}|features/moderation/data/api.ts|
 
-## Phần chưa khớp và cách kiểm tra
+## F11.10 · Đối chiếu tích hợp
 
-- GET /me/listings/{id} · BE có trả chi tiết thuộc chủ tin. Sell hiện dựa trên /me/listings. Kiểm tra mở từ thông báo khi tin ngoài trang đầu hoặc vừa đổi trạng thái. Đề xuất dùng truy vấn chi tiết cho đường dẫn trực tiếp, giữ kiểm tra chủ sở hữu và phiên bản.
-- DELETE /media/images/{id} · BE chỉ cho xóa ảnh của người gọi khi không còn liên kết. Gỡ ảnh khỏi bản soạn chưa gọi API này. Cần xác định vòng đời ảnh đã upload nhưng bỏ dở trước khi quyết định dọn, tránh xóa ảnh dùng chung hoặc còn trong nháp.
+- H11.01 · Mở tin theo ID từ thông báo kể cả khi danh sách rỗng. Chỉ vào form sửa với yêu cầu chỉnh sửa hợp lệ.
+- H11.02 · Chỉ dọn ảnh tạm mới tải khi xác nhận bỏ hoặc thay trước khi gửi. Giữ ảnh đã gắn tin và ảnh chưa rõ kết quả gửi. Kiểm tra phục hồi nháp ngoại tuyến trên máy thật.
+- H11.03–05 · Chống đọc trùng, lọc theo loại và trạng thái. Lịch sử chat có thể trả thêm meta.listingId để mở tin khi thiếu danh sách hội thoại.
 - GET /favorites chỉ có id, tiêu đề, giá cho tin đang bán. Web tận dụng cache công khai và đọc chi tiết khi thiếu ảnh. Kiểm tra số lượt GET khi danh sách dài. K04 dùng giá, chủ tin và trạng thái. Ảnh nằm ở K05 do kiểu Listing quản trị không có photoIds.
-- Nguồn đối chiếu backend/src/modules/listings/service.ts và media.ts, backend/src/modules/favorites/service.ts. Không thay đổi API. 70 dòng được gắn điểm đối chiếu theo module, chưa chạy độc lập từng endpoint.
+- Nguồn đối chiếu backend/src/modules/listings/service.ts và media.ts, backend/src/modules/favorites/service.ts. 72/72 operation có điểm đối chiếu mã nguồn. Chưa chạy độc lập từng endpoint thật.

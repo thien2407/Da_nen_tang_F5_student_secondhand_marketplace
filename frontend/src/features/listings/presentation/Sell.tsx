@@ -92,7 +92,7 @@ export function Sell({
   return owner ? (
     <Editor
       key={JSON.stringify([owner, focus, route?.params?.intent])}
-      targetRow={detail.data}
+      targetRow={detail.isError ? undefined : detail.data}
       intent={route?.params?.intent}
       navigation={navigation}
       owner={owner}
@@ -301,13 +301,13 @@ function Editor({
       search("");
     }
   }
-  const visibleRows = matching(
-    mine.data ?? (targetRow ? [targetRow] : []),
-    filter,
-    query,
-    order,
-    focus,
-  );
+  const inventory =
+    targetRow &&
+    intent === "notification" &&
+    !mine.data?.some((row) => row.id === targetRow.id)
+      ? [targetRow, ...(mine.data ?? [])]
+      : mine.data;
+  const visibleRows = matching(inventory ?? [], filter, query, order, focus);
   function begin(row: Row | null) {
     retry(false);
     mode(false);
@@ -1330,7 +1330,7 @@ function Editor({
               onPress={() => mine.refetch()}
             />
           )}
-          {mine.data && (
+          {inventory && (
             <Box tint>
               <Text style={{ fontSize: 17, fontWeight: "700", color: c.ink }}>
                 Tổng quan tin đăng
@@ -1349,7 +1349,7 @@ function Editor({
                       }}
                     >
                       {
-                        mine.data.filter(
+                        inventory.filter(
                           (x) =>
                             x.status !== "DELETED" &&
                             (k === "ALL" || x.status === k),
@@ -1364,7 +1364,7 @@ function Editor({
               </Line>
             </Box>
           )}
-          {mine.data && (
+          {inventory && (
             <Line>
               <TextInput
                 accessibilityLabel="Tìm tin đăng"
@@ -1403,7 +1403,7 @@ function Editor({
               ))}
             </Sheet>
           )}
-          {mine.data && (
+          {inventory && (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
               {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
                 <Action
@@ -1421,7 +1421,7 @@ function Editor({
                     (filter === id ? "✓ " : "") +
                     (id === "ALL" ? "Tất cả" : labels[id]) +
                     " (" +
-                    mine.data!.filter(
+                    inventory.filter(
                       (x) =>
                         x.status !== "DELETED" &&
                         (id === "ALL" || x.status === id),
@@ -1433,12 +1433,12 @@ function Editor({
               ))}
             </View>
           )}
-          {visibleRows?.length === 0 && (
+          {inventory && visibleRows.length === 0 && (
             <Box>
               {text(
                 query.trim()
                   ? "Không tìm thấy tin phù hợp."
-                  : mine.data?.length
+                  : inventory?.length
                     ? "Chưa có tin trong nhóm này."
                     : "Bạn chưa có tin đăng",
               )}

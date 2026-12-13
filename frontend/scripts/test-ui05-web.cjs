@@ -39,6 +39,7 @@ fs.mkdirSync(out, { recursive: true });
       posts = [],
       fail = false;
     p.on("pageerror", (e) => errors.push(e.message));
+    const removed = [];
     await p.route("**/*", async (r) => {
       let u = new URL(r.request().url()),
         a = u.pathname.slice(7);
@@ -48,6 +49,10 @@ fs.mkdirSync(out, { recursive: true });
         return r.fulfill({
           path: web + (u.pathname.includes(".") ? u.pathname : "/index.html"),
         });
+      if (a.startsWith("/media/images/") && r.request().method() === "DELETE") {
+        removed.push(a);
+        return r.fulfill({ status: 204 });
+      }
       if (a.startsWith("/media/images/"))
         return r.fulfill({ contentType: "image/jpeg", body: product });
       if (a === "/listings" && r.request().method() === "POST") {
@@ -265,6 +270,22 @@ fs.mkdirSync(out, { recursive: true });
       await p.getByText(msg).waitFor();
       await snap(n);
     }
+    if (removed.length)
+      throw Error("unexpected delete on cancel or linked image");
+    await p.goto(site + "/sell");
+    await click("+ Thêm ảnh");
+    const pick = p.waitForEvent("filechooser");
+    await click("Chọn từ thư viện");
+    await (
+      await pick
+    ).setFiles({ name: "new.jpg", mimeType: "image/jpeg", buffer: product });
+    await click("Bỏ ảnh");
+    const deleted = p.waitForRequest((req) => req.method() === "DELETE");
+    await click("Xác nhận bỏ ảnh");
+    await deleted;
+    await pause();
+    if (removed.length !== 1 || removed[0] !== "/media/images/" + id)
+      throw Error("wrong upload released");
     if (errors.length) throw Error(JSON.stringify(errors));
     console.log("PASS 4 x 16, publish retry, edit, statuses, scoped chat");
   } finally {

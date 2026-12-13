@@ -34,6 +34,7 @@ fs.mkdirSync(out, { recursive: true });
       mode = "data",
       visited = new Set(),
       screens = [],
+      reads = 0,
       role = "ADMIN";
     p.on("pageerror", (e) => errors.push(e.message));
     await p.route("**/*", (r) => {
@@ -96,7 +97,15 @@ fs.mkdirSync(out, { recursive: true });
           deletedAt: null,
         })),
         data = {
-          ["/listings/" + id]: items[0],
+          ["/listings/" + id]: {
+            ...items[0],
+            seller: { ...user, id },
+            createdAt: now,
+          },
+          "/me/listings": { items: mode === "duplicate" ? [] : [items[0]] },
+          ["/me/listings/" + id]: items[0],
+          "/areas": { items: [area] },
+          "/categories": { items: [cat] },
           ["/listings/" + other]: items[1],
           "/me": { ...user, id, role },
           "/auth/refresh": {
@@ -138,7 +147,7 @@ fs.mkdirSync(out, { recursive: true });
             items: ["MESSAGE_CREATED", "LISTING_WARNED", "REPORT_RESOLVED"].map(
               (type, i) => ({
                 notificationId: items[i].id,
-                eventId: id,
+                eventId: items[i].id,
                 type,
                 targetId: id,
                 createdAt: now,
@@ -206,9 +215,42 @@ fs.mkdirSync(out, { recursive: true });
           status: 503,
           json: { error: { code: "UNAVAILABLE" } },
         });
+      if (a === "/notifications") {
+        const type = u.searchParams.get("type");
+        data.items = data.items.filter(
+          (n) =>
+            (!type || n.type === type) &&
+            (u.searchParams.get("unreadOnly") !== "true" || !n.readAt),
+        );
+        if (mode === "duplicate")
+          data.items.push({ ...data.items[0], notificationId: items[3].id });
+      }
+      if (a.startsWith("/notifications/") && a.endsWith("/read")) {
+        reads++;
+        return new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve(
+                r.fulfill({ json: { data: { readAt: now, unreadCount: 1 } } }),
+              ),
+            850,
+          ),
+        );
+      }
+      if (a === "/conversations" && mode === "direct") data.items = [];
       if (mode === "empty" && data.items) data.items = [];
       return r.fulfill({
-        json: { data, meta: { nextCursor: null, canSend: true, context } },
+        json: {
+          data,
+          meta: {
+            nextCursor: null,
+            canSend: true,
+            context,
+            listingId: id,
+            unavailableViewed: [],
+            soldViewed: [],
+          },
+        },
       });
     });
     const wait = (ms) => p.waitForTimeout(ms),
@@ -258,6 +300,12 @@ fs.mkdirSync(out, { recursive: true });
       if (name === "E01" && !visited.has("GET /listings/" + id))
         throw Error("missing cover request");
       if (name === "E01") {
+        await click("Đã xem");
+        await p
+          .getByText("Bạn chưa xem sản phẩm nào.", { exact: true })
+          .waitFor();
+        await snap("J03-empty");
+        await go("/favorites");
         await click("Quản lý");
         await click("Chọn");
         await snap("E03");
@@ -276,19 +324,58 @@ fs.mkdirSync(out, { recursive: true });
         await snap("F05");
       }
       if (name === "H01") {
+        if (
+          !(await body()).includes("Tin đăng nhận cảnh báo") ||
+          !(await body()).includes("Báo cáo đã được xử lý")
+        )
+          throw Error("missing notification types");
         await click("Đọc tất cả");
         await snap("H-O04");
         await click("Đóng");
         await click("Chưa đọc");
+        if ((await body()).includes("Lọc · Tin đăng nhận cảnh báo"))
+          throw Error("unread filter");
         await snap("H02");
         await click("Bạn có tin nhắn mới · Chưa đọc");
         await snap("H03");
+        if (reads !== 1 || (await body()).includes("Đánh dấu đã đọc"))
+          throw Error("duplicate read");
+        await wait(950);
       }
       if (name === "K01") {
         await click("Tài khoản quản trị");
         await snap("K-O01");
       }
     }
+    mode = "duplicate";
+    await go("/notifications");
+    if (
+      (await p
+        .getByText("Bạn có tin nhắn mới · Chưa đọc", { exact: true })
+        .count()) !== 1
+    )
+      throw Error("dedup");
+    await click("Lọc · Tin đăng nhận cảnh báo");
+    await wait(380);
+    if ((await body()).includes("Bạn có tin nhắn mới · Chưa đọc"))
+      throw Error("type");
+    await snap("H01-filter");
+    await click("Tin đăng nhận cảnh báo");
+    await click("Mở nội dung liên quan");
+    await p.getByText("Tin từ thông báo", { exact: true }).waitFor();
+    await snap("owned-notice");
+    if (!visited.has("GET /me/listings/" + id)) throw Error("owner detail");
+    mode = "direct";
+    await go("/chat/" + id);
+    await click("•••");
+    await p.getByText("Báo cáo tin đăng", { exact: true }).waitFor();
+    await snap("F05-direct");
+    mode = "data";
+    await go("/listings/" + id);
+    await click("Chỉnh sửa tin");
+    await p.getByText("Hủy chỉnh sửa", { exact: true }).waitFor();
+    await snap("owned-edit");
+    if ((await body()).includes("Tin từ thông báo")) throw Error("edit intent");
     mode = "empty";
     for (let [n, k] of [
       ["E02", "E01"],
@@ -297,6 +384,14 @@ fs.mkdirSync(out, { recursive: true });
     ]) {
       await go(pages[k]);
       await snap(n);
+      if (n === "E02") {
+        await click("Đã xem");
+        await p.getByPlaceholder("Tìm tin đã xem").fill("Không khớp 123");
+        await p
+          .getByText(/Không tìm thấy sản phẩm phù hợp/)
+          .first()
+          .waitFor();
+      }
     }
     mode = "data";
     role = "USER";
