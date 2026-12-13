@@ -41,6 +41,7 @@ const paged = <T extends z.ZodType>(item: T) =>
   z.object({
     data: z.object({ items: z.array(item) }),
     meta: z.object({
+      listingId: z.uuid().optional(),
       context,
       nextCursor: z.string().nullable(),
       canSend: z.boolean().optional(),

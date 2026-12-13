@@ -7559,6 +7559,11 @@
                     "meta": {
                       "type": "object",
                       "properties": {
+                        "listingId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "Tin gắn với hội thoại của thành viên đã xác thực."
+                        },
                         "canSend": {
                           "type": "boolean"
                         },

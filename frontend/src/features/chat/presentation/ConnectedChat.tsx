@@ -112,6 +112,12 @@ function SessionChat({
   ];
   const latest = uniqueMessages[0]?.messageId;
   const conversation = summaries.find((row) => row.conversationId === selected);
+  const meta = history.data?.pages[0]?.meta;
+  const context = meta?.context ?? conversation?.context;
+  const linked =
+    (context?.status ?? conversation?.listingStatus) === "ACTIVE"
+      ? (meta?.listingId ?? conversation?.listingId)
+      : undefined;
   const canSend =
     history.data?.pages[0]?.meta.canSend ?? conversation?.canSend === true;
 
@@ -275,21 +281,13 @@ function SessionChat({
       <ChatScreen
         mode="thread"
         report={
-          report &&
-          conversation?.context?.buying &&
-          conversation.listingStatus === "ACTIVE"
-            ? () => report(conversation.listingId)
-            : undefined
+          report && context?.buying && linked ? () => report(linked) : undefined
         }
-        detail={
-          conversation && detail && conversation.listingStatus === "ACTIVE"
-            ? () => detail(conversation.listingId)
-            : undefined
-        }
+        detail={detail && linked ? () => detail(linked) : undefined}
         key={selected}
         accountId={accountId}
         media={media}
-        context={history.data?.pages[0]?.meta.context ?? conversation?.context}
+        context={context}
         source={source}
         status={
           history.isError ? "error" : history.isPending ? "loading" : "ready"

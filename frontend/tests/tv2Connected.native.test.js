@@ -388,3 +388,51 @@ test("H11.04 · server type and unread filter start a new page", async () => {
     }),
   );
 });
+test.each([
+  [true, "ACTIVE"],
+  [false, "ACTIVE"],
+  [true, "SOLD"],
+])(
+  "H11.05 · thread outside inbox buying=%s status=%s",
+  async (buying, status) => {
+    const detail = jest.fn(),
+      report = jest.fn();
+    const view = await host(
+      <ConnectedChat
+        source="mock"
+        accountId="alice"
+        sessionId="s"
+        signal={new AbortController().signal}
+        initialConversation="c"
+        detail={detail}
+        report={report}
+        makeId={() => "x"}
+        api={{
+          list: async () => ({
+            data: { items: [] },
+            meta: { nextCursor: null },
+          }),
+          history: async () => ({
+            data: { items: [] },
+            meta: {
+              nextCursor: null,
+              listingId: "p",
+              context: { name: "Mai", buying, status, title: "Bàn học" },
+              canSend: false,
+            },
+          }),
+        }}
+      />,
+    );
+    await fireEvent.press(await view.findByText("•••"));
+    expect(!!view.queryByText("Báo cáo tin đăng")).toBe(
+      buying && status === "ACTIVE",
+    );
+    expect(!!view.queryByText("Xem tin đăng")).toBe(status === "ACTIVE");
+    expect(view.queryByLabelText("Nhập tin nhắn")).toBeNull();
+    if (status === "ACTIVE") {
+      await fireEvent.press(view.getByText("Xem tin đăng"));
+      expect(detail).toHaveBeenCalledWith("p");
+    }
+  },
+);
