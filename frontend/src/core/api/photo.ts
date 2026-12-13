@@ -56,7 +56,7 @@ export async function preparePhoto(camera: boolean) {
 export async function uploadUri(
   api: AxiosInstance,
   uri: string,
-  purpose: "LISTING" | "AVATAR" | "REPORT_EVIDENCE",
+  purpose: "LISTING" | "AVATAR" | "REPORT_EVIDENCE" | "CHAT",
 ) {
   const data = new FormData();
   data.append("purpose", purpose);

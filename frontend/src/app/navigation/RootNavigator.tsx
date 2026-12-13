@@ -1,3 +1,4 @@
+import {Chat,Notices,Favorites} from "./Communication";
 import { Live } from "../bootstrap/Live";
 import { ModerationScreen } from "../../features/moderation/presentation/Screen";
 import { pages, validRoute } from "../../features/moderation/domain/useCases";
@@ -18,6 +19,9 @@ export function RootNavigator() {
   const localOwner = useStore(session, (s) => s.localOwner);
   return (
     <><Live/><Stack.Navigator initialRouteName="Launch">
+      <Stack.Screen name="Favorites" component={Favorites} options={{title:"Yêu thích"}}/>
+      <Stack.Screen name="Chat" component={Chat} options={{title:"Tin nhắn"}}/>
+      <Stack.Screen name="Notices" component={Notices} options={{title:"Thông báo"}}/>
       <Stack.Screen
         name="Moderation"
         options={({ route }) => ({

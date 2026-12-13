@@ -47,18 +47,18 @@ const empty: Form = {
   photoIds: [],
   coverId: "",
 };
-export function Sell() {
+export function Sell({route}:{route?:{params?:{listingId:string}}}={}) {
   const { session } = useAppState();
   const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
   return owner ? (
-    <Editor key={owner} owner={owner} />
+    <Editor key={owner} owner={owner} focus={route?.params?.listingId} />
   ) : (
     <Panel>
       <Text>Vui lòng đăng nhập để đăng tin.</Text>
     </Panel>
   );
 }
-function Editor({ owner }: { owner: string }) {
+function Editor({ owner,focus }: { owner: string;focus?:string }) {
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
@@ -549,7 +549,7 @@ function Editor({ owner }: { owner: string }) {
       {mine.isError && (
         <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
       )}
-      {mine.data?.map((row) => (
+      {mine.data?.slice().sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)).map((row) => (
         <View
           key={row.id}
           style={{
@@ -559,6 +559,7 @@ function Editor({ owner }: { owner: string }) {
             borderRadius: 16,
           }}
         >
+          {row.id===focus&&text("Tin từ thông báo")}
           {text(row.title + " · " + (labels[row.status] ?? row.status))}
           {!!row.moderationReason && text("Lý do xử lý: " + row.moderationReason)}
           {["ACTIVE", "HIDDEN"].includes(row.status) &&
