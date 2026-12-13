@@ -1,3 +1,4 @@
+import { conditions } from "./conditions";
 import { Selector } from "./Selector";
 import { Entry as Field } from "./Entry";
 import { Box, Line, Sheet } from "./Parts";
@@ -734,17 +735,13 @@ function Editor({
                   onPress={() => categories.refetch()}
                 />
               )}
-              {text("Tình trạng")}
-              {select(
-                "condition",
-                Object.entries({
-                  NEW: "Mới",
-                  LIKE_NEW: "Như mới",
-                  GOOD: "Tốt",
-                  FAIR: "Đã qua sử dụng",
-                  POOR: "Cần sửa chữa",
-                }).map(([id, name]) => ({ id, name })),
-              )}
+              <Selector
+                title="Tình trạng"
+                searchable={false}
+                value={form.condition}
+                items={conditions}
+                apply={(condition) => change({ condition })}
+              />
               {text("Khu vực giao dịch")}
               {select("area", areas.data ?? [])}
               {areas.isError && (
