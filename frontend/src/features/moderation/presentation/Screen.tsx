@@ -20,4 +20,103 @@ function Submit({
       const uri = await preparePhoto(camera);
       if (uri) setPhoto({ uri });
     }, "");
+  const [receipt, sent] = useState<Report>();
+  if (receipt)
+    return (
+      <Box>
+        <Line title>Đã gửi báo cáo</Line>
+        <Line>Mã báo cáo · {receipt.id}</Line>
+        <Action
+          label="Xem kết quả"
+          onPress={() => go({ page: "H03", id: receipt.id })}
+        />
+      </Box>
+    );
+  if (listing.error)
+    return <Failure error={listing.error} retry={listing.refetch} />;
+  const send = () =>
+    run(async () => {
+      if (!reason) return;
+      let evidenceId = photo?.id;
+      if (photo && !evidenceId) {
+        evidenceId = await upload(photo.uri);
+        setPhoto({ ...photo, id: evidenceId });
+      }
+      const result = await api.submit(
+        draft(id, reason, description, evidenceId),
+      );
+      sent(result);
+    }, "Đã gửi báo cáo.");
+  return (
+    <>
+      <Line title>{listing.data?.title || "Đang tải tin…"}</Line>
+      <Line>Chọn một lý do. Chủ tin sẽ không thấy danh tính của bạn.</Line>
+      <Choices
+        value={reason}
+        options={reasons}
+        select={(v) => choose(v as Reason)}
+      />
+      <Field
+        label={"Mô tả (không bắt buộc) · " + count + "/500"}
+        value={description}
+        onChange={describe}
+        editable={!busy}
+      />
+      {count > 500 && <Line>Mô tả tối đa 500 ký tự.</Line>}
+      <Line>Một ảnh minh chứng tùy chọn · JPEG, PNG hoặc WebP đến 5 MB</Line>
+      {photo ? (
+        <>
+          <Image
+            source={{ uri: photo.uri }}
+            accessibilityLabel="Ảnh đã chọn"
+            resizeMode="contain"
+            style={{ width: "100%", height: 210 }}
+          />
+          <Action
+            label="Bỏ ảnh"
+            disabled={busy}
+            onPress={() => setPhoto(undefined)}
+          />
+        </>
+      ) : (
+        <>
+          <Action
+            label="Chọn ảnh"
+            disabled={busy}
+            onPress={() => void pick(false)}
+          />
+          <Action
+            label="Chụp ảnh"
+            disabled={busy}
+            onPress={() => void pick(true)}
+          />
+        </>
+      )}
+      {notice}
+      <Action
+        label={busy ? "Đang xử lý…" : "Gửi báo cáo"}
+        disabled={busy || !reason || count > 500 || !listing.data}
+        onPress={send}
+      />
+    </>
+  );
+}
+function Result({ api, id }: { api: Api; id: string }) {
+  const q = useQuery({
+    queryKey: ["moderation", "outcome", id],
+    queryFn: () => api.outcome(id),
+    gcTime: 0,
+  });
+  if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+  if (!q.data) return <Line>Đang tải…</Line>;
+  return (
+    <Box>
+      <Line title>{labels[q.data.status]}</Line>
+      <Line>
+        {reasons[q.data.reason]} · {date(q.data.createdAt)}
+      </Line>
+      <Line>{q.data.decisionReason || "Chưa có quyết định."}</Line>
+      <Action label="Cập nhật" onPress={() => void q.refetch()} />
+    </Box>
+  );
 }
