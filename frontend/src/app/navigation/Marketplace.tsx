@@ -678,6 +678,7 @@ export function Detail({
         name: string;
       }[],
   });
+  const [guest, ask] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [menu, setMenu] = useState(false);
   const comparisonKey = ["comparison", aiSession];
@@ -808,15 +809,23 @@ export function Detail({
             alignItems: "center",
           }}
         >
-          <Heart compact item={product} viewed savedAt={query.dataUpdatedAt} />
+          <Heart
+            guest={() => ask(true)}
+            compact
+            item={product}
+            viewed
+            savedAt={query.dataUpdatedAt}
+          />
           <View style={{ flex: 1 }}>
             {owner && owner === product.seller?.id ? (
               <Action
                 label="Chỉnh sửa tin"
                 press={() => navigation.navigate("Sell", { listingId: id })}
               />
-            ) : (
+            ) : owner ? (
               <Contact id={id} />
+            ) : (
+              <Action label="Nhắn tin cho người bán" press={() => ask(true)} />
             )}
           </View>
         </View>
@@ -825,7 +834,7 @@ export function Detail({
         <Gallery
           key={id}
           product={product}
-          overlay={<Heart compact item={product} />}
+          overlay={<Heart guest={() => ask(true)} compact item={product} />}
         />
       }
       summary={
@@ -971,6 +980,15 @@ export function Detail({
             )}
         </View>
       )}
+      {guest && (
+        <GuestPrompt
+          close={() => ask(false)}
+          go={(mode) => {
+            ask(false);
+            navigation.push("Account", { mode });
+          }}
+        />
+      )}
       {sharing && (
         <ShareListing product={product} close={() => setSharing(false)} />
       )}
@@ -982,6 +1000,7 @@ export function Detail({
               label="Báo cáo vi phạm"
               press={() => {
                 setMenu(false);
+                if (!owner) return ask(true);
                 navigation.navigate("Moderation", { page: "C05", id });
               }}
             />
