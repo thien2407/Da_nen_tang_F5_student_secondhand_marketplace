@@ -50,6 +50,18 @@ export function moderationApi(api: AxiosInstance) {
       }),
     status: (id: string, status: "ACTIVE" | "DISABLED", reason: string) =>
       send("patch", "/admin/users/" + id + "/status", { status, reason }),
+    listings: (q: Filters) => list<Listing>("/admin/listings", q),
+    listing: (id: string) => get<Detail>("/admin/listings/" + id),
+    moderate: (
+      row: Listing,
+      action: "WARN" | "REMOVE" | "RESTORE",
+      reason: string,
+    ) =>
+      send("post", "/admin/listings/" + row.id + "/moderation", {
+        action,
+        reason,
+        version: row.version,
+      }),
   };
 }
 export type Api = ReturnType<typeof moderationApi>;
