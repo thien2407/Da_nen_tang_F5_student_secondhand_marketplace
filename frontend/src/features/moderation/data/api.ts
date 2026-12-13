@@ -32,6 +32,24 @@ export function moderationApi(api: AxiosInstance) {
   return {
     me: () => get<Profile>("/me"),
     stats: (q: Filters) => get<Stats>("/admin/dashboard", q),
+    users: (q: Filters) => list<User>("/admin/users", q),
+    user: (id: string) => get<UserDetail>("/admin/users/" + id),
+    restrict: (
+      id: string,
+      body: {
+        reason: string;
+        severity: string;
+        violationType: string;
+        endsAt: string;
+      },
+    ) => send("post", "/admin/users/" + id + "/restrictions", body),
+    restore: (id: string, restrictionId: string, reason: string) =>
+      send("delete", "/admin/users/" + id + "/restrictions/current", {
+        reason,
+        restrictionId,
+      }),
+    status: (id: string, status: "ACTIVE" | "DISABLED", reason: string) =>
+      send("patch", "/admin/users/" + id + "/status", { status, reason }),
   };
 }
 export type Api = ReturnType<typeof moderationApi>;
