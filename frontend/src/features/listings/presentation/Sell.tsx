@@ -1,3 +1,4 @@
+import { Entry as Field } from "./Entry";
 import { Box, Line, Sheet } from "./Parts";
 import { Canvas } from "./Canvas";
 import { Button as Action } from "./Parts";
@@ -15,7 +16,7 @@ import { useState } from "react";
 import { Alert, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Confirm, Field, Panel, useAction } from "../../../shared/ui/Controls";
+import { Confirm, Panel, useAction } from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
@@ -58,6 +59,10 @@ function Editor({
   const [form, set] = useState(empty);
   const [preview, show] = useState(false);
   const [editing, edit] = useState<Row | null>(null);
+  const [checked, check] = useState(false);
+  const resultCheck = checked ? listingSchema.safeParse(form) : null;
+  const problem = (field: string) =>
+    resultCheck?.error?.issues.find((x) => x.path[0] === field)?.message;
   const change = (patch: Partial<Form>) => {
     const next = { ...form, ...patch };
     set(next);
@@ -158,6 +163,7 @@ function Editor({
   });
   const validation = useValidatedForm(listingSchema);
   async function validated() {
+    check(true);
     validation.reset(form);
     await validation.handleSubmit(
       () => {},
@@ -193,6 +199,7 @@ function Editor({
   function begin(row: Row | null) {
     mode(false);
     if (row) draft.reset();
+    check(false);
     edit(row);
     show(false);
     if (!row) {
@@ -542,18 +549,21 @@ function Editor({
               <Field
                 label="Tên sản phẩm"
                 editable={!busy}
+                error={problem("title")}
                 value={form.title}
                 onChange={(title) => change({ title })}
               />
               <Field
                 label="Giá (VNĐ)"
                 editable={!busy}
+                error={problem("price")}
                 value={form.price}
                 onChange={(price) => change({ price })}
               />
               <Field
                 label="Mô tả"
                 editable={!busy}
+                error={problem("description")}
                 value={form.description}
                 onChange={(description) => change({ description })}
               />
