@@ -1,3 +1,4 @@
+import { Banner, Pill } from "../../shared/ui/Flow";
 import { FavoritesScreen } from "../../features/favorites/presentation/Screen";
 import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
 import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
@@ -388,7 +389,15 @@ export function Favorites() {
   const { account, list, toggle, pending } = useSaved();
   const nav = useNavigation<Nav>();
   if (!account)
-    return <Button title="Đăng nhập" onPress={() => nav.navigate("Account")} />;
+    return (
+      <View style={{ padding: 16, gap: 12 }}>
+        <Banner
+          title="Đăng nhập để lưu"
+          hint="Lưu tin và xem lại sản phẩm bạn quan tâm."
+        />
+        <Pill active label="Đăng nhập" run={() => nav.navigate("Account")} />
+      </View>
+    );
   if (favorites)
     return (
       <ConnectedFavorites
