@@ -109,6 +109,20 @@ async function transition(
   await record(tx, actorId, action, id, why, { status: previous }, { status });
   return tx.report.findUniqueOrThrow({ where: { id }, select: receipt });
 }
+const decision = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("REJECTED"), reason }),
+  z.strictObject({
+    status: z.literal("RESOLVED"),
+    reason,
+    moderation: z
+      .strictObject({
+        action: z.enum(["WARN", "REMOVE"]),
+        version: z.number().int().positive(),
+        reason,
+      })
+      .optional(),
+  }),
+]);
 export async function resolve(ctx: Context, id: string, input: unknown) {
   const body = decision.parse(input);
   if (body.status === "RESOLVED") {
