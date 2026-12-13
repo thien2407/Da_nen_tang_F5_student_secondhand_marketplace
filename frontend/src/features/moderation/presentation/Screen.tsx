@@ -783,6 +783,12 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
   if (confirm === "rights" && active)
     return (
       <Box>
+        {r && (
+          <Banner
+            title="Gỡ hạn chế hiện tại"
+            hint={r.id + " · đến " + date(r.endsAt)}
+          />
+        )}
         <Line title>{r ? "Xác nhận khôi phục sớm" : "Xác nhận hạn chế"}</Line>
         <Line>
           {u.publicName} · {u.id}
@@ -880,7 +886,6 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
       </Line>
       {confirm === "status" ? (
         <>
-          
           <Banner warn title={u.publicName} hint={u.id + " · " + reason} />
           <Action
             label={active ? "Xác nhận vô hiệu hóa" : "Xác nhận kích hoạt lại"}
