@@ -238,6 +238,30 @@ async function deleteCategory(ctx: Context, old: Category) {
   await categoryAudit(ctx, "CATEGORY_DELETED", old, null);
   return old;
 }
+const categoryReasons = {
+  CATEGORY_CREATED: "Tạo danh mục",
+  CATEGORY_UPDATED: "Sửa tên danh mục",
+  CATEGORY_ENABLED: "Kích hoạt lại danh mục",
+  CATEGORY_DISABLED: "Tắt danh mục",
+  CATEGORY_DELETED: "Xóa danh mục chưa sử dụng",
+};
+function categoryAudit(
+  ctx: Context,
+  action: keyof typeof categoryReasons,
+  before: Category | null,
+  after: Category | null,
+) {
+  return record(
+    ctx.tx,
+    ctx.actorId,
+    action,
+    (before ?? after)!.id,
+    categoryReasons[action],
+    before,
+    after,
+  );
+}
+
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
