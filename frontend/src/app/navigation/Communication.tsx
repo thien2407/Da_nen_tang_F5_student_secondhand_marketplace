@@ -1,3 +1,4 @@
+import { viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
 import { writeFavorite } from "../../features/favorites/data/writeLock";
 import { savedRows } from "../../features/favorites/data/api";
@@ -129,6 +130,19 @@ export function Heart({
   const nav = useNavigation<Nav>();
   const colors = usePalette();
   useEffect(() => {
+    if (viewed && account && Platform.OS === "web" && !favorites) {
+      void viewedHistory(account, {
+        id: item.id,
+        title: item.title,
+        priceVnd: item.priceVnd,
+        description: "description" in item ? item.description : undefined,
+        at: Date.now(),
+      })
+        .then(() =>
+          queryClient.invalidateQueries({ queryKey: ["webViewed", account] }),
+        )
+        .catch(() => {});
+    }
     if (!viewed || !favorites || !account) return;
     const cover = coverFor(item);
     void cacheCover(favorites.store, account, cover)
@@ -171,6 +185,41 @@ export function Heart({
     </Pressable>
   );
 }
+function Viewed({ account, online }: { account: string; online: boolean }) {
+  const nav = useNavigation<Nav>();
+  const [selected, select] = useState("");
+  const rows = useQuery({
+    queryKey: ["webViewed", account],
+    queryFn: () => viewedHistory(account),
+    networkMode: "always",
+    retry: false,
+  });
+  return (
+    <View>
+      <Text>Đã xem · Bản lưu trên thiết bị</Text>
+      {rows.isError && <Text>Không đọc được lịch sử</Text>}
+      {rows.data?.map((row) => (
+        <View key={row.id}>
+          <Button
+            title={row.title}
+            onPress={() =>
+              online
+                ? nav.navigate("Detail", { id: row.id })
+                : select(selected === row.id ? "" : row.id)
+            }
+          />
+          {selected === row.id && (
+            <Text>
+              {row.priceVnd} đ · {new Date(row.at).toLocaleString()}
+              {"\n"}
+              {row.description}
+            </Text>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
 export function Favorites() {
   const { favorites, network } = useAppState();
   const online = useStore(network, (s) => !!s.online);
@@ -205,6 +254,11 @@ export function Favorites() {
       }
       data={list.data?.filter((r) => r.present) ?? []}
       keyExtractor={(row) => row.listingId}
+      ListFooterComponent={
+        Platform.OS === "web" ? (
+          <Viewed key={account} account={account} online={online} />
+        ) : undefined
+      }
       ListEmptyComponent={
         <Button
           title={list.isError ? "Thử lại" : "Chưa có tin đã lưu · Làm mới"}
