@@ -157,6 +157,13 @@ export async function categories(tx: Tx, input: unknown) {
     q.limit,
   );
 }
+export async function createCategory(ctx: Context, input: unknown) {
+  const data = z.strictObject({ name }).parse(input);
+  await unique(ctx.tx, data.name);
+  const row = await ctx.tx.category.create({ data });
+  await categoryAudit(ctx, "CATEGORY_CREATED", null, row);
+  return row;
+}
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
 export async function sellerNotices(tx: Tx, sellerId: string, ids: string[]) {
