@@ -186,3 +186,33 @@ function Overview({ api, go }: Props) {
     </>
   );
 }
+function Period({
+  value,
+  choose,
+}: {
+  value: string;
+  choose: (s: string) => void;
+}) {
+  return (
+    <Choices
+      value={value}
+      select={choose}
+      options={{ "0": "Tất cả", "1": "24 giờ", "7": "7 ngày", "30": "30 ngày" }}
+    />
+  );
+}
+function Scope({ filters, reset }: { filters: Filters; reset: () => void }) {
+  return filters.from ||
+    filters.sellerId ||
+    filters.targetId ||
+    filters.listingId ? (
+    <>
+      <Line>
+        {filters.from
+          ? "Từ " + date(filters.from)
+          : "Đang lọc theo đối tượng đã chọn"}
+      </Line>
+      <Action label="Bỏ bộ lọc" onPress={reset} />
+    </>
+  ) : null;
+}

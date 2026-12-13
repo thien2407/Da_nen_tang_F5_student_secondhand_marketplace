@@ -40,3 +40,11 @@ export type Stats = {
   restricted: number;
 };
 export type Filters = Record<string, string | undefined>;
+export function timeRange(days: number, now = Date.now()): Filters {
+  return days
+    ? {
+        from: new Date(now - days * 86400000).toISOString(),
+        to: new Date(now).toISOString(),
+      }
+    : {};
+}
