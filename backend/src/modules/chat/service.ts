@@ -284,7 +284,7 @@ export function chatService(
                 ...content,
               },
             });
-            if (publish) {
+            {
               const chat = await tx.chat.findUniqueOrThrow({
                 where: { id: chatId },
               });
