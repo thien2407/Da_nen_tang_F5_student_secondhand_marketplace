@@ -17,7 +17,7 @@ import {
 import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
 import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
 import { MarketIcon } from "../../shared/components/MarketIcon";
-import { viewedHistory } from "./viewed";
+import { historyHint, viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
 import {
   retryFavorite,
@@ -346,6 +346,11 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
     networkMode: "always",
     retry: false,
   });
+  const phrase = term.trim().normalize("NFC").toLocaleLowerCase("vi");
+  const visible = (rows.data ?? []).filter((r) =>
+    r.title.normalize("NFC").toLocaleLowerCase("vi").includes(phrase),
+  );
+  const hint = historyHint(rows.data?.length ?? 0, visible.length, online);
   return (
     <View>
       <Banner title="Đã xem · Bản lưu trên thiết bị" />
@@ -369,61 +374,68 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
           onPress={() => void rows.refetch()}
         />
       )}
-      {rows.data
-        ?.filter((r) =>
-          r.title
-            .toLocaleLowerCase("vi")
-            .includes(term.trim().toLocaleLowerCase("vi")),
-        )
-        .map((row) => (
-          <View
-            key={row.id}
-            style={{
-              backgroundColor: colors.card,
-              borderRadius: 16,
-              padding: 12,
-              marginBottom: 10,
-            }}
-          >
-            <Text style={{ color: colors.muted }}>
-              Đã xem · {new Date(row.at).toLocaleString("vi-VN")}
-            </Text>
-            <Button
-              title={row.title}
-              disabled={!online && (row.sold || row.priceVnd === undefined)}
-              onPress={() => {
-                if (online) {
-                  nav.navigate("Detail", { id: row.id });
-                  return;
-                }
-                if (selected === row.id) {
-                  select("");
-                  return;
-                }
-                void viewedHistory(account, { touch: row.id })
-                  .then((next) => {
-                    queryClient.setQueryData(
-                      ["webViewed", account, false],
-                      next,
-                    );
-                    select(row.id);
-                  })
-                  .catch(() => void rows.refetch());
-              }}
+      {rows.isPending && (
+        <Text style={{ color: colors.muted }}>Đang tải lịch sử…</Text>
+      )}
+      {rows.isSuccess && !!hint && (
+        <View style={{ gap: 10 }}>
+          <Banner title={hint} warn={!online} />
+          {!!phrase && <Pill label="Xóa tìm kiếm" run={() => search("")} />}
+          {online && (
+            <Pill
+              active
+              label="Khám phá sản phẩm"
+              run={() => nav.navigate("Home")}
             />
-            {!online &&
-              row.priceVnd !== undefined &&
-              !row.sold &&
-              selected === row.id && (
-                <Text>
-                  {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
-                  {new Date(row.savedAt ?? row.at).toLocaleString()}
-                  {"\n"}
-                  {row.description}
-                </Text>
-              )}
-          </View>
-        ))}
+          )}
+        </View>
+      )}
+      {visible.map((row) => (
+        <View
+          key={row.id}
+          style={{
+            backgroundColor: colors.card,
+            borderRadius: 16,
+            padding: 12,
+            marginBottom: 10,
+          }}
+        >
+          <Text style={{ color: colors.muted }}>
+            Đã xem · {new Date(row.at).toLocaleString("vi-VN")}
+          </Text>
+          <Button
+            title={row.title}
+            disabled={!online && (row.sold || row.priceVnd === undefined)}
+            onPress={() => {
+              if (online) {
+                nav.navigate("Detail", { id: row.id });
+                return;
+              }
+              if (selected === row.id) {
+                select("");
+                return;
+              }
+              void viewedHistory(account, { touch: row.id })
+                .then((next) => {
+                  queryClient.setQueryData(["webViewed", account, false], next);
+                  select(row.id);
+                })
+                .catch(() => void rows.refetch());
+            }}
+          />
+          {!online &&
+            row.priceVnd !== undefined &&
+            !row.sold &&
+            selected === row.id && (
+              <Text>
+                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
+                {new Date(row.savedAt ?? row.at).toLocaleString()}
+                {"\n"}
+                {row.description}
+              </Text>
+            )}
+        </View>
+      ))}
     </View>
   );
 }

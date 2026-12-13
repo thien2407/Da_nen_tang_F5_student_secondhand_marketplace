@@ -83,3 +83,10 @@ export function viewedHistory(
     };
   });
 }
+export function historyHint(total: number, matches: number, online: boolean) {
+  if (matches) return "";
+  if (total) return "Không tìm thấy sản phẩm phù hợp.";
+  return online
+    ? "Bạn chưa xem sản phẩm nào."
+    : "Chưa có lịch sử trên thiết bị này.";
+}

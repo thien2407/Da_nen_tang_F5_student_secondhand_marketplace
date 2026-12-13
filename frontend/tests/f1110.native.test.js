@@ -1,3 +1,4 @@
+import { historyHint } from "../src/app/navigation/viewed";
 import {
   releaseUpload,
   missingUpload,
@@ -43,4 +44,10 @@ test("H11.02 · only definitive missing media allows replacement", async () => {
       throw Error("NETWORK");
     }),
   ).rejects.toThrow("NETWORK");
+});
+test("H11.06 · empty, offline and filtered viewed history are distinct", () => {
+  expect(historyHint(0, 0, false)).toMatch(/thiết bị/);
+  expect(historyHint(0, 0, true)).toMatch(/chưa xem/);
+  expect(historyHint(2, 0, true)).toMatch(/Không tìm/);
+  expect(historyHint(2, 1, false)).toBe("");
 });
