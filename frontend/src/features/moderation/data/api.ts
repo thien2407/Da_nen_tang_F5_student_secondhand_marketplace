@@ -99,6 +99,14 @@ export function moderationApi(api: AxiosInstance) {
         reader.readAsDataURL(data);
       });
     },
+    categories: (q: Filters) => list<Category>("/admin/categories", q),
+    create: (name: string) => send("post", "/admin/categories", { name }),
+    category: (c: Category, patch?: { name?: string; status?: string }) =>
+      send(patch ? "patch" : "delete", "/admin/categories/" + c.id, {
+        expectedName: c.name,
+        expectedStatus: c.status,
+        ...patch,
+      }),
   };
 }
 export type Api = ReturnType<typeof moderationApi>;
