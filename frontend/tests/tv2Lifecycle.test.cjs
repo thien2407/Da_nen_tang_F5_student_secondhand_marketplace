@@ -284,3 +284,38 @@ test("socket renew recovers transient failure but stops on revoked session or lo
   await tick();
   assert.equal(calls, 1);
 });
+
+test("permission revocation and reconnection respect session lifetime", async () => {
+  const {
+    registrationLoop,
+    registerPushForSession,
+  } = require("../src/features/notifications/data/push.ts");
+  let online = false,
+    revoked = 0;
+  const scope = new AbortController();
+  const schedule = registrationLoop(
+    scope.signal,
+    async () => {
+      await registerPushForSession(
+        { permission: async () => "denied" },
+        assert.fail,
+        scope.signal,
+        async () => {
+          revoked++;
+        },
+      );
+    },
+    () => online,
+  );
+  schedule();
+  await tick();
+  assert.equal(revoked, 0);
+  online = true;
+  schedule();
+  await tick();
+  assert.equal(revoked, 1);
+  scope.abort();
+  schedule();
+  await tick();
+  assert.equal(revoked, 1);
+});

@@ -1,6 +1,7 @@
 import { AndroidImportance } from "expo-notifications";
 import { useEffect } from "react";
-import { Platform } from "react-native";
+import { onlineManager } from "@tanstack/react-query";
+import { Platform, AppState } from "react-native";
 import * as Notifications from "expo-notifications";
 import { getRandomBytesAsync } from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
@@ -14,6 +15,7 @@ import { notificationsApi } from "../../features/notifications/data/api";
 import {
   openPushTarget,
   registerPushForSession,
+  registrationLoop,
 } from "../../features/notifications/data/push";
 import { noticeDestination } from "../../features/notifications/domain/useCases";
 
@@ -44,6 +46,8 @@ export function usePush() {
     const controller = new AbortController(),
       signal = controller.signal;
     const client = notificationsApi(api);
+    const deviceKey = "vku.push.device." + accountId + "." + sessionId;
+    let asked = false;
     const register = async () => {
       if (Platform.OS === "android")
         await Notifications.setNotificationChannelAsync("market", {
@@ -54,19 +58,41 @@ export function usePush() {
         {
           permission: async () =>
             (await Notifications.getPermissionsAsync()).status,
-          ask: async () =>
-            (await Notifications.requestPermissionsAsync()).granted,
+          ask: async () => {
+            if (asked) return false;
+            asked = true;
+            return (await Notifications.requestPermissionsAsync()).granted;
+          },
           registration,
         },
         async (input, scope) => {
-          await client.registerDevice(input, scope);
+          const { deviceId } = await client.registerDevice(input, scope);
+          if (!scope.aborted)
+            await SecureStore.setItemAsync(deviceKey, deviceId);
         },
         signal,
+        async () => {
+          const id = await SecureStore.getItemAsync(deviceKey);
+          if (!id || signal.aborted) return;
+          try {
+            await client.revokeDevice(id, signal);
+          } catch (e) {
+            if ((e as { status?: number })?.status !== 404) throw e;
+          }
+          await SecureStore.deleteItemAsync(deviceKey);
+        },
       );
     };
-    void register().catch(() => {});
-    const changed = Notifications.addPushTokenListener(() => {
-      void register().catch(() => {});
+    const schedule = registrationLoop(signal, register, () =>
+      onlineManager.isOnline(),
+    );
+    schedule();
+    const changed = Notifications.addPushTokenListener(schedule);
+    const foreground = AppState.addEventListener("change", (state) => {
+      if (state === "active") schedule();
+    });
+    const online = onlineManager.subscribe((up) => {
+      if (up) schedule();
     });
     const incoming = Notifications.addNotificationReceivedListener(() => {
       void queryClient.invalidateQueries({ queryKey: ["tv2"] });
@@ -126,6 +152,8 @@ export function usePush() {
     handle(Notifications.getLastNotificationResponse());
     return () => {
       controller.abort();
+      foreground.remove();
+      online();
       changed.remove();
       incoming.remove();
       taps.remove();
