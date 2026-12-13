@@ -72,6 +72,10 @@ async function test() {
   await post("verify-email", { token: verify }).expect(400);
   await post("resend-verification", { email }).expect(200);
   verify = sent.at(-1).token;
+  // H10.21.04 a failed replacement must not burn a working link.
+  failMail = true;
+  await post("resend-verification", { email }).expect(500);
+  failMail = false;
   await post("verify-email", { token: verify }).expect(200);
   await post("verify-email", { token: verify }).expect(400);
   const { accessToken, refreshToken, accountId } = (
@@ -93,6 +97,9 @@ async function test() {
   assert.equal(web.body.data.refreshToken, undefined);
   await post("login", { email, password: randomUUID() }).expect(401);
   await post("forgot-password", { email }).expect(200);
+  failMail = true;
+  await post("forgot-password", { email }).expect(500);
+  failMail = false;
   const reset = sent.at(-1).token;
   const limit = new Date();
   await db.accountVerification.update({

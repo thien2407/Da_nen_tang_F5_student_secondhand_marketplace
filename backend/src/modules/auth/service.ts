@@ -182,10 +182,10 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         a?.status === "ACTIVE" &&
         Boolean(a.verifiedAt) === (purpose === "PASSWORD_RESET")
       ) {
-        const token = await serviceQuery(db, "auth", (tx) =>
-          issue(tx, a.id, purpose),
-        );
-        await mail(address, purpose, token);
+        await serviceQuery(db, "auth", async (tx) => {
+          const token = await issue(tx, a.id, purpose);
+          await mail(address, purpose, token);
+        });
       }
       return accepted;
     });
