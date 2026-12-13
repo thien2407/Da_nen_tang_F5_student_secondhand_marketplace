@@ -110,6 +110,7 @@ export function ConnectedFavorites(props: Props) {
       return seen;
     return saved ?? seen;
   }
+  const [broken, setBroken] = useState<string>();
   const detail = selected?.account === accountId ? find(selected.id) : null;
   if (detail)
     return (
@@ -125,11 +126,38 @@ export function ConnectedFavorites(props: Props) {
         <Text style={{ color: colors.ink }}>
           {detail.priceVnd.toLocaleString("vi-VN")} đ
         </Text>
-        {detail.cachedUri && (
+        {detail.cachedUri && broken !== detail.id ? (
           <Image
+            onError={() => setBroken(detail.id)}
             source={{ uri: detail.cachedUri }}
             style={{ width: 220, height: 160 }}
           />
+        ) : (
+          <View style={{ padding: 20 }}>
+            <Text style={{ color: colors.ink }}>Ảnh chưa có trên thiết bị</Text>
+            {online && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={async () => {
+                  try {
+                    if (detail.cachedUri)
+                      await store.clearMissingCover(
+                        accountId,
+                        detail.id,
+                        detail.cachedUri,
+                      );
+                    select(null);
+                    setBroken(undefined);
+                    refresh();
+                  } catch {
+                    setSyncError(true);
+                  }
+                }}
+              >
+                <Text style={{ color: colors.primary }}>Tải lại ảnh</Text>
+              </Pressable>
+            )}
+          </View>
         )}
         {!!detail.description && (
           <Text style={{ color: colors.ink }}>{detail.description}</Text>
@@ -145,6 +173,7 @@ export function ConnectedFavorites(props: Props) {
         </Text>
       )}
       <FavoritesScreen
+        online={online}
         source={source}
         busyId={toggle.isPending ? toggle.variables?.listingId : undefined}
         items={favorites}

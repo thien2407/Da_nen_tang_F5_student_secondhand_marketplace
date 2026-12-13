@@ -356,6 +356,18 @@ export function sqliteFavorites(db: NativeDb) {
         }
       });
     },
+    async clearMissingCover(account: string, id: string, uri: string) {
+      await db.withExclusiveTransactionAsync(async (tx) => {
+        for (const table of ["tv2_favorite_cache", "tv2_viewed"]) {
+          await tx.runAsync(
+            `UPDATE ${table} SET snapshot=json_remove(snapshot,'$.cachedUri') WHERE account_id=? AND listing_id=? AND json_extract(snapshot,'$.cachedUri')=?`,
+            account,
+            id,
+            uri,
+          );
+        }
+      });
+    },
     async hydrate(
       account: string,
       load: (id: string) => Promise<ListingSnapshot>,
@@ -365,7 +377,8 @@ export function sqliteFavorites(db: NativeDb) {
         listing_id: string;
         snapshot: string | null;
       }>(
-        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND (json_type(snapshot,'$.description') IS NOT 'text' OR (coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL)) AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE')",
+        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND (json_type(snapshot,'$.description') IS NOT 'text' OR (coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL)) AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE') UNION SELECT listing_id,snapshot FROM tv2_viewed WHERE account_id=? AND coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL",
+        account,
         account,
       );
       for (const { listing_id: id, snapshot } of missing) {
@@ -373,7 +386,14 @@ export function sqliteFavorites(db: NativeDb) {
         try {
           const item = await load(id);
           if (signal.aborted) return;
-          if (item.id === id)
+          if (item.id === id) {
+            await db.runAsync(
+              "UPDATE tv2_viewed SET snapshot=? WHERE listing_id=? AND account_id=? AND snapshot IS ?",
+              snapshotJson(item),
+              id,
+              account,
+              snapshot,
+            );
             await db.runAsync(
               "UPDATE tv2_favorite_cache SET snapshot=? WHERE listing_id=? AND account_id=? AND present=1 AND snapshot IS ?",
               snapshotJson(item),
@@ -381,6 +401,7 @@ export function sqliteFavorites(db: NativeDb) {
               account,
               snapshot,
             );
+          }
         } catch (e) {
           if ((e as { status?: number }).status !== 404) throw e;
         }

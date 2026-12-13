@@ -347,3 +347,18 @@ test("resolving a conflict by accepting server unblocks the next ID only for the
   assert.equal((await s.claim("a", 2)).operationId, "next");
   assert.equal((await s.items("a")).length, 1);
 });
+
+test("broken cover recovery drops the stale URI only and keeps offline details", async (t) => {
+  const s = setup(t);
+  await s.applyPage("a", [change(1, "1")]);
+  await s.saveViewed("a", {
+    ...listing,
+    description: "ok",
+    cachedUri: "file://old",
+  });
+  await s.clearMissingCover("a", "p", "other");
+  assert.ok((await s.viewed("a"))[0].cachedUri);
+  await s.clearMissingCover("a", "p", "file://old");
+  assert.equal((await s.viewed("a"))[0].cachedUri, undefined);
+  assert.equal((await s.items("a"))[0].snapshot.description, "ok");
+});

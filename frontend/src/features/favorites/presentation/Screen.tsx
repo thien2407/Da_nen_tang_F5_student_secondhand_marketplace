@@ -15,6 +15,7 @@ type Favorite = {
 };
 
 type Props = {
+  online?: boolean;
   items: readonly Favorite[];
   viewed: readonly ListingSnapshot[];
   status: "loading" | "error" | "ready";
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export function FavoritesScreen({
+  online = true,
   items,
   viewed,
   status,
@@ -72,6 +74,7 @@ export function FavoritesScreen({
         backgroundColor: colors.paper,
       }}
     >
+      {!online && <Text style={textStyle}>Đang ngoại tuyến</Text>}
       {source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
       <View style={{ flexDirection: "row", gap: 16 }}>
         <Pressable
@@ -132,7 +135,9 @@ export function FavoritesScreen({
           <Text style={textStyle}>
             {phrase
               ? "Không tìm thấy tin phù hợp."
-              : "Chưa có tin trong danh sách."}
+              : !online
+                ? "Cần kết nối Internet lần đầu để tải dữ liệu."
+                : "Chưa có tin trong danh sách."}
           </Text>
         }
         renderItem={({ item }) => (
