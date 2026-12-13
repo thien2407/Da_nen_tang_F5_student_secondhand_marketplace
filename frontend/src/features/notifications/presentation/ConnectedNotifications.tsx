@@ -47,7 +47,15 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
         </Pressable>
       )}
       {count.data !== undefined && (
-        <Text style={{ color: colors.ink, paddingHorizontal: 16 }}>
+        <Text
+          style={{
+            color: colors.onPrimary,
+            backgroundColor: colors.primary,
+            fontWeight: "700",
+            padding: 14,
+            textAlign: "center",
+          }}
+        >
           {count.data} thông báo chưa đọc
         </Text>
       )}
