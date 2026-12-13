@@ -40,3 +40,8 @@ Ngày 13/12/2026, mã 4d6db8b, gemini-3.1-flash-lite. Một câu kiểm tra kế
 - SC-AI-01 đạt 29/30 so với ngưỡng 27. Câu 24 “Tìm giáo trình giao dịch tại khu vực X” không khớp đầy đủ. Không lưu phản hồi thô nên chưa xác định trường sai.
 - Không có lỗi API trong 30 câu. P95 phân tích và chuẩn hóa là 4.738 ms. Chưa kết luận SC-AI-11 cho toàn hệ thống.
 - AI_ENABLED vẫn tắt. Cần thay khóa đã chia sẻ trước khi triển khai. Không tính đây là nghiệm thu Staging.
+
+### Kiểm tra bổ sung với Gemini thật và danh sách giả lập
+
+- Tư vấn 2 tin mẫu trong 2340 ms, so sánh 2 tin theo 4 tiêu chí trong 1043 ms. Ảnh minh họa tổng hợp được nhận diện là máy tính xách tay trong 1788 ms. Các phép thử gọi module trực tiếp, chưa qua Staging.
+- Chạy lại câu 24 tái hiện từ khóa thừa “giao dịch”. Sau chuẩn hóa, lần thử riêng trả “giáo trình” và đúng ID khu vực X trong 1339 ms. Giữ nguyên điểm gốc 29/30. Bộ test AI backend đạt 51/51.
