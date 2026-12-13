@@ -1,6 +1,7 @@
 import type { Card } from "./catalog";
 import { conditionLabel, money } from "./display";
-import { missing } from "./advice";
+import { limitation, missing } from "./advice";
+import { sellerNote } from "./facts";
 export function comparison(
   items: Card[],
   areas: { id: string; name: string }[],
@@ -16,6 +17,10 @@ export function comparison(
   const levels = items.map((i) => grade[i.condition]);
   const best = Math.max(...levels),
     worst = Math.min(...levels);
+  const first = items[0]!;
+  const tradeoff = high === low ? "Các tin có cùng giá."
+    : first.priceVnd === low ? "Đây là lựa chọn có giá thấp nhất."
+    : "Bạn sẽ trả thêm " + money(first.priceVnd - low) + " so với lựa chọn rẻ nhất.";
   return {
     items,
     criteria: [
@@ -25,7 +30,7 @@ export function comparison(
         "Khu vực",
         (i) => areas.find((a) => a.id === i.area)?.name ?? "Chưa rõ",
       ),
-      row("Thông số", () => missing),
+      row("Thông số", (i) => sellerNote(i) || missing),
       row(
         "Ưu điểm",
         (i) =>
@@ -44,7 +49,7 @@ export function comparison(
             "Cao hơn giá thấp nhất " + money(i.priceVnd - low) + ".",
           grade[i.condition] < best &&
             "Tình trạng do người bán ghi thấp hơn ít nhất một tin khác.",
-          missing,
+          limitation(i),
         ]
           .filter(Boolean)
           .join(" "),
@@ -53,6 +58,11 @@ export function comparison(
     differences: [
       `Chênh lệch giá cao nhất và thấp nhất là ${money(high - low)}.`,
     ],
-    recommendation: `Theo nhu cầu đã nhập, hãy xem trước ${items[0]!.title}. ${missing}`,
+    recommendation: [
+      "Bạn có thể xem " + first.title + " trước.",
+      sellerNote(first),
+      tradeoff,
+      limitation(first),
+    ].filter(Boolean).join(" "),
   };
 }

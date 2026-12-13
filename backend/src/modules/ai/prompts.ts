@@ -6,7 +6,7 @@ export const prompts = {
     " Trích bộ lọc từ câu hỏi cuối theo ngữ cảnh. keyword là tên vật dụng, bỏ từ thừa và giá. Giá VND nguyên, dưới X là X-1. school là trường người bán, area là nơi giao dịch. Bỏ trường chưa biết.",
   ranking:
     policy +
-    " Xếp các ID được cung cấp theo mục đích, tốt nhất trước, mỗi ID một lần. Chọn tiêu chí chính.",
+    " Xếp các ID được cung cấp theo mục đích, tốt nhất trước, mỗi ID một lần. Chọn tiêu chí chính. sellerSpecs là thông số người bán ghi, chưa được xác minh. Cân nhắc thông số liên quan đến mục đích cùng với giá, không coi thông số thiếu là kém hơn.",
   draft:
     policy +
     " Mô tả ngắn những gì nhìn thấy và tên sản phẩm. Không ghi giá, tình trạng, thông số, liên hệ hay thông tin cá nhân. Chọn category từ danh sách nếu chắc chắn.",
