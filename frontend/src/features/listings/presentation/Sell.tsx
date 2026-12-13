@@ -286,6 +286,7 @@ function Editor({
       price: String(priceVnd),
     });
   }
+  const [options, menu] = useState<Row>();
   const [request, setRequest] = useState<{ row: Row; status: string }>();
   async function transition(row: Row, status: string) {
     if (status === "DELETED")
@@ -1286,31 +1287,58 @@ function Editor({
               {!!row.moderationReason &&
                 text("Lý do xử lý: " + row.moderationReason)}
               <Line>
-                {["ACTIVE", "HIDDEN"].includes(row.status) &&
-                  action("Sửa tin", async () => {
-                    await draft.ensureSaved();
-                    begin(row);
-                  })}
-                {row.status === "ACTIVE" &&
-                  action("Đã bán", async () =>
-                    setRequest({ row, status: "SOLD" }),
-                  )}
-                {row.status === "ACTIVE" &&
-                  action("Ẩn tin", async () =>
-                    setRequest({ row, status: "HIDDEN" }),
-                  )}
-                {["HIDDEN", "SOLD"].includes(row.status) &&
-                  action("Đăng lại", async () =>
-                    setRequest({ row, status: "ACTIVE" }),
-                  )}
-                {!["REMOVED", "DELETED"].includes(row.status) &&
-                  action("Xóa tin", async () =>
-                    setRequest({ row, status: "DELETED" }),
-                  )}
+                {["ACTIVE", "HIDDEN", "SOLD"].includes(row.status) && (
+                  <Action
+                    kind="light"
+                    label="Tùy chọn tin đăng"
+                    onPress={() => menu(row)}
+                  />
+                )}{" "}
               </Line>
             </View>
           ))}
         </>
+      )}
+      {options && (
+        <Sheet title="Tùy chọn tin đăng" close={() => menu(undefined)}>
+          {text(options.title)}
+          {["ACTIVE", "HIDDEN"].includes(options.status) && (
+            <Action
+              label="Sửa tin"
+              kind="light"
+              onPress={() => {
+                menu(undefined);
+                void run(async () => {
+                  await draft.ensureSaved();
+                  begin(options);
+                });
+              }}
+            />
+          )}
+          {(options.status === "ACTIVE"
+            ? ["SOLD", "HIDDEN", "DELETED"]
+            : ["ACTIVE", "DELETED"]
+          ).map((status) => (
+            <Action
+              key={status}
+              kind={status === "DELETED" ? "danger" : "plain"}
+              label={
+                (
+                  {
+                    SOLD: "Đã bán",
+                    HIDDEN: "Ẩn tin",
+                    ACTIVE: "Đăng lại",
+                    DELETED: "Xóa tin",
+                  } as Record<string, string>
+                )[status]!
+              }
+              onPress={() => {
+                menu(undefined);
+                setRequest({ row: options, status });
+              }}
+            />
+          ))}
+        </Sheet>
       )}
       {request && (
         <Confirm

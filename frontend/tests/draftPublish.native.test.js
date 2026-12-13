@@ -142,9 +142,11 @@ test("F02-01 deletion requires explicit confirmation", async () => {
   const { ui, press, post } = await setup();
   post.mockReset().mockResolvedValue({});
   await press("Tin của tôi");
+  await press("Tùy chọn tin đăng");
   await press("Xóa tin");
   await press("Hủy");
   expect(post).not.toHaveBeenCalled();
+  await press("Tùy chọn tin đăng");
   await press("Xóa tin");
   await press("Xác nhận");
   expect(post).toHaveBeenCalledWith("/listings/x", { params: { version: 3 } });
