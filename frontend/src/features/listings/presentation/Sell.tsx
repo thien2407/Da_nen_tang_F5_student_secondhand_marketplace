@@ -32,7 +32,7 @@ import {
 } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Confirm, Panel, useAction } from "../../../shared/ui/Controls";
+import { Panel, useAction } from "../../../shared/ui/Controls";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
@@ -1341,24 +1341,39 @@ function Editor({
         </Sheet>
       )}
       {request && (
-        <Confirm
-          message={
-            ({
-              DELETED: "Xóa vĩnh viễn",
-              HIDDEN: "Ẩn",
-              ACTIVE: "Đăng lại",
-              SOLD: "Đánh dấu đã bán",
-            }[request.status] ?? "Cập nhật") +
-            " tin “" +
-            request.row.title +
-            "”?"
+        <Sheet
+          title={
+            (
+              {
+                DELETED: "Xóa tin?",
+                HIDDEN: "Ẩn tin?",
+                ACTIVE: "Đăng lại tin?",
+                SOLD: "Đánh dấu đã bán?",
+              } as Record<string, string>
+            )[request.status]!
           }
-          cancel={() => setRequest(undefined)}
-          confirm={() => {
-            setRequest(undefined);
-            void run(() => transition(request.row, request.status));
-          }}
-        />
+          close={() => setRequest(undefined)}
+        >
+          {text(request.row.title)}
+          {text(
+            request.status === "ACTIVE"
+              ? "Tin sẽ hiển thị lại với người mua."
+              : "Tin sẽ không còn xuất hiện trong danh sách đang bán.",
+          )}
+          <Action
+            label="Xác nhận"
+            disabled={busy}
+            onPress={() => {
+              setRequest(undefined);
+              void run(() => transition(request.row, request.status));
+            }}
+          />
+          <Action
+            label="Hủy"
+            kind="light"
+            onPress={() => setRequest(undefined)}
+          />
+        </Sheet>
       )}
     </Canvas>
   );
