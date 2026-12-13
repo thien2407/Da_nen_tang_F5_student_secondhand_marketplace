@@ -27,7 +27,7 @@ for (const group of ['core','communication','administration']) {
   }
 }
 for(const r of tasks.values()) for(const key of r.api) assert(mapped.has(r.id+' '+key),r.id+' '+key)
-assert.equal(ids.size,67)
+assert.equal(ids.size,72)
 function checkRefs(data) {
   if(!data || typeof data!=='object') return
   if(data.$ref) {
@@ -40,4 +40,4 @@ checkRefs(api)
 const mode = process.argv[2]
 if(mode==='--write') fs.writeFileSync(path.join(__dirname,'openapi.json'),JSON.stringify(api,null,2)+'\n')
 else if(mode!=='--validate') assert.deepEqual(api,read('openapi.json'),'Regenerate openapi.json with --write')
-console.log('OK: 67 operations, unique IDs, local refs and task mappings')
+console.log('OK: 72 operations, unique IDs, local refs and task mappings')

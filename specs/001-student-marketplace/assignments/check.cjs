@@ -5,8 +5,8 @@ const {rows,parents} = require('../task-matrix.json')
 const ids = new Map(rows.map(r=>[r.id,r]))
 const tasks = fs.readFileSync(path.join(__dirname,'../tasks.md'),'utf8')
 const listed = Array.from(tasks.matchAll(/^\s*- \[[ xX]\] (T\d{3}\.\d+)/gm),m=>m[1])
-assert.equal(rows.length,589)
-assert.equal(ids.size,589)
+assert.equal(rows.length,649)
+assert.equal(ids.size,649)
 assert.deepEqual(listed.sort(),Array.from(ids.keys()).sort())
 const seen=new Set(),stack=new Set()
 function visit(id){
@@ -28,7 +28,7 @@ function save(name,lines){
   else assert.equal(fs.readFileSync(file,'utf8').replace(/\r/g,''),body,'Regenerate '+name)
 }
 const cross=r=>r.dependsOn.filter(k=>ids.get(k).assignee!==r.assignee)
-for(const [i,count] of [336,125,128].entries()){
+for(const [i,count] of [396,125,128].entries()){
   const tv='TV'+(i+1),mine=rows.filter(r=>r.assignee===tv)
   assert.equal(mine.length,count)
   const lines=['# '+tv+' · '+count+' subtask','','[Hướng dẫn Codex](prompts/member-'+(i+1)+'.md) · [Phụ thuộc](integration.md) · [Quy ước](README.md)','']
