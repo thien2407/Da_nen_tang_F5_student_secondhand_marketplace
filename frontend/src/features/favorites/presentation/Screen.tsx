@@ -191,6 +191,7 @@ export function FavoritesScreen({
                 hint="Dữ liệu trên thiết bị có thể chưa cập nhật."
               />
             )}
+            {!online && <Pill label="Kiểm tra lại kết nối" run={refresh} />}
             {source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
             <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
               <Pill
