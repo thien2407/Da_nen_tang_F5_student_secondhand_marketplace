@@ -35,6 +35,8 @@ export function Account({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Account">) {
+  const [baseline, base] = useState(""),
+    [discard, warn] = useState(false);
   const [remove, askRemove] = useState(false);
   const [logout, askLogout] = useState(false);
   const appearance = useAppearance();
@@ -91,8 +93,31 @@ export function Account({
       title={
         signed && mode === "login" ? "Cá nhân" : (titles[mode] ?? "Tài khoản")
       }
-      back={mode === "login" ? undefined : () => go("login")}
+      back={
+        mode === "login"
+          ? undefined
+          : () => {
+              if (busy) return;
+              if (
+                mode === "profile" &&
+                JSON.stringify([values.publicName, values.schoolId]) !==
+                  baseline
+              )
+                return warn(true);
+              go("login");
+            }
+      }
     >
+      {discard && (
+        <Confirm
+          message="Bỏ thay đổi chưa lưu?"
+          cancel={() => warn(false)}
+          confirm={() => {
+            warn(false);
+            go("login");
+          }}
+        />
+      )}
       {account && mode === "login" && <Identity id={account} />}
       {signed && mode === "login" && (
         <ModerationEntry
@@ -319,6 +344,12 @@ export function Account({
             api.get("/me"),
             api.get("/schools"),
           ]);
+          base(
+            JSON.stringify([
+              me.data.data.publicName,
+              me.data.data.schoolId ?? "",
+            ]),
+          );
           go("info");
           update({
             email: me.data.data.email,
