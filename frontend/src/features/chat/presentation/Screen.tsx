@@ -313,6 +313,12 @@ export function ChatScreen(props: Props) {
               {picker && (
                 <Ask title="Thêm hình ảnh" close={() => pick(false)}>
                   {Platform.OS !== "web" && (
+                    <Text style={ink}>
+                      Chụp ảnh cần quyền camera. Bạn có thể cấp lại trong cài
+                      đặt.
+                    </Text>
+                  )}
+                  {Platform.OS !== "web" && (
                     <Pill
                       label="Chụp ảnh"
                       run={() => {

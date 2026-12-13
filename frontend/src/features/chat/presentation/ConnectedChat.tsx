@@ -289,16 +289,21 @@ function SessionChat({
           renderDraft(drafts.edit(selected, { ...drafts.get(selected), text }))
         }
         choosePhoto={(camera) =>
-          safe(async () => {
-            const photo = await pickPhoto(camera);
-            if (photo && !signal.aborted)
-              renderDraft(
-                drafts.edit(selected, {
-                  text: drafts.get(selected).text,
-                  photo,
-                }),
-              );
-          }, "Không thể dùng ảnh. Hãy chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB.")
+          safe(
+            async () => {
+              const photo = await pickPhoto(camera);
+              if (photo && !signal.aborted)
+                renderDraft(
+                  drafts.edit(selected, {
+                    text: drafts.get(selected).text,
+                    photo,
+                  }),
+                );
+            },
+            camera
+              ? "Không thể chụp ảnh. Kiểm tra quyền camera trong cài đặt hoặc chọn từ thư viện."
+              : "Không thể dùng ảnh. Hãy chọn một ảnh JPEG, PNG hoặc WebP tối đa 5 MB.",
+          )
         }
         cancelPhoto={() =>
           renderDraft(
