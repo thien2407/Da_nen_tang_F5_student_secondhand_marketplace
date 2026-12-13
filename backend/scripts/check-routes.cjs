@@ -24,6 +24,7 @@ routers.push(
     require("../dist/communication").communication({}, "test-only"),
   ),
 );
+routers.push(require("../dist/modules/ai/controller").aiRouter({}, "test-only"));
 const seen = new Set();
 for (const router of routers)
   for (const { route } of router.stack) {
@@ -46,3 +47,5 @@ console.log(
       .map((m) => m + " " + p),
   ).length,
 );
+
+assert.equal(seen.size,72);
