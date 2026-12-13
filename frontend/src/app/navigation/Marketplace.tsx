@@ -1,3 +1,4 @@
+import { AiSearchBar } from "../../features/ai/presentation/AiSearchBar";
 import { galleryFor } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -146,6 +147,7 @@ export function Home({
 }: NativeStackScreenProps<RootStackParams, "Home">) {
   const { api, browse, filters, session, catalog, scroll } = useAppState(),
     c = usePalette();
+  const aiSession = useStore(session, (s) => s.sessionId);
   const account = useStore(session, (s) => s.accountId);
   const localOwner = useStore(session, (s) => s.localOwner);
   const values = useStore(filters);
@@ -250,6 +252,21 @@ export function Home({
           }
         />
       </View>
+      {aiSession && (
+        <>
+          <Chip
+            label="Trợ lý mua sắm"
+            press={() => navigation.navigate("Assistant")}
+          />
+          {values.search.trim() !== "" && (
+            <AiSearchBar
+              key={aiSession + values.search}
+              question={values.search}
+              edit={() => toggle(true)}
+            />
+          )}
+        </>
+      )}
       {appConfig.source === "mock" && (
         <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
       )}
@@ -429,6 +446,7 @@ export function Detail({
   route,
 }: NativeStackScreenProps<RootStackParams, "Detail">) {
   const { session, browse, catalog: browseCatalog } = useAppState(),
+    aiSession = useStore(session, (s) => s.sessionId),
     owner = useStore(session, (s) => s.accountId),
     c = usePalette(),
     { id } = route.params;
@@ -471,6 +489,12 @@ export function Detail({
       <Text style={{ fontWeight: "700", color: c.primary }}>
         {money(product.priceVnd)}
       </Text>
+      {aiSession && (
+        <Chip
+          label="Hỏi trợ lý về tin này"
+          press={() => navigation.push("Assistant", { id })}
+        />
+      )}
       <Heart item={product} viewed />
       {owner !== product.seller?.id && <Contact id={id} />}
       <Text style={{ color: c.ink }}>{product.description}</Text>
