@@ -469,5 +469,41 @@ jest.setTimeout(60000);
         (await db.account.findUnique({ where: { id: u.id } })).status,
       ).toBe("PENDING_DELETE");
     });
+    test("T070.14 warn, remove, keep history and favorites, restore exact prior state", async () => {
+      for (const before of ["ACTIVE", "SOLD", "HIDDEN"]) {
+        const p = await listing(seller, before);
+        const c = await db.chat.create({
+          data: { buyerId: buyer.id, listingId: p.id, sellerId: seller.id },
+        });
+        await db.favorite.create({
+          data: { accountId: buyer.id, listingId: p.id, present: true },
+        });
+        const warn = (await moderate(p, "WARN").expect(200)).body.data;
+        expect(warn.status).toBe(before);
+        const removed = (await moderate(warn, "REMOVE").expect(200)).body.data;
+        await moderate(warn, "REMOVE").expect(409);
+        await api(seller, "/listings/" + p.id + "/status", "patch", {
+          status: "ACTIVE",
+          version: removed.version,
+        }).expect(409);
+        await api(buyer, "/listings/" + p.id).expect(404);
+        const {
+          availableListings,
+        } = require("../dist/modules/moderation/catalog");
+        expect(await availableListings(db, [p.id])).toHaveLength(0);
+        await expect(chat(buyer, c.id, "text")).rejects.toMatchObject({
+          status: 409,
+        });
+        await expect(chat(buyer, c.id, "read")).resolves.toBe("read");
+        expect(
+          await db.favorite.count({
+            where: { listingId: p.id, present: true },
+          }),
+        ).toBe(1);
+        expect(
+          (await moderate(removed, "RESTORE").expect(200)).body.data.status,
+        ).toBe(before);
+      }
+    });
   },
 );
