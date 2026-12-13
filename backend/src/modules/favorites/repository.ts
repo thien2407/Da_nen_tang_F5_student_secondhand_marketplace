@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import { withActor } from "../../db/withActor";
+import { withActor } from "../../db/communication";
 
 export function favoriteRepository(db: PrismaClient, accountId: string) {
   const key = (listingId: string) => ({

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Message, PrismaClient } from "@prisma/client";
 import type { Response } from "express";
 import { z } from "zod";
-import { withActor } from "../../db/withActor";
+import { withActor } from "../../db/communication";
 import { actor, check, route } from "../auth/service";
 import { withChatAccess } from "../availability/chat";
 import { chatAllowed } from "../availability/policy";

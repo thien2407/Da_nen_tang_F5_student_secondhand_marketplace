@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { z } from "zod";
-import { withActor } from "../../db/withActor";
+import { withActor } from "../../db/communication";
 import { actor, check, route } from "../auth/service";
 import { deviceHandlers, type DeviceIntegration } from "./devices";
 import { noticeView, storeNotification, type NoticeEvent } from "./repository";
