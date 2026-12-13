@@ -18,7 +18,7 @@ import type { DraftInput } from "../../drafts/domain/DraftRepository";
 import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
 import { randomUUID } from "expo-crypto";
 import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Text, View, Image } from "react-native";
+import { Linking, Platform, Text, View, Image } from "react-native";
 import { useStore } from "zustand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Confirm, Panel, useAction } from "../../../shared/ui/Controls";
@@ -60,6 +60,7 @@ function Editor({
   owner: string;
   focus?: string;
 }) {
+  const [discard, askDiscard] = useState<string>();
   const [drawer, expand] = useState(false);
   const [manage, mode] = useState(!!focus || !!initial);
   const draft = useLocalDraft(owner);
@@ -537,20 +538,8 @@ function Editor({
               <Action
                 label="Xóa nháp"
                 disabled={busy}
-                onPress={() =>
-                  Alert.alert("Xóa nháp và ảnh trên máy?", item.title, [
-                    { text: "Giữ lại", style: "cancel" },
-                    {
-                      text: "Xóa",
-                      style: "destructive",
-                      onPress: () =>
-                        run(async () => {
-                          await draft.discard(item.id);
-                          if (item.id === draft.id) begin(null);
-                        }),
-                    },
-                  ])
-                }
+                kind="plain"
+                onPress={() => askDiscard(item.id)}
               />
               {text(
                 (item.title || "Chưa đặt tên") +
@@ -560,6 +549,31 @@ function Editor({
             </View>
           ))}
         </View>
+      )}
+      {discard && (
+        <Sheet
+          title="Xóa nháp và ảnh trên máy?"
+          close={() => askDiscard(undefined)}
+        >
+          <Action
+            label="Giữ lại"
+            kind="light"
+            onPress={() => askDiscard(undefined)}
+          />
+          <Action
+            label="Xóa"
+            kind="danger"
+            disabled={busy}
+            onPress={() =>
+              void run(async () => {
+                await draft.discard(discard);
+                if (discard === draft.id) begin(null);
+                askDiscard(undefined);
+              })
+            }
+          />
+          {!!notice && text(notice)}
+        </Sheet>
       )}
       {!manage && (
         <>
