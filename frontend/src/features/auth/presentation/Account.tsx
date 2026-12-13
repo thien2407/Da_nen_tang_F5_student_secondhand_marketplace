@@ -20,7 +20,7 @@ import {
   profileSchema,
 } from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
-import { upload } from "../../../core/api/photo";
+import { Avatar } from "./Avatar";
 import { useEffect, useState } from "react";
 import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
@@ -352,12 +352,11 @@ export function Account({
             await api.delete("/me/avatar");
             return "Đã gỡ ảnh.";
           })}
-          {submit("Đổi ảnh đại diện", async () => {
-            const result = await upload(api, false, "AVATAR");
-            if (!result) return;
-            await api.put("/me/avatar", { assetId: result.id });
-            return "Đã đổi ảnh đại diện.";
-          })}
+          <Avatar
+            busy={busy}
+            run={run}
+            changed={(avatar) => update((prev) => ({ ...prev, avatar }))}
+          />
         </>
       )}
       {signed && mode === "login" && (
