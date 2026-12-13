@@ -6,8 +6,10 @@ import { usePalette } from "../../shared/theme/usePalette";
 
 export function LaunchScreen({
   onGuest,
+  onDrafts,
   onAccount,
 }: {
+  onDrafts?: () => void;
   onGuest?: () => void;
   onAccount?: () => void;
 }) {
@@ -26,6 +28,15 @@ export function LaunchScreen({
         <Text style={styles.body}>
           Khám phá sách, đồ dùng và thiết bị do sinh viên đăng bán.
         </Text>
+        {onDrafts && (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.button}
+            onPress={onDrafts}
+          >
+            <Text style={styles.label}>Mở nháp ngoại tuyến</Text>
+          </Pressable>
+        )}
         {onAccount && (
           <Pressable
             accessibilityRole="button"
@@ -41,7 +52,9 @@ export function LaunchScreen({
             style={styles.button}
             onPress={onGuest}
           >
-            <Text style={styles.label}>Tiếp tục với tư cách khách</Text>
+            <Text style={styles.label}>
+              {onDrafts ? "Duyệt chợ" : "Tiếp tục với tư cách khách"}
+            </Text>
           </Pressable>
         )}
         <Pressable

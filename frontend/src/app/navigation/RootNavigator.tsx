@@ -1,3 +1,5 @@
+import { useStore } from "zustand";
+import { useAppState } from "../providers/AppProviders";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Sell } from "../../features/listings/presentation/Sell";
 import { Account } from "../../features/auth/presentation/Account";
@@ -8,6 +10,8 @@ import type { RootStackParams } from "./routes";
 const Stack = createNativeStackNavigator<RootStackParams>();
 
 export function RootNavigator() {
+  const { session } = useAppState();
+  const localOwner = useStore(session, (s) => s.localOwner);
   return (
     <Stack.Navigator initialRouteName="Launch">
       <Stack.Screen
@@ -26,6 +30,9 @@ export function RootNavigator() {
       >
         {({ navigation }) => (
           <LaunchScreen
+            onDrafts={
+              localOwner ? () => navigation.navigate("Sell") : undefined
+            }
             onAccount={() => navigation.navigate("Account")}
             onGuest={() => navigation.navigate("Home")}
           />

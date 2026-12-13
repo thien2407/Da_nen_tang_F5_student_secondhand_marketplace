@@ -19,7 +19,7 @@ jest.mock("expo-crypto", () => {
   return { randomUUID: () => String(++n) };
 });
 jest.setTimeout(20000);
-async function setup(saved = { key: null, uploads: {} }) {
+async function setup(saved = { key: null, uploads: {} }, offline = false) {
   const accountId = "6ee04bd2-5e9b-4e2a-85da-365081d7d29d",
     draft = {
       id: "466d88a1-45c9-4c30-bd4f-0d0d5700223e",
@@ -37,7 +37,8 @@ async function setup(saved = { key: null, uploads: {} }) {
   state.queryClient.setDefaultOptions({
     queries: { retry: false, gcTime: Infinity },
   });
-  state.setSession(accountId, "demo");
+  if (offline) state.session.setState({ localOwner: accountId });
+  else state.setSession(accountId, "demo");
   const remove = jest.fn(),
     post = jest
       .fn()
@@ -108,4 +109,13 @@ test("retry after editor restart reuses persisted request and photo ids", async 
   expect(second.post.mock.calls[0]).toEqual(request);
   expect(second.remove).toHaveBeenCalledTimes(1);
   await second.ui.unmount();
+});
+
+test("offline owner can restore and preview a draft without access to publish", async () => {
+  const { ui, press, post } = await setup(undefined, true);
+  await press("Xem trước");
+  expect(ui.getByText("Xác thực lại để đăng tin.")).toBeTruthy();
+  expect(ui.queryByRole("button", { name: "Đăng tin" })).toBeNull();
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
 });

@@ -538,7 +538,9 @@ function Editor({ owner }: { owner: string }) {
             {text(form.title)}
             {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
             {text(form.description)}
-            {action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
+            {localOnly
+              ? text("Xác thực lại để đăng tin.")
+              : action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
           </View>
         )}
       </View>
