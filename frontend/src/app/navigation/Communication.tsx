@@ -1,4 +1,5 @@
-import { useRef as useContactLock , useEffect, useMemo, useState } from "react";
+import { FavoritesScreen } from "../../features/favorites/presentation/Screen";
+import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
 import { Action as ContactAction } from "../../features/catalog/presentation/BrowseUI";
 import { MarketIcon } from "../../shared/components/MarketIcon";
 import { viewedHistory } from "./viewed";
@@ -20,7 +21,6 @@ import {
   Platform,
   Pressable,
   View,
-  FlatList,
   Image,
 } from "react-native";
 import { useStore } from "zustand";
@@ -371,7 +371,7 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
             !row.sold &&
             selected === row.id && (
               <Text>
-                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc{" "}
+                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
                 {new Date(row.savedAt ?? row.at).toLocaleString()}
                 {"\n"}
                 {row.description}
@@ -401,58 +401,34 @@ export function Favorites() {
       />
     );
   return (
-    <FlatList<{
-      availability?: string | null;
-      listingId: string;
-      snapshot: ListingSnapshot | null;
-    }>
-      ListHeaderComponent={
-        list.isError ? (
-          <Button
-            title="Không tải được danh sách · Thử lại"
-            onPress={() => void list.refetch()}
-          />
-        ) : undefined
+    <FavoritesScreen
+      key={account}
+      online={online}
+      source="local"
+      viewed={[]}
+      webHistory={<Viewed key={account} account={account} online={online} />}
+      imageUrl={(id) =>
+        appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id)
       }
-      data={list.data?.filter((r) => r.present) ?? []}
-      keyExtractor={(row) => row.listingId}
-      ListFooterComponent={
-        Platform.OS === "web" ? (
-          <Viewed key={account} account={account} online={online} />
-        ) : undefined
-      }
-      ListEmptyComponent={
-        <Button
-          title={list.isError ? "Thử lại" : "Chưa có tin đã lưu · Làm mới"}
-          onPress={() => void list.refetch()}
-        />
-      }
-      renderItem={({ item }) => (
-        <View>
-          <Button
-            disabled={!item.snapshot}
-            title={
-              item.availability === "SOLD"
-                ? "Đã bán"
-                : (item.snapshot?.title ?? "Tin không còn khả dụng")
-            }
-            onPress={() => nav.navigate("Detail", { id: item.listingId })}
-          />
-          <Button
-            title={
-              pending.some((x) => x.id === item.listingId && x.paused)
-                ? "Chờ đồng bộ · Bỏ lưu"
-                : (toggle.failure(item.listingId) ?? "Bỏ lưu")
-            }
-            disabled={pending.some((x) => x.id === item.listingId)}
-            onPress={() =>
-              toggle.mutate(
-                item.snapshot ?? { id: item.listingId, title: "", priceVnd: 0 },
-              )
-            }
-          />
-        </View>
-      )}
+      items={(list.data ?? [])
+        .filter((r) => r.present)
+        .map((r) => ({
+          ...r,
+          status: pending.some((x) => x.id === r.listingId)
+            ? "PENDING"
+            : "SYNCED",
+          error: toggle.failure(r.listingId) ?? null,
+          operationId: null,
+        }))}
+      status={list.isError ? "error" : list.isPending ? "loading" : "ready"}
+      onOpen={(id) => nav.navigate("Detail", { id })}
+      onToggle={(id) => {
+        const row = list.data?.find((r) => r.listingId === id);
+        if (row?.present && !pending.some((x) => x.id === id))
+          toggle.mutate(row.snapshot ?? { id, title: "", priceVnd: 0 });
+      }}
+      onRetry={() => void list.refetch()}
+      refresh={() => void list.refetch()}
     />
   );
 }

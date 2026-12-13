@@ -1,3 +1,31 @@
+import { Image, useWindowDimensions } from "react-native";
+import { Banner, Pill } from "../../../shared/ui/Flow";
+function Cover({ uri }: { uri?: string }) {
+  const [failed, fail] = useState("");
+  const c = usePalette();
+  return (
+    <View
+      style={{
+        backgroundColor: c.search,
+        borderRadius: 12,
+        aspectRatio: 1.38,
+        justifyContent: "center",
+        alignItems: "center",
+        overflow: "hidden",
+      }}
+    >
+      {uri && uri !== failed ? (
+        <Image
+          source={{ uri }}
+          style={{ width: "100%", height: "100%" }}
+          onError={() => fail(uri)}
+        />
+      ) : (
+        <Text style={{ color: c.muted }}>Chưa có ảnh</Text>
+      )}
+    </View>
+  );
+}
 import { useState } from "react";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import { Feedback } from "../../../shared/ui/Feedback";
@@ -16,6 +44,8 @@ type Favorite = {
 };
 
 type Props = {
+  webHistory?: React.ReactNode;
+  imageUrl?: (id: string) => string;
   online?: boolean;
   items: readonly Favorite[];
   viewed: readonly ListingSnapshot[];
@@ -30,6 +60,8 @@ type Props = {
 };
 
 export function FavoritesScreen({
+  webHistory,
+  imageUrl,
   online = true,
   items,
   viewed,
@@ -42,6 +74,7 @@ export function FavoritesScreen({
   onRetry,
   refresh,
 }: Props) {
+  const cols = useWindowDimensions().width >= 820 ? 4 : 2;
   const colors = usePalette();
   const [tab, setTab] = useState<"favorites" | "viewed">("favorites");
   const [query, setQuery] = useState("");
@@ -77,79 +110,114 @@ export function FavoritesScreen({
         backgroundColor: colors.paper,
       }}
     >
-      {!online && <Text style={textStyle}>Đang ngoại tuyến</Text>}
-      {source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
-      <View style={{ flexDirection: "row", gap: 16 }}>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: tab === "favorites" }}
-          onPress={() => setTab("favorites")}
-        >
-          <Text style={textStyle}>Yêu thích</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="tab"
-          accessibilityState={{ selected: tab === "viewed" }}
-          onPress={() => setTab("viewed")}
-        >
-          <Text style={textStyle}>Đã xem</Text>
-        </Pressable>
-      </View>
-      {conflict && (
-        <View style={{ gap: 10 }}>
-          <Text accessibilityRole="alert" style={textStyle}>
-            Đồng bộ đang chờ bạn xử lý thay đổi ·{" "}
-            {conflict.snapshot?.title ?? conflict.listingId}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => onAccept?.(conflict.operationId!)}
-          >
-            <Text style={{ color: colors.primary }}>
-              Giữ trạng thái máy chủ
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => onRetry(conflict.operationId!)}
-          >
-            <Text style={{ color: colors.primary }}>
-              Áp dụng thay đổi của tôi
-            </Text>
-          </Pressable>
-        </View>
-      )}
-      <TextInput
-        placeholder="Tìm trong dữ liệu đã lưu"
-        accessibilityLabel="Tìm trong dữ liệu đã lưu"
-        value={query}
-        onChangeText={setQuery}
-        style={{
-          ...textStyle,
-          borderWidth: 1,
-          borderColor: colors.primary,
-          padding: 10,
-        }}
-      />
       <FlatList
+        key={cols}
+        numColumns={cols}
+        columnWrapperStyle={{ gap: 10 }}
+        contentContainerStyle={{
+          paddingVertical: 12,
+          gap: 12,
+          width: "100%",
+          maxWidth: 1040,
+          alignSelf: "center",
+        }}
+        ListHeaderComponent={
+          <View style={{ gap: 12 }}>
+            <Banner
+              title="Sản phẩm bạn quan tâm"
+              hint={items.filter((i) => i.present).length + " tin đã lưu"}
+            />
+            {!online && <Text style={textStyle}>Đang ngoại tuyến</Text>}
+            {source === "mock" && <Text style={textStyle}>Dữ liệu mẫu</Text>}
+            <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+              <Pill
+                label="Yêu thích"
+                active={tab === "favorites"}
+                run={() => setTab("favorites")}
+              />
+              <Pill
+                label="Đã xem"
+                active={tab === "viewed"}
+                run={() => setTab("viewed")}
+              />
+            </View>
+            {conflict && (
+              <View style={{ gap: 10 }}>
+                <Text accessibilityRole="alert" style={textStyle}>
+                  Đồng bộ đang chờ bạn xử lý thay đổi ·
+                  {conflict.snapshot?.title ?? conflict.listingId}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => onAccept?.(conflict.operationId!)}
+                >
+                  <Text style={{ color: colors.primary }}>
+                    Giữ trạng thái máy chủ
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => onRetry(conflict.operationId!)}
+                >
+                  <Text style={{ color: colors.primary }}>
+                    Áp dụng thay đổi của tôi
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+            {!(webHistory && tab === "viewed") && (
+              <TextInput
+                placeholder="Tìm trong dữ liệu đã lưu"
+                accessibilityLabel="Tìm trong dữ liệu đã lưu"
+                value={query}
+                onChangeText={setQuery}
+                style={{
+                  ...textStyle,
+                  borderWidth: 1,
+                  borderColor: colors.primary,
+                  padding: 10,
+                }}
+              />
+            )}
+          </View>
+        }
+        ListFooterComponent={tab === "viewed" ? webHistory : null}
         data={rows}
         keyExtractor={(item) => item.listingId}
         ListEmptyComponent={
-          <Text style={textStyle}>
-            {phrase
-              ? "Không tìm thấy tin phù hợp."
-              : !online
-                ? "Cần kết nối Internet lần đầu để tải dữ liệu."
-                : "Chưa có tin trong danh sách."}
-          </Text>
+          webHistory && tab === "viewed" ? null : (
+            <Text style={textStyle}>
+              {phrase
+                ? "Không tìm thấy tin phù hợp."
+                : !online
+                  ? "Cần kết nối Internet lần đầu để tải dữ liệu."
+                  : "Chưa có tin trong danh sách."}
+            </Text>
+          )
         }
         renderItem={({ item }) => (
-          <View style={{ minHeight: 58, gap: 6, paddingVertical: 10 }}>
+          <View
+            style={{
+              width: cols === 4 ? "24%" : "48%",
+              gap: 8,
+              padding: 10,
+              backgroundColor: colors.card,
+              borderRadius: 16,
+            }}
+          >
             <Pressable
               accessibilityRole="button"
               disabled={!!item.availability && item.availability !== "ACTIVE"}
               onPress={() => onOpen(item.listingId)}
             >
+              <Cover
+                uri={
+                  item.snapshot?.cachedUri ??
+                  (online && item.snapshot?.photoIds?.[0]
+                    ? imageUrl?.(item.snapshot.photoIds[0])
+                    : undefined)
+                }
+              />
               <Text style={textStyle}>
                 {item.availability === "SOLD"
                   ? item.snapshot
@@ -160,7 +228,13 @@ export function FavoritesScreen({
                     : (item.snapshot?.title ?? "Tin không còn dữ liệu cục bộ")}
               </Text>
               {item.snapshot && (
-                <Text style={textStyle}>
+                <Text
+                  style={{
+                    color: colors.primary,
+                    fontWeight: "700",
+                    fontSize: 16,
+                  }}
+                >
                   {item.snapshot.priceVnd.toLocaleString("vi-VN")} đ
                 </Text>
               )}
