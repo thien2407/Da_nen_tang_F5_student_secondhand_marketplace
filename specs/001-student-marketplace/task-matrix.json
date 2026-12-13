@@ -10500,7 +10500,8 @@
         "T046.04"
       ],
       "targetFiles": [
-        "docs/qa/US5.md"
+        "docs/qa/tv2-communication.md",
+        "frontend/tests/chatTv2.test.cjs"
       ],
       "api": [],
       "status": "BLOCKED",
