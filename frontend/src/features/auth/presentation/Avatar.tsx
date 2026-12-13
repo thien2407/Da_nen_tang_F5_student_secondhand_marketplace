@@ -1,3 +1,4 @@
+import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { useState } from "react";
 import { Platform, Text, Image, Linking } from "react-native";
 import { Action } from "./AccountUI";
@@ -78,6 +79,39 @@ export function Avatar({
               borderRadius: 86,
               alignSelf: "center",
             }}
+          />
+          <Action
+            primary
+            label="Cắt vuông ở giữa"
+            disabled={busy}
+            onPress={() =>
+              void run(async () => {
+                const input =
+                  await ImageManipulator.manipulate(uri).renderAsync();
+                const size = Math.min(input.width, input.height);
+                const out = await ImageManipulator.manipulate(input)
+                  .crop({
+                    width: size,
+                    height: size,
+                    originX: Math.floor((input.width - size) / 2),
+                    originY: Math.floor((input.height - size) / 2),
+                  })
+                  .renderAsync();
+                preview(
+                  (
+                    await out.saveAsync({
+                      format: SaveFormat.JPEG,
+                      compress: 0.88,
+                    })
+                  ).uri,
+                );
+              })
+            }
+          />
+          <Action
+            label="Chọn ảnh khác"
+            disabled={busy}
+            onPress={() => set("source")}
           />
           <Action
             primary
