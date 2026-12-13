@@ -23,6 +23,7 @@ function host(screen) {
   );
 }
 
+// Allow cold React Native startup for this multi-screen test only. Keep waitFor deadlines unchanged.
 test("offline favorites search and open a snapshot, show a pending change and refresh after sync", async () => {
   const listing = {
     id: "desk",
@@ -119,7 +120,7 @@ test("offline favorites search and open a snapshot, show a pending change and re
   await waitFor(() => expect(view.queryByText("Chờ đồng bộ")).toBeNull());
   expect(remote.set).toHaveBeenCalledTimes(1);
   expect(typeof resume).toBe("function");
-});
+}, 20000);
 
 test("connected chat keeps a draft when canceling an image or returning and retries on demand", async () => {
   const subscribe = jest.spyOn(AppState, "addEventListener");
