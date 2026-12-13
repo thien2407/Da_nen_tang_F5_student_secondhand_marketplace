@@ -45,6 +45,15 @@ async function test() {
   assert.equal(await db.account.count({ where: { email } }), 0);
   failMail = false;
   await post("register", { ...credentials, publicName: "Demo" }).expect(200);
+  // H10.21.03 only a matching retry may rotate an unverified link.
+  const first = sent.at(-1).token;
+  await post("register", { ...credentials, password: randomUUID(), publicName: "Other" }).expect(200);
+  assert.equal(sent.length, 1);
+  await post("register", { ...credentials, publicName: "Other" }).expect(200);
+  assert.equal(sent.length, 2);
+  assert.notEqual(sent.at(-1).token, first);
+  assert.equal((await db.account.findUnique({ where: { email } })).publicName, "Demo");
+  await post("verify-email", { token: first }).expect(400);
   await post("login", credentials).expect(403);
   let verify = sent.at(-1).token;
   await post("reset-password", {

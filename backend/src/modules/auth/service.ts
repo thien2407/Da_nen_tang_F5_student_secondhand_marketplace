@@ -285,9 +285,10 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .parse(req.body);
       const passwordHash = await hash(input.password);
       await serviceQuery(db, "auth", async (tx) => {
-        if (await tx.account.findUnique({ where: { email: input.email } }))
-          return null;
-        const a = await tx.account.create({
+        const existing = await tx.account.findUnique({ where: { email: input.email } });
+        if (existing && (existing.status !== "ACTIVE" || existing.verifiedAt ||
+            !(await matches(existing, input.password)))) return;
+        const a = existing ?? await tx.account.create({
           data: {
             email: input.email,
             publicName: input.publicName,
