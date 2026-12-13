@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppState, Pressable, Text, View } from "react-native";
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  onlineManager,
+  useInfiniteQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { chatQueryKey } from "../data/communicationQueries";
 import type { chatApi } from "../data/api";
 import {
@@ -109,6 +113,10 @@ function SessionChat({
     return () => signal.removeEventListener("abort", cancel);
   }, [cache, root, signal]);
 
+  const [online, setOnline] = useState(onlineManager.isOnline());
+  useEffect(() => onlineManager.subscribe(setOnline), []);
+  const [retryRead, retry] = useState(0);
+  const [failedRead, setFailedRead] = useState<string>();
   const [active, setActive] = useState(AppState.currentState === "active");
   useEffect(() => {
     if (active && focused && selected && !signal.aborted)
@@ -144,6 +152,7 @@ function SessionChat({
       !latest ||
       signal.aborted ||
       !focused ||
+      !online ||
       !active ||
       visible !== latest ||
       history.isError
@@ -153,12 +162,12 @@ function SessionChat({
     void api
       .read(selected, latest, signal)
       .then(() => {
+        if (current && !signal.aborted) setFailedRead(undefined);
         if (current && !signal.aborted)
           void cache.invalidateQueries({ queryKey: [...root, "inbox"] });
       })
       .catch(() => {
-        if (current && !signal.aborted)
-          setWarning("Chưa cập nhật được trạng thái đã đọc.");
+        if (current && !signal.aborted) setFailedRead(latest);
       });
     return () => {
       current = false;
@@ -171,6 +180,8 @@ function SessionChat({
     latest,
     signal,
     visible,
+    online,
+    retryRead,
     focused,
     active,
     history.isError,
@@ -232,6 +243,19 @@ function SessionChat({
         <Text>Quay lại</Text>
       </Pressable>
       {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
+      {failedRead &&
+        failedRead === latest &&
+        visible === latest &&
+        focused &&
+        online &&
+        active && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => retry((n) => n + 1)}
+          >
+            <Text>Thử lại đánh dấu đã đọc</Text>
+          </Pressable>
+        )}
       <ChatScreen
         mode="thread"
         key={selected}

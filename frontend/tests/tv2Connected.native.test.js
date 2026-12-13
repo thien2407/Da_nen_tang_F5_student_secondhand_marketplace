@@ -135,7 +135,9 @@ test("connected chat keeps a draft when canceling an image or returning and retr
       page([{ messageId: "old", type: "TEXT", text: "Tin bên kia" }]),
     ),
     send: sender,
-    read: jest.fn(async () => ({ unreadCount: 0 })),
+    read: jest
+      .fn(async () => ({ unreadCount: 0 }))
+      .mockRejectedValueOnce(Error("offline")),
     hide: jest.fn(async () => {}),
   };
   const view = await host(
@@ -178,6 +180,8 @@ test("connected chat keeps a draft when canceling an image or returning and retr
   expect(api.read).not.toHaveBeenCalled();
   await act(async () => change("active"));
   await waitFor(() => expect(api.read).toHaveBeenCalledTimes(1));
+  await fireEvent.press(await view.findByText("Thử lại đánh dấu đã đọc"));
+  await waitFor(() => expect(api.read).toHaveBeenCalledTimes(2));
   subscribe.mockRestore();
   await fireEvent.changeText(view.getByLabelText("Nhập tin nhắn"), "Bản soạn");
   await fireEvent.press(view.getByText("Chọn ảnh"));
