@@ -31,3 +31,22 @@ test("notification links are restricted to known destinations and valid resource
     [note],
   );
 });
+
+test("push taps lock only while opening or after successful navigation", async () => {
+  const open =
+    require("../src/features/notifications/data/push.ts").pushOpener();
+  let calls = 0;
+  await assert.rejects(
+    open("id", async () => {
+      throw Error("offline");
+    }),
+  );
+  assert.equal(await open("id", async () => false), false);
+  const go = async () => {
+    calls++;
+    return true;
+  };
+  await Promise.all([open("id", go), open("id", go)]);
+  await open("id", go);
+  assert.equal(calls, 1);
+});

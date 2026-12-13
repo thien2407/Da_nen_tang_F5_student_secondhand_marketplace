@@ -293,3 +293,36 @@ test("permission denial refreshes the thread and hides the composer", async () =
   expect(v.queryByLabelText("Nhập tin nhắn")).toBeNull();
   sub.mockRestore();
 });
+
+test("switching the route target opens the new thread for the same session", async () => {
+  const sub = jest
+    .spyOn(AppState, "addEventListener")
+    .mockReturnValue({ remove: jest.fn() });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: 0 } },
+  });
+  const signal = new AbortController().signal;
+  const page = (items) => ({ data: { items }, meta: { nextCursor: null } });
+  const api = {
+    list: async () => page([]),
+    history: async (id) =>
+      page([{ messageId: id, type: "TEXT", text: "thread " + id }]),
+  };
+  const tree = (id) => (
+    <QueryClientProvider client={client}>
+      <ConnectedChat
+        accountId="owner"
+        sessionId="nav"
+        api={api}
+        initialConversation={id}
+        signal={signal}
+      />
+    </QueryClientProvider>
+  );
+  const v = await render(tree("a"));
+  expect(await v.findByText("thread a")).toBeTruthy();
+  await v.rerender(tree("b"));
+  expect(await v.findByText("thread b")).toBeTruthy();
+  expect(v.queryByText("thread a")).toBeNull();
+  sub.mockRestore();
+});

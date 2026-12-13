@@ -5,7 +5,7 @@ import { Platform, AppState } from "react-native";
 import * as Notifications from "expo-notifications";
 import { getRandomBytesAsync } from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, StackActions } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useStore } from "zustand";
 import { expo } from "../../../app.json";
@@ -14,6 +14,7 @@ import type { RootStackParams } from "../navigation/routes";
 import { notificationsApi } from "../../features/notifications/data/api";
 import {
   openPushTarget,
+  pushOpener,
   registerPushForSession,
   registrationLoop,
 } from "../../features/notifications/data/push";
@@ -113,52 +114,61 @@ export function usePush() {
           });
       }, 200);
     });
-    const opened = new Set<string>();
+    const openOnce = pushOpener();
     const handle = (response: Notifications.NotificationResponse | null) => {
       const data = response?.notification.request.content.data;
       if (
         !data ||
         data.accountId !== accountId ||
         data.sessionId !== sessionId ||
-        typeof data.notificationId !== "string" ||
-        opened.has(data.notificationId)
+        typeof data.notificationId !== "string"
       )
         return;
-      opened.add(data.notificationId);
-      void openPushTarget<NonNullable<ReturnType<typeof noticeDestination>>>(
-        { accountId, sessionId, signal },
-        data.notificationId,
-        { accountId, sessionId },
-        async (id, scope) => {
-          let cursor: string | undefined;
-          do {
-            const page = await client.list(
-              { unreadOnly: false, cursor },
-              scope,
-            );
-            const item = page.items.find((row) => row.notificationId === id);
-            if (item) {
-              await client.read(id, scope);
-              void queryClient.invalidateQueries({
-                queryKey: ["tv2", "notifications", accountId, sessionId],
-              });
-              return noticeDestination(item);
-            }
-            cursor = page.nextCursor ?? undefined;
-          } while (cursor && !scope.aborted);
-          return null;
-        },
-        (d) => {
-          if (d.screen === "conversation") nav.navigate("Chat", { id: d.id });
-          else if (d.screen === "report")
-            nav.navigate("Moderation", { page: "H03", id: d.id });
-          else if (d.screen === "sellerListing")
-            nav.navigate("Sell", { listingId: d.id });
-          else nav.navigate("Account");
-        },
+      const notificationId = data.notificationId;
+      void openOnce(notificationId, () =>
+        openPushTarget<NonNullable<ReturnType<typeof noticeDestination>>>(
+          { accountId, sessionId, signal },
+          notificationId,
+          { accountId, sessionId },
+          async (id, scope) => {
+            let cursor: string | undefined;
+            do {
+              const page = await client.list(
+                { unreadOnly: false, cursor },
+                scope,
+              );
+              const item = page.items.find((row) => row.notificationId === id);
+              if (item) {
+                await client.read(id, scope);
+                void queryClient.invalidateQueries({
+                  queryKey: ["tv2", "notifications", accountId, sessionId],
+                });
+                return noticeDestination(item);
+              }
+              cursor = page.nextCursor ?? undefined;
+            } while (cursor && !scope.aborted);
+            return null;
+          },
+          (d) => {
+            if (d.screen === "conversation")
+              nav.dispatch(StackActions.push("Chat", { id: d.id }));
+            else if (d.screen === "report")
+              nav.navigate("Moderation", { page: "H03", id: d.id });
+            else if (d.screen === "sellerListing")
+              nav.navigate("Sell", { listingId: d.id });
+            else nav.navigate("Account");
+          },
+        ),
       )
         .then((ok) => {
-          if (ok) Notifications.clearLastNotificationResponse();
+          if (signal.aborted) return;
+          if (ok === false) nav.navigate("Notices");
+          if (
+            ok &&
+            Notifications.getLastNotificationResponse()?.notification.request
+              .content.data?.notificationId === notificationId
+          )
+            Notifications.clearLastNotificationResponse();
         })
         .catch(() => {
           if (!signal.aborted) nav.navigate("Notices");

@@ -35,7 +35,11 @@ type Props = {
 export function ConnectedChat(props: Props) {
   return (
     <SessionChat
-      key={JSON.stringify([props.accountId, props.sessionId])}
+      key={JSON.stringify([
+        props.accountId,
+        props.sessionId,
+        props.initialConversation,
+      ])}
       {...props}
     />
   );

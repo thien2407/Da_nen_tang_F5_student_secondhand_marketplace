@@ -90,3 +90,22 @@ export function registrationLoop(
   signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
   return schedule;
 }
+
+export function pushOpener() {
+  const pending = new Set<string>(),
+    opened = new Set<string>();
+  return async (id: string, open: () => Promise<boolean>) => {
+    if (pending.has(id) || opened.has(id)) return;
+    pending.add(id);
+    try {
+      const ok = await open();
+      if (ok) {
+        opened.add(id);
+        if (opened.size > 256) opened.delete(opened.values().next().value!);
+      }
+      return ok;
+    } finally {
+      pending.delete(id);
+    }
+  };
+}
