@@ -7,7 +7,7 @@ export function prices(text:string){
   if(range && (range[4]||range[2]))return {minPrice:vnd(range[1]!,range[2]??range[4]),maxPrice:vnd(range[3]!,range[4]??range[2])};
   for(const match of normalized.matchAll(new RegExp("(tối đa|không quá|không vượt quá|<=|dưới|ít hơn|<|tối thiểu|ít nhất|>=|trên|hơn|>|từ)\\s*"+amount,"g"))){
     const n=vnd(match[2]!,match[3]);
-    if(!match[3]&&n<1000)continue;
+    if(!match[3]&&n!==0&&n<1000)continue;
     if(["tối đa","không quá","không vượt quá","<="].includes(match[1]!)) values.maxPrice=n;
     else if(["dưới","ít hơn","<"].includes(match[1]!))values.maxPrice=n-1;
     else values.minPrice=n+Number(["trên","hơn",">"].includes(match[1]!));

@@ -133,3 +133,12 @@ test("day reset and whole request deadline",async()=>{
  expect(captured.aborted).toBe(true);
  }finally{jest.useRealTimers()}
 });
+
+test("no negative ceiling or charge below zero",async()=>{
+ const {send,provider}=setup();
+ for(const mode of ["search","advice"]){
+ const result=await send(mode).send({question:"Laptop dưới 0 đồng"}).expect(200);
+ expect(result.body.data.items).toEqual([]);
+ }
+ expect(provider).not.toHaveBeenCalled();
+});
