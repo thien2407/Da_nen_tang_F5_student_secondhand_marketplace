@@ -111,3 +111,49 @@ test("chat inbox identifies participant, item and latest message", async () => {
   ])
     expect(view.getByText(label)).toBeTruthy();
 });
+
+test("H · lọc cục bộ không đọc, hủy và xác nhận đọc tất cả", async () => {
+  const readAll = jest.fn(),
+    view = await render(
+      <NotificationScreen
+        items={["MESSAGE_CREATED", "LISTING_WARNED"].map((type, i) => ({
+          type,
+          notificationId: String(i),
+          createdAt: "2026-10-01T00:00:00Z",
+        }))}
+        status="ready"
+        readAll={readAll}
+      />,
+    );
+  await fireEvent.press(view.getByText("Lọc · Bạn có tin nhắn mới"));
+  expect(view.queryByText("Tin đăng nhận cảnh báo · Chưa đọc")).toBeNull();
+  await fireEvent.press(view.getByText("Đọc tất cả"));
+  await fireEvent.press(view.getByText("Đóng"));
+  expect(readAll).not.toHaveBeenCalled();
+  await fireEvent.press(view.getByText("Đọc tất cả"));
+  await fireEvent.press(view.getByText("Xác nhận đọc tất cả"));
+  expect(readAll).toHaveBeenCalledTimes(1);
+});
+test("F · lọc tên có dấu không ẩn hay gửi tin", async () => {
+  const hide = jest.fn(),
+    view = await render(
+      <ChatScreen
+        mode="inbox"
+        items={[
+          {
+            conversationId: "c",
+            context: { name: "Thiện", title: "Xe", buying: true },
+            unreadCount: 0,
+          },
+        ]}
+        status="ready"
+        hide={hide}
+      />,
+    );
+  await fireEvent.changeText(view.getByLabelText("Tìm hội thoại"), "sách");
+  expect(view.getByText("Không tìm thấy hội thoại.")).toBeTruthy();
+  await fireEvent.press(view.getByText("Xóa tìm kiếm"));
+  await fireEvent.press(view.getByText("Ẩn hội thoại"));
+  await fireEvent.press(view.getByText("Đóng"));
+  expect(hide).not.toHaveBeenCalled();
+});
