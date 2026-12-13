@@ -102,6 +102,10 @@ const invalid = () =>
     "Thông tin đăng nhập hoặc phiên không hợp lệ.",
   );
 async function issue(tx: Tx, accountId: string, purpose: VerificationPurpose) {
+  const count = await tx.accountVerification.count({
+    where: { accountId, purpose, createdAt: { gt: new Date(Date.now() - 900000) } },
+  });
+  if (count >= 3) return null;
   const token = random(),
     createdAt = new Date();
   await tx.accountVerification.updateMany({
@@ -182,10 +186,20 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         a?.status === "ACTIVE" &&
         Boolean(a.verifiedAt) === (purpose === "PASSWORD_RESET")
       ) {
-        await serviceQuery(db, "auth", async (tx) => {
-          const token = await issue(tx, a.id, purpose);
-          await mail(address, purpose, token);
-        });
+        // Roll back a failed rotation before returning the same public response
+        // as an unknown address. Never hide database failures.
+        const deliveryFailed = new Error("Mail submission rejected");
+        try {
+          await serviceQuery(db, "auth", async (tx) => {
+            const token = await issue(tx, a.id, purpose);
+            if (token) {
+              try { await mail(address, purpose, token); }
+              catch { throw deliveryFailed; }
+            }
+          });
+        } catch (error) {
+          if (error !== deliveryFailed) throw error;
+        }
       }
       return accepted;
     });
@@ -296,7 +310,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
           },
         });
         const token = await issue(tx, a.id, "EMAIL_VERIFICATION");
-        await mail(input.email, "EMAIL_VERIFICATION", token);
+        if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
       });
       return accepted;
     }),

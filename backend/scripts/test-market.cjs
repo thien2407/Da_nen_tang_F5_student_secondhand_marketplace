@@ -73,8 +73,9 @@ async function test() {
   await post("resend-verification", { email }).expect(200);
   verify = sent.at(-1).token;
   // H10.21.04 a failed replacement must not burn a working link.
+
   failMail = true;
-  await post("resend-verification", { email }).expect(500);
+  await post("resend-verification", { email }).expect(200);
   failMail = false;
   await post("verify-email", { token: verify }).expect(200);
   await post("verify-email", { token: verify }).expect(400);
@@ -98,8 +99,12 @@ async function test() {
   await post("login", { email, password: randomUUID() }).expect(401);
   await post("forgot-password", { email }).expect(200);
   failMail = true;
-  await post("forgot-password", { email }).expect(500);
+  await post("forgot-password", { email }).expect(200);
   failMail = false;
+  const activeReset = await db.accountVerification.findFirst({
+    where: { tokenHash: createHash("sha256").update(sent.at(-1).token).digest("hex") },
+  });
+  assert.equal(activeReset.revokedAt, null);
   const reset = sent.at(-1).token;
   const limit = new Date();
   await db.accountVerification.update({
@@ -173,6 +178,12 @@ async function test() {
     latest.body.data.title,
     race[0].status === 200 ? "Updated" : "Second",
   );
+  const capped = randomUUID() + "@example.test";
+  const before = sent.length;
+  await post("register", { email: capped, password, publicName: "Rate" }).expect(200);
+  for (let n = 0; n < 3; n++)
+    await post("resend-verification", { email: capped }).expect(200);
+  assert.equal(sent.length - before, 3, "cap per address and purpose");
   const stranger = { ...credentials, email: randomUUID() + "@example.test" };
   await post("register", { ...stranger, publicName: "Other" }).expect(200);
   await post("verify-email", { token: sent.at(-1).token }).expect(200);

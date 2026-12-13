@@ -157,3 +157,20 @@ test("H10.21.01 production requires a custom sender", () => {
     else process.env.APP_ENV = old;
   }
 });
+
+test("H10.21.05 bounded retry, same key, redacted failures and no replay on 403", async () => {
+  const { emailService } = require("../dist/infrastructure/email");
+  const log = jest.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const send = jest.fn().mockRejectedValueOnce(Error("secret"))
+      .mockResolvedValueOnce({ data: { id: "ok" } })
+      .mockResolvedValue({ error: { statusCode: 403, message: "secret" } });
+    const mail = emailService("app@example.test", "https://example.test", send);
+    const run = () => mail("private@example.test", "PASSWORD_RESET", "secret");
+    expect(await run()).toBe("ok");
+    expect(send.mock.calls[0][1].idempotencyKey).toBe(send.mock.calls[1][1].idempotencyKey);
+    await expect(run()).rejects.toThrow("Email delivery failed");
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/secret|private/);
+  } finally { log.mockRestore(); }
+});
