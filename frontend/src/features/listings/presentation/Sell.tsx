@@ -61,6 +61,9 @@ function Editor({
   focus?: string;
 }) {
   const [discard, askDiscard] = useState<string>();
+  useEffect(() => {
+    if (focus || initial) mode(true);
+  }, [focus, initial]);
   const [drawer, expand] = useState(false);
   const [manage, mode] = useState(!!focus || !!initial);
   const draft = useLocalDraft(owner);
@@ -486,6 +489,11 @@ function Editor({
         </Sheet>
       )}
       {manage && !!notice && text(notice)}
+      {!draft.enabled && !editing && !manage && !preview && (
+        <Text style={{ color: c.muted }}>
+          Phiên này không lưu nháp trên thiết bị. Hãy giữ trang mở khi soạn.
+        </Text>
+      )}
       {localOnly && (
         <View>
           {text("Ngoại tuyến · chỉ soạn nháp trên máy")}
