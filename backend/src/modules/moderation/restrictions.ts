@@ -107,3 +107,54 @@ export async function dashboard(tx: Tx, input: unknown) {
   ]);
   return { users, listings, reports, pending, restricted };
 }
+export async function restrict(
+  ctx: Context,
+  accountId: string,
+  input: unknown,
+) {
+  const body = limit.parse(input);
+  await target(ctx.tx, accountId);
+  const at = new Date();
+  validUntil(at, body.endsAt);
+  conflict(
+    !(await currentRestriction(ctx.tx, accountId, at)),
+    "Tài khoản đang bị hạn chế.",
+  );
+  const { id } = await ctx.tx.restriction.create({
+    data: { accountId, ...body, createdAt: at },
+  });
+  await accountChange(ctx, accountId, "USER_RESTRICTED", body.reason, null, {
+    ...body,
+    restrictionId: id,
+  });
+  return { id, ...body };
+}
+export async function setStatus(ctx: Context, id: string, input: unknown) {
+  const { status, reason: why } = z
+    .strictObject({ status: z.enum(["DISABLED", "ACTIVE"]), reason })
+    .parse(input);
+  const disabled = status === "DISABLED";
+  const { tx } = ctx;
+  const old = await target(tx, id, disabled ? "ACTIVE" : "DISABLED");
+  await tx.account.update({ where: { id }, data: { status } });
+  if (disabled) {
+    const revokedAt = new Date();
+    await tx.session.updateMany({
+      where: { accountId: id, revokedAt: null },
+      data: { revokedAt },
+    });
+    await tx.pushDevice.updateMany({
+      where: { accountId: id, revokedAt: null },
+      data: { enabled: false, revokedAt },
+    });
+  }
+  await accountChange(
+    ctx,
+    id,
+    disabled ? "USER_DISABLED" : "USER_ENABLED",
+    why,
+    { status: old },
+    { status },
+  );
+  return { id, status };
+}
