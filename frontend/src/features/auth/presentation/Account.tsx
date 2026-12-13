@@ -1,4 +1,4 @@
-import { School } from "./Profile";
+import { Identity, School } from "./Profile";
 import { Frame, Action, Input } from "./AccountUI";
 const titles: Record<string, string> = {
   resetDone: "Đổi mật khẩu thành công",
@@ -42,7 +42,8 @@ export function Account({
   const services = useAppState(),
     { api } = services;
   const aiSession = useStore(services.session, (s) => s.sessionId);
-  const signed = useStore(services.session, (s) => !!s.accountId);
+  const account = useStore(services.session, (s) => s.accountId);
+  const signed = !!account;
   const c = usePalette(),
     { busy, notice, run } = useAction();
   const [mode, change] = useState(route.params?.mode ?? "login");
@@ -91,7 +92,8 @@ export function Account({
       }
       back={mode === "login" ? undefined : () => go("login")}
     >
-      {signed && (
+      {account && mode === "login" && <Identity id={account} />}
+      {signed && mode === "login" && (
         <ModerationEntry
           go={(params) => navigation.navigate("Moderation", params)}
         />
@@ -202,8 +204,8 @@ export function Account({
             navigation.goBack();
           else navigation.replace("Home");
         })}
-      {aiSession && <AiUsage key={aiSession} />}
-      {signed && (
+      {aiSession && mode === "login" && <AiUsage key={aiSession} />}
+      {signed && mode === "login" && (
         <Action
           label="Đăng xuất"
           disabled={busy}
