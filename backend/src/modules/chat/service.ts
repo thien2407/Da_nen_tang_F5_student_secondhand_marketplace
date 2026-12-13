@@ -312,5 +312,27 @@ export function chatService(db: PrismaClient, secret: string) {
     );
   });
 
-  return { list, open, history, send, read };
+  const hide = route(async (req) => {
+    const { accountId } = await actor(db, secret, req);
+    const chatId = z.uuid().parse(req.params.id);
+    return withActor(db, accountId, (tx) =>
+      withChatAccess(tx, accountId, { operation: "read", chatId }, async () => {
+        await tx.membership.updateMany({
+          where: { accountId, chatId, hiddenAt: null },
+          data: { hiddenAt: new Date() },
+        });
+        const member = await tx.membership.findUnique({
+          where: { chatId_accountId: { chatId, accountId } },
+          select: { hiddenAt: true },
+        });
+        check(member?.hiddenAt, 404, "NOT_FOUND", "Không tìm thấy hội thoại.");
+        return {
+          conversationId: chatId,
+          hiddenAt: member.hiddenAt.toISOString(),
+        };
+      }),
+    );
+  });
+
+  return { list, open, history, send, read, hide };
 }
