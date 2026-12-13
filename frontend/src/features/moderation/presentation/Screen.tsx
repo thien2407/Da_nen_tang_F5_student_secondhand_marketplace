@@ -848,3 +848,50 @@ function Categories({ api }: { api: Api }) {
     </>
   );
 }
+function CategoryEdit({ api, row }: { api: Api; row: Category }) {
+  const [name, set] = useState(row.name),
+    [confirm, ask] = useState(false);
+  const { busy, run, notice } = useChange();
+
+  const active = row.status === "ACTIVE";
+  return (
+    <>
+      <Line title>{row.name}</Line>
+      <Line>
+        {labels[row.status]} · {row.used ? "Đã sử dụng" : "Chưa sử dụng"}
+      </Line>
+      <Field label="Tên danh mục" value={name} onChange={set} />
+      <Action
+        label="Lưu tên"
+        disabled={busy || !name.trim() || name.trim() === row.name}
+        onPress={() =>
+          void run(() => api.category(row, { name }), "Đã đổi tên.")
+        }
+      />
+      <Action
+        label={active ? "Tắt danh mục" : "Kích hoạt lại"}
+        disabled={busy}
+        onPress={() =>
+          void run(
+            () => api.category(row, { status: active ? "INACTIVE" : "ACTIVE" }),
+            "Đã cập nhật trạng thái.",
+          )
+        }
+      />
+      {!row.used &&
+        (confirm ? (
+          <>
+            <Action
+              label="Xác nhận xóa"
+              disabled={busy}
+              onPress={() => void run(() => api.category(row), "Đã xóa.")}
+            />
+            <Action label="Hủy" onPress={() => ask(false)} />
+          </>
+        ) : (
+          <Action label="Xóa danh mục" onPress={() => ask(true)} />
+        ))}
+      {notice}
+    </>
+  );
+}
