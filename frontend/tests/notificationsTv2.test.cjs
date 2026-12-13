@@ -50,3 +50,17 @@ test("push taps lock only while opening or after successful navigation", async (
   await open("id", go);
   assert.equal(calls, 1);
 });
+
+test("H13.40 account state notices resolve for inbox and push", () => {
+  for (const [type, label] of Object.entries({
+    USER_DISABLED: "Tài khoản đã bị khóa",
+    USER_ENABLED: "Tài khoản đã được mở khóa",
+  })) {
+    assert.equal(noticeTitle(type), label);
+    assert.deepEqual(
+      noticeDestination({ type, targetId: crypto.randomUUID() }),
+      { screen: "accountStatus" },
+    );
+    assert.equal(noticeDestination({ type, targetId: "" }), null);
+  }
+});

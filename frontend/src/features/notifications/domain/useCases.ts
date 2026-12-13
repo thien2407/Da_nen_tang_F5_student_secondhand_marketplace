@@ -15,6 +15,8 @@ const labels: Record<string, string> = {
   REPORT_RESOLVED: "Báo cáo đã được xử lý",
   REPORT_REJECTED: "Báo cáo đã bị bác bỏ",
   USER_RESTRICTED: "Tài khoản bị hạn chế",
+  USER_DISABLED: "Tài khoản đã bị khóa",
+  USER_ENABLED: "Tài khoản đã được mở khóa",
   USER_RESTORED: "Tài khoản được khôi phục",
 };
 
@@ -36,6 +38,8 @@ export function noticeDestination(notice: Pick<Notice, "type" | "targetId">) {
     case "REPORT_REJECTED":
       return { screen: "report", id: notice.targetId } as const;
     case "USER_RESTRICTED":
+    case "USER_DISABLED":
+    case "USER_ENABLED":
     case "USER_RESTORED":
       return { screen: "accountStatus" } as const;
     default:
