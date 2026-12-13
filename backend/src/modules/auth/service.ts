@@ -284,7 +284,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         .strictObject({ email, password, publicName: name })
         .parse(req.body);
       const passwordHash = await hash(input.password);
-      const token = await serviceQuery(db, "auth", async (tx) => {
+      await serviceQuery(db, "auth", async (tx) => {
         if (await tx.account.findUnique({ where: { email: input.email } }))
           return null;
         const a = await tx.account.create({
@@ -294,9 +294,9 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
             passwordHash,
           },
         });
-        return issue(tx, a.id, "EMAIL_VERIFICATION");
+        const token = await issue(tx, a.id, "EMAIL_VERIFICATION");
+        await mail(input.email, "EMAIL_VERIFICATION", token);
       });
-      if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
       return accepted;
     }),
     postAuthVerifyEmail: route(async (req) => {

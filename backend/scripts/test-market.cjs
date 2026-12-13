@@ -13,7 +13,9 @@ assert(
 const db = new PrismaClient({ datasourceUrl: url.href });
 const secret = randomBytes(32).toString("hex");
 const sent = [];
+let failMail = false;
 const mail = async (email, purpose, token) => {
+  if (failMail) throw Error("simulated rejection");
   sent.push({ email, purpose, token });
   return randomUUID();
 };
@@ -37,6 +39,11 @@ function call(method, path, body, token) {
 }
 const post = (path, body, token) => call("post", "/auth/" + path, body, token);
 async function test() {
+  // H10.21.02 rejected delivery must leave no stranded account.
+  failMail = true;
+  await post("register", { ...credentials, publicName: "Demo" }).expect(500);
+  assert.equal(await db.account.count({ where: { email } }), 0);
+  failMail = false;
   await post("register", { ...credentials, publicName: "Demo" }).expect(200);
   await post("login", credentials).expect(403);
   let verify = sent.at(-1).token;
