@@ -22,40 +22,7 @@ import {
 import { useAppState } from "../../../app/providers/AppProviders";
 import { usePalette } from "../../../shared/theme/usePalette";
 
-const labels: Record<string, string> = {
-  REMOVED: "Đã bị gỡ · liên hệ quản trị viên",
-  DELETED: "Đã xóa",
-  ACTIVE: "Đang bán",
-  HIDDEN: "Đang ẩn",
-  SOLD: "Đã bán",
-};
-type Form = {
-  title: string;
-  description: string;
-  price: string;
-  categoryId: string;
-  area: string;
-  condition: string;
-  photoIds: string[];
-  coverId: string;
-};
-type Row = Omit<Form, "price"> & {
-  id: string;
-  version: number;
-  status: string;
-  moderationReason?: string | null;
-  priceVnd: number;
-};
-const empty: Form = {
-  title: "",
-  description: "",
-  price: "",
-  categoryId: "",
-  condition: "GOOD",
-  area: "",
-  photoIds: [],
-  coverId: "",
-};
+import { labels, empty, type Form, type Row } from "./model";
 export function Sell({
   route,
 }: { route?: { params?: { listingId: string } } } = {}) {
