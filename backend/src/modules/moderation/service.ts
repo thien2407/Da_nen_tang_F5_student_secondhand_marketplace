@@ -30,5 +30,11 @@ export async function submit(
       select: { sellerId: true },
     }),
   );
+  check(
+    listing.sellerId !== reporterId,
+    403,
+    "FORBIDDEN",
+    "Bạn không thể báo cáo tin của mình.",
+  );
   return tx.report.create({ data: { ...body, reporterId }, select: receipt });
 }
