@@ -1,31 +1,67 @@
-import type {PrismaClient,Prisma} from "@prisma/client";
-import {serviceQuery} from "../../db/service";
-import {card,present} from "../catalog/service";
-import type {filters} from "./filters";
-export type Card=ReturnType<typeof present>;
-type Filters=ReturnType<typeof filters>["result"];
-export function store(db:PrismaClient){
+import type { PrismaClient, Prisma } from "@prisma/client";
+import { serviceQuery } from "../../db/service";
+import { card, present } from "../catalog/service";
+import type { filters } from "./filters";
+export type Card = ReturnType<typeof present>;
+type Filters = ReturnType<typeof filters>["result"];
+export function store(db: PrismaClient) {
   return {
-    async refs(){
-      const [schools,categories,areas]=await Promise.all([
-        serviceQuery(db,"auth",t=>t.school.findMany({where:{active:true},select:{id:true,name:true,shortName:true}})),
-        serviceQuery(db,"catalog",t=>t.category.findMany({where:{status:"ACTIVE"},select:{id:true,name:true}})),
-        serviceQuery(db,"catalog",t=>t.area.findMany({where:{active:true},select:{id:true,name:true}}))
+    async refs() {
+      const [schools, categories, areas] = await Promise.all([
+        serviceQuery(db, "auth", (t) =>
+          t.school.findMany({
+            where: { active: true },
+            select: { id: true, name: true, shortName: true },
+          }),
+        ),
+        serviceQuery(db, "catalog", (t) =>
+          t.category.findMany({
+            where: { status: "ACTIVE" },
+            select: { id: true, name: true },
+          }),
+        ),
+        serviceQuery(db, "catalog", (t) =>
+          t.area.findMany({
+            where: { active: true },
+            select: { id: true, name: true },
+          }),
+        ),
       ]);
-      return {schools,categories,areas};
+      return { schools, categories, areas };
     },
-    async find(f:Partial<Filters>,ids?:string[]){
-      const orderBy:Prisma.ListingOrderByWithRelationInput[]=[{createdAt:"desc"},{id:"desc"}];
-      if(f.sort&&f.sort!=="newest")orderBy.unshift({priceVnd:f.sort==="price_asc"?"asc":"desc"});
-      const rows=await serviceQuery(db,"catalog",t=>t.listing.findMany({
-        select:card,take:5,orderBy,where:{
-          id:ids?{in:ids}:undefined,status:"ACTIVE",seller:{status:"ACTIVE",schoolId:f.schoolId},
-          title:f.keyword?{contains:f.keyword.normalize("NFC").replace(/[\\%_]/g,"\\$&"),mode:"insensitive"}:undefined,
-          priceVnd:{gte:f.minPrice,lte:f.maxPrice},categoryId:f.categoryId,condition:f.condition,areaId:f.areaId
-        }
-      }));
+    async find(f: Partial<Filters>, ids?: string[]) {
+      const orderBy: Prisma.ListingOrderByWithRelationInput[] = [
+        { createdAt: "desc" },
+        { id: "desc" },
+      ];
+      if (f.sort && f.sort !== "newest")
+        orderBy.unshift({ priceVnd: f.sort === "price_asc" ? "asc" : "desc" });
+      const rows = await serviceQuery(db, "catalog", (t) =>
+        t.listing.findMany({
+          select: card,
+          take: 5,
+          orderBy,
+          where: {
+            id: ids ? { in: ids } : undefined,
+            status: "ACTIVE",
+            seller: { status: "ACTIVE", schoolId: f.schoolId },
+            title: f.keyword
+              ? {
+                  contains: f.keyword
+                    .normalize("NFC")
+                    .replace(/[\\%_]/g, "\\$&"),
+                  mode: "insensitive",
+                }
+              : undefined,
+            priceVnd: { gte: f.minPrice, lte: f.maxPrice },
+            categoryId: f.categoryId,
+            condition: f.condition,
+            areaId: f.areaId,
+          },
+        }),
+      );
       return rows.map(present);
-    }
+    },
   };
 }
-export type Store=ReturnType<typeof store>;
+export type Store = ReturnType<typeof store>;
