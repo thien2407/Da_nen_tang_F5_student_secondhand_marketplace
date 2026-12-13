@@ -276,3 +276,8 @@ export async function expireRestrictions(
     );
   }
 }
+type AccountAction =
+  "USER_RESTRICTED" | "USER_RESTORED" | "USER_DISABLED" | "USER_ENABLED";
+async function accountNotice(ctx: Context, id: string, action: AccountAction) {
+  await notify(ctx, id, action, id);
+}
