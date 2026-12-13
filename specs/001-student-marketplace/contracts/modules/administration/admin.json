@@ -1,24 +1,132 @@
 {
   "/admin/dashboard": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "users": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "listings": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "reports": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "pending": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "restricted": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "users",
+                      "listings",
+                      "reports",
+                      "pending",
+                      "restricted"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "users": 10,
+                  "listings": 20,
+                  "reports": 3,
+                  "pending": 1,
+                  "restricted": 2
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
               }
             }
           }
@@ -28,35 +136,269 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_dashboard",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-017. Đếm theo ngày tạo trong khoảng UTC [from, to), cùng bộ lọc với K02, K04 và K06. Chỉ Admin.",
       "x-task-ids": [
         "T066.04",
         "T067.01"
+      ],
+      "x-review-task": "T063.01",
+      "x-acceptance": [
+        "SC-012, SC-013 · FR-017. Đếm theo ngày tạo trong khoảng UTC [from, to), cùng bộ lọc với K02, K04 và K06.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
   "/admin/users": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "q",
+          "schema": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "status",
+          "schema": {
+            "$ref": "#/components/schemas/AccountStatus"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "restricted",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "publicName": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "$ref": "#/components/schemas/AccountStatus"
+                            },
+                            "role": {
+                              "$ref": "#/components/schemas/UserRole"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "restriction": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "violationType": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "minLength": 1
+                                },
+                                "severity": {
+                                  "type": "string",
+                                  "maxLength": 50,
+                                  "minLength": 1
+                                },
+                                "reason": {
+                                  "type": "string",
+                                  "maxLength": 500,
+                                  "minLength": 1
+                                },
+                                "endsAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "violationType",
+                                "severity",
+                                "reason",
+                                "endsAt"
+                              ],
+                              "additionalProperties": false,
+                              "nullable": true
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "publicName",
+                            "status",
+                            "role",
+                            "createdAt",
+                            "restriction"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                      "publicName": "An",
+                      "status": "ACTIVE",
+                      "role": "USER",
+                      "createdAt": "2026-12-13T10:00:00.000Z",
+                      "restriction": null
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
               }
             }
           }
@@ -66,11 +408,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_users",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K02. Tìm theo tên, email hoặc UUID. Hạn chế còn hiệu lực tại lúc đọc. Chỉ Admin.",
       "x-task-ids": [
         "T066.01"
+      ],
+      "x-review-task": "T063.02",
+      "x-acceptance": [
+        "SC-012, SC-017 · K02. Tìm theo tên, email hoặc UUID. Hạn chế còn hiệu lực tại lúc đọc.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -79,13 +431,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -94,17 +445,169 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "publicName": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/AccountStatus"
+                      },
+                      "role": {
+                        "$ref": "#/components/schemas/UserRole"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "restriction": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "violationType": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 1
+                          },
+                          "severity": {
+                            "type": "string",
+                            "maxLength": 50,
+                            "minLength": 1
+                          },
+                          "reason": {
+                            "type": "string",
+                            "maxLength": 500,
+                            "minLength": 1
+                          },
+                          "endsAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "violationType",
+                          "severity",
+                          "reason",
+                          "endsAt"
+                        ],
+                        "additionalProperties": false,
+                        "nullable": true
+                      },
+                      "listings": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "reports": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "publicName",
+                      "status",
+                      "role",
+                      "createdAt",
+                      "restriction",
+                      "listings",
+                      "reports"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "publicName": "An",
+                  "status": "ACTIVE",
+                  "role": "USER",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "restriction": null,
+                  "listings": 1,
+                  "reports": 2
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
               }
             }
           }
@@ -114,11 +617,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_users_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K03. Chỉ trả số tin và báo cáo liên quan, không có thông tin đăng nhập. Chỉ Admin.",
       "x-task-ids": [
         "T066.03"
+      ],
+      "x-review-task": "T063.02",
+      "x-acceptance": [
+        "SC-012, SC-017 · K03. Chỉ trả số tin và báo cáo liên quan, không có thông tin đăng nhập.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -128,13 +641,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -143,17 +655,139 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "violationType": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "severity": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "minLength": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "minLength": 1
+                      },
+                      "endsAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "violationType",
+                      "severity",
+                      "reason",
+                      "endsAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "violationType": "Spam",
+                  "severity": "Nhẹ",
+                  "reason": "Đăng nội dung sai quy định",
+                  "endsAt": "2026-12-13T10:00:00.000Z"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -165,30 +799,40 @@
           "application/json": {
             "schema": {
               "type": "object",
-              "required": [
-                "violationType",
-                "severity",
-                "reason",
-                "endsAt"
-              ],
               "properties": {
                 "violationType": {
                   "type": "string",
+                  "maxLength": 100,
                   "minLength": 1
                 },
                 "severity": {
                   "type": "string",
+                  "maxLength": 50,
                   "minLength": 1
                 },
                 "reason": {
                   "type": "string",
+                  "maxLength": 500,
                   "minLength": 1
                 },
                 "endsAt": {
                   "type": "string",
                   "format": "date-time"
                 }
-              }
+              },
+              "required": [
+                "violationType",
+                "severity",
+                "reason",
+                "endsAt"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "violationType": "Spam",
+              "severity": "Nhẹ",
+              "reason": "Đăng nội dung sai quy định",
+              "endsAt": "2026-12-13T10:00:00.000Z"
             }
           }
         }
@@ -198,9 +842,19 @@
       ],
       "x-contract-stage": "draft",
       "operationId": "post_admin_users_id_restrictions",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "CL-08. Chỉ USER đang ACTIVE, endsAt bắt buộc ở tương lai. Không khóa phiên. Chỉ Admin.",
       "x-task-ids": [
         "T066.05"
+      ],
+      "x-review-task": "T063.03",
+      "x-acceptance": [
+        "SC-017, CL-08 · CL-08. Chỉ USER đang ACTIVE, endsAt bắt buộc ở tương lai. Không khóa phiên.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -209,13 +863,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -224,17 +877,112 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -244,11 +992,51 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_admin_users_id_restrictions_current",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "CL-08. Khôi phục sớm đúng hạn chế đang có hiệu lực, ghi K11. Chỉ Admin.",
       "x-task-ids": [
         "T066.13"
+      ],
+      "x-review-task": "T063.03",
+      "x-acceptance": [
+        "SC-017, CL-08 · CL-08. Khôi phục sớm đúng hạn chế đang có hiệu lực, ghi K11.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "restrictionId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "restrictionId",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "restrictionId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+              "reason": "Đã khắc phục"
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -257,13 +1045,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -272,17 +1059,117 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/AccountStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "DISABLED"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -292,34 +1179,298 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_admin_users_id_status",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-018. Chuyển ACTIVE ↔ DISABLED, thu hồi phiên khi khóa, giữ hạn chế, cấm phục hồi tài khoản đã hoặc chờ xóa. Chỉ Admin.",
       "x-task-ids": [
         "T066.05"
+      ],
+      "x-review-task": "T063.03",
+      "x-acceptance": [
+        "SC-017, CL-08 · FR-018. Chuyển ACTIVE ↔ DISABLED, thu hồi phiên khi khóa, giữ hạn chế, cấm phục hồi tài khoản đã hoặc chờ xóa.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ACTIVE",
+                    "DISABLED"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "status",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "status": "DISABLED",
+              "reason": "Đăng nội dung sai quy định"
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
   "/admin/listings": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "q",
+          "schema": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "sellerId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "status",
+          "schema": {
+            "$ref": "#/components/schemas/ListingStatus"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "$ref": "#/components/schemas/ListingStatus"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "seller": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "publicName": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "publicName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "priceVnd": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "categoryId": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "version",
+                            "title",
+                            "seller",
+                            "createdAt",
+                            "priceVnd",
+                            "categoryId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                      "title": "Xe đạp",
+                      "status": "ACTIVE",
+                      "version": 1,
+                      "seller": {
+                        "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                        "publicName": "An"
+                      },
+                      "createdAt": "2026-12-13T10:00:00.000Z",
+                      "priceVnd": 350000,
+                      "categoryId": "e692b30a-481f-48a4-9194-adf005a2a087"
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
               }
             }
           }
@@ -329,11 +1480,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_listings",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K04. Lọc theo trạng thái, tiêu đề, người bán và ngày tạo. Chỉ Admin.",
       "x-task-ids": [
         "T067.02"
+      ],
+      "x-review-task": "T063.04",
+      "x-acceptance": [
+        "SC-021, BR-07 · K04. Lọc theo trạng thái, tiêu đề, người bán và ngày tạo.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -342,13 +1503,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -357,17 +1517,175 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ListingStatus"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "seller": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "publicName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "publicName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "priceVnd": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "categoryId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "photoIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "previousStatus": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "version",
+                      "title",
+                      "seller",
+                      "createdAt",
+                      "priceVnd",
+                      "categoryId",
+                      "description",
+                      "photoIds",
+                      "previousStatus"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "title": "Xe đạp",
+                  "status": "ACTIVE",
+                  "version": 1,
+                  "seller": {
+                    "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                    "publicName": "An"
+                  },
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "priceVnd": 350000,
+                  "categoryId": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "description": "Xe còn mới",
+                  "photoIds": [
+                    "e692b30a-481f-48a4-9194-adf005a2a087"
+                  ],
+                  "previousStatus": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
               }
             }
           }
@@ -377,11 +1695,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_listings_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K05. Chi tiết tin kèm ảnh theo thứ tự, kể cả tin đã gỡ. Chỉ Admin.",
       "x-task-ids": [
         "T067.04"
+      ],
+      "x-review-task": "T063.04",
+      "x-acceptance": [
+        "SC-021, BR-07 · K05. Chi tiết tin kèm ảnh theo thứ tự, kể cả tin đã gỡ.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -390,13 +1718,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -405,55 +1732,408 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ListingStatus"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "status": "REMOVED",
+                  "version": 2
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
         }
       },
-      "summary": "Gỡ hoặc khôi phục",
+      "summary": "Cảnh báo, gỡ hoặc khôi phục tin",
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "post_admin_listings_id_moderation",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-018. Bắt buộc lý do và phiên bản hiện tại. REMOVED chỉ trả về trạng thái trước khi gỡ. Cảnh báo không đổi trạng thái. Chỉ Admin.",
       "x-task-ids": [
         "T067.05",
         "T067.08"
+      ],
+      "x-review-task": "T063.04",
+      "x-acceptance": [
+        "SC-021, BR-07 · FR-018. Bắt buộc lý do và phiên bản hiện tại. REMOVED chỉ trả về trạng thái trước khi gỡ. Cảnh báo không đổi trạng thái.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "WARN",
+                    "REMOVE",
+                    "RESTORE"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "action",
+                "version",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "action": "REMOVE",
+              "version": 1,
+              "reason": "Đăng nội dung sai quy định"
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
   "/admin/reports": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "status",
+          "schema": {
+            "$ref": "#/components/schemas/ReportStatus"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "listingId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "sellerId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "$ref": "#/components/schemas/ReportStatus"
+                            },
+                            "listingId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "reason": {
+                              "$ref": "#/components/schemas/ReportReason"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "decisionReason": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "listingId",
+                            "reason",
+                            "createdAt",
+                            "decisionReason",
+                            "title"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                      "status": "PENDING",
+                      "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                      "reason": "R02",
+                      "createdAt": "2026-12-13T10:00:00.000Z",
+                      "decisionReason": null,
+                      "title": "Xe đạp"
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
               }
             }
           }
@@ -463,11 +2143,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_reports",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K06. Lọc báo cáo theo trạng thái, tin hoặc chủ tin và thời gian. Chỉ Admin.",
       "x-task-ids": [
         "T064.08"
+      ],
+      "x-review-task": "T063.05",
+      "x-acceptance": [
+        "SC-023, BR-08 · K06. Lọc báo cáo theo trạng thái, tin hoặc chủ tin và thời gian.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -476,13 +2166,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -491,17 +2180,233 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ReportStatus"
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reason": {
+                        "$ref": "#/components/schemas/ReportReason"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "decisionReason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "listing": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "$ref": "#/components/schemas/ListingStatus"
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "seller": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "publicName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "publicName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "priceVnd": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "categoryId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "status",
+                          "version",
+                          "title",
+                          "seller",
+                          "createdAt",
+                          "priceVnd",
+                          "categoryId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "reporter": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "publicName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "publicName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "description": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "evidenceId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "listingId",
+                      "reason",
+                      "createdAt",
+                      "decisionReason",
+                      "listing",
+                      "reporter",
+                      "description",
+                      "evidenceId"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "PENDING",
+                  "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "reason": "R02",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "decisionReason": null,
+                  "listing": {
+                    "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                    "title": "Xe đạp",
+                    "status": "ACTIVE",
+                    "version": 1,
+                    "seller": {
+                      "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                      "publicName": "An"
+                    },
+                    "createdAt": "2026-12-13T10:00:00.000Z",
+                    "priceVnd": 350000,
+                    "categoryId": "e692b30a-481f-48a4-9194-adf005a2a087"
+                  },
+                  "reporter": {
+                    "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                    "publicName": "Minh"
+                  },
+                  "description": null,
+                  "evidenceId": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
               }
             }
           }
@@ -511,11 +2416,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_reports_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K07. Xem chính xác tin và hai bên liên quan. Chỉ Admin.",
       "x-task-ids": [
         "T064.10"
+      ],
+      "x-review-task": "T063.05",
+      "x-acceptance": [
+        "SC-023, BR-08 · K07. Xem chính xác tin và hai bên liên quan.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -524,13 +2439,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -539,17 +2453,140 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ReportStatus"
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reason": {
+                        "$ref": "#/components/schemas/ReportReason"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "decisionReason": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "listingId",
+                      "reason",
+                      "createdAt",
+                      "decisionReason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "IN_REVIEW",
+                  "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "reason": "R02",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "decisionReason": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -559,11 +2596,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_admin_reports_id_review",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "BR-08. Chỉ PENDING chuyển IN_REVIEW một lần. Chỉ Admin.",
       "x-task-ids": [
         "T064.11"
+      ],
+      "x-review-task": "T063.07",
+      "x-acceptance": [
+        "SC-023, SC-016a · BR-08. Chỉ PENDING chuyển IN_REVIEW một lần.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -572,13 +2619,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -587,17 +2633,140 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ReportStatus"
+                      },
+                      "listingId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reason": {
+                        "$ref": "#/components/schemas/ReportReason"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "decisionReason": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "listingId",
+                      "reason",
+                      "createdAt",
+                      "decisionReason"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "status": "RESOLVED",
+                  "listingId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "reason": "R02",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "decisionReason": "Đăng nội dung sai quy định"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -607,35 +2776,269 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_admin_reports_id_resolution",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-019. Chỉ từ IN_REVIEW. Lưu lý do, K11 và kết quả riêng trong cùng giao dịch. Chỉ Admin. Khi RESOLVED, có thể cảnh báo hoặc gỡ đúng tin của báo cáo trong cùng giao dịch. Lý do gửi chủ tin độc lập với kết quả riêng của người báo cáo.",
       "x-task-ids": [
         "T064.12",
         "T064.13"
+      ],
+      "x-review-task": "T063.07",
+      "x-acceptance": [
+        "SC-023, SC-016a · FR-019. Chỉ từ IN_REVIEW. Lưu lý do, K11 và kết quả riêng trong cùng giao dịch.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "RESOLVED",
+                    "REJECTED"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                },
+                "moderation": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "WARN",
+                        "REMOVE"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "action",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "status",
+                "reason"
+              ],
+              "additionalProperties": false,
+              "not": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "REJECTED"
+                    ]
+                  }
+                },
+                "required": [
+                  "moderation"
+                ]
+              }
+            },
+            "example": {
+              "status": "RESOLVED",
+              "reason": "Đăng nội dung sai quy định",
+              "moderation": {
+                "action": "WARN",
+                "version": 1,
+                "reason": "Vui lòng sửa nội dung tin."
+              }
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
   "/admin/categories": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "status",
+          "schema": {
+            "$ref": "#/components/schemas/CategoryStatus"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "name": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "minLength": 1
+                            },
+                            "status": {
+                              "$ref": "#/components/schemas/CategoryStatus"
+                            },
+                            "used": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name",
+                            "status",
+                            "used"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                      "name": "Đồ học tập",
+                      "status": "ACTIVE",
+                      "used": false
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
               }
             }
           }
@@ -645,11 +3048,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_categories",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Hiển thị cả danh mục đã tắt cùng lịch sử sử dụng. Chỉ Admin.",
       "x-task-ids": [
         "T067.12"
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "SC-013, TK-01 · TK-01. Hiển thị cả danh mục đã tắt cùng lịch sử sử dụng.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     },
     "post": {
@@ -660,17 +3073,109 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/CategoryStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "name": "Đồ học tập",
+                  "status": "ACTIVE"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -680,11 +3185,45 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "post_admin_categories",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Tên sau chuẩn hóa không được trùng. Mặc định ACTIVE. Chỉ Admin.",
       "x-task-ids": [
         "T067.13"
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "SC-013, TK-01 · TK-01. Tên sau chuẩn hóa không được trùng. Mặc định ACTIVE.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "name": "Đồ học tập"
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -693,13 +3232,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -708,17 +3246,124 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/CategoryStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "name": "Đồ học tập",
+                  "status": "INACTIVE"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -728,24 +3373,72 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "patch_admin_categories_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Đổi tên hoặc trạng thái, giữ liên kết cũ. Từ chối dữ liệu đã thay đổi. Chỉ Admin.",
       "x-task-ids": [
         "T067.14"
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "SC-013, TK-01 · TK-01. Đổi tên hoặc trạng thái, giữ liên kết cũ. Từ chối dữ liệu đã thay đổi.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "expectedName": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "expectedStatus": {
+                  "$ref": "#/components/schemas/CategoryStatus"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "status": {
+                  "$ref": "#/components/schemas/CategoryStatus"
+                }
+              },
+              "required": [
+                "expectedName",
+                "expectedStatus"
+              ],
+              "additionalProperties": false,
+              "minProperties": 3
+            },
+            "example": {
+              "expectedName": "Đồ học tập",
+              "expectedStatus": "ACTIVE",
+              "status": "INACTIVE"
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     },
     "delete": {
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -754,17 +3447,124 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 1
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/CategoryStatus"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "name": "Đồ học tập",
+                  "status": "ACTIVE"
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "Dữ liệu đã thay đổi.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "CONFLICT",
+                "message": "Dữ liệu đã thay đổi."
               }
             }
           }
@@ -774,34 +3574,258 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "delete_admin_categories_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "TK-01. Chỉ xóa danh mục chưa từng được sử dụng và không có tin tham chiếu. Chỉ Admin.",
       "x-task-ids": [
         "T067.16"
+      ],
+      "x-review-task": "T063.08",
+      "x-acceptance": [
+        "SC-013, TK-01 · TK-01. Chỉ xóa danh mục chưa từng được sử dụng và không có tin tham chiếu.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "expectedName": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                },
+                "expectedStatus": {
+                  "$ref": "#/components/schemas/CategoryStatus"
+                }
+              },
+              "required": [
+                "expectedName",
+                "expectedStatus"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "expectedName": "Đồ học tập",
+              "expectedStatus": "ACTIVE"
+            }
+          }
+        }
+      },
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
   "/admin/audit-logs": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "action",
+          "schema": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "targetId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "actorId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "action": {
+                              "type": "string"
+                            },
+                            "targetId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "actorId",
+                            "action",
+                            "targetId",
+                            "reason",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                      "actorId": "e692b30a-481f-48a4-9194-adf005a2a087",
+                      "action": "LISTING_REMOVED",
+                      "targetId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                      "reason": "Đăng nội dung sai quy định",
+                      "createdAt": "2026-12-13T10:00:00.000Z"
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
               }
             }
           }
@@ -811,11 +3835,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_audit_logs",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-021. Chỉ đọc, lọc theo hành động, đích và thời gian. Chỉ Admin.",
       "x-task-ids": [
         "T068.06"
+      ],
+      "x-review-task": "T063.09",
+      "x-acceptance": [
+        "SC-013, FR-021 · FR-021. Chỉ đọc, lọc theo hành động, đích và thời gian.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   },
@@ -824,13 +3858,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -839,17 +3872,141 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "actorId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "type": "string"
+                      },
+                      "targetId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "before": {
+                        "type": "object",
+                        "nullable": true
+                      },
+                      "after": {
+                        "type": "object",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "actorId",
+                      "action",
+                      "targetId",
+                      "reason",
+                      "createdAt",
+                      "before",
+                      "after"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "actorId": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "action": "LISTING_REMOVED",
+                  "targetId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "reason": "Đăng nội dung sai quy định",
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "before": {
+                    "status": "ACTIVE"
+                  },
+                  "after": {
+                    "status": "REMOVED"
+                  }
+                }
               }
             }
           }
         },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
+        "400": {
+          "description": "Kiểm tra dữ liệu.",
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "VALIDATION_ERROR",
+                "message": "Kiểm tra dữ liệu."
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "Phiên không hợp lệ.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "UNAUTHENTICATED",
+                "message": "Phiên không hợp lệ."
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "Không có quyền.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "FORBIDDEN",
+                "message": "Không có quyền."
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Không tìm thấy.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "code": "NOT_FOUND",
+                "message": "Không tìm thấy."
               }
             }
           }
@@ -859,11 +4016,21 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_audit_logs_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-021. Chỉ hiển thị thay đổi được phép, không chứa phiên hoặc thông tin riêng. Chỉ Admin.",
       "x-task-ids": [
         "T068.08"
+      ],
+      "x-review-task": "T063.09",
+      "x-acceptance": [
+        "SC-013, FR-021 · FR-021. Chỉ hiển thị thay đổi được phép, không chứa phiên hoặc thông tin riêng.",
+        "Từ chối phiên hết hạn và kiểm tra quyền trên máy chủ."
+      ],
+      "security": [
+        {
+          "jwt": []
+        }
       ]
     }
   }
