@@ -372,6 +372,12 @@ function Editor({
       send(false);
     }
   }
+  const [success, complete] = useState<{
+    id?: string;
+    title: string;
+    price: number;
+    warning: boolean;
+  }>();
   async function saveListing() {
     if (localOnly || !token())
       throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
@@ -422,15 +428,18 @@ function Editor({
         ? pending
         : { key: randomUUID(), body };
     setPending(attempt);
+    let created: string | undefined;
     if (editing)
       await api.patch("/listings/" + editing.id, {
         ...payload,
         version: editing.version,
       });
     else
-      await api.post("/listings", payload, {
-        headers: { "Idempotency-Key": attempt.key },
-      });
+      created = (
+        await api.post("/listings", payload, {
+          headers: { "Idempotency-Key": attempt.key },
+        })
+      ).data?.data?.id;
     let cleanupFailed = false;
     if (!editing && draft.enabled) {
       try {
@@ -440,6 +449,13 @@ function Editor({
         draft.reset();
       }
     }
+    if (!editing)
+      complete({
+        id: created,
+        title: payload.title,
+        price: payload.priceVnd,
+        warning: cleanupFailed,
+      });
     setPending(null);
     begin(null);
     await refresh();
@@ -447,7 +463,40 @@ function Editor({
       ? "Đã đăng tin. Không gửi lại, hãy xóa nháp còn sót."
       : "Đã lưu tin.";
   }
-  return (
+  return success ? (
+    <Canvas page="success">
+      <Box tint>
+        <Text style={{ fontSize: 22, color: c.primary, fontWeight: "700" }}>
+          ✓ Đăng tin thành công
+        </Text>
+        {text(
+          success.title + " · " + success.price.toLocaleString("vi-VN") + " ₫",
+        )}
+      </Box>
+      {success.warning &&
+        text("Tin đã đăng. Không gửi lại, hãy xóa nháp còn sót.")}
+      {success.id && navigation && (
+        <Action
+          label="Xem tin"
+          onPress={() => navigation.navigate("Detail", { id: success.id! })}
+        />
+      )}
+      <Action
+        label="Quản lý tin đăng"
+        kind="light"
+        onPress={() => {
+          complete(undefined);
+          setFilter("ALL");
+          mode(true);
+        }}
+      />
+      <Action
+        label="Đăng tiếp"
+        kind="plain"
+        onPress={() => complete(undefined)}
+      />
+    </Canvas>
+  ) : (
     <Canvas page={manage ? "manage" : preview ? "preview" : "form"}>
       <Line>
         <Text
