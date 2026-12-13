@@ -55,7 +55,9 @@ export function Account({
         {signed ? "Tài khoản" : "Chợ Sinh Viên"}
       </Text>
       {signed && (
-        <ModerationEntry go={(params) => navigation.navigate("Moderation", params)} />
+        <ModerationEntry
+          go={(params) => navigation.navigate("Moderation", params)}
+        />
       )}
       {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
       {!!notice && (
@@ -222,19 +224,31 @@ export function Account({
       {signed && mode === "delete" && (
         <>
           <Text style={{ color: c.ink }}>
-            Bạn sẽ đăng xuất ngay. Sau 30 ngày, tài khoản không thể khôi phục.
+            Bạn sẽ đăng xuất và mất ngay toàn bộ bản nháp trên máy. Sau 30 ngày,
+            tài khoản không thể khôi phục.
           </Text>
+          <Action
+            label="Hủy yêu cầu xóa"
+            disabled={busy}
+            onPress={() => go("login")}
+          />
           {field("password", "Xác nhận mật khẩu", true)}
           {submit("Xác nhận xóa", async () => {
             const id = services.session.getState().accountId;
-            await api.post("/me/deletion", { password: values.password });
+            const deletion = await api.post("/me/deletion", {
+              password: values.password,
+            });
             try {
               if (id) await services.clearDrafts(id);
             } finally {
               await services.auth.clear();
             }
             go("login");
-            return "Có thể khôi phục trước hạn 30 ngày.";
+            return (
+              "Có thể khôi phục trước " +
+              new Date(deletion.data.data.deleteAt).toLocaleString("vi-VN") +
+              "."
+            );
           })}
         </>
       )}
