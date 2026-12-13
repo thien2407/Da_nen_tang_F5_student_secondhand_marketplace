@@ -12169,7 +12169,8 @@
         "T056.07"
       ],
       "targetFiles": [
-        "docs/qa/US7.md"
+        "docs/qa/F04-09.md",
+        "frontend/tests/draftPersistence.test.cjs"
       ],
       "api": [],
       "status": "BLOCKED",
