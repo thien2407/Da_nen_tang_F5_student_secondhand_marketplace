@@ -282,6 +282,7 @@ export function FavoritesScreen({
                 </Text>
                 <Pressable
                   accessibilityRole="button"
+                  disabled={!onAccept || !online}
                   onPress={() => onAccept?.(conflict.operationId!)}
                 >
                   <Text style={{ color: colors.primary }}>
