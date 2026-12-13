@@ -263,6 +263,7 @@ function Editor({
     }
   }
   const [permission, explain] = useState<boolean>();
+  const [drop, removePhoto] = useState<string>();
   const [broken, fail] = useState<string[]>([]);
   const [source, chooseSource] = useState<string>();
   async function addPhoto(camera: boolean, replace?: string) {
@@ -600,22 +601,34 @@ function Editor({
                       onPress={() => chooseSource(id)}
                     />
                     <Action
+                      kind="plain"
                       label="Bỏ ảnh"
-                      onPress={() => {
-                        const photoIds = form.photoIds.filter((v) => v !== id);
-                        change({
-                          photoIds,
-                          coverId:
-                            form.coverId === id
-                              ? (photoIds[0] ?? "")
-                              : form.coverId,
-                        });
-                      }}
+                      onPress={() => removePhoto(id)}
                     />
                   </View>
                 ))}
               </Line>
             </Box>
+            {drop && (
+              <Sheet title="Bỏ ảnh này?" close={() => removePhoto(undefined)}>
+                {text("Ảnh sẽ được bỏ khỏi tin đăng.")}
+                <Action
+                  kind="danger"
+                  label="Bỏ ảnh"
+                  onPress={() => {
+                    const photoIds = form.photoIds.filter((id) => id !== drop);
+                    change({
+                      photoIds,
+                      coverId:
+                        form.coverId === drop
+                          ? (photoIds[0] ?? "")
+                          : form.coverId,
+                    });
+                    removePhoto(undefined);
+                  }}
+                />
+              </Sheet>
+            )}
             {__DEV__ &&
               durationMs !== null &&
               !form.categoryId &&
