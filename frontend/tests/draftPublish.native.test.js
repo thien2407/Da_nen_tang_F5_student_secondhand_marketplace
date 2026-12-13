@@ -1,0 +1,121 @@
+import { test, expect, jest } from "@jest/globals";
+import { render, fireEvent, act } from "@testing-library/react-native";
+import { QueryClientProvider, onlineManager } from "@tanstack/react-query";
+import { createWriteBarrier } from "../src/features/drafts/data/writeBarrier";
+import { Sell } from "../src/features/listings/presentation/Sell";
+import { useAppState } from "../src/app/providers/AppProviders";
+import { createAppState } from "../src/app/providers/state";
+jest.mock("../src/app/providers/AppProviders", () => ({
+  useAppState: jest.fn(),
+}));
+jest.mock("../src/core/api/photo", () => ({
+  uploadUri: async () => ({ id: "asset" }),
+}));
+jest.mock("../src/features/drafts/data/draftFiles", () => ({
+  draftFiles: { exists: () => true },
+}));
+jest.mock("expo-crypto", () => {
+  let n = 0;
+  return { randomUUID: () => String(++n) };
+});
+jest.setTimeout(20000);
+async function setup(saved = { key: null, uploads: {} }, offline = false) {
+  const accountId = "6ee04bd2-5e9b-4e2a-85da-365081d7d29d",
+    draft = {
+      id: "466d88a1-45c9-4c30-bd4f-0d0d5700223e",
+      accountId,
+      title: "Laptop",
+      description: "used",
+      area: "B",
+      categoryId: "c",
+      priceVnd: 100,
+      photoPaths: ["file:///a.jpg"],
+      coverIndex: 0,
+      schemaVersion: 1,
+    };
+  const state = createAppState();
+  state.queryClient.setDefaultOptions({
+    queries: { retry: false, gcTime: Infinity },
+  });
+  if (offline) state.session.setState({ localOwner: accountId });
+  else state.setSession(accountId, "demo");
+  const remove = jest.fn(),
+    post = jest
+      .fn()
+      .mockRejectedValueOnce(Error("NETWORK"))
+      .mockResolvedValue({});
+  useAppState.mockReturnValue({
+    ...state,
+    draftWriter: createWriteBarrier().writer,
+    api: { get: async () => ({ data: { data: { items: [] } } }), post },
+    catalog: { categories: async () => [] },
+    drafts: async () => ({
+      list: async () => [draft],
+      find: async () => draft,
+      preparePublish: async (a, id, source, key) => {
+        saved.key ??= key;
+        return saved;
+      },
+      rememberUpload: jest.fn(async (a, id, key, path, asset) => {
+        saved.uploads[path] = asset;
+      }),
+      remove,
+    }),
+  });
+  const ui = await render(
+    <QueryClientProvider client={state.queryClient}>
+      <Sell />
+    </QueryClientProvider>,
+  );
+  const press = async (name) =>
+    fireEvent.press(await ui.findByRole("button", { name }));
+  await press("Mở nháp");
+  return { post, remove, press, ui };
+}
+test("retry after failure keeps the same key and deletes only on success", async () => {
+  const { post, remove, press, ui } = await setup();
+  await press("Xem trước");
+  await press("Đăng tin");
+  expect(remove).not.toHaveBeenCalled();
+  await press("Đăng tin");
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(post.mock.calls[0][2]).toEqual(post.mock.calls[1][2]);
+  expect(remove).toHaveBeenCalledTimes(1);
+  await ui.unmount();
+});
+
+test("reconnect does not publish restored draft", async () => {
+  const { post, ui } = await setup();
+  await act(async () => {
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+  });
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
+
+test("retry after editor restart reuses persisted request and photo ids", async () => {
+  const saved = { key: null, uploads: {} };
+  const first = await setup(saved);
+  await first.press("Xem trước");
+  await first.press("Đăng tin");
+  const request = first.post.mock.calls[0];
+  expect(saved.uploads["file:///a.jpg"]).toBe("asset");
+  await first.ui.unmount();
+  const second = await setup(JSON.parse(JSON.stringify(saved)));
+  second.post.mockReset().mockResolvedValue({});
+  await second.press("Xem trước");
+  await second.press("Đăng tin");
+  expect(second.post.mock.calls[0]).toEqual(request);
+  expect(second.remove).toHaveBeenCalledTimes(1);
+  await second.ui.unmount();
+});
+
+test("offline owner can restore and preview a draft without access to publish", async () => {
+  const { ui, press, post } = await setup(undefined, true);
+  await press("Xem trước");
+  expect(ui.getByText("Xác thực lại để đăng tin.")).toBeTruthy();
+  expect(ui.queryByRole("button", { name: "Đăng tin" })).toBeNull();
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});

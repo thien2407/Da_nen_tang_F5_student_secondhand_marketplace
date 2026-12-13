@@ -1,0 +1,525 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { searchHistory } from "../../features/catalog/data/history";
+import { Image } from "expo-image";
+import { useState, useEffect, memo, useCallback } from "react";
+import {
+  FlatList,
+  ScrollView,
+  TextInput,
+  View,
+  Text,
+  Pressable,
+} from "react-native";
+import { useStore } from "zustand";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useAppState } from "../providers/AppProviders";
+import { usePalette } from "../../shared/theme/usePalette";
+import type { RootStackParams } from "./routes";
+import { appConfig } from "../../core/config/environment";
+import type { Card } from "../../features/catalog/domain/Browse";
+import { Feedback } from "../../shared/ui/Feedback";
+
+const money = (v: number) => v.toLocaleString("vi-VN") + " ₫";
+function Chip({
+  label,
+  active = false,
+  press,
+}: {
+  label: string;
+  active?: boolean;
+  press: () => void;
+}) {
+  const c = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={press}
+      style={{
+        paddingHorizontal: 14,
+        paddingVertical: 11,
+        borderRadius: 18,
+        backgroundColor: active ? c.primary : c.tint,
+      }}
+    >
+      <Text style={{ color: active ? c.onPrimary : c.ink, fontWeight: "600" }}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+function Tile({ item, open }: { item: Card; open: (id: string) => void }) {
+  const c = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => open(item.id)}
+      style={{
+        backgroundColor: c.card,
+        height: 112,
+        marginBottom: 10,
+        borderRadius: 16,
+        padding: 12,
+        flexDirection: "row",
+        gap: 16,
+      }}
+    >
+      {item.coverId && (
+        <Image
+          source={imageUrl(item.coverId)}
+          cachePolicy="memory-disk"
+          recyclingKey={item.coverId}
+          style={{ height: 88, width: 88, borderRadius: 10 }}
+          contentFit="cover"
+        />
+      )}
+      <View style={{ flex: 1, justifyContent: "center", gap: 6 }}>
+        <Text
+          style={{ color: c.ink, fontWeight: "600", fontSize: 17 }}
+          numberOfLines={2}
+        >
+          {item.title}
+        </Text>
+        <Text style={{ color: c.primary, fontWeight: "700" }}>
+          {money(item.priceVnd)}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+function Options({
+  title,
+  items,
+  value,
+  onSelect,
+}: {
+  title: string;
+  items: readonly { id: string; name: string }[];
+  value?: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const c = usePalette();
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={{ color: c.muted }}>{title}</Text>
+      <ScrollView horizontal contentContainerStyle={{ gap: 6 }}>
+        {items.map((i) => (
+          <Chip
+            key={i.id}
+            label={i.name}
+            active={i.id === value}
+            press={() => onSelect(i.id === value ? "" : i.id)}
+          />
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+const conditions: Record<string, string> = {
+  NEW: "Mới",
+  LIKE_NEW: "Như mới",
+  GOOD: "Tốt",
+  FAIR: "Đã qua sử dụng",
+  POOR: "Cần sửa chữa",
+};
+const choices = (options: Record<string, string>) =>
+  Object.entries(options).map(([id, name]) => ({ id, name }));
+const imageUrl = (id: string) =>
+  appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id);
+export const MemoTile = memo(Tile);
+// helpers
+export function Home({
+  navigation,
+}: NativeStackScreenProps<RootStackParams, "Home">) {
+  const { api, browse, filters, session, catalog, scroll } = useAppState(),
+    c = usePalette();
+  const account = useStore(session, (s) => s.accountId);
+  const localOwner = useStore(session, (s) => s.localOwner);
+  const values = useStore(filters);
+  const [expanded, toggle] = useState(false);
+  const [term, setTerm] = useState(values.search);
+  useEffect(() => {
+    const timer = setTimeout(() => setTerm(values.search), 320);
+    return () => clearTimeout(timer);
+  }, [values.search]);
+  const params = {
+    q: term.trim() || undefined,
+    categoryId: values.categoryId || undefined,
+    school: values.school || undefined,
+    area: values.area || undefined,
+    minPrice: values.minPrice || undefined,
+    maxPrice: values.maxPrice || undefined,
+    condition: values.condition || undefined,
+    sort: values.sort,
+    // params
+  };
+  const feed = useInfiniteQuery({
+    queryKey: ["public", "listings", params],
+    staleTime: 30000,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => browse.page({ ...params, cursor: pageParam }),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+  const items = Array.from(
+    new Map(
+      feed.data?.pages
+        .flatMap((p) => p.items)
+        .map((item) => [item.id, item] as const),
+    ).values(),
+  );
+  const refreshFeed = feed.refetch;
+  useEffect(
+    () =>
+      navigation.addListener("focus", () => {
+        void refreshFeed();
+      }),
+    [navigation, refreshFeed],
+  );
+  const cats = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => catalog.categories(),
+  });
+  const lookups = useQuery({
+    queryKey: ["public", "lookups"],
+    queryFn: async () =>
+      Promise.all(
+        ["schools", "areas"].map(
+          async (path) => (await api.get("/" + path)).data.data.items,
+        ),
+      ),
+  });
+  const filterKey = JSON.stringify(params);
+  const history = searchHistory(AsyncStorage, account ?? "guest");
+  const recent = useQuery({
+    queryKey: ["history", account],
+    queryFn: history.list,
+  });
+  const open = useCallback(
+    (id: string) => navigation.navigate("Detail", { id }),
+    [navigation],
+  );
+  // hooks
+  return (
+    <View style={{ flex: 1, paddingHorizontal: 16, paddingTop: 10, gap: 10 }}>
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <Chip label="Tài khoản" press={() => navigation.navigate("Account")} />
+        <Chip
+          label="Đăng tin và quản lý"
+          active
+          press={() =>
+            account || localOwner
+              ? navigation.navigate("Sell")
+              : navigation.navigate("Account")
+          }
+        />
+      </View>
+      {appConfig.source === "mock" && (
+        <Text style={{ color: c.muted }}>Dữ liệu mẫu</Text>
+      )}
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <TextInput
+          accessibilityLabel="Tìm sản phẩm"
+          style={{
+            flex: 1,
+            color: c.ink,
+            backgroundColor: c.card,
+            padding: 12,
+            borderRadius: 14,
+          }}
+          placeholder="Tìm sản phẩm"
+          placeholderTextColor={c.muted}
+          value={values.search}
+          onSubmitEditing={() =>
+            history
+              .add(values.search)
+              .then(() => recent.refetch())
+              .catch(() => recent.refetch())
+          }
+          onChangeText={(search) => filters.setState({ search })}
+        />
+        <Chip
+          active={expanded}
+          press={() => toggle(!expanded)}
+          label="Bộ lọc"
+        />
+      </View>
+      {expanded && (cats.isError || lookups.isError) && (
+        <Chip
+          label="Thử tải lại bộ lọc"
+          press={() => {
+            cats.refetch();
+            lookups.refetch();
+          }}
+        />
+      )}
+      {feed.isPaused && (
+        <Text style={{ color: c.muted }}>
+          Đang ngoại tuyến. Kéo xuống để tải lại khi có mạng.
+        </Text>
+      )}
+      {expanded && (
+        <ScrollView
+          style={{ maxHeight: 250 }}
+          contentContainerStyle={{ gap: 12 }}
+        >
+          <Options
+            title="Danh mục"
+            items={cats.data ?? []}
+            value={values.categoryId}
+            onSelect={(categoryId) => filters.setState({ categoryId })}
+          />
+          <Options
+            title="Tình trạng"
+            items={choices(conditions)}
+            value={values.condition}
+            onSelect={(condition) => filters.setState({ condition })}
+          />
+          {(["school", "area"] as const).map((k, i) => (
+            <Options
+              key={k}
+              title={i ? "Khu vực" : "Trường"}
+              items={lookups.data?.[i] ?? []}
+              value={values[k]}
+              onSelect={(v) => filters.setState({ [k]: v })}
+            />
+          ))}
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            {(["minPrice", "maxPrice"] as const).map((k, i) => (
+              <TextInput
+                key={k}
+                accessibilityLabel={i ? "Giá tối đa" : "Giá tối thiểu"}
+                keyboardType="number-pad"
+                style={{
+                  flex: 1,
+                  padding: 12,
+                  color: c.ink,
+                  backgroundColor: c.card,
+                }}
+                value={values[k]}
+                placeholder={i ? "Đến (₫)" : "Từ (₫)"}
+                placeholderTextColor={c.muted}
+                onChangeText={(v) =>
+                  filters.setState({ [k]: v.replace(/\D/g, "") })
+                }
+              />
+            ))}
+          </View>
+          <Options
+            title="Sắp xếp"
+            items={choices({
+              newest: "Mới nhất",
+              price_asc: "Giá tăng",
+              price_desc: "Giá giảm",
+            })}
+            value={values.sort}
+            onSelect={(sort) => filters.setState({ sort: sort || "newest" })}
+          />
+          {!!recent.data?.length && (
+            <>
+              <Options
+                title="Tìm gần đây"
+                items={recent.data.map(({ query }) => ({
+                  id: query,
+                  name: query,
+                }))}
+                onSelect={(search) => filters.setState({ search })}
+              />
+              <Chip
+                label="Xóa lịch sử"
+                press={() => history.clear().then(() => recent.refetch())}
+              />
+            </>
+          )}
+          <Chip
+            label="Xóa bộ lọc"
+            press={() => filters.setState(filters.getInitialState(), true)}
+          />
+        </ScrollView>
+      )}
+      <FlatList
+        key={filterKey}
+        data={items}
+        initialNumToRender={7}
+        windowSize={7}
+        getItemLayout={(_, index) => ({
+          length: 122,
+          offset: 122 * index,
+          index,
+        })}
+        contentOffset={{
+          x: 0,
+          y: scroll.key === filterKey ? scroll.offset : 0,
+        }}
+        onScroll={(event) => {
+          scroll.save(filterKey, event.nativeEvent.contentOffset.y);
+        }}
+        scrollEventThrottle={100}
+        refreshing={feed.isRefetching}
+        onRefresh={() => feed.refetch()}
+        onEndReachedThreshold={0.4}
+        onEndReached={() => {
+          if (
+            feed.hasNextPage &&
+            !feed.isFetching &&
+            !feed.isFetchNextPageError
+          )
+            void feed.fetchNextPage();
+        }}
+        ListFooterComponent={
+          feed.isFetchNextPageError ? (
+            <Chip label="Thử tải thêm" press={() => feed.fetchNextPage()} />
+          ) : feed.isFetchingNextPage ? (
+            <Feedback status="loading" />
+          ) : undefined
+        }
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{ flexGrow: 1 }}
+        ListEmptyComponent={
+          <Feedback
+            status={
+              feed.isError ? "error" : feed.isPending ? "loading" : "empty"
+            }
+            retry={() => feed.refetch()}
+          />
+        }
+        renderItem={({ item }) => <MemoTile item={item} open={open} />}
+      />
+    </View>
+  );
+}
+export function Detail({
+  navigation,
+  route,
+}: NativeStackScreenProps<RootStackParams, "Detail">) {
+  const { browse, catalog: browseCatalog } = useAppState(),
+    c = usePalette(),
+    { id } = route.params;
+  const query = useQuery({
+    queryKey: ["public", "listing", id],
+    queryFn: () => browse.detail(id),
+  });
+  const categories = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => browseCatalog.categories(),
+  });
+  if ((query.error as { status?: number } | null)?.status === 404)
+    return (
+      <View style={{ padding: 24, gap: 16 }}>
+        <Text style={{ color: c.ink }}>Tin không còn khả dụng.</Text>
+        <Chip
+          label="Quay lại"
+          press={() =>
+            navigation.canGoBack()
+              ? navigation.goBack()
+              : navigation.navigate("Home")
+          }
+        />
+      </View>
+    );
+  if (!query.data)
+    return (
+      <Feedback
+        status={query.isError ? "error" : "loading"}
+        retry={() => query.refetch()}
+      />
+    );
+  const product = query.data;
+  return (
+    <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
+      <ScrollView horizontal pagingEnabled>
+        {product.photoIds?.map((photo) => (
+          <Image
+            key={photo}
+            source={imageUrl(photo)}
+            contentFit="contain"
+            style={{ width: 310, height: 280 }}
+            accessibilityLabel={product.title}
+          />
+        ))}
+      </ScrollView>
+      <Text style={{ fontWeight: "700", fontSize: 23, color: c.ink }}>
+        {product.title}
+      </Text>
+      <Text style={{ fontWeight: "700", color: c.primary }}>
+        {money(product.priceVnd)}
+      </Text>
+      <Text style={{ color: c.ink }}>{product.description}</Text>
+      <Text style={{ color: c.muted }}>
+        Đang bán ·{" "}
+        {categories.data?.find((x) => x.id === product.categoryId)?.name ??
+          "Sản phẩm"}{" "}
+        · {conditions[product.condition ?? ""] ?? "Chưa rõ tình trạng"}
+      </Text>
+      {product.seller && (
+        <Chip
+          label={"Người bán · " + product.seller.publicName}
+          press={() =>
+            navigation.navigate("Seller", { id: product.seller!.id })
+          }
+        />
+      )}
+    </ScrollView>
+  );
+}
+
+export function Seller({
+  route,
+  navigation,
+}: NativeStackScreenProps<RootStackParams, "Seller">) {
+  const { api } = useAppState(),
+    { id } = route.params,
+    c = usePalette();
+  const seller = useQuery({
+    queryKey: ["public", "seller", id],
+    queryFn: async () =>
+      (await api.get("/users/" + encodeURIComponent(id))).data.data,
+  });
+  const query = useInfiniteQuery({
+    queryKey: ["public", "inventory", id],
+    initialPageParam: undefined as string | undefined,
+    queryFn: async ({ pageParam }) =>
+      (
+        await api.get("/users/" + encodeURIComponent(id) + "/listings", {
+          params: { cursor: pageParam },
+        })
+      ).data,
+    getNextPageParam: (p) => p.meta.nextCursor ?? undefined,
+  });
+  if (!seller.data || !query.data)
+    return (
+      <Feedback
+        status={seller.isError || query.isError ? "error" : "loading"}
+        retry={() => {
+          seller.refetch();
+          query.refetch();
+        }}
+      />
+    );
+  return (
+    <FlatList
+      contentContainerStyle={{ padding: 16 }}
+      data={query.data.pages.flatMap((p) => p.data.items)}
+      keyExtractor={(item) => item.id}
+      ListHeaderComponent={
+        <Text
+          style={{
+            fontSize: 22,
+            color: c.ink,
+            fontWeight: "700",
+            marginBottom: 16,
+          }}
+        >
+          {seller.data.publicName}
+        </Text>
+      }
+      ListEmptyComponent={<Feedback status="empty" />}
+      renderItem={({ item }) => (
+        <Tile item={item} open={(id) => navigation.push("Detail", { id })} />
+      )}
+      onEndReached={() => {
+        if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
+      }}
+    />
+  );
+}

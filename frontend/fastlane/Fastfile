@@ -1,0 +1,14 @@
+default_platform(:android)
+platform :android do
+  desc "Assemble the generated Android project"
+  lane :package_release do
+    %w[KEYSTORE_PATH STORE_PASSWORD KEY_ALIAS KEY_PASSWORD].each do |key|
+      UI.user_error!("Missing " + key) if ENV[key].to_s.empty?
+    end
+    UI.user_error!("Missing keystore") unless File.file?(ENV.fetch("KEYSTORE_PATH"))
+    %w[store.file store.password key.alias key.password].zip(%w[KEYSTORE_PATH STORE_PASSWORD KEY_ALIAS KEY_PASSWORD]).each do |prop, key|
+      ENV["ORG_GRADLE_PROJECT_android.injected.signing." + prop] = ENV.fetch(key)
+    end
+    gradle(task: "assemble", build_type: "Release", project_dir: "./android", print_command: false)
+  end
+end

@@ -1,0 +1,108 @@
+name: Marketplace CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketplace-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: '1'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node specs/001-student-marketplace/assignments/check.cjs
+      - run: node specs/001-student-marketplace/contracts/build.cjs --validate
+
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - if: matrix.project == 'backend'
+        run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - if: matrix.project == 'backend'
+        run: npm run test:schema
+      - if: matrix.project == 'frontend'
+        run: npm run check:expo && npm run build:web
+      - if: matrix.project == 'frontend'
+        working-directory: .
+        run: |
+          node scripts/check-architecture.cjs
+          node --test scripts/test-gates.cjs
+          node frontend/scripts/check-labeler.cjs
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: marketplace_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_${{ github.run_id }}
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d marketplace_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run db:generate
+      - name: Migrate and run isolated regression checks
+        env:
+          DATABASE_URL: postgresql://postgres:ci_${{ github.run_id }}@127.0.0.1:${{ job.services.postgres.ports[5432] }}/marketplace_test
+          TEST_DATABASE_URL: postgresql://postgres:ci_${{ github.run_id }}@127.0.0.1:${{ job.services.postgres.ports[5432] }}/marketplace_test
+          SEED_DEMO: 'true'
+          APP_ENV: development
+        run: |
+          npm run db:deploy
+          npm run db:status
+          npm run db:seed
+          npm run db:seed
+          npm run test:rls
+          node scripts/check-routes.cjs
+          node scripts/test-catalog.cjs
+          node scripts/test-market.cjs
+          npx --no-install prisma db execute --schema prisma/schema.prisma --file prisma/test-rollback.sql
+          npm run test:rls

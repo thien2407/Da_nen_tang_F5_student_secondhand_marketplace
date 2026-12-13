@@ -1,0 +1,144 @@
+const request = require("supertest");
+const { Router } = require("express");
+const { moduleRouter } = require("../dist/modules");
+const { createApp } = require("../dist/app");
+
+const catalog = Router().get("/sample", (_req, res) => res.sendStatus(204));
+test("registered controllers receive relative paths", async () => {
+  const app = require("express")().use(moduleRouter({ catalog }));
+  await request(app).get("/sample").expect(204);
+});
+
+test("business endpoints are versioned", async () => {
+  const app = createApp(undefined, { catalog });
+  await request(app).get("/api/v1/sample").expect(204);
+  await request(app).get("/sample").expect(404);
+});
+
+const { success } = require("../dist/shared/http");
+test("created response includes correlation ID", async () => {
+  const auth = Router().post("/sample", (_req, res) =>
+    success(res, { ok: true }, 201),
+  );
+  const { body, headers } = await request(createApp(undefined, { auth }))
+    .post("/api/v1/sample")
+    .expect(201);
+  expect(body).toEqual({
+    data: { ok: true },
+    requestId: headers["x-request-id"],
+  });
+});
+
+test("bad JSON and controller exceptions are normalized", async () => {
+  const auth = Router().post("/sample", () => {
+    throw Error("internal details");
+  });
+  const app = createApp(undefined, { auth });
+  await request(app).post("/api/v1/sample").type("json").send("{").expect(400);
+  const res = await request(app).post("/api/v1/sample").expect(500);
+  expect(res.text).not.toContain("internal details");
+  expect(res.body.code).toBe("INTERNAL_ERROR");
+});
+
+const { authenticate } = require("../dist/middleware/authenticate");
+const identity = authenticate(async (token) =>
+  token === "unknown"
+    ? null
+    : {
+        accountId: "demo",
+        role: token === "admin" ? "ADMIN" : "USER",
+        status: token === "disabled" ? "DISABLED" : "ACTIVE",
+      },
+);
+test("only active verified principals reach a controller", async () => {
+  const auth = Router().get("/session", identity, (_req, res) =>
+    success(res, res.locals.actor.accountId),
+  );
+  const app = createApp(undefined, { auth });
+  for (const [token, status] of [
+    ["", 401],
+    ["unknown", 401],
+    ["disabled", 403],
+    ["user", 200],
+  ]) {
+    await request(app)
+      .get("/api/v1/session")
+      .set("Authorization", "Bearer " + token)
+      .expect(status);
+  }
+});
+
+const { authorize } = require("../dist/middleware/authorize");
+test("admin access depends on verified role", async () => {
+  const auth = Router().get(
+    "/admin",
+    identity,
+    authorize((a) => a.role === "ADMIN"),
+    (_req, res) => res.sendStatus(204),
+  );
+  const app = createApp(undefined, { auth });
+  await request(app)
+    .get("/api/v1/admin")
+    .set("Authorization", "Bearer user")
+    .expect(403);
+  await request(app)
+    .get("/api/v1/admin")
+    .set("Authorization", "Bearer admin")
+    .expect(204);
+});
+
+const { validate } = require("../dist/middleware/validate");
+test("controllers receive only parsed fields", async () => {
+  const check = validate(({ body }) =>
+    body?.name
+      ? { data: { name: body.name } }
+      : { fields: { name: "required" } },
+  );
+  const auth = Router().post("/form", check, (_req, res) =>
+    success(res, res.locals.input),
+  );
+  const app = createApp(undefined, { auth });
+  const invalid = await request(app).post("/api/v1/form").send({}).expect(400);
+  expect(invalid.body.fields).toEqual({ name: "required" });
+  const valid = await request(app)
+    .post("/api/v1/form")
+    .send({ name: "A", extra: true })
+    .expect(200);
+  expect(valid.body.data).toEqual({ name: "A" });
+});
+
+test("media service scopes provider operations to owner and purpose", async () => {
+  const { mediaService } = require("../dist/infrastructure/media");
+  const storage = {
+    upload: async (_, key) => ({ providerAssetId: key, format: "png" }),
+    read: () => "signed",
+    remove: jest.fn(),
+  };
+  const media = mediaService(storage);
+  const scope = { ownerId: "a", purpose: "AVATAR" };
+  const asset = await media.upload(scope, Buffer.from("demo"));
+  expect(media.read(scope, asset)).toBe("signed");
+  expect(() => media.read({ ...scope, ownerId: "b" }, asset)).toThrow();
+  await expect(
+    media.remove({ ...scope, purpose: "CHAT" }, asset),
+  ).rejects.toThrow();
+  expect(storage.remove).not.toHaveBeenCalled();
+  await media.remove(scope, asset);
+  expect(storage.remove).toHaveBeenCalledTimes(1);
+});
+
+test("email links encode tokens, distinguish purposes and surface delivery failures", async () => {
+  const { emailService } = require("../dist/infrastructure/email");
+  const send = jest
+    .fn()
+    .mockResolvedValue({ data: { id: "sent" }, error: null });
+  const mail = emailService("app@example.test", "https://example.test", send);
+  for (const purpose of ["EMAIL_VERIFICATION", "PASSWORD_RESET"])
+    expect(await mail("demo@example.test", purpose, "a&b")).toBe("sent");
+  expect(send.mock.calls[0][0].text).toContain("account/verify?token=a%26b");
+  expect(send.mock.calls[1][0].text).toContain("account/reset?token=a%26b");
+  send.mockResolvedValue({ error: true });
+  await expect(
+    mail("demo@example.test", "PASSWORD_RESET", "demo"),
+  ).rejects.toThrow();
+});

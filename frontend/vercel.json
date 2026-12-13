@@ -1,0 +1,26 @@
+{
+  "buildCommand": "node scripts/check-origin.cjs staging && npm run build:web",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/market",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sell",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/users/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/listings/:id",
+      "destination": "/index.html"
+    }
+  ]
+}

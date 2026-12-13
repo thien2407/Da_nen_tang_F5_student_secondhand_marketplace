@@ -1,0 +1,246 @@
+import { upload } from "../../../core/api/photo";
+import { useState } from "react";
+import { Text } from "react-native";
+import { useStore } from "zustand";
+import { useAppState } from "../../../app/providers/AppProviders";
+import { Action, Panel, Field, useAction } from "../../../shared/ui/Controls";
+import { usePalette } from "../../../shared/theme/usePalette";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { RootStackParams } from "../../../app/navigation/routes";
+
+export function Account({
+  route,
+  navigation,
+}: NativeStackScreenProps<RootStackParams, "Account">) {
+  const services = useAppState(),
+    { api } = services;
+  const signed = useStore(services.session, (s) => !!s.accountId);
+  const c = usePalette(),
+    { busy, notice, run } = useAction();
+  const [mode, change] = useState(route.params?.mode ?? "login");
+  const [values, update] = useState<Record<string, string>>({
+    token: route.params?.token ?? "",
+  });
+  const field = (key: string, label: string, secure = false) => (
+    <Field
+      label={label}
+      secure={secure}
+      value={values[key] ?? ""}
+      onChange={(v) => update((prev) => ({ ...prev, [key]: v }))}
+    />
+  );
+  const go = (screen: string) => {
+    change(screen);
+    update({ email: values.email });
+  };
+  const submit = (label: string, fn: () => Promise<string | void>) => (
+    <Action label={label} disabled={busy} onPress={() => run(fn)} />
+  );
+  const credentials = { email: values.email, password: values.password };
+  const loginFields = (
+    <>
+      {field("email", "Email")}
+      {field("password", "Mật khẩu (ít nhất 8 ký tự)", true)}
+    </>
+  );
+  const [schools, setSchools] = useState<{ id: string; name: string }[]>([]);
+  // hooks
+  return (
+    <Panel>
+      <Text
+        accessibilityRole="header"
+        style={{ fontSize: 26, fontWeight: "700", color: c.ink }}
+      >
+        {signed ? "Tài khoản" : "Chợ Sinh Viên"}
+      </Text>
+      {busy && <Text style={{ color: c.muted }}>Đang xử lý…</Text>}
+      {!!notice && (
+        <Text accessibilityRole="alert" style={{ color: c.ink }}>
+          {notice}
+        </Text>
+      )}
+      {!signed && mode === "login" && (
+        <>
+          {loginFields}
+          <Action label="Đăng ký" onPress={() => go("register")} />
+        </>
+      )}
+      {!signed && mode === "register" && (
+        <>
+          {loginFields}
+          {field("publicName", "Tên hiển thị")}
+          {submit("Tạo tài khoản", async () => {
+            await api.post("/auth/register", {
+              ...credentials,
+              publicName: values.publicName,
+            });
+            go("verify");
+            return "Kiểm tra email để xác minh tài khoản.";
+          })}
+        </>
+      )}
+      {!signed && mode === "verify" && (
+        <>
+          {field("email", "Email")}
+          {field("token", "Mã xác minh")}
+          {submit("Xác minh email", async () => {
+            await api.post("/auth/verify-email", { token: values.token });
+            go("login");
+            return "Đã xác minh email.";
+          })}
+          {submit("Gửi lại liên kết", async () => {
+            await api.post("/auth/resend-verification", {
+              email: values.email,
+            });
+            return "Hãy kiểm tra email.";
+          })}
+        </>
+      )}
+      {!signed && mode !== "login" && (
+        <Action label="Quay lại đăng nhập" onPress={() => go("login")} />
+      )}
+      {!signed &&
+        mode === "login" &&
+        submit("Đăng nhập", async () => {
+          const response = await api.post("/auth/login", credentials);
+          await services.auth.accept(response.data.data);
+          update({});
+          navigation.replace("Home");
+        })}
+      {signed &&
+        submit("Đăng xuất", async () => {
+          try {
+            await api.post("/auth/logout");
+          } finally {
+            await services.auth.clear();
+            go("login");
+          }
+        })}
+      {!signed && mode === "login" && (
+        <Action label="Quên mật khẩu?" onPress={() => go("forgot")} />
+      )}
+      {!signed && mode === "forgot" && (
+        <>
+          {field("email", "Email")}
+          {submit("Gửi liên kết", async () => {
+            await api.post("/auth/forgot-password", { email: values.email });
+            go("reset");
+            return "Hãy kiểm tra email.";
+          })}
+        </>
+      )}
+      {!signed && mode === "reset" && (
+        <>
+          {field("token", "Mã khôi phục")}
+          {field("newPassword", "Mật khẩu mới", true)}
+          {submit("Đặt lại mật khẩu", async () => {
+            await api.post("/auth/reset-password", {
+              token: values.token,
+              newPassword: values.newPassword,
+            });
+            go("login");
+            return "Đã đặt lại mật khẩu.";
+          })}
+        </>
+      )}
+      {signed &&
+        submit("Hồ sơ", async () => {
+          const [me, list] = await Promise.all([
+            api.get("/me"),
+            api.get("/schools"),
+          ]);
+          go("profile");
+          update({
+            publicName: me.data.data.publicName,
+            schoolId: me.data.data.schoolId ?? "",
+          });
+          setSchools(list.data.data.items);
+        })}
+      {signed && mode === "profile" && (
+        <>
+          {field("publicName", "Tên hiển thị")}
+          {schools.map((s) => (
+            <Action
+              key={s.id}
+              label={(values.schoolId === s.id ? "✓ " : "") + s.name}
+              onPress={() => update({ ...values, schoolId: s.id })}
+            />
+          ))}
+          {submit("Lưu hồ sơ", async () => {
+            await api.patch("/me", {
+              publicName: values.publicName,
+              schoolId: values.schoolId || null,
+            });
+            return "Đã lưu.";
+          })}
+          {submit("Gỡ ảnh đại diện", async () => {
+            await api.delete("/me/avatar");
+            return "Đã gỡ ảnh.";
+          })}
+          {submit("Đổi ảnh đại diện", async () => {
+            const result = await upload(api, false, "AVATAR");
+            if (!result) return;
+            await api.put("/me/avatar", { assetId: result.id });
+            return "Đã đổi ảnh đại diện.";
+          })}
+        </>
+      )}
+      {signed && <Action label="Đổi mật khẩu" onPress={() => go("change")} />}
+      {signed && mode === "change" && (
+        <>
+          {field("currentPassword", "Mật khẩu hiện tại", true)}
+          {field("newPassword", "Mật khẩu mới", true)}
+          {submit("Xác nhận thay đổi", async () => {
+            await api.put("/me/password", {
+              currentPassword: values.currentPassword,
+              newPassword: values.newPassword,
+            });
+            await services.auth.clear();
+            go("login");
+            return "Vui lòng đăng nhập lại.";
+          })}
+        </>
+      )}
+      <Action label="Cài đặt và trợ giúp" onPress={() => go("help")} />
+      {mode === "help" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Giao diện đang dùng chế độ {c.dark ? "tối" : "sáng"}. Thay đổi trong
+            cài đặt thiết bị. Để lấy lại tài khoản, chọn Quên mật khẩu và kiểm
+            tra cả thư rác.
+          </Text>
+          <Action label="Quay lại" onPress={() => go("login")} />
+        </>
+      )}
+      {signed && (
+        <Action label="Yêu cầu xóa tài khoản" onPress={() => go("delete")} />
+      )}
+      {signed && mode === "delete" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Bạn sẽ đăng xuất ngay. Sau 30 ngày, tài khoản không thể khôi phục.
+          </Text>
+          {field("password", "Xác nhận mật khẩu", true)}
+          {submit("Xác nhận xóa", async () => {
+            const id = services.session.getState().accountId;
+            await api.post("/me/deletion", { password: values.password });
+            try {
+              if (id) await services.clearDrafts(id);
+            } finally {
+              await services.auth.clear();
+            }
+            go("login");
+            return "Có thể khôi phục trước hạn 30 ngày.";
+          })}
+        </>
+      )}
+      {!signed &&
+        mode === "login" &&
+        submit("Khôi phục tài khoản chờ xóa", async () => {
+          await api.post("/auth/restore-account", credentials);
+          return "Đã khôi phục. Hãy đăng nhập.";
+        })}
+      {/* actions */}
+    </Panel>
+  );
+}

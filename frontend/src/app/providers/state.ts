@@ -5,16 +5,60 @@ export function createAppState() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  const session = createStore(() => ({ accountId: null as string | null }));
-  const filters = createStore(() => ({ search: "", categoryId: null as string | null }));
+  const session = createStore(() => ({
+    accountId: null as string | null,
+    localOwner: null as string | null,
+  }));
+  const filters = createStore(() => ({
+    search: "",
+    sort: "newest",
+    school: "",
+    area: "",
+    minPrice: "",
+    maxPrice: "",
+    condition: "",
+    categoryId: null as string | null,
+  }));
+  const scroll = {
+    key: "",
+    offset: 0,
+    save(key: string, offset: number) {
+      this.key = key;
+      this.offset = offset;
+    },
+  };
   const selection = createStore(() => ({ listingId: null as string | null }));
 
+  const network = createStore(() => ({ online: null as boolean | null }));
+  let access: string | null = null;
+  function setSession(accountId: string, token: string) {
+    changeAccount(accountId);
+    access = token;
+  }
+
   function changeAccount(accountId: string | null) {
-    if (session.getState().accountId === accountId) return;
+    if (
+      session.getState().accountId === accountId &&
+      !session.getState().localOwner
+    )
+      return;
+    access = null;
     queryClient.clear();
     filters.setState(filters.getInitialState(), true);
+    scroll.key = "";
+    scroll.offset = 0;
     selection.setState(selection.getInitialState(), true);
-    session.setState({ accountId });
+    session.setState({ accountId, localOwner: null });
   }
-  return { session, filters, selection, queryClient, changeAccount };
+  return {
+    network,
+    token: () => access,
+    setSession,
+    session,
+    filters,
+    selection,
+    scroll,
+    queryClient,
+    changeAccount,
+  };
 }

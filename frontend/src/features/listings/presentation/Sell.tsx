@@ -1,0 +1,584 @@
+import { useSuggestion } from "../../ai/presentation/useSuggestion";
+import { useLocalDraft } from "../../drafts/useLocalDraft";
+import { recoverPhotos } from "../../drafts/data/sqliteDrafts";
+import { draftFiles } from "../../drafts/data/draftFiles";
+import type { DraftInput } from "../../drafts/domain/DraftRepository";
+import { upload, preparePhoto, uploadUri } from "../../../core/api/photo";
+import { randomUUID } from "expo-crypto";
+import { useState } from "react";
+import { Alert, Text, View, Image } from "react-native";
+import { useStore } from "zustand";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Action, Field, Panel, useAction } from "../../../shared/ui/Controls";
+import { useAppState } from "../../../app/providers/AppProviders";
+import { usePalette } from "../../../shared/theme/usePalette";
+
+const labels: Record<string, string> = {
+  REMOVED: "Đã bị gỡ · liên hệ quản trị viên",
+  DELETED: "Đã xóa",
+  ACTIVE: "Đang bán",
+  HIDDEN: "Đang ẩn",
+  SOLD: "Đã bán",
+};
+type Form = {
+  title: string;
+  description: string;
+  price: string;
+  categoryId: string;
+  area: string;
+  condition: string;
+  photoIds: string[];
+  coverId: string;
+};
+type Row = Omit<Form, "price"> & {
+  id: string;
+  version: number;
+  status: string;
+  priceVnd: number;
+};
+const empty: Form = {
+  title: "",
+  description: "",
+  price: "",
+  categoryId: "",
+  condition: "GOOD",
+  area: "",
+  photoIds: [],
+  coverId: "",
+};
+export function Sell() {
+  const { session } = useAppState();
+  const owner = useStore(session, (s) => s.accountId ?? s.localOwner);
+  return owner ? (
+    <Editor key={owner} owner={owner} />
+  ) : (
+    <Panel>
+      <Text>Vui lòng đăng nhập để đăng tin.</Text>
+    </Panel>
+  );
+}
+function Editor({ owner }: { owner: string }) {
+  const draft = useLocalDraft(owner);
+  const { api, catalog, token, session, auth, drafts } = useAppState(),
+    c = usePalette();
+  const localOnly = useStore(session, (s) => !!s.localOwner);
+  const { busy, run, notice } = useAction();
+  const [form, set] = useState(empty);
+  const [preview, show] = useState(false);
+  const [editing, edit] = useState<Row | null>(null);
+  const change = (patch: Partial<Form>) => {
+    const next = { ...form, ...patch };
+    set(next);
+    if (!editing)
+      draft.persist({
+        title: next.title,
+        description: next.description,
+        priceText: next.price,
+        priceVnd:
+          /^\d+$/.test(next.price) && Number.isSafeInteger(Number(next.price))
+            ? Number(next.price)
+            : undefined,
+        condition: next.condition as DraftInput["condition"],
+        area: next.area,
+        categoryId: next.categoryId,
+        photoPaths: next.photoIds,
+        coverIndex: next.coverId ? next.photoIds.indexOf(next.coverId) : null,
+      });
+    show(false);
+  };
+  async function restore(key: string) {
+    const d = await draft.open(key);
+    if (!d) return;
+    const photos = recoverPhotos(
+      d,
+      (path) => !!draftFiles?.exists(owner, key, path),
+    );
+    set({
+      title: d.title ?? "",
+      description: d.description ?? "",
+      price:
+        d.priceText ?? (d.priceVnd === undefined ? "" : String(d.priceVnd)),
+      area: d.area ?? "",
+      categoryId: d.categoryId ?? "",
+      condition: d.condition ?? "GOOD",
+      photoIds: photos.paths,
+      coverId: photos.cover,
+    });
+    show(false);
+    if (photos.missing)
+      return "Thiếu ảnh trên máy. Kiểm tra lại ảnh bìa trước khi đăng.";
+  }
+  const action = (label: string, fn: () => Promise<string | void>) => (
+    <Action
+      label={label}
+      disabled={busy}
+      onPress={() =>
+        run(async () => {
+          try {
+            return await fn();
+          } catch (error) {
+            const status = (error as { status?: number }).status;
+            if (status === 409 || status === 404) {
+              await refresh();
+              throw Error(
+                "Tin đã thay đổi hoặc không còn. Kiểm tra lại trước khi thao tác.",
+              );
+            }
+            if (status === 403)
+              throw Error(
+                "Bạn không có quyền thực hiện. Kiểm tra hạn chế tài khoản.",
+              );
+            throw error;
+          }
+        })
+      }
+    />
+  );
+  const text = (s: string) => (
+    <Text style={{ color: c.ink, fontSize: 16 }}>{s}</Text>
+  );
+  const categories = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => catalog.categories(),
+  });
+  const select = (
+    key: "condition" | "categoryId" | "area",
+    items: readonly { id: string; name: string }[],
+  ) => (
+    <View style={{ gap: 8 }}>
+      {items.map(({ id, name }) => (
+        <Action
+          key={id}
+          label={(form[key] === id ? "✓ " : "") + name}
+          onPress={() => change({ [key]: id })}
+        />
+      ))}
+    </View>
+  );
+  const areas = useQuery({
+    queryKey: ["areas"],
+    queryFn: async () => (await api.get("/areas")).data.data.items,
+  });
+  function validated() {
+    const { price, ...data } = form;
+    if (
+      !data.title.trim() ||
+      !data.description.trim() ||
+      !data.categoryId ||
+      !data.area
+    )
+      throw Error("Hãy nhập đủ thông tin.");
+    if (!/^\d+$/.test(price) || !Number.isSafeInteger(Number(price)))
+      throw Error("Giá phải là số nguyên không âm.");
+    if (
+      data.photoIds.length < 1 ||
+      data.photoIds.length > 5 ||
+      !data.photoIds.includes(data.coverId)
+    )
+      throw Error("Chọn 1–5 ảnh và ảnh bìa.");
+    return { ...data, priceVnd: Number(price) };
+  }
+  const client = useQueryClient();
+  async function refresh() {
+    await Promise.all([
+      mine.refetch(),
+      client.invalidateQueries({ queryKey: ["public"] }),
+    ]);
+  }
+  const mine = useQuery<Row[]>({
+    queryKey: ["my-listings", owner],
+    enabled: !localOnly,
+    queryFn: async () => (await api.get("/me/listings")).data.data.items,
+  });
+  function begin(row: Row | null) {
+    if (row) draft.reset();
+    edit(row);
+    show(false);
+    if (!row) {
+      set(empty);
+      return;
+    }
+    const {
+      title,
+      description,
+      condition,
+      categoryId,
+      area,
+      coverId,
+      photoIds,
+      priceVnd,
+    } = row;
+    set({
+      title,
+      description,
+      condition,
+      categoryId,
+      area,
+      coverId,
+      photoIds,
+      price: String(priceVnd),
+    });
+  }
+  async function transition(row: Row, status: string) {
+    if (status === "DELETED")
+      await api.delete("/listings/" + row.id, {
+        params: { version: row.version },
+      });
+    else
+      await api.patch("/listings/" + row.id + "/status", {
+        version: row.version,
+        status,
+      });
+    if (editing?.id === row.id) begin(null);
+    await refresh();
+  }
+  const [uris, remember] = useState<Record<string, string>>({});
+  const [ignored, ignore] = useState("");
+  const {
+    categories: available,
+    option,
+    durationMs,
+  } = useSuggestion(uris[form.coverId] ?? form.coverId, categories.data);
+  async function addPhoto(camera: boolean, replace?: string) {
+    if (!replace && form.photoIds.length >= 5) throw Error("Tối đa 5 ảnh.");
+    async function local() {
+      const uri = await preparePhoto(camera);
+      if (!uri || !draftFiles) return;
+      draft.writer.check();
+      const id = draftFiles.copy(owner, draft.id, uri);
+      return { id, uri: id };
+    }
+    const result =
+      !editing && draftFiles
+        ? await local()
+        : await upload(api, camera, "LISTING");
+    if (!result) return;
+    const { id, uri } = result;
+    remember((old) => ({ ...old, [id]: uri }));
+    change({
+      photoIds: replace
+        ? form.photoIds.map((v) => (v === replace ? id : v))
+        : [...form.photoIds, id],
+      coverId: !form.coverId || form.coverId === replace ? id : form.coverId,
+    });
+  }
+  const [pending, setPending] = useState<{ key: string; body: string } | null>(
+    null,
+  );
+  async function publish() {
+    try {
+      return await saveListing();
+    } catch (e) {
+      const err = e as { status?: number; code?: string };
+      if (err.status === 409) {
+        await refresh();
+        throw Error("Tin đã thay đổi. Mở lại tin từ danh sách để kiểm tra.");
+      }
+      if (err.code === "NETWORK")
+        throw Error(
+          "Chưa xác nhận được kết quả. Nhấn gửi lại để dùng cùng mã yêu cầu.",
+        );
+      throw e;
+    }
+  }
+  async function saveListing() {
+    if (localOnly || !token())
+      throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
+    const payload = validated();
+    let savedKey: string | undefined;
+    if (!editing && draftFiles && drafts) {
+      await draft.ensureSaved();
+      const repo = await drafts();
+      // Use a canonical field order so reopening a draft cannot change its retry identity.
+      const source = JSON.stringify([
+        payload.title,
+        payload.description,
+        payload.priceVnd,
+        payload.categoryId,
+        payload.area,
+        payload.condition,
+        payload.photoIds,
+        payload.coverId,
+      ]);
+      draft.writer.check();
+      const saved = await repo.preparePublish(
+        owner,
+        draft.id,
+        source,
+        randomUUID(),
+      );
+      savedKey = saved.key;
+      const ids: string[] = [];
+      for (const path of payload.photoIds) {
+        if (!draftFiles.exists(owner, draft.id, path))
+          throw Error("Thiếu ảnh. Vui lòng chọn lại.");
+        let id = saved.uploads[path];
+        if (!id) {
+          id = (await uploadUri(api, path, "LISTING")).id;
+          draft.writer.check();
+          await repo.rememberUpload(owner, draft.id, saved.key, path, id);
+        }
+        ids.push(id);
+      }
+      payload.coverId = ids[payload.photoIds.indexOf(payload.coverId)];
+      payload.photoIds = ids;
+    }
+    draft.writer.check();
+    const body = JSON.stringify([draft.id, payload]);
+    const attempt = savedKey
+      ? { key: savedKey, body }
+      : pending?.body === body
+        ? pending
+        : { key: randomUUID(), body };
+    setPending(attempt);
+    if (editing)
+      await api.patch("/listings/" + editing.id, {
+        ...payload,
+        version: editing.version,
+      });
+    else
+      await api.post("/listings", payload, {
+        headers: { "Idempotency-Key": attempt.key },
+      });
+    let cleanupFailed = false;
+    if (!editing && draft.enabled) {
+      try {
+        await draft.discard(draft.id);
+      } catch {
+        cleanupFailed = true;
+        draft.reset();
+      }
+    }
+    setPending(null);
+    begin(null);
+    await refresh();
+    return cleanupFailed
+      ? "Đã đăng tin. Không gửi lại, hãy xóa nháp còn sót."
+      : "Đã lưu tin.";
+  }
+  // setup
+  return (
+    <Panel>
+      {text(editing ? "Chỉnh sửa tin" : "Đăng tin")}
+      {localOnly && (
+        <View>
+          {text("Ngoại tuyến · chỉ soạn nháp trên máy")}
+          {action("Xác thực lại", () => auth.restore())}
+          {action("Đăng xuất trên máy", () => auth.clear())}
+        </View>
+      )}
+      {!editing && draft.enabled && (
+        <View>
+          {text("Bản nháp trên máy")}
+          {action("Tạo nháp mới", async () => {
+            await draft.ensureSaved();
+            draft.reset();
+            begin(null);
+          })}
+          {draft.items.map((item) => (
+            <View key={item.id}>
+              {action("Mở nháp", () => restore(item.id))}
+              <Action
+                label="Xóa nháp"
+                disabled={busy}
+                onPress={() =>
+                  Alert.alert("Xóa nháp và ảnh trên máy?", item.title, [
+                    { text: "Giữ lại", style: "cancel" },
+                    {
+                      text: "Xóa",
+                      style: "destructive",
+                      onPress: () =>
+                        run(async () => {
+                          await draft.discard(item.id);
+                          if (item.id === draft.id) begin(null);
+                        }),
+                    },
+                  ])
+                }
+              />
+              {text(
+                (item.title || "Chưa đặt tên") +
+                  " · " +
+                  new Date(item.updatedAt).toLocaleString(),
+              )}
+            </View>
+          ))}
+        </View>
+      )}
+      {busy && text("Đang xử lý…")}
+      {!!notice && text(notice)}
+      {!editing && !!draft.status && text(draft.status)}
+      <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
+        <Field
+          label="Tên sản phẩm"
+          editable={!busy}
+          value={form.title}
+          onChange={(title) => change({ title })}
+        />
+        <Field
+          label="Giá (VNĐ)"
+          editable={!busy}
+          value={form.price}
+          onChange={(price) => change({ price })}
+        />
+        <Field
+          label="Mô tả"
+          editable={!busy}
+          value={form.description}
+          onChange={(description) => change({ description })}
+        />
+        {text("Danh mục")}
+        {__DEV__ &&
+          durationMs !== null &&
+          !form.categoryId &&
+          ignored !== form.coverId &&
+          form.coverId.startsWith("file:") &&
+          text(
+            "Đo nhận diện · " +
+              durationMs.toFixed(1) +
+              " ms · " +
+              (option?.name ?? "Không gợi ý"),
+          )}
+        {option && !form.categoryId && ignored !== form.coverId && (
+          <View>
+            {text("Gợi ý từ ảnh bìa: " + option.name)}
+            <Action
+              label="Dùng gợi ý"
+              onPress={() => change({ categoryId: option.id })}
+            />
+            <Action label="Bỏ qua" onPress={() => ignore(form.coverId)} />
+          </View>
+        )}
+        {select("categoryId", available)}
+        {categories.isError && (
+          <Action
+            label="Tải lại danh mục"
+            onPress={() => categories.refetch()}
+          />
+        )}
+        {text("Tình trạng")}
+        {select(
+          "condition",
+          Object.entries({
+            NEW: "Mới",
+            LIKE_NEW: "Như mới",
+            GOOD: "Tốt",
+            FAIR: "Đã qua sử dụng",
+            POOR: "Cần sửa chữa",
+          }).map(([id, name]) => ({ id, name })),
+        )}
+        {text("Khu vực giao dịch")}
+        {select("area", areas.data ?? [])}
+        {areas.isError && (
+          <Action label="Tải lại khu vực" onPress={() => areas.refetch()} />
+        )}
+        {/* controls */}
+        {action("Chụp ảnh", () => addPhoto(true))}
+        {action("Chọn từ thư viện", () => addPhoto(false))}
+        {form.photoIds.map((id, i) => (
+          <View key={id} style={{ gap: 8 }}>
+            <Image
+              source={
+                id.startsWith("file:")
+                  ? { uri: id }
+                  : uris[id]
+                    ? { uri: uris[id] }
+                    : {
+                        uri: api.getUri({ url: "/media/images/" + id }),
+                        headers: {
+                          Authorization: "Bearer " + token(),
+                        },
+                      }
+              }
+              style={{ width: "100%", height: 160, borderRadius: 12 }}
+            />
+            <Action
+              label={form.coverId === id ? "✓ Ảnh bìa" : "Chọn làm bìa"}
+              onPress={() => change({ coverId: id })}
+            />
+            {i > 0 && (
+              <Action
+                label="Di chuyển lên"
+                onPress={() => {
+                  const ids = [...form.photoIds];
+                  ids.splice(i, 1);
+                  ids.splice(i - 1, 0, id);
+                  change({ photoIds: ids });
+                }}
+              />
+            )}
+            {action("Thay ảnh", () => addPhoto(false, id))}
+            <Action
+              label="Bỏ ảnh"
+              onPress={() => {
+                const photoIds = form.photoIds.filter((v) => v !== id);
+                change({
+                  photoIds,
+                  coverId:
+                    form.coverId === id ? (photoIds[0] ?? "") : form.coverId,
+                });
+              }}
+            />
+          </View>
+        ))}
+        {/* photos */}
+        {action("Xem trước", async () => {
+          validated();
+          show(true);
+        })}
+        {preview && (
+          <View
+            style={{
+              padding: 16,
+              gap: 10,
+              backgroundColor: c.card,
+              borderRadius: 16,
+            }}
+          >
+            {text(form.title)}
+            {text(Number(form.price).toLocaleString("vi-VN") + " ₫")}
+            {text(form.description)}
+            {localOnly
+              ? text("Xác thực lại để đăng tin.")
+              : action(editing ? "Lưu thay đổi" : "Đăng tin", publish)}
+          </View>
+        )}
+      </View>
+      {text("Tin của tôi")}
+      {mine.isError && (
+        <Action label="Tải lại tin của tôi" onPress={() => mine.refetch()} />
+      )}
+      {mine.data?.map((row) => (
+        <View
+          key={row.id}
+          style={{
+            padding: 14,
+            gap: 10,
+            backgroundColor: c.card,
+            borderRadius: 16,
+          }}
+        >
+          {text(row.title + " · " + (labels[row.status] ?? row.status))}
+          {["ACTIVE", "HIDDEN"].includes(row.status) &&
+            action("Sửa tin", async () => {
+              await draft.ensureSaved();
+              begin(row);
+            })}
+          {editing?.id === row.id && (
+            <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
+          )}
+          {row.status === "ACTIVE" &&
+            action("Đã bán", () => transition(row, "SOLD"))}
+          {row.status === "ACTIVE" &&
+            action("Ẩn tin", () => transition(row, "HIDDEN"))}
+          {["HIDDEN", "SOLD"].includes(row.status) &&
+            action("Đăng lại", () => transition(row, "ACTIVE"))}
+          {!["REMOVED", "DELETED"].includes(row.status) &&
+            action("Xóa tin", () => transition(row, "DELETED"))}
+          {/* manage */}
+        </View>
+      ))}
+      {/* mine */}
+    </Panel>
+  );
+}

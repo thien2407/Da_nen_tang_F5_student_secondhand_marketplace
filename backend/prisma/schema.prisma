@@ -1,4 +1,3 @@
-// Domain models and migrations follow in T006–T011.
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +5,378 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  DISABLED
+  PENDING_DELETE
+  DELETED
+}
+
+model School {
+  shortName String
+  city      String
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique
+  active    Boolean   @default(true)
+  accounts  Account[]
+}
+
+model Account {
+  pushDevices      PushDevice[]
+  notifications    Notification[]
+  audits           Audit[]
+  reports          Report[]              @relation("Filed")
+  reviews          Report[]              @relation("Reviewed")
+  memberships      Membership[]
+  buyerChats       Chat[]
+  operations       Operation[]
+  favorites        Favorite[]
+  favoriteRevision BigInt                @default(0)
+  assets           MediaAsset[]          @relation("Owner")
+  avatar           MediaAsset?           @relation("Avatar", fields: [avatarAssetId], references: [id])
+  listings         Listing[]
+  verifications    AccountVerification[]
+  restrictions     Restriction[]
+  sessions         Session[]
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String                @unique
+  passwordHash     String
+  verifiedAt       DateTime?             @db.Timestamptz(3)
+  publicName       String
+  schoolId         String?               @db.Uuid
+  school           School?               @relation(fields: [schoolId], references: [id])
+  avatarAssetId    String?               @db.Uuid
+  role             UserRole              @default(USER)
+  status           AccountStatus         @default(ACTIVE)
+  deleteAt         DateTime?             @db.Timestamptz(3)
+  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
+}
+
+model Session {
+  devices     PushDevice[]
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId   String       @db.Uuid
+  account     Account      @relation(fields: [accountId], references: [id])
+  refreshHash String       @unique
+  expiresAt   DateTime     @db.Timestamptz(3)
+  revokedAt   DateTime?    @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([id, accountId])
+  @@index([accountId, revokedAt])
+}
+
+model Restriction {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId     String    @db.Uuid
+  account       Account   @relation(fields: [accountId], references: [id])
+  violationType String
+  severity      String
+  reason        String
+  endsAt        DateTime? @db.Timestamptz(3)
+  restoredAt    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([accountId, restoredAt, endsAt])
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model AccountVerification {
+  id        String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId String              @db.Uuid
+  account   Account             @relation(fields: [accountId], references: [id])
+  purpose   VerificationPurpose
+  tokenHash String              @unique
+  expiresAt DateTime            @db.Timestamptz(3)
+  usedAt    DateTime?           @db.Timestamptz(3)
+  revokedAt DateTime?           @db.Timestamptz(3)
+  createdAt DateTime            @default(now()) @db.Timestamptz(3)
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Category {
+  listings Listing[]
+  id       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String         @unique
+  status   CategoryStatus @default(ACTIVE)
+}
+
+enum ProductCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  POOR
+}
+
+enum ListingStatus {
+  ACTIVE
+  SOLD
+  HIDDEN
+  REMOVED
+  DELETED
+}
+
+model Area {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  city      String
+  active    Boolean   @default(true)
+  sortOrder Int       @default(0)
+  listings  Listing[]
+
+  @@unique([city, name])
+}
+
+model Listing {
+  requestKey String?
+  requestHash String?
+  @@unique([sellerId, requestKey])
+  reports        Report[]
+  chats          Chat[]
+  operations     Operation[]
+  favorites      Favorite[]
+  photos         Photo[]
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId       String           @db.Uuid
+  seller         Account          @relation(fields: [sellerId], references: [id])
+  categoryId     String           @db.Uuid
+  category       Category         @relation(fields: [categoryId], references: [id])
+  areaId         String           @db.Uuid
+  area           Area             @relation(fields: [areaId], references: [id])
+  condition      ProductCondition
+  title          String
+  description    String
+  priceVnd       BigInt
+  status         ListingStatus    @default(ACTIVE)
+  previousStatus ListingStatus?
+  version        Int              @default(1)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([id, sellerId])
+  @@index([status, createdAt, id])
+}
+
+enum MediaPurpose {
+  AVATAR
+  LISTING
+  CHAT
+  REPORT_EVIDENCE
+}
+
+model MediaAsset {
+  reports         Report[]
+  messages        Message[]
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId         String       @db.Uuid
+  owner           Account      @relation("Owner", fields: [ownerId], references: [id])
+  avatars         Account[]    @relation("Avatar")
+  purpose         MediaPurpose
+  providerAssetId String       @unique
+  mimeType        String
+  sizeBytes       Int
+  width           Int
+  height          Int
+  status          String
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  deletedAt       DateTime?    @db.Timestamptz(3)
+  photos          Photo[]
+}
+
+model Photo {
+  listingId String     @db.Uuid
+  listing   Listing    @relation(fields: [listingId], references: [id])
+  assetId   String     @db.Uuid
+  asset     MediaAsset @relation(fields: [assetId], references: [id])
+  position  Int
+  isCover   Boolean    @default(false)
+
+  @@id([listingId, assetId])
+  @@unique([listingId, position])
+}
+
+model Favorite {
+  accountId String    @db.Uuid
+  account   Account   @relation(fields: [accountId], references: [id])
+  listingId String    @db.Uuid
+  listing   Listing   @relation(fields: [listingId], references: [id])
+  present   Boolean
+  version   Int       @default(1)
+  revision  BigInt    @default(0)
+  deletedAt DateTime? @db.Timestamptz(3)
+
+  @@id([accountId, listingId])
+  @@unique([accountId, revision])
+}
+
+model Operation {
+  accountId   String   @db.Uuid
+  account     Account  @relation(fields: [accountId], references: [id])
+  operationId String   @db.Uuid
+  deviceId    String
+  sequence    BigInt
+  listingId   String   @db.Uuid
+  listing     Listing  @relation(fields: [listingId], references: [id])
+  present     Boolean
+  baseVersion Int
+  revision    BigInt
+  result      Json
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([accountId, operationId])
+  @@unique([accountId, deviceId, sequence])
+  @@unique([accountId, revision])
+}
+
+model Chat {
+  members   Membership[]
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String       @db.Uuid
+  sellerId  String       @db.Uuid
+  listing   Listing      @relation(fields: [listingId, sellerId], references: [id, sellerId])
+  buyerId   String       @db.Uuid
+  buyer     Account      @relation(fields: [buyerId], references: [id])
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@unique([listingId, buyerId, sellerId])
+}
+
+model Membership {
+  messages          Message[] @relation("Sent")
+  lastRead          Message?  @relation("Read", fields: [chatId, lastReadMessageId], references: [chatId, id], onDelete: Restrict, onUpdate: NoAction)
+  chatId            String    @db.Uuid
+  chat              Chat      @relation(fields: [chatId], references: [id])
+  accountId         String    @db.Uuid
+  account           Account   @relation(fields: [accountId], references: [id])
+  hiddenAt          DateTime? @db.Timestamptz(3)
+  lastReadMessageId String?   @db.Uuid
+
+  @@id([chatId, accountId])
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+}
+
+model Message {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  chatId          String       @db.Uuid
+  senderId        String       @db.Uuid
+  sender          Membership   @relation("Sent", fields: [chatId, senderId], references: [chatId, accountId])
+  clientMessageId String       @db.Uuid
+  type            MessageType
+  text            String?
+  assetId         String?      @db.Uuid
+  asset           MediaAsset?  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+  readers         Membership[] @relation("Read")
+
+  @@unique([senderId, clientMessageId])
+  @@unique([chatId, id])
+  @@index([chatId, createdAt, id])
+}
+
+enum ReportStatus {
+  PENDING
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum ReportReason {
+  R01
+  R02
+  R03
+  R04
+  R05
+  R06
+  R07
+}
+
+model Report {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId     String       @db.Uuid
+  reporter       Account      @relation("Filed", fields: [reporterId], references: [id])
+  listingId      String       @db.Uuid
+  listing        Listing      @relation(fields: [listingId], references: [id])
+  reason         ReportReason
+  description    String?      @db.VarChar(500)
+  evidenceId     String?      @db.Uuid
+  evidence       MediaAsset?  @relation(fields: [evidenceId], references: [id])
+  status         ReportStatus @default(PENDING)
+  decisionReason String?
+  reviewerId     String?      @db.Uuid
+  reviewer       Account?     @relation("Reviewed", fields: [reviewerId], references: [id])
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+}
+
+model Audit {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId   String   @db.Uuid
+  actor     Account  @relation(fields: [actorId], references: [id])
+  action    String
+  targetId  String   @db.Uuid
+  reason    String
+  /// Service must whitelist public fields before persisting snapshots.
+  before    Json?
+  after     Json?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([targetId, createdAt])
+}
+
+model Notification {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId String    @db.Uuid
+  recipient   Account   @relation(fields: [recipientId], references: [id])
+  eventId     String    @db.Uuid
+  type        String
+  targetId    String    @db.Uuid
+  readAt      DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@unique([recipientId, eventId])
+  @@index([recipientId, readAt, createdAt])
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+}
+
+model PushDevice {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId      String         @db.Uuid
+  account        Account        @relation(fields: [accountId], references: [id])
+  sessionId      String         @db.Uuid
+  session        Session        @relation(fields: [sessionId, accountId], references: [id, accountId])
+  installationId String
+  expoPushToken  String
+  platform       DevicePlatform
+  enabled        Boolean        @default(true)
+  lastSeenAt     DateTime       @default(now()) @db.Timestamptz(3)
+  revokedAt      DateTime?      @db.Timestamptz(3)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime       @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([accountId, enabled])
+  @@index([sessionId])
 }
