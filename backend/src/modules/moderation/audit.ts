@@ -102,3 +102,17 @@ const logQuery = z.strictObject({
   action: text(80).optional(),
   targetId: uuid.optional(),
 });
+export async function logDetail(tx: Tx, id: string) {
+  const row = found(
+    await tx.audit.findUnique({
+      where: { id },
+      select: { ...header, before: true, after: true },
+    }),
+  );
+  return {
+    ...row,
+    reason: redact(row.reason),
+    before: safe(row.before) ?? null,
+    after: safe(row.after) ?? null,
+  };
+}
