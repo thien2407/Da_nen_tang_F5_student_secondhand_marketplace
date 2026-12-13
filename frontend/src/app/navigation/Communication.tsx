@@ -578,6 +578,7 @@ export function Chat({
   return (
     <View style={{ flex: 1 }}>
       <ConnectedChat
+        explore={() => nav.navigate("Home")}
         detail={(id) => nav.navigate("Detail", { id })}
         focused={focused && !image}
         initialConversation={route.params?.id}

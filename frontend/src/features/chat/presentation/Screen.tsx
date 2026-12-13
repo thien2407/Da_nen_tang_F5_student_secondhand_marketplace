@@ -37,6 +37,7 @@ type Props = SharedProps &
   (
     | {
         mode: "inbox";
+        explore?: () => void;
         items: readonly ChatSummary[];
         open: (id: string) => void;
         hide: (id: string) => void;
@@ -159,7 +160,20 @@ export function ChatScreen(props: Props) {
               .includes(match),
           )}
           keyExtractor={(item) => item.conversationId}
-          ListEmptyComponent={<Text style={ink}>Chưa có hội thoại.</Text>}
+          ListEmptyComponent={
+            <View style={{ gap: 12 }}>
+              <Text style={ink}>
+                {match ? "Không tìm thấy hội thoại." : "Chưa có hội thoại."}
+              </Text>
+              {match ? (
+                <Pill label="Xóa tìm kiếm" run={() => search("")} />
+              ) : (
+                props.explore && (
+                  <Pill active label="Khám phá sản phẩm" run={props.explore} />
+                )
+              )}
+            </View>
+          }
           renderItem={({ item }) => (
             <View
               style={{

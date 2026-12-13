@@ -16,6 +16,7 @@ import { ChatScreen } from "./Screen";
 
 type Props = {
   detail?: (id: string) => void;
+  explore?: () => void;
   focused?: boolean;
   media?: (id: string, size: number) => React.ReactNode;
   initialConversation?: string;
@@ -48,6 +49,7 @@ export function ConnectedChat(props: Props) {
 
 function SessionChat({
   detail,
+  explore,
   focused = false,
   media,
   initialConversation,
@@ -207,6 +209,7 @@ function SessionChat({
         {!!warning && <Text accessibilityRole="alert">{warning}</Text>}
         <ChatScreen
           mode="inbox"
+          explore={explore}
           media={media}
           source={source}
           status={
