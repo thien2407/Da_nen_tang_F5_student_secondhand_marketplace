@@ -420,5 +420,54 @@ jest.setTimeout(60000);
         }),
       ).toBe(1);
     });
+    test("T070.13 SC-017 disabled, session revocation, re-enable and pending deletion", async () => {
+      const u = await createUser(),
+        p = await listing(u);
+      const hidden = await Promise.all(
+        ["SOLD", "HIDDEN", "REMOVED", "DELETED"].map((s) => listing(u, s)),
+      );
+      const c = await db.chat.create({
+        data: { buyerId: u.id, listingId: product.id, sellerId: seller.id },
+      });
+      const restriction = (await restrict(u).expect(200)).body.data;
+      const feed = async () =>
+        (await api(second, "/listings").query({ q: p.title }).expect(200)).body
+          .data.items;
+      expect(await feed()).toHaveLength(1);
+      await status(u, "DISABLED").expect(200);
+      await api(u, "/me").expect(401);
+      await login(u).expect(403);
+      await expect(chat(u, c.id, "text")).rejects.toMatchObject({
+        status: 403,
+      });
+      expect(await feed()).toHaveLength(0);
+      for (const path of [
+        "/listings/" + p.id,
+        "/users/" + u.id,
+        "/users/" + u.id + "/listings",
+      ])
+        await api(second, path).expect(404);
+      await status(u, "ACTIVE").expect(200);
+      await api(u, "/me").expect(401);
+      await login(u).expect(200);
+      expect(await feed()).toHaveLength(1);
+      for (const h of hidden)
+        await api(second, "/listings/" + h.id).expect(404);
+      expect((await currentRestriction(db, u.id)).id).toBe(restriction.id);
+      expect(await db.audit.count({ where: { targetId: u.id } })).toBe(3);
+      await db.account.update({
+        where: { id: u.id },
+        data: {
+          status: "PENDING_DELETE",
+          deleteAt: new Date(Date.now() + 86400000),
+        },
+      });
+      await status(u, "ACTIVE").expect(409);
+      await restore(u, restriction.id).expect(409);
+      await expireRestrictions(db, undefined, new Date(restriction.endsAt));
+      expect(
+        (await db.account.findUnique({ where: { id: u.id } })).status,
+      ).toBe("PENDING_DELETE");
+    });
   },
 );
