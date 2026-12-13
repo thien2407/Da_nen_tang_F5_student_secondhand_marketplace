@@ -358,7 +358,7 @@ export function sqliteFavorites(db: NativeDb) {
         listing_id: string;
         snapshot: string | null;
       }>(
-        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND json_type(snapshot,'$.description') IS NOT 'text' AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE')",
+        "SELECT listing_id,snapshot FROM tv2_favorite_cache WHERE account_id=? AND present=1 AND (json_type(snapshot,'$.description') IS NOT 'text' OR (coalesce(json_extract(snapshot,'$.photoIds[0]'),json_extract(snapshot,'$.coverId')) IS NOT NULL AND json_extract(snapshot,'$.cachedUri') IS NULL)) AND NOT EXISTS (SELECT 1 FROM tv2_availability a WHERE a.account_id=tv2_favorite_cache.account_id AND a.listing_id=tv2_favorite_cache.listing_id AND state!='ACTIVE')",
         account,
       );
       for (const { listing_id: id, snapshot } of missing) {

@@ -283,3 +283,16 @@ test("native cover index uses actual reads, pins queued and saved covers by owne
   await s.applyPage("a", [change(2, "2", false)]);
   assert.equal((await s.coverIndex()).get("a|file://cover").pinned, false);
 });
+
+test("retry incomplete cover even with an existing description", async (t) => {
+  const s = setup(t),
+    snap = { ...listing, description: "details", photoIds: ["cover"] };
+  await s.applyPage("a", [change(1, "1")]);
+  await s.saveViewed("a", snap);
+  await s.hydrate(
+    "a",
+    async () => ({ ...snap, cachedUri: "file://cover" }),
+    new AbortController().signal,
+  );
+  assert.equal((await s.items("a"))[0].snapshot.cachedUri, "file://cover");
+});

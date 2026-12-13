@@ -135,10 +135,11 @@ export function ConnectedFavorites(props: Props) {
   const favorites = items.data ?? [];
   const recent = viewed.data ?? [];
   function find(id: string) {
-    return (
-      favorites.find((row) => row.listingId === id)?.snapshot ??
-      recent.find((row) => row.id === id)
-    );
+    const saved = favorites.find((row) => row.listingId === id)?.snapshot;
+    const seen = recent.find((row) => row.id === id);
+    if (saved?.description === undefined && seen?.description !== undefined)
+      return seen;
+    return saved ?? seen;
   }
   return (
     <>

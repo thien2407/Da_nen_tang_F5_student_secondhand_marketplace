@@ -39,7 +39,7 @@ test("offline favorites search and open a snapshot, show a pending change and re
             {
               listingId: listing.id,
               present: true,
-              snapshot: listing,
+              snapshot: { ...listing, description: undefined },
               status: pending ? "PENDING" : "SYNCED",
             },
           ]
@@ -111,6 +111,9 @@ test("offline favorites search and open a snapshot, show a pending change and re
   await fireEvent.press(await view.findByText("Lưu yêu thích"));
   await fireEvent.press(view.getByText("Yêu thích"));
   expect(await view.findByText("Chờ đồng bộ")).toBeTruthy();
+  await fireEvent.press(await view.findByText("Bàn học"));
+  expect(view.getByText("Chi tiết đã lưu")).toBeTruthy();
+  await fireEvent.press(view.getByText("Quay lại"));
   expect(remote.set).not.toHaveBeenCalled();
   await view.rerender(screen(true));
   await waitFor(() => expect(view.queryByText("Chờ đồng bộ")).toBeNull());
