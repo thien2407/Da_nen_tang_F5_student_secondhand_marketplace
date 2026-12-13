@@ -107,6 +107,8 @@ export function moderationApi(api: AxiosInstance) {
         expectedStatus: c.status,
         ...patch,
       }),
+    logs: (q: Filters) => list<Log>("/admin/audit-logs", q),
+    log: (id: string) => get<Log>("/admin/audit-logs/" + id),
   };
 }
 export type Api = ReturnType<typeof moderationApi>;
