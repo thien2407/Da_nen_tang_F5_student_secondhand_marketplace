@@ -880,6 +880,8 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
       </Line>
       {confirm === "status" ? (
         <>
+          
+          <Banner warn title={u.publicName} hint={u.id + " · " + reason} />
           <Action
             label={active ? "Xác nhận vô hiệu hóa" : "Xác nhận kích hoạt lại"}
             disabled={invalid}
@@ -891,7 +893,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
               )
             }
           />
-          <Action label="Hủy" onPress={() => ask(null)} />
+          <Action label="Hủy" disabled={busy} onPress={() => ask(null)} />
         </>
       ) : (
         <Action
