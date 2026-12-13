@@ -8604,7 +8604,9 @@
         "T039.04"
       ],
       "targetFiles": [
-        "docs/qa/US4.md"
+        "docs/qa/tv2-offline-sync.md",
+        "docs/qa/tv2-communication.md",
+        "frontend/tests/favoritesTv2.test.cjs"
       ],
       "api": [],
       "status": "BLOCKED",
