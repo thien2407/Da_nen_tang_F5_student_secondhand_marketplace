@@ -1,3 +1,4 @@
+import { ImageConsent } from "../../ai/presentation/ImageConsent";
 import { useValidatedForm } from "../../../shared/hooks/formOptions";
 import { listingSchema } from "../../../shared/hooks/marketForms";
 import { useSuggestion } from "../../ai/presentation/useSuggestion";
@@ -72,6 +73,7 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
   const draft = useLocalDraft(owner);
   const { api, catalog, token, session, auth, drafts } = useAppState(),
     c = usePalette();
+  const aiSession = useStore(session, (s) => s.sessionId);
   const localOnly = useStore(session, (s) => !!s.localOwner);
   const { busy, run, notice } = useAction();
   const [form, set] = useState(empty);
@@ -465,6 +467,14 @@ function Editor({ owner, focus }: { owner: string; focus?: string }) {
                     }[labelStatus]
                   : "Không khớp danh mục")),
           )}
+        {aiSession && uris[form.coverId] && (
+          <ImageConsent
+            key={aiSession + form.coverId + uris[form.coverId]}
+            uri={uris[form.coverId]!}
+            apply={change}
+            categories={categories.data ?? []}
+          />
+        )}
         {option && !form.categoryId && ignored !== form.coverId && (
           <View>
             {text("Gợi ý từ ảnh bìa: " + option.name)}
