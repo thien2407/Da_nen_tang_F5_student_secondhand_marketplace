@@ -512,7 +512,27 @@ export function Home({
               press={() => void feed.refetch()}
             />
           ) : feed.isFetchNextPageError ? (
-            <Chip label="Thử tải thêm" press={() => feed.fetchNextPage()} />
+            <View style={{ gap: 8, padding: 10 }}>
+              <Text
+                accessibilityRole="alert"
+                style={[
+                  type.body,
+                  {
+                    padding: 12,
+                    borderRadius: 12,
+                    color: c.paper,
+                    backgroundColor: c.ink,
+                  },
+                ]}
+              >
+                Không thể tải thêm. Nhấn Thử tải thêm bên dưới.
+              </Text>
+              <Action
+                label="Thử tải thêm"
+                disabled={feed.isFetching}
+                press={() => void feed.fetchNextPage({ cancelRefetch: false })}
+              />
+            </View>
           ) : feed.isFetchingNextPage ? (
             <Feedback status="loading" />
           ) : undefined
