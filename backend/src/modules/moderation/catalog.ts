@@ -119,6 +119,9 @@ function nextState(
       ? { status: ListingStatus.REMOVED, previousStatus: row.status }
       : { status: row.status, previousStatus: row.previousStatus };
   }
+  const prev = row.previousStatus;
+  conflict(prev && canRestore("ADMIN", row.status, prev, prev));
+  return { status: prev, previousStatus: null };
 }
 // Seller-facing notices are separate from the private report result.
 // Check ownership again here so no caller can use arbitrary IDs to read a notice.
