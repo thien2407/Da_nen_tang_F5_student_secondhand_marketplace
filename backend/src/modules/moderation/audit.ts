@@ -75,3 +75,24 @@ type Action =
   | "CATEGORY_ENABLED"
   | "CATEGORY_DISABLED"
   | "CATEGORY_DELETED";
+const header = {
+  id: true,
+  actorId: true,
+  action: true,
+  targetId: true,
+  createdAt: true,
+  reason: true,
+} as const;
+export async function logs(tx: Tx, input: unknown) {
+  const q = logQuery.parse(input);
+  const rows = await tx.audit.findMany({
+    where: { action: q.action, targetId: q.targetId, createdAt: range(q) },
+    orderBy: newest,
+    select: header,
+    ...windowOf(q),
+  });
+  return page(
+    rows.map((r) => ({ ...r, reason: redact(r.reason) })),
+    q.limit,
+  );
+}
