@@ -1,6 +1,6 @@
 import { ScrollView } from "react-native";
 import { useState } from "react";
-import { Banner, Pill } from "../../../shared/ui/Flow";
+import { Banner, Pill, Ask } from "../../../shared/ui/Flow";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { Feedback } from "../../../shared/ui/Feedback";
@@ -24,6 +24,7 @@ type Props = {
 export function NotificationScreen(props: Props) {
   const [kind, filter] = useState("");
   const rows = props.items.filter((i) => !kind || i.type === kind);
+  const [confirm, ask] = useState(false);
   const colors = usePalette();
   const textStyle = { color: colors.ink };
   const { selected } = props;
@@ -72,6 +73,21 @@ export function NotificationScreen(props: Props) {
     <View
       style={{ backgroundColor: colors.paper, flex: 1, padding: 16, gap: 12 }}
     >
+      {confirm && (
+        <Ask title="Đọc tất cả thông báo?" close={() => ask(false)}>
+          <Text style={textStyle}>
+            Áp dụng cho toàn bộ tài khoản, kể cả các thông báo ngoài bộ lọc.
+          </Text>
+          <Pill
+            label="Xác nhận đọc tất cả"
+            active
+            run={() => {
+              ask(false);
+              props.readAll();
+            }}
+          />
+        </Ask>
+      )}
       <FlatList
         contentContainerStyle={{
           width: "100%",
@@ -101,7 +117,7 @@ export function NotificationScreen(props: Props) {
                 run={() => props.setUnreadOnly(true)}
               />
               <Pill label="Làm mới" run={props.reload} />
-              <Pill label="Đọc tất cả" run={props.readAll} />
+              <Pill label="Đọc tất cả" run={() => ask(true)} />
             </View>
             <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
               {[...new Set([kind, ...props.items.map((i) => i.type)])]

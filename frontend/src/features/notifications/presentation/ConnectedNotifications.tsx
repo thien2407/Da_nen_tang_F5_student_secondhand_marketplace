@@ -86,7 +86,7 @@ function SessionInbox({ accountId, session, api, source, navigate }: Props) {
             });
         }}
         readAll={() => {
-          if (!session.signal.aborted) readAll.mutate();
+          if (!session.signal.aborted && !readAll.isPending) readAll.mutate();
         }}
         loadMore={() => void feed.fetchNextPage()}
         reload={() => {
