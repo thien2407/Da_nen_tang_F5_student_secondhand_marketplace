@@ -1,6 +1,7 @@
 import { SortSheet } from "../../features/catalog/presentation/SortSheet";
 import { FilterSheet } from "../../features/catalog/presentation/FilterSheet";
 import {
+  Action,
   BrowseTitle,
   IconButton,
 } from "../../features/catalog/presentation/BrowseUI";
@@ -505,9 +506,24 @@ export function Home({
               Chưa có dữ liệu. Kết nối lại để tải sản phẩm.
             </Text>
           ) : !feed.isError && !feed.isPending ? (
-            <View>
-              <Feedback status="empty" />
-              <Chip
+            <View style={{ padding: 10, gap: 14 }}>
+              <MarketIcon name="Search" tint={c.muted} />
+              <Text
+                accessibilityRole="header"
+                style={[type.title, { color: c.ink }]}
+              >
+                Không tìm thấy sản phẩm
+              </Text>
+              <Text style={[type.body, { color: c.muted }]}>
+                Hãy thử từ khóa khác hoặc thay đổi bộ lọc để tìm sản phẩm phù
+                hợp hơn.
+              </Text>
+              <Action
+                label="Tìm kiếm lại"
+                press={() => navigation.navigate("Search")}
+              />
+              <Action
+                kind="soft"
                 label="Bỏ bộ lọc và tìm lại"
                 press={() => {
                   const current = filters.getState(),
@@ -545,10 +561,12 @@ export function Home({
                   setTerm(search);
                 }}
               />
-              <Chip
+              <Action
+                kind="plain"
                 label="Xem tất cả tin"
                 press={() => {
-                  filters.setState(filters.getInitialState(), true);
+                  enter(filters.getInitialState());
+                  rank(undefined);
                   setTerm("");
                 }}
               />
