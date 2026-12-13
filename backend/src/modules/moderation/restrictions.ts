@@ -280,6 +280,12 @@ type AccountAction =
   "USER_RESTRICTED" | "USER_RESTORED" | "USER_DISABLED" | "USER_ENABLED";
 async function accountNotice(ctx: Context, id: string, action: AccountAction) {
   await notify(ctx, id, action, id);
+  ctx.events.push({
+    eventId: randomUUID(),
+    name: "account.status.changed",
+    recipientId: id,
+    targetId: id,
+  });
 }
 async function accountChange(
   ctx: Context,
