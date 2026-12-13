@@ -1,5 +1,5 @@
 import type { Card } from "./catalog";
-import { conditionLabel } from "./display";
+import { conditionLabel, money } from "./display";
 import { missing } from "./advice";
 export function comparison(
   items: Card[],
@@ -19,7 +19,7 @@ export function comparison(
   return {
     items,
     criteria: [
-      row("Giá", (i) => i.priceVnd + " đ"),
+      row("Giá", (i) => money(i.priceVnd)),
       row("Tình trạng", (i) => conditionLabel(i.condition)),
       row(
         "Khu vực",
@@ -31,7 +31,7 @@ export function comparison(
         (i) =>
           [
             i.priceVnd < high &&
-              "Rẻ hơn tin đắt nhất " + (high - i.priceVnd) + " đ.",
+              "Rẻ hơn tin đắt nhất " + money(high - i.priceVnd) + ".",
             grade[i.condition] > worst &&
               "Tình trạng do người bán ghi tốt hơn ít nhất một tin khác.",
           ]
@@ -41,7 +41,7 @@ export function comparison(
       row("Hạn chế", (i) =>
         [
           i.priceVnd > low &&
-            "Cao hơn giá thấp nhất " + (i.priceVnd - low) + " đ.",
+            "Cao hơn giá thấp nhất " + money(i.priceVnd - low) + ".",
           grade[i.condition] < best &&
             "Tình trạng do người bán ghi thấp hơn ít nhất một tin khác.",
           missing,
@@ -51,7 +51,7 @@ export function comparison(
       ),
     ],
     differences: [
-      `Chênh lệch giá cao nhất và thấp nhất là ${Math.max(...prices) - Math.min(...prices)} đ.`,
+      `Chênh lệch giá cao nhất và thấp nhất là ${money(high - low)}.`,
     ],
     recommendation: `Theo nhu cầu đã nhập, hãy xem trước ${items[0]!.title}. ${missing}`,
   };

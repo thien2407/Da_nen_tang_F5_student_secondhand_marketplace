@@ -222,7 +222,7 @@ for (let i = 0; i < 10; i++)
       updated
         .slice(0, input.length)
         .reverse()
-        .map((c) => c.priceVnd + " đ"),
+        .map((c) => c.priceVnd.toLocaleString("vi-VN") + " ₫"),
     );
     expect(result.criteria[3].values[0].value).toContain("Chưa có");
   });
@@ -433,7 +433,7 @@ test("comparison ties and tradeoffs stay attached to listing IDs", () => {
     listingId: ids[2],
     value: expect.stringContaining("tốt hơn"),
   });
-  expect(cons.values[0].value).toContain("2000000 đ");
+  expect(cons.values[0].value).toContain("2.000.000 ₫");
   expect(pros.values[1].value).toContain("Rẻ hơn");
   expect(cons.values.every((v) => v.value.includes("Chưa có"))).toBe(true);
 });
@@ -553,4 +553,15 @@ test("H10.20.02 Vietnamese condition labels preserve API enum values", () => {
     expect(data.criteria[1].values[0].value).toBe(label);
     expect(data.items[0].condition).toBe(condition);
   }
+});
+
+test("H10.20.03 formatted advice, prices and differences retain numeric data", () => {
+  const { advise } = require("../dist/modules/ai/advice");
+  const { comparison } = require("../dist/modules/ai/compare");
+  const pair = [{ ...cards[0], priceVnd: 6500000 }, { ...cards[1], priceVnd: 7000000 }];
+  const result = comparison(pair, []);
+  expect(result.items[0].priceVnd).toBe(6500000);
+  expect(result.differences[0]).toContain("500.000 ₫");
+  expect(advise(pair).recommendations[0].reasons[0]).toContain("6.500.000 ₫");
+  expect(advise([{ ...cards[0], priceVnd: 0 }]).recommendations[0].reasons[0]).toContain("0 ₫");
 });

@@ -9,3 +9,4 @@ const conditions: Record<Card["condition"], string> = {
 };
 
 export const conditionLabel = (value: Card["condition"]) => conditions[value];
+export const money = (amount: number) => amount.toLocaleString("vi-VN") + " ₫";
