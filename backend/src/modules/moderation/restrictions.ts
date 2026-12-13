@@ -177,3 +177,24 @@ export async function setStatus(ctx: Context, id: string, input: unknown) {
   );
   return { id, status };
 }
+export async function restore(ctx: Context, accountId: string, input: unknown) {
+  const { restrictionId: id, reason: why } = z
+    .strictObject({ restrictionId: uuid, reason })
+    .parse(input);
+  await target(ctx.tx, accountId);
+  const restoredAt = new Date();
+  const old = await ctx.tx.restriction.findFirst({
+    where: { id, accountId, ...active(restoredAt) },
+  });
+  conflict(old);
+  await ctx.tx.restriction.update({ where: { id }, data: { restoredAt } });
+  await accountChange(
+    ctx,
+    accountId,
+    "USER_RESTORED",
+    why,
+    { ...old, restrictionId: id },
+    { restoredAt },
+  );
+  return { id };
+}
