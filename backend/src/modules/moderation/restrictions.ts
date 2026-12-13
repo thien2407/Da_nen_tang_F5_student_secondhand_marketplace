@@ -281,3 +281,14 @@ type AccountAction =
 async function accountNotice(ctx: Context, id: string, action: AccountAction) {
   await notify(ctx, id, action, id);
 }
+async function accountChange(
+  ctx: Context,
+  id: string,
+  action: AccountAction,
+  why: string,
+  before: Record<string, unknown> | null,
+  after: Record<string, unknown>,
+) {
+  await record(ctx.tx, ctx.actorId, action, id, why, before, after);
+  await accountNotice(ctx, id, action);
+}
