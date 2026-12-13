@@ -314,7 +314,7 @@ export function Account({
       )}
       {signed &&
         mode === "login" &&
-        submit("Hồ sơ", async () => {
+        submit("Thông tin cá nhân", async () => {
           const [me, list] = await Promise.all([
             api.get("/me"),
             api.get("/schools"),
@@ -365,6 +365,9 @@ export function Account({
                 throw Error(errors.publicName?.message);
               },
             )();
+            await services.queryClient.invalidateQueries({
+              queryKey: ["accountCard", account],
+            });
             go("login");
             return "Đã cập nhật hồ sơ.";
           })}
@@ -408,7 +411,9 @@ export function Account({
           }}
         />
       )}
-      {signed && <Action label="Đổi mật khẩu" onPress={() => go("change")} />}
+      {signed && mode === "login" && (
+        <Action label="Đổi mật khẩu" onPress={() => go("change")} />
+      )}
       {signed && mode === "change" && (
         <>
           {field("currentPassword", "Mật khẩu hiện tại", true)}
