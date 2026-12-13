@@ -505,5 +505,57 @@ jest.setTimeout(60000);
         ).toBe(before);
       }
     });
+    test("T070.15 TK-01 full lifecycle, stale writes and previous use", async () => {
+      const create = async () =>
+        (
+          await api(admin, "/admin/categories", "post", {
+            name: uuid(),
+          }).expect(200)
+        ).body.data;
+      const change = (c, patch) =>
+        api(admin, "/admin/categories/" + c.id, patch ? "patch" : "delete", {
+          expectedName: c.name,
+          expectedStatus: c.status,
+          ...patch,
+        });
+      const a = await create();
+      await api(admin, "/admin/categories", "post", {
+        name: " " + a.name + " ",
+      }).expect(409);
+      const b = (await change(a, { name: uuid() }).expect(200)).body.data;
+      await change(a, { status: "INACTIVE" }).expect(409);
+      const p = await listing(seller, "ACTIVE", b.id);
+      const off = (await change(b, { status: "INACTIVE" }).expect(200)).body
+        .data;
+      expect(
+        (await api(admin, "/admin/listings/" + p.id)).body.data.categoryId,
+      ).toBe(b.id);
+      await api(buyer, "/listings", "post", await data(buyer, b.id)).expect(
+        400,
+      );
+      await change(off).expect(409);
+      const on = (await change(off, { status: "ACTIVE" }).expect(200)).body
+        .data;
+      await db.listing.update({
+        where: { id: p.id },
+        data: { categoryId: category.id },
+      });
+      await change(on).expect(409);
+      const unused = await create();
+      await change(unused).expect(200);
+      const logs = await db.audit.findMany({
+        where: { targetId: { in: [unused.id, b.id] } },
+      });
+      expect(logs.map((l) => l.action)).toEqual(
+        expect.arrayContaining([
+          "CATEGORY_CREATED",
+          "CATEGORY_UPDATED",
+          "CATEGORY_DISABLED",
+          "CATEGORY_ENABLED",
+          "CATEGORY_DELETED",
+        ]),
+      );
+      await api(admin, "/admin/categories?limit=2").expect(200);
+    });
   },
 );
