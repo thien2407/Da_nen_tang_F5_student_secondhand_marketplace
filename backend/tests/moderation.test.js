@@ -402,5 +402,23 @@ jest.setTimeout(60000);
       await restore(u, id).expect(409);
       expect(await db.audit.count({ where: { targetId: u.id } })).toBe(2);
     });
+    test("T070.12 exact deadline and repeatable expiry job", async () => {
+      const u = await createUser();
+      const end = new Date(Date.now() + 60000);
+      await restrict(u, { severity: "Nặng", endsAt: end.toISOString() }).expect(
+        200,
+      );
+      expect(
+        await currentRestriction(db, u.id, new Date(+end - 1)),
+      ).toBeTruthy();
+      expect(await currentRestriction(db, u.id, end)).toBeNull();
+      await expireRestrictions(db, undefined, end);
+      await expireRestrictions(db, undefined, end);
+      expect(
+        await db.notification.count({
+          where: { recipientId: u.id, type: "USER_RESTORED" },
+        }),
+      ).toBe(1);
+    });
   },
 );
