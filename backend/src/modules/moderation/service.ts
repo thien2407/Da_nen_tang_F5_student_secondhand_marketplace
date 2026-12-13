@@ -50,5 +50,21 @@ export async function submit(
     select: { id: true },
   });
   conflict(!duplicate, "Bạn đã có báo cáo đang chờ xử lý cho tin này.");
+  if (evidenceId) {
+    await tx.$queryRaw`SELECT id FROM "MediaAsset" WHERE id=${evidenceId}::uuid FOR UPDATE`;
+    const evidence = await tx.mediaAsset.findFirst({
+      where: {
+        id: evidenceId,
+        ownerId: reporterId,
+        purpose: "REPORT_EVIDENCE",
+        status: "READY",
+        deletedAt: null,
+        sizeBytes: { lte: 5 * 1024 * 1024 },
+        mimeType: { in: ["image/jpeg", "image/png", "image/webp"] },
+      },
+      select: { id: true },
+    });
+    check(evidence, 403, "FORBIDDEN", "Minh chứng không khả dụng.");
+  }
   return tx.report.create({ data: { ...body, reporterId }, select: receipt });
 }
