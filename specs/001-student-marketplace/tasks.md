@@ -6,7 +6,7 @@ FE phụ trách ứng dụng, BE phụ trách máy chủ, DB phụ trách dữ l
 Subtask kế thừa phụ thuộc, tệp và quy tắc của task cha. Kiểm thử từng chức năng khi phát triển. Chỉ đánh dấu hoàn tất sau khi kiểm tra kết quả, ghi minh chứng và review. Sinh mã theo đặc tả, không lấy code cũ làm yêu cầu. Bắt đầu từ T001. Mã FE tham chiếu toàn bộ hành trình, chỉ thực hiện phần thuộc US đang xét.
 ## F02 · Đối chiếu trên nhánh tích hợp
 
-Đã rà 589 mã. 522 IN_REVIEW, 2 IN_PROGRESS, 65 BLOCKED. Chưa đóng hàng loạt. Xem trạng thái, SHA và minh chứng từng dòng trong [ma trận](task-matrix.json). F07-AI thêm 60 mục gồm 56 IN_REVIEW, T061.45 BLOCKED và T061.46–48 IN_PROGRESS. Xem [kiểm tra local](../../docs/qa/US6.md). Mục T074.15 đã có test URL local, còn chờ kiểm thử web triển khai.
+Trong 589 mục ban đầu có 522 IN_REVIEW, 2 IN_PROGRESS và 65 BLOCKED. F07-AI có 60/60 mục IN_REVIEW. Tổng 649 mục gồm 582 IN_REVIEW, 2 IN_PROGRESS và 65 BLOCKED. Xem [ma trận](task-matrix.json) và [các ca AI cần nghiệm thu](../../docs/qa/US6.md#nghiem-thu-ai). T074.15 đã thử URL Staging, còn cần thử điều hướng trực tiếp và tải lại trong trình duyệt.
 
 ## F03 · Phân loại đã duyệt
 

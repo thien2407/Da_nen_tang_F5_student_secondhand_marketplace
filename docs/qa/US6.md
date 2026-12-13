@@ -1,5 +1,20 @@
 # US6 · Gemini và tìm kiếm US3
 
+<a id="nghiem-thu-ai"></a>
+## IN_REVIEW · Nghiệm thu sau khi tích hợp toàn dự án
+
+Ngày 13/12/2026, TV1 đưa cả T058.01–12 và T061.01–48 vào IN_REVIEW. Các mốc bên dưới ghi kết quả tại thời điểm thử. Chưa đóng tiêu chí nghiệm thu.
+
+Lần thử sơ bộ đạt 51 test backend và 3 test giao diện Jest. Chrome local chạy tìm, sửa lọc, tư vấn và so sánh hai món với provider giả lập. PostgreSQL riêng trả 19 thành công và 3 HTTP 429 trong 22 yêu cầu sau một lượt tư vấn, P95 thành công 337 ms. Web Staging /market, health và danh sách tin trả 200. Usage và search thiếu phiên trả 401 đúng dự kiến.
+
+| Mốc | Phần cần nghiệm thu | Minh chứng cần ghi |
+|---|---|---|
+| F08 · T061.45 | Chủ tài khoản thay khóa ngoài Git, kiểm tra đúng SHA Render, model và trần miễn phí trước khi bật. Thử đăng nhập và gọi API thật. | SHA, môi trường, quota dự án, trạng thái Google và phản hồi khi tắt AI |
+| F09–F10 · T061.46 | SC-019 trên Web và APK đã ký, iOS nếu có. Thử tìm, sửa lọc, tư vấn, so sánh, ảnh có hoặc không đồng ý, sửa mô tả, mất mạng, hết lượt, đổi phiên và thao tác thủ công. | Phiên bản, thiết bị, kết quả từng ca và lỗi tái hiện. Tách giả lập và thật |
+| F10.F · SC-AI-01–09 | Chấm lại 30 câu gồm câu 24, kiểm ID, giá, tin bị ẩn, thông tin thiếu, đối chiếu 10 bộ so sánh, quyền ảnh và xóa ngữ cảnh. | Đối chiếu từng tiêu chí với Specification, ghi số ca đạt và sai lệch |
+| F12 · T061.47 | SC-AI-10–12. Rà log và bundle, đo P95 nóng ≤15 giây, cold start, lỗi, số lượt từng nền tảng và khả năng tiếp tục khi AI lỗi. | Cỡ mẫu, thời gian client và server riêng. Không lưu khóa, ảnh hoặc nội dung phiên |
+| F13 · T061.48 | Đối chiếu đủ 12 tiêu chí, SC-019, SC-020 và các luồng ML Kit độc lập. | Cập nhật ma trận bằng SHA và minh chứng cuối. Giữ mở ca chưa chạy |
+
 ## TV1 · kiểm tra local ngày 13/12/2026
 
 Mốc kiểm tra `d651736` trên `tv1-gemini-ai`. Node 26.15.0, PostgreSQL 17 Alpine tách biệt, Chrome headless 412 × 870, Expo 58. Model dự kiến `gemini-3.1-flash-lite`. Chưa gọi Google, chưa đo quota Google, chưa deploy. T058.01–12 và T061.01–44 chuyển sang review local. T061.45 chờ điều kiện dịch vụ. T061.46–48 có minh chứng từng phần.

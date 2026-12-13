@@ -1746,7 +1746,7 @@
       "us": "US6",
       "priority": "P2",
       "title": "[US6] Tích hợp và nghiệm thu Gemini qua Express cho US3 và US6",
-      "status": "IN_PROGRESS",
+      "status": "IN_REVIEW",
       "trace": [
         "FE09",
         "FE17",
@@ -14028,12 +14028,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Sau duyệt triển khai, ghi model, quota và kết quả thật riêng mock",
       "commit": "test(ai): [T061.45] Kiểm thử Gemini thật trên Staging",
-      "sha": "d651736482b4f67a34cb92c40b0035ed1652b19b",
+      "sha": "77512875e37d8ba65b9342fd74c4c290fd526885",
       "pr": null,
-      "evidence": "docs/qa/US6.md · Preflight only. New key and verified free quota pending.",
+      "evidence": "docs/qa/US6.md · Đã thử Google local. Chờ khóa mới và kiểm thử Gemini qua Staging.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
@@ -14057,12 +14057,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "IN_PROGRESS",
+      "status": "IN_REVIEW",
       "acceptance": "Thử SC-019 trên APK và web, iOS khi đủ điều kiện",
       "commit": "test(ai): [T061.46] Nghiệm thu Android và Web",
-      "sha": "e9dae26c834dfb5d1d277e1590d3cc69844a1c78",
+      "sha": "95178eeb1c5606d7697833266aa5a4f5c7d65215",
       "pr": null,
-      "evidence": "docs/qa/US6.md · Chrome local and Android export only. APK pending.",
+      "evidence": "docs/qa/US6.md · Đã kiểm chữ ký APK Preview. Chờ thử trên thiết bị và Web Staging.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
@@ -14086,12 +14086,12 @@
         "post /ai/describe",
         "get /ai/usage"
       ],
-      "status": "IN_PROGRESS",
+      "status": "IN_REVIEW",
       "acceptance": "Báo P95, lỗi, cold start và số lượt theo nền tảng",
       "commit": "test(ai): [T061.47] Đo thời gian và lượt dùng",
-      "sha": "2fc8981a2bc75ab83abaf63ad30c294e8fae809c",
+      "sha": "a5a6893042f0441f515db17eb98116a134641d3f",
       "pr": null,
-      "evidence": "docs/qa/US6.md · Local P95 with simulated provider.",
+      "evidence": "docs/qa/US6.md · Có công cụ đo và số liệu giả lập. Chờ P95, cold start và lượt dùng thật.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."
@@ -14109,12 +14109,12 @@
         "docs/qa/US6.md"
       ],
       "api": [],
-      "status": "IN_PROGRESS",
+      "status": "IN_REVIEW",
       "acceptance": "Đối chiếu SC-AI-01–12, ghi SHA, môi trường và phần chưa đạt",
       "commit": "docs(ai): [T061.48] Tổng hợp minh chứng AI",
-      "sha": "6a00bcedf4c3d0eb9ff858ce79b70fed3f7a5999",
+      "sha": "3c121dc5c101dafcd5c5bf3313400a24a10eb7ed",
       "pr": null,
-      "evidence": "docs/qa/US6.md · Local evidence only, staging pending.",
+      "evidence": "docs/qa/US6.md · Đã kiểm tra migration 017 và Staging. Chờ đối chiếu SC-AI-01–12 cuối kỳ.",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "F07-AI · Sau duyệt Analyze. Cần duyệt môi trường và minh chứng thật."

@@ -6,6 +6,13 @@ TV1 chủ trì tích hợp, dịch vụ, AI, phát hành và nghiệm thu. TV2 p
 
 Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo SHA, môi trường, thiết bị. Duyệt phương án trước khi sửa UI và lưu ảnh đối chiếu sau khi sửa. F06 được duyệt riêng. Mọi thay đổi Staging, triển khai và phát hành cần duyệt riêng. T058 và T061 mở lại theo D01–D16, TV1 phụ trách 60 subtask bổ sung, iOS tùy điều kiện.
 
+## Thứ tự tiếp tục sau thử sơ bộ ngày 13/12/2026
+
+1. F06–F07. PR #14 đã merge tại 9e0ed23, Supabase Staging đủ 17 migration. Rà PR #15 cùng các commit QA local trước khi xin duyệt merge. Kiểm tra F07.08–10 về đồng bộ, danh mục, khu vực và dữ liệu demo.
+2. F08–F09. Ưu tiên kiểm tra Web, API và DB bằng tài khoản thử. Xác minh lại secret, email, ảnh, realtime và deep link. Làm song song Firebase, FCM và hai thiết bị. APK Preview fadcad3d đã ký, chưa thử cài máy.
+3. F10–F11. Kiểm tra chức năng A–E và rà Figma theo từng luồng. Sau khi tích hợp các phần còn lại, chạy F10.F theo [danh sách AI](US6.md#nghiem-thu-ai). T058 và T061 đều IN_REVIEW.
+4. F12–F15. Đo ML Kit, hiệu năng, bảo mật và AI. Đối soát Spec Kit, kiểm tra phát hành, hoàn thiện bàn giao. Chỉ triển khai Production khi được duyệt riêng.
+
 ## F06 · Tích hợp source
 
 - F06.01 · Kiểm tra SHA, CI, review và xung đột PR #14
@@ -31,7 +38,7 @@ Mỗi thay đổi có commit riêng, kiểm tra lại và lưu kết quả theo 
 
 ## F07-AI · Gemini
 
-Đặc tả → Analyze → trình duyệt → F07.09–10 → backend, frontend, regression → review. Migration 017, thử dịch vụ thật F08 và APK F09 cần duyệt riêng. Giữ nghiệm thu ML Kit. Xem [Plan](../../specs/001-student-marketplace/plan.md).
+Đã triển khai migration 017 và ký APK Preview. Chờ thử Gemini qua Staging và chạy trên thiết bị. Giữ nghiệm thu ML Kit. Xem [Plan](../../specs/001-student-marketplace/plan.md).
 
 ## F08 · Backend và Web Staging
 
