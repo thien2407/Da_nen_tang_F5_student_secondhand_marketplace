@@ -1,3 +1,4 @@
+import { TextInput } from "react-native";
 import { Banner, Pill } from "../../shared/ui/Flow";
 import { FavoritesScreen } from "../../features/favorites/presentation/Screen";
 import { useRef as useContactLock, useEffect, useMemo, useState } from "react";
@@ -312,6 +313,8 @@ export function Heart({
 }
 function Viewed({ account, online }: { account: string; online: boolean }) {
   const nav = useNavigation<Nav>();
+  const colors = usePalette();
+  const [term, search] = useState("");
   const [selected, select] = useState("");
   const { api, session, queryClient } = useAppState();
   const focused = useIsFocused();
@@ -343,48 +346,82 @@ function Viewed({ account, online }: { account: string; online: boolean }) {
   });
   return (
     <View>
-      <Text>Đã xem · Bản lưu trên thiết bị</Text>
+      <Banner title="Đã xem · Bản lưu trên thiết bị" />
+      <TextInput
+        accessibilityLabel="Tìm tin đã xem"
+        placeholder="Tìm tin đã xem"
+        placeholderTextColor={colors.muted}
+        value={term}
+        onChangeText={search}
+        style={{
+          padding: 12,
+          backgroundColor: colors.search,
+          color: colors.ink,
+          borderRadius: 20,
+          marginVertical: 10,
+        }}
+      />
       {rows.isError && (
         <Button
           title="Không đồng bộ được lịch sử · Thử lại"
           onPress={() => void rows.refetch()}
         />
       )}
-      {rows.data?.map((row) => (
-        <View key={row.id}>
-          <Button
-            title={row.title}
-            disabled={!online && (row.sold || row.priceVnd === undefined)}
-            onPress={() => {
-              if (online) {
-                nav.navigate("Detail", { id: row.id });
-                return;
-              }
-              if (selected === row.id) {
-                select("");
-                return;
-              }
-              void viewedHistory(account, { touch: row.id })
-                .then((next) => {
-                  queryClient.setQueryData(["webViewed", account, false], next);
-                  select(row.id);
-                })
-                .catch(() => void rows.refetch());
+      {rows.data
+        ?.filter((r) =>
+          r.title
+            .toLocaleLowerCase("vi")
+            .includes(term.trim().toLocaleLowerCase("vi")),
+        )
+        .map((row) => (
+          <View
+            key={row.id}
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 16,
+              padding: 12,
+              marginBottom: 10,
             }}
-          />
-          {!online &&
-            row.priceVnd !== undefined &&
-            !row.sold &&
-            selected === row.id && (
-              <Text>
-                {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
-                {new Date(row.savedAt ?? row.at).toLocaleString()}
-                {"\n"}
-                {row.description}
-              </Text>
-            )}
-        </View>
-      ))}
+          >
+            <Text style={{ color: colors.muted }}>
+              Đã xem · {new Date(row.at).toLocaleString("vi-VN")}
+            </Text>
+            <Button
+              title={row.title}
+              disabled={!online && (row.sold || row.priceVnd === undefined)}
+              onPress={() => {
+                if (online) {
+                  nav.navigate("Detail", { id: row.id });
+                  return;
+                }
+                if (selected === row.id) {
+                  select("");
+                  return;
+                }
+                void viewedHistory(account, { touch: row.id })
+                  .then((next) => {
+                    queryClient.setQueryData(
+                      ["webViewed", account, false],
+                      next,
+                    );
+                    select(row.id);
+                  })
+                  .catch(() => void rows.refetch());
+              }}
+            />
+            {!online &&
+              row.priceVnd !== undefined &&
+              !row.sold &&
+              selected === row.id && (
+                <Text>
+                  {row.priceVnd} đ · Bản lưu ngoại tuyến lúc
+                  {new Date(row.savedAt ?? row.at).toLocaleString()}
+                  {"\n"}
+                  {row.description}
+                </Text>
+              )}
+          </View>
+        ))}
     </View>
   );
 }
