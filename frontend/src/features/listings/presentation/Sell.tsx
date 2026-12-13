@@ -1,3 +1,4 @@
+import { releaseUpload, missingUpload, rejectedMedia } from "./mediaLifecycle";
 import { initialEdit, ownedError, toForm } from "./owned";
 import { LeaveGuard } from "./LeaveGuard";
 import { Related } from "./Related";
@@ -372,6 +373,13 @@ function Editor({
     }
   }
   const [permission, explain] = useState<boolean>();
+  const temporary = useRef(new Set<string>());
+  function release(id: string) {
+    if (session.getState().sessionId === aiSession && aiSession)
+      void releaseUpload(id, temporary.current, (key) =>
+        api.delete("/media/images/" + encodeURIComponent(key)),
+      );
+  }
   const [drop, removePhoto] = useState<string>();
   const [broken, fail] = useState<string[]>([]);
   const [source, chooseSource] = useState<string>();
@@ -390,6 +398,8 @@ function Editor({
         : await upload(api, camera, "LISTING");
     if (!result) return;
     const { id, uri } = result;
+    if (!id.startsWith("file:")) temporary.current.add(id);
+    if (replace && replace !== id) release(replace);
     remember((old) => ({ ...old, [id]: uri }));
     change({
       photoIds: replace
@@ -445,7 +455,8 @@ function Editor({
     price: number;
     warning: boolean;
   }>();
-  async function saveListing() {
+  async function saveListing(repair = false): Promise<string | void> {
+    let replaced = false;
     if (localOnly || !token())
       throw Error("Hãy xác thực lại phiên trước khi đăng tin.");
     const payload = await validated();
@@ -477,6 +488,19 @@ function Editor({
         if (!draftFiles.exists(owner, draft.id, path))
           throw Error("Thiếu ảnh. Vui lòng chọn lại.");
         let id = saved.uploads[path];
+        if (
+          repair &&
+          id &&
+          (await missingUpload(() =>
+            api.get("/media/images/" + encodeURIComponent(id), {
+              responseType: "blob",
+            }),
+          ))
+        ) {
+          draft.writer.check();
+          id = "";
+          replaced = true;
+        }
         if (!id) {
           id = (await uploadUri(api, path, "LISTING")).id;
           draft.writer.check();
@@ -488,6 +512,8 @@ function Editor({
       payload.photoIds = ids;
     }
     draft.writer.check();
+    if (repair && !replaced)
+      throw Error("Ảnh không khả dụng. Vui lòng kiểm tra lại ảnh.");
     const body = JSON.stringify([draft.id, payload]);
     const attempt = savedKey
       ? { key: savedKey, body }
@@ -496,17 +522,23 @@ function Editor({
         : { key: randomUUID(), body };
     setPending(attempt);
     let created: string | undefined;
-    if (editing)
-      await api.patch("/listings/" + editing.id, {
-        ...payload,
-        version: editing.version,
-      });
-    else
-      created = (
-        await api.post("/listings", payload, {
-          headers: { "Idempotency-Key": attempt.key },
-        })
-      ).data?.data?.id;
+    temporary.current.clear();
+    try {
+      if (editing)
+        await api.patch("/listings/" + editing.id, {
+          ...payload,
+          version: editing.version,
+        });
+      else
+        created = (
+          await api.post("/listings", payload, {
+            headers: { "Idempotency-Key": attempt.key },
+          })
+        ).data?.data?.id;
+    } catch (e) {
+      if (!repair && savedKey && rejectedMedia(e)) return saveListing(true);
+      throw e;
+    }
     let cleanupFailed = false;
     if (!editing && draft.enabled) {
       try {
@@ -1035,6 +1067,7 @@ function Editor({
                       kind="danger"
                       label="Xác nhận bỏ ảnh"
                       onPress={() => {
+                        release(drop);
                         const photoIds = form.photoIds.filter(
                           (id) => id !== drop,
                         );
