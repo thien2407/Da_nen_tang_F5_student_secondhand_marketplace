@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Share } from "react-native";
 import { Action } from "./BrowseUI";
 import { Text, Platform } from "react-native";
@@ -24,6 +25,24 @@ export function ShareListing({
       return navigator.share({ title: product.title, url: link });
     return Share.share({ message: product.title + " " + link });
   }
+  const [message, notify] = useState(
+    "Bạn cũng có thể chọn liên kết để sao chép.",
+  );
+  async function send(copy: boolean) {
+    try {
+      notify("");
+      const result = await publish(copy);
+      if (copy) notify("Đã sao chép liên kết");
+      else if (result?.action === Share.dismissedAction)
+        notify("Đã hủy chia sẻ");
+    } catch (e) {
+      notify(
+        (e as Error).name === "AbortError"
+          ? "Đã hủy chia sẻ"
+          : "Không thể thực hiện. Thử lại hoặc sao chép thủ công.",
+      );
+    }
+  }
   return (
     <Sheet title="Chia sẻ sản phẩm" close={close}>
       <Text style={[type.title, { color: c.ink }]}>{product.title}</Text>
@@ -35,17 +54,17 @@ export function ShareListing({
       </Text>
       {Platform.OS === "web" &&
         typeof navigator.clipboard?.writeText === "function" && (
-          <Action
-            label="Sao chép liên kết"
-            press={() => void publish(true).catch(() => {})}
-          />
+          <Action label="Sao chép liên kết" press={() => void send(true)} />
         )}
       {(Platform.OS !== "web" || typeof navigator.share === "function") && (
-        <Action
-          label="Chia sẻ"
-          press={() => void publish(false).catch(() => {})}
-        />
+        <Action label="Chia sẻ" press={() => void send(false)} />
       )}
+      <Text
+        accessibilityLiveRegion="polite"
+        style={[type.body, { color: c.muted }]}
+      >
+        {message}
+      </Text>
     </Sheet>
   );
 }
