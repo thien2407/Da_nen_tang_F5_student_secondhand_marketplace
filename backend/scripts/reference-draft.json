@@ -1,0 +1,49 @@
+{
+  "schools": [
+    {
+      "name": "Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn",
+      "shortName": "VKU",
+      "city": "Đà Nẵng"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Sách"
+    },
+    {
+      "name": "Điện tử"
+    },
+    {
+      "name": "Thời trang"
+    },
+    {
+      "name": "Nội thất"
+    },
+    {
+      "name": "Đồ gia dụng"
+    },
+    {
+      "name": "Dụng cụ học tập"
+    },
+    {
+      "name": "Khác"
+    }
+  ],
+  "areas": [
+    {
+      "name": "Cổng trường VKU",
+      "city": "Đà Nẵng",
+      "sortOrder": 1
+    },
+    {
+      "name": "Thư viện VKU",
+      "city": "Đà Nẵng",
+      "sortOrder": 2
+    },
+    {
+      "name": "Ký túc xá VKU",
+      "city": "Đà Nẵng",
+      "sortOrder": 3
+    }
+  ]
+}
