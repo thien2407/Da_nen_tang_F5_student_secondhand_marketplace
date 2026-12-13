@@ -10473,7 +10473,8 @@
         "T046.04"
       ],
       "targetFiles": [
-        "docs/qa/US5.md"
+        "docs/qa/tv2-communication.md",
+        "backend/tests/tv2-communication.test.js"
       ],
       "api": [],
       "status": "BLOCKED",
