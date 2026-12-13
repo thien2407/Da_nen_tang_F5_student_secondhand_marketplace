@@ -275,5 +275,6 @@ jest.setTimeout(60000);
       );
       await post(buyer, { listingId }).expect(409);
     });
+    test("T070.04 owner cannot report", () => post(seller).expect(403));
   },
 );
