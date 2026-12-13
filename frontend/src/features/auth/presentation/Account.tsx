@@ -237,8 +237,11 @@ export function Account({
         <>
           {field("email", "Email")}
           {submit("Gửi liên kết", async () => {
-            await api.post("/auth/forgot-password", { email: values.email });
-            go("reset");
+            const email = values.email?.trim();
+            if (!email || !/^\S+@\S+\.\S+$/.test(email))
+              throw Error("Nhập địa chỉ email hợp lệ.");
+            await api.post("/auth/forgot-password", { email });
+            go("waiting");
             return "Hãy kiểm tra email.";
           })}
         </>
