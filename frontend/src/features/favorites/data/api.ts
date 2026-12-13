@@ -1,0 +1,70 @@
+import type { AxiosInstance } from "axios";
+import { z } from "zod";
+import type { FavoritesRemote } from "../domain/useCases";
+
+const revision = z.string().regex(/^(0|[1-9]\d*)$/);
+const receipt = z.object({
+  present: z.boolean(),
+  version: z.number().int().nonnegative(),
+  revision,
+});
+const row = receipt.extend({
+  listingId: z.uuid(),
+  deletedAt: z.iso.datetime().nullable(),
+});
+const page = z.object({
+  data: z.object({ items: z.array(row) }),
+  meta: z.object({ nextCursor: z.string().nullable() }),
+});
+
+export function favoritesRemote(
+  session: (accountId: string) => AxiosInstance | null,
+): FavoritesRemote {
+  function client(accountId: string, signal: AbortSignal) {
+    if (signal.aborted) throw new Error("Phiên đã thay đổi.");
+    const instance = session(accountId);
+    if (!instance)
+      throw Object.assign(new Error("Phiên đã thay đổi."), {
+        code: "UNAUTHENTICATED",
+        status: 401,
+      });
+    return instance;
+  }
+  return {
+    async changes(accountId, afterRevision, cursor, signal) {
+      const { data } = await client(accountId, signal).get(
+        "/favorites/changes",
+        {
+          params: { afterRevision, cursor },
+          signal,
+        },
+      );
+      const parsed = page.parse(data);
+      return { ...parsed.data, nextCursor: parsed.meta.nextCursor };
+    },
+    async set(accountId, listingId, mutation, signal) {
+      const id = z.uuid().parse(listingId);
+      try {
+        const { data } = await client(accountId, signal).put(
+          "/listings/" + id + "/favorite",
+          mutation,
+          { signal },
+        );
+        return z.object({ data: receipt }).parse(data).data;
+      } catch (error) {
+        if (
+          error &&
+          typeof error === "object" &&
+          "code" in error &&
+          error.code === "VERSION_CONFLICT" &&
+          "fields" in error
+        ) {
+          const parsed = z.object({ current: row }).safeParse(error.fields);
+          if (parsed.success && parsed.data.current.listingId === id)
+            throw Object.assign(error, { current: parsed.data.current });
+        }
+        throw error;
+      }
+    },
+  };
+}

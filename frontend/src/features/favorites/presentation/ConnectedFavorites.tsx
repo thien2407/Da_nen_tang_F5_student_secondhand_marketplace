@@ -1,0 +1,174 @@
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { usePalette } from "../../../shared/theme/usePalette";
+import {
+  favoriteSync,
+  type FavoritesRemote,
+  type ListingSnapshot,
+} from "../domain/useCases";
+import { favoriteQueryKey, useFavoriteQueries } from "../data/queries";
+import { createFavoriteLifecycle } from "../data/lifecycle";
+import type { sqliteFavorites } from "../data/sqlite";
+import { FavoritesScreen } from "./Screen";
+
+type Props = {
+  accountId: string;
+  online: boolean;
+  source: "mock" | "local";
+  operationId: () => string;
+  store: ReturnType<typeof sqliteFavorites>;
+  remote: FavoritesRemote;
+  onListingUnavailable?: (listener: (listingId: string) => void) => () => void;
+  onResume?: (resume: () => void) => () => void;
+};
+
+export function ConnectedFavorites(props: Props) {
+  const {
+    accountId,
+    store,
+    online,
+    remote,
+    operationId,
+    source,
+    onResume,
+    onListingUnavailable,
+  } = props;
+  const cache = useQueryClient();
+  const colors = usePalette();
+  const [selected, select] = useState<{
+    account: string;
+    item: ListingSnapshot;
+  } | null>(null);
+  const [syncError, setSyncError] = useState(false);
+  const favoriteSyncRunner = useMemo(
+    () => favoriteSync(store, remote),
+    [store, remote],
+  );
+  const lifecycle = useMemo(
+    () =>
+      createFavoriteLifecycle({
+        run: async (id, signal) => {
+          setSyncError(false);
+          await favoriteSyncRunner(id, signal);
+        },
+        nextRetryAt: store.nextRetryAt,
+        changed: (id) => {
+          void cache.invalidateQueries({ queryKey: favoriteQueryKey(id) });
+        },
+        failed: () => setSyncError(true),
+      }),
+    [cache, store, favoriteSyncRunner],
+  );
+  function refresh() {
+    void items.refetch();
+    void viewed.refetch();
+    lifecycle.schedule();
+  }
+  const { items, viewed, toggle, retry } = useFavoriteQueries(
+    accountId,
+    store,
+    operationId,
+    lifecycle.schedule,
+  );
+
+  useEffect(() => {
+    lifecycle.update(accountId, online);
+    return lifecycle.dispose;
+  }, [lifecycle, accountId, online]);
+  useEffect(() => onResume?.(lifecycle.resume), [lifecycle, onResume]);
+
+  useEffect(
+    () =>
+      onListingUnavailable?.((id) => {
+        void store
+          .removeListingSnapshot(accountId, id)
+          .then(async () => {
+            select((current) =>
+              current?.account === accountId && current.item.id === id
+                ? null
+                : current,
+            );
+            await Promise.all([
+              cache.invalidateQueries({
+                queryKey: favoriteQueryKey(accountId),
+              }),
+              cache.invalidateQueries({
+                queryKey: ["tv2", "viewed", accountId],
+              }),
+            ]);
+          })
+          .catch(() => setSyncError(true));
+      }),
+    [accountId, cache, onListingUnavailable, store],
+  );
+  const detail = selected?.account === accountId ? selected.item : null;
+  if (detail)
+    return (
+      <View
+        style={{ flex: 1, padding: 16, gap: 12, backgroundColor: colors.paper }}
+      >
+        <Pressable accessibilityRole="button" onPress={() => select(null)}>
+          <Text style={{ color: colors.ink }}>Quay lại</Text>
+        </Pressable>
+        <Text accessibilityRole="header" style={{ color: colors.ink }}>
+          {detail.title}
+        </Text>
+        <Text style={{ color: colors.ink }}>
+          {detail.priceVnd.toLocaleString("vi-VN")} đ
+        </Text>
+        {!!detail.description && (
+          <Text style={{ color: colors.ink }}>{detail.description}</Text>
+        )}
+      </View>
+    );
+
+  const favorites = items.data ?? [];
+  const recent = viewed.data ?? [];
+  function find(id: string) {
+    return (
+      favorites.find((row) => row.listingId === id)?.snapshot ??
+      recent.find((row) => row.id === id)
+    );
+  }
+  return (
+    <>
+      {(syncError || toggle.isError || retry.isError) && (
+        <Text accessibilityRole="alert" style={{ color: colors.ink }}>
+          Chưa cập nhật được yêu thích. Vui lòng thử lại.
+        </Text>
+      )}
+      <FavoritesScreen
+        source={source}
+        items={favorites}
+        viewed={recent}
+        status={
+          items.isError || viewed.isError
+            ? "error"
+            : items.isPending || viewed.isPending
+              ? "loading"
+              : "ready"
+        }
+        onOpen={(id) => {
+          const item = find(id);
+          if (item) {
+            select({ account: accountId, item });
+            void store
+              .saveViewed(accountId, item)
+              .then(() => {
+                void cache.invalidateQueries({
+                  queryKey: ["tv2", "viewed", accountId],
+                });
+              })
+              .catch(() => setSyncError(true));
+          }
+        }}
+        onToggle={(listingId, present) =>
+          toggle.mutate({ listingId, present, snapshot: find(listingId) })
+        }
+        onRetry={(id) => retry.mutate(id)}
+        refresh={refresh}
+      />
+    </>
+  );
+}
