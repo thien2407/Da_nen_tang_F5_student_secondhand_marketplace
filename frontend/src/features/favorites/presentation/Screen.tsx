@@ -168,6 +168,8 @@ export function FavoritesScreen({
         </Ask>
       )}
       <FlatList
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         key={cols}
         numColumns={cols}
         columnWrapperStyle={{ gap: 10 }}
@@ -298,6 +300,7 @@ export function FavoritesScreen({
             )}
             {!(webHistory && tab === "viewed") && (
               <TextInput
+                placeholderTextColor={colors.muted}
                 placeholder="Tìm trong dữ liệu đã lưu"
                 accessibilityLabel="Tìm trong dữ liệu đã lưu"
                 value={query}
