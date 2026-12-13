@@ -1,24 +1,87 @@
 {
   "/admin/dashboard": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "users": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "listings": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "reports": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "pending": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "restricted": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "users",
+                      "listings",
+                      "reports",
+                      "pending",
+                      "restricted"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "users": 10,
+                  "listings": 20,
+                  "reports": 3,
+                  "pending": 1,
+                  "restricted": 2
+                }
               }
             }
           }
@@ -28,12 +91,16 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_dashboard",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-017. Đếm theo ngày tạo trong khoảng UTC [from, to), cùng bộ lọc với K02, K04 và K06.",
       "x-task-ids": [
         "T066.04",
         "T067.01"
+      ],
+      "x-review-task": "T063.01",
+      "x-acceptance": [
+        "FR-017. Đếm theo ngày tạo trong khoảng UTC [from, to), cùng bộ lọc với K02, K04 và K06."
       ]
     }
   },
