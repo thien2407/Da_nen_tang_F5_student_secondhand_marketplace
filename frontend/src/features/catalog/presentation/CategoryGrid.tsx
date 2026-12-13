@@ -2,7 +2,6 @@ import { type } from "../../../shared/theme/typography";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { MarketIcon } from "../../../shared/components/MarketIcon";
 import { Text, Pressable, View, useWindowDimensions } from "react-native";
-import { useState } from "react";
 import { surface, radius } from "../../../shared/theme/layout";
 import type { Category } from "../domain/CatalogRepository";
 import type { Glyph } from "../../../shared/components/MarketIcon";
@@ -19,42 +18,50 @@ const themes: [RegExp, Glyph, string][] = [
 export function CategoryGrid({
   items,
   more,
+  full = false,
   select,
 }: {
   items: readonly Category[];
-  more: () => void;
+  more?: () => void;
+  full?: boolean;
   select: (id: string) => void;
 }) {
   const c = usePalette(),
-    [all, setAll] = useState(false),
     { width, fontScale } = useWindowDimensions();
-  const columns = width / fontScale < 340 ? 3 : width >= 960 ? 8 : 4;
+  const columns = full
+    ? Math.max(2, Math.min(6, Math.floor(width / fontScale / 120)))
+    : width / fontScale < 340
+      ? 3
+      : width >= 960
+        ? 8
+        : 4;
   if (!items.length) return null;
   return (
     <View style={{ gap: 16 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          minHeight: 48,
-        }}
-      >
-        <Text accessibilityRole="header" style={[type.title, { color: c.ink }]}>
-          Danh mục
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          aria-expanded={items.length > 8 ? all : undefined}
-          accessibilityState={items.length > 8 ? { expanded: all } : undefined}
-          onPress={() => (items.length <= 8 ? more() : setAll(!all))}
-          style={{ minHeight: 48, justifyContent: "center" }}
+      {!full && (
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            minHeight: 48,
+          }}
         >
-          <Text style={[type.label, { color: c.primary }]}>
-            {all ? "Thu gọn" : "Xem tất cả"}
+          <Text
+            accessibilityRole="header"
+            style={[type.title, { color: c.ink }]}
+          >
+            Danh mục
           </Text>
-        </Pressable>
-      </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={more}
+            style={{ minHeight: 48, justifyContent: "center" }}
+          >
+            <Text style={[type.label, { color: c.primary }]}>Xem tất cả</Text>
+          </Pressable>
+        </View>
+      )}
       <View
         style={{
           flexDirection: "row",
@@ -63,7 +70,7 @@ export function CategoryGrid({
           rowGap: 16,
         }}
       >
-        {(all ? items : items.slice(0, 8)).map((item) => {
+        {(full ? items : items.slice(0, 8)).map((item) => {
           const [, icon, bg] = themes.find(([re]) => re.test(item.name))!;
           return (
             <View

@@ -61,6 +61,7 @@ export type RootStackParams = {
   Account: { mode?: string; token?: string } | undefined;
   Launch: undefined;
   Home: undefined;
+  Categories: undefined;
   Assistant: { id?: string } | undefined;
   Compare: { ids: string[] };
   Favorites: undefined;
@@ -79,6 +80,7 @@ export const linking = {
       Account: "account/:mode?",
       Launch: "",
       Home: "market",
+      Categories: "market/categories",
       Favorites: "favorites",
       Chat: "chat/:id?",
       Notices: "notifications",

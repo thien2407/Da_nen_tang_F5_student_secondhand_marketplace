@@ -1,3 +1,4 @@
+import { Categories } from "../../features/catalog/presentation/Categories";
 import { AiAssistantScreen } from "../../features/ai/presentation/AiAssistantScreen";
 import { AiCompareScreen } from "../../features/ai/presentation/AiCompareScreen";
 import { Chat, Notices, Favorites } from "./Communication";
@@ -151,6 +152,11 @@ export function RootNavigator() {
           name="Account"
           component={Account}
           options={{ title: "Tài khoản" }}
+        />
+        <Stack.Screen
+          name="Categories"
+          component={Categories}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Home"

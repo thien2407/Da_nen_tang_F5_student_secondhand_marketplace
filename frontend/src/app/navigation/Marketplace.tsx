@@ -441,10 +441,7 @@ export function Home({
           )}
           <CategoryGrid
             items={cats.data ?? []}
-            more={() => {
-              toggle(true);
-              list.current?.scrollToOffset({ offset: 0, animated: false });
-            }}
+            more={() => navigation.navigate("Categories")}
             select={(categoryId) => filters.setState({ categoryId })}
           />
         </>
