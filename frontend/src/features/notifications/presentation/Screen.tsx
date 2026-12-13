@@ -58,6 +58,9 @@ export function NotificationScreen(props: Props) {
         <Text style={textStyle}>
           {new Date(selected.createdAt).toLocaleString("vi-VN")}
         </Text>
+        {!selected.readAt && (
+          <Pill label="Đánh dấu đã đọc" run={() => props.select(selected)} />
+        )}
         {props.openTarget && (
           <Pressable accessibilityRole="button" onPress={props.openTarget}>
             <Text style={textStyle}>Mở nội dung liên quan</Text>
