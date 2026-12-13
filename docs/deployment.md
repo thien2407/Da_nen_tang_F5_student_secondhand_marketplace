@@ -30,6 +30,17 @@ Run 2   PNG 1x1 authenticated | signed read 200 | bytes match | destroy OK
 
 Resend cần tên miền gửi đã xác minh, MAIL_FROM và RESEND_API_KEY riêng. Dùng hộp thư thử kiểm tra /account/verify và /account/reset. Không ghi token trong log hay ảnh chụp.
 
+### T074.07 · Thử gửi Resend ngày 13/12/2026
+
+TV1 chạy emailService từ backend cục bộ ở chế độ staging với SDK Resend thật và địa chỉ gửi mặc định onboarding@resend.dev. Hai thư có nhãn thử nghiệm và dùng liên kết minh họa trên miền .invalid. Đã đối chiếu hai ID gửi riêng với hai thư theo tiêu đề, người nhận và thời điểm trong Gmail VKU của chủ tài khoản.
+
+```text
+08:28:54 ICT  EMAIL_VERIFICATION  /account/verify  24h   accepted  INBOX
+08:28:54 ICT  PASSWORD_RESET      /account/reset   15min accepted  INBOX
+```
+
+Chỉ xác nhận chuyển thư và nội dung thời hạn. T074.07 còn chờ tên miền gửi đã xác minh, APP_ORIGIN HTTPS của web staging và kiểm thử liên kết thật qua ứng dụng.
+
 ## Render
 Sau khi duyệt SHA, nhập render.yaml cho staging, nhập bí mật trong dashboard và chạy deploy thủ công đúng commit. Kiểm tra tiến trình lắng nghe PORT và log khởi động. Chưa thực hiện deploy chỉ bằng việc thêm blueprint.
 
