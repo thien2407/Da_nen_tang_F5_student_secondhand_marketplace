@@ -5,6 +5,7 @@ export function Button({
   onPress,
   disabled,
   kind = "primary",
+  alignStart = false,
   compact = false,
   hint,
 }: {
@@ -12,6 +13,7 @@ export function Button({
   onPress: () => void;
   disabled?: boolean;
   kind?: "primary" | "light" | "plain" | "danger";
+  alignStart?: boolean;
   compact?: boolean;
   hint?: string;
 }) {
@@ -43,7 +45,7 @@ export function Button({
         style={{
           fontSize: compact ? 12 : 14,
           fontWeight: "700",
-          textAlign: "center",
+          textAlign: alignStart ? "left" : "center",
           color:
             kind === "primary"
               ? c.onPrimary

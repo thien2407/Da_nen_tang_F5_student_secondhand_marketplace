@@ -797,16 +797,29 @@ function Editor({
             {!preview && (
               <>
                 <Box tint>
-                  {text(
-                    editing
+                  <Text
+                    style={{ color: c.ink, fontWeight: "700", fontSize: 17 }}
+                  >
+                    {editing
                       ? "Cập nhật thông tin sản phẩm"
+                      : "Biến đồ cũ thành giá trị mới"}
+                  </Text>
+                  <Text style={{ color: c.muted }}>
+                    {editing
+                      ? "Kiểm tra lại thông tin trước khi lưu."
                       : draft.enabled
-                        ? "Đăng đồ cũ, tìm người cần"
-                        : "Giữ trang mở khi soạn. Trình duyệt chưa lưu nháp.",
-                  )}
+                        ? "Tự lưu nháp trên máy · " +
+                          form.photoIds.length +
+                          "/5 ảnh"
+                        : "Giữ trang mở khi soạn. Trình duyệt chưa lưu nháp."}
+                  </Text>
                 </Box>
                 <Box>
-                  {text("Hình ảnh sản phẩm * · " + form.photoIds.length + "/5")}
+                  <Text
+                    style={{ fontWeight: "700", color: c.ink, fontSize: 16 }}
+                  >
+                    Hình ảnh sản phẩm * · {form.photoIds.length}/5
+                  </Text>
                   {!!problem("photoIds") && (
                     <Text accessibilityRole="alert" style={{ color: c.alert }}>
                       {problem("photoIds")}
@@ -966,6 +979,16 @@ function Editor({
                     ))}
                   </Line>
                 </Box>
+                {!form.coverId && !localOnly && aiSession && (
+                  <Box tint>
+                    <Text style={{ fontWeight: "700", color: c.ink }}>
+                      ✧ AI hỗ trợ chọn danh mục
+                    </Text>
+                    <Text style={{ color: c.muted }}>
+                      Thêm ảnh bìa để nhận gợi ý hoặc chọn danh mục thủ công.
+                    </Text>
+                  </Box>
+                )}
                 {drop && (
                   <Sheet
                     title="Bỏ ảnh này?"

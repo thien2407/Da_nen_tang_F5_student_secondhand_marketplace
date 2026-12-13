@@ -68,6 +68,7 @@ export function Selector({
           {rows.map((x) => (
             <Button
               key={x.id}
+              alignStart
               kind={x.id === selected ? "light" : "plain"}
               label={
                 (x.id === selected ? "✓  " : "") +
