@@ -1,3 +1,5 @@
+import { orders, matching } from "./sort";
+import { TextInput } from "react-native";
 import { Feedback } from "./Feedback";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
@@ -242,10 +244,11 @@ function Editor({
     enabled: !localOnly,
     queryFn: async () => (await api.get("/me/listings")).data.data.items,
   });
-  const visibleRows = mine.data?.filter(
-    (row) =>
-      row.status !== "DELETED" && (filter === "ALL" || filter === row.status),
-  );
+  const [query, search] = useState(""),
+    [order, sort] = useState(0),
+    [sorting, sortMenu] = useState(false);
+  const visibleRows =
+    mine.data && matching(mine.data, filter, query, order, focus);
   function begin(row: Row | null) {
     mode(false);
     if (row) draft.reset();
@@ -1168,6 +1171,45 @@ function Editor({
             </Box>
           )}
           {mine.data && (
+            <Line>
+              <TextInput
+                accessibilityLabel="Tìm tin đăng"
+                placeholder="Tìm kiếm tin đăng của bạn"
+                placeholderTextColor={c.muted}
+                style={{
+                  flex: 1,
+                  minWidth: 145,
+                  color: c.ink,
+                  backgroundColor: c.card,
+                  borderRadius: 13,
+                  padding: 13,
+                }}
+                value={query}
+                onChangeText={search}
+              />
+              <Action
+                label={orders[order]! + "  ↓"}
+                kind="light"
+                onPress={() => sortMenu(true)}
+              />
+            </Line>
+          )}
+          {sorting && (
+            <Sheet title="Sắp xếp tin đăng" close={() => sortMenu(false)}>
+              {orders.map((name, i) => (
+                <Action
+                  key={name}
+                  kind={i === order ? "primary" : "light"}
+                  label={name}
+                  onPress={() => {
+                    sort(i);
+                    sortMenu(false);
+                  }}
+                />
+              ))}
+            </Sheet>
+          )}
+          {mine.data && (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
               {["ALL", "ACTIVE", "SOLD", "HIDDEN"].map((id) => (
                 <Action
@@ -1190,73 +1232,68 @@ function Editor({
             </View>
           )}
           {visibleRows?.length === 0 && text("Chưa có tin trong nhóm này.")}
-          {visibleRows
-            ?.slice()
-            .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
-            .map((row) => (
-              <View
-                key={row.id}
-                style={{
-                  padding: 14,
-                  gap: 10,
-                  backgroundColor: c.card,
-                  borderRadius: 16,
-                }}
-              >
-                {row.id === focus && text("Tin từ thông báo")}
-                <Line>
-                  {!!row.coverId && (
-                    <Image
-                      accessibilityLabel="Ảnh bìa"
-                      style={{ width: 78, height: 78, borderRadius: 12 }}
-                      source={photo(row.coverId)}
-                    />
+          {visibleRows?.map((row) => (
+            <View
+              key={row.id}
+              style={{
+                padding: 14,
+                gap: 10,
+                backgroundColor: c.card,
+                borderRadius: 16,
+              }}
+            >
+              {row.id === focus && text("Tin từ thông báo")}
+              <Line>
+                {!!row.coverId && (
+                  <Image
+                    accessibilityLabel="Ảnh bìa"
+                    style={{ width: 78, height: 78, borderRadius: 12 }}
+                    source={photo(row.coverId)}
+                  />
+                )}
+                <View style={{ flex: 1, gap: 5 }}>
+                  {text(row.title + " · " + (labels[row.status] ?? row.status))}
+                  <Text
+                    style={{
+                      color: c.primary,
+                      fontSize: 17,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {row.priceVnd?.toLocaleString("vi-VN")} ₫
+                  </Text>
+                </View>
+              </Line>
+              {!!row.moderationReason &&
+                text("Lý do xử lý: " + row.moderationReason)}
+              <Line>
+                {["ACTIVE", "HIDDEN"].includes(row.status) &&
+                  action("Sửa tin", async () => {
+                    await draft.ensureSaved();
+                    begin(row);
+                  })}
+                {editing?.id === row.id && (
+                  <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
+                )}
+                {row.status === "ACTIVE" &&
+                  action("Đã bán", async () =>
+                    setRequest({ row, status: "SOLD" }),
                   )}
-                  <View style={{ flex: 1, gap: 5 }}>
-                    {text(
-                      row.title + " · " + (labels[row.status] ?? row.status),
-                    )}
-                    <Text
-                      style={{
-                        color: c.primary,
-                        fontSize: 17,
-                        fontWeight: "700",
-                      }}
-                    >
-                      {row.priceVnd?.toLocaleString("vi-VN")} ₫
-                    </Text>
-                  </View>
-                </Line>
-                {!!row.moderationReason &&
-                  text("Lý do xử lý: " + row.moderationReason)}
-                <Line>
-                  {["ACTIVE", "HIDDEN"].includes(row.status) &&
-                    action("Sửa tin", async () => {
-                      await draft.ensureSaved();
-                      begin(row);
-                    })}
-                  {editing?.id === row.id && (
-                    <Action label="Hủy chỉnh sửa" onPress={() => begin(null)} />
+                {row.status === "ACTIVE" &&
+                  action("Ẩn tin", async () =>
+                    setRequest({ row, status: "HIDDEN" }),
                   )}
-                  {row.status === "ACTIVE" &&
-                    action("Đã bán", async () =>
-                      setRequest({ row, status: "SOLD" }),
-                    )}
-                  {row.status === "ACTIVE" &&
-                    action("Ẩn tin", async () =>
-                      setRequest({ row, status: "HIDDEN" }),
-                    )}
-                  {["HIDDEN", "SOLD"].includes(row.status) &&
-                    action("Đăng lại", async () =>
-                      setRequest({ row, status: "ACTIVE" }),
-                    )}
-                  {!["REMOVED", "DELETED"].includes(row.status) &&
-                    action("Xóa tin", async () =>
-                      setRequest({ row, status: "DELETED" }),
-                    )}
-                </Line>
-              </View>
-            ))}
+                {["HIDDEN", "SOLD"].includes(row.status) &&
+                  action("Đăng lại", async () =>
+                    setRequest({ row, status: "ACTIVE" }),
+                  )}
+                {!["REMOVED", "DELETED"].includes(row.status) &&
+                  action("Xóa tin", async () =>
+                    setRequest({ row, status: "DELETED" }),
+                  )}
+              </Line>
+            </View>
+          ))}
         </>
       )}
       {request && (
