@@ -975,44 +975,63 @@ export function Seller({
       ).data,
     getNextPageParam: (p) => p.meta.nextCursor ?? undefined,
   });
-  if (!seller.data || !query.data)
-    return (
-      <Feedback
-        status={seller.isError || query.isError ? "error" : "loading"}
-        retry={() => {
-          seller.refetch();
-          query.refetch();
-        }}
-      />
-    );
+  const name = String(seller.data?.publicName || "Người bán");
   return (
-    <FlatList
-      contentContainerStyle={{ padding: 16 }}
-      data={query.data.pages.flatMap((p) => p.data.items)}
-      keyExtractor={(item) => item.id}
-      ListHeaderComponent={
-        <Text
-          style={{
-            fontSize: 22,
-            color: c.ink,
-            fontWeight: "700",
-            marginBottom: 16,
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
+      <BrowseTitle title="Người bán" />
+      {!seller.data || !query.data || seller.isError ? (
+        <Feedback
+          status={seller.isError || query.isError ? "error" : "loading"}
+          retry={() => {
+            seller.refetch();
+            query.refetch();
           }}
-        >
-          {seller.data.publicName}
-        </Text>
-      }
-      ListEmptyComponent={<Feedback status="empty" />}
-      renderItem={({ item }) => (
-        <Tile
-          save
-          item={item}
-          open={(id) => navigation.push("Detail", { id })}
+        />
+      ) : (
+        <FlatList
+          contentContainerStyle={{
+            padding: 16,
+            gap: 12,
+            width: "100%",
+            maxWidth: widthLimit,
+            alignSelf: "center",
+          }}
+          data={query.data.pages.flatMap((p) => p.data.items)}
+          keyExtractor={(item) => item.id}
+          ListHeaderComponent={
+            <CardSection>
+              <View
+                style={{
+                  backgroundColor: c.primary,
+                  borderRadius: 30,
+                  width: 56,
+                  minHeight: 56,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <Text style={[type.hero, { color: "white" }]}>
+                  {Array.from(name)[0]}
+                </Text>
+              </View>
+              <Text style={[type.title, { color: c.ink }]}>{name}</Text>
+              <Text style={[type.label, { color: c.muted }]}>Tin đang bán</Text>
+            </CardSection>
+          }
+          ListEmptyComponent={<Feedback status="empty" />}
+          renderItem={({ item }) => (
+            <Tile
+              save
+              item={item}
+              open={(id) => navigation.push("Detail", { id })}
+            />
+          )}
+          onEndReached={() => {
+            if (query.hasNextPage && !query.isFetching)
+              void query.fetchNextPage();
+          }}
         />
       )}
-      onEndReached={() => {
-        if (query.hasNextPage && !query.isFetching) void query.fetchNextPage();
-      }}
-    />
+    </SafeAreaView>
   );
 }
