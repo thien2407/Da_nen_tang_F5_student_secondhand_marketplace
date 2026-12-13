@@ -26,3 +26,4 @@ Mốc so sánh 8f11dc9 trên codex/tv1-database. Giai đoạn TV1 tương ứng 
 ## Render và Vercel · 13/12/2026
 
 - T074.09 Render Oregon, tv1-database 796ef5b, 13/12/2026 09:50:43 GMT+7. Dashboard báo Deploy succeeded sau 55,4 giây với root backend/ và build cache đã xóa. API https://da-nen-tang-f5-student-secondhand.onrender.com.
+- T074.10 Hai lượt GET /api/health đều trả HTTP 200 và data.status=ok đúng kỳ vọng. GET /api/v1/categories và /api/v1/listings đều trả 200, mỗi danh sách 0 mục. Access-Control-Allow-Origin khớp https://vku-market-web-staging.vercel.app.

@@ -18719,12 +18719,12 @@
         "docs/deployment.md"
       ],
       "api": [],
-      "status": "BLOCKED",
+      "status": "IN_REVIEW",
       "acceptance": "Kiểm tra health endpoint — ghi đầu vào, kỳ vọng, thực tế và kết quả",
       "commit": "test(qa): [T074.10] Kiểm tra health endpoint",
       "sha": "ff84efcd5e580462312f2c37335db6b926765d44",
       "pr": null,
-      "evidence": "Đã chuẩn bị kịch bản và cấu hình local. Chưa có staging triển khai để xác nhận. docs/qa/tv1-phase78.md",
+      "evidence": "Hai lượt GET /api/health đều trả HTTP 200 và data.status=ok đúng kỳ vọng. GET /api/v1/categories và /api/v1/listings đều trả 200, mỗi danh sách 0 mục. Access-Control-Allow-Origin khớp https://vku-market-web-staging.vercel.app. docs/qa/tv1-phase78.md",
       "assignee": "TV1",
       "classification": "INTEGRATION",
       "startNote": "Dùng cùng phiên bản ứng dụng và môi trường thử, ghi kết quả thực tế."
