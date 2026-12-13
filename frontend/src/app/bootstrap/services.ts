@@ -1,3 +1,4 @@
+import { coverFor } from "../../features/catalog/domain/Browse";
 import { AppState } from "react-native";
 import {
   favoritesSchema,
@@ -67,11 +68,9 @@ export function createServices() {
               const product = await catalogReader.detail(key);
               return {
                 ...product,
-                cachedUri: await cacheCover(
-                  store,
-                  id,
-                  product.photoIds?.[0] ?? product.coverId,
-                ).catch(() => undefined),
+                cachedUri: await cacheCover(store, id, coverFor(product)).catch(
+                  () => undefined,
+                ),
               };
             },
             signal,

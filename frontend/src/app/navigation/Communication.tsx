@@ -1,3 +1,4 @@
+import { coverFor } from "../../features/catalog/domain/Browse";
 import { writeFavorite } from "../../features/favorites/data/writeLock";
 import { savedRows } from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
@@ -129,8 +130,7 @@ export function Heart({
   const colors = usePalette();
   useEffect(() => {
     if (!viewed || !favorites || !account) return;
-    const cover =
-      ("photoIds" in item ? item.photoIds?.[0] : undefined) ?? item.coverId;
+    const cover = coverFor(item);
     void cacheCover(favorites.store, account, cover)
       .catch(() => undefined)
       .then((cachedUri) =>

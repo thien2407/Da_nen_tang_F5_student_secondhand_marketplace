@@ -1,3 +1,4 @@
+import { galleryFor } from "../../features/catalog/domain/Browse";
 import { Heart, Contact } from "./Communication";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { searchHistory } from "../../features/catalog/data/history";
@@ -463,7 +464,7 @@ export function Detail({
   return (
     <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
       <ScrollView horizontal pagingEnabled>
-        {product.photoIds?.map((photo) => (
+        {galleryFor(product).map((photo) => (
           <Image
             key={photo}
             source={imageUrl(photo)}
