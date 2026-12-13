@@ -205,6 +205,21 @@ export async function editCategory(
       (data.status && data.status !== old.status),
   );
   if (data.name) await unique(tx, data.name, id);
+  const row = await tx.category.update({
+    where: { id },
+    data: { name: data.name, status: data.status },
+  });
+  await categoryAudit(
+    ctx,
+    row.status === old.status
+      ? "CATEGORY_UPDATED"
+      : row.status === "ACTIVE"
+        ? "CATEGORY_ENABLED"
+        : "CATEGORY_DISABLED",
+    old,
+    row,
+  );
+  return row;
 }
 type Category = { id: string; name: string; status: CategoryStatus };
 async function usage(tx: Tx, ids: string[]) {
