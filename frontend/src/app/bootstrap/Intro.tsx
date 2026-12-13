@@ -8,6 +8,10 @@ const slides = [
     "Đăng đồ cũ thật dễ dàng",
     "Chụp ảnh, đặt giá và hẹn giao dịch tại khu vực thuận tiện.",
   ],
+  [
+    "Kết nối cộng đồng sinh viên",
+    "Trò chuyện với người bán và chọn nơi gặp an toàn.",
+  ],
 ];
 function Art({ page }: { page: number }) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 216"><rect width="320" height="216" rx="26" fill="#dff5ef"/><circle cx="160" cy="105" r="90" fill="#f6fffb"/><g stroke="#143c37" stroke-width="3" stroke-linejoin="round"><path d="M28 191h264" /><g fill="#009775"><path d="M52 189V97q30-54 63 0l10 92Z"/><path d="M205 189V96q30-48 63 0v93Z"/></g><g fill="#ffdaa9"><circle cx="85" cy="59" r="22"/><circle cx="236" cy="59" r="22"/></g><path fill="#163f38" d="M60 62Q56 16 101 40l12 11-33-1-11 18ZM212 54Q230 17 257 45l20 60-25-15-15-40Z"/><path d="m98 102 24 26 30-12M224 103l-24 25-28-11" stroke="#ffdaa9" stroke-width="12" fill="none"/><rect x="90" y="138" width="140" height="12" rx="5" fill="#fff"/><path d="M105 150v40m110-40v40"/><rect x="135" y="82" width="50" height="54" rx="6" fill="${page === 1 ? "#65ddac" : "#ffbd56"}"/><path d="M148 91V73q12-20 24 0v18" fill="none"/></g></svg>`;
@@ -120,7 +124,39 @@ export function Intro({
           <Text style={[type.body, { textAlign: "center", color: c.muted }]}>
             {slides[page][1]}
           </Text>
-          <Action primary label="Tiếp tục" onPress={() => set(page + 1)} />
+          <View
+            style={{ flexDirection: "row", gap: 6, justifyContent: "center" }}
+          >
+            {slides.map(([title], n) => (
+              <View
+                key={title}
+                style={{
+                  height: 7,
+                  width: n === page ? 22 : 7,
+                  borderRadius: 5,
+                  backgroundColor: n === page ? c.primary : c.line,
+                }}
+              />
+            ))}
+          </View>
+          {page === slides.length - 1 ? (
+            <>
+              <Action
+                primary
+                label="Bắt đầu ngay"
+                onPress={() => finish(onAccount)}
+              />
+              <Action
+                label="Tiếp tục với tư cách khách"
+                onPress={() => finish(onGuest)}
+              />
+            </>
+          ) : (
+            <Action primary label="Tiếp tục" onPress={() => set(page + 1)} />
+          )}
+          {onDrafts && (
+            <Action label="Mở nháp ngoại tuyến" onPress={onDrafts} />
+          )}
         </ScrollView>
       </SafeAreaView>
     );
