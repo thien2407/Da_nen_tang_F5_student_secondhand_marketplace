@@ -96,3 +96,9 @@ export async function logs(tx: Tx, input: unknown) {
     q.limit,
   );
 }
+const logQuery = z.strictObject({
+  ...dates,
+  ...paging,
+  action: text(80).optional(),
+  targetId: uuid.optional(),
+});
