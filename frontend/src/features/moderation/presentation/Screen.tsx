@@ -2,7 +2,7 @@ import { Sheet, Radios } from "../../catalog/presentation/Sheet";
 import { CardSection } from "../../catalog/presentation/DetailFrame";
 import { appConfig } from "../../../core/config/environment";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Image, Platform, Linking } from "react-native";
+import { Image, Platform, Linking, ActivityIndicator } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -242,18 +242,24 @@ function Submit({
     );
   if (listing.error)
     return <Failure error={listing.error} retry={listing.refetch} />;
+  const [sending, setSending] = useState(false);
   const send = () =>
     run(async () => {
-      if (!reason) return;
-      let evidenceId = photo?.id;
-      if (photo && !evidenceId) {
-        evidenceId = await upload(photo.uri);
-        setPhoto({ ...photo, id: evidenceId });
+      if (!reason || count > 500 || !listing.data || receipt) return;
+      setSending(true);
+      try {
+        let evidenceId = photo?.id;
+        if (photo && !evidenceId) {
+          evidenceId = await upload(photo.uri);
+          setPhoto({ ...photo, id: evidenceId });
+        }
+        const result = await api.submit(
+          draft(id, reason, description, evidenceId),
+        );
+        sent(result);
+      } finally {
+        setSending(false);
       }
-      const result = await api.submit(
-        draft(id, reason, description, evidenceId),
-      );
-      sent(result);
     }, "Đã gửi báo cáo.");
   return (
     <>
@@ -316,6 +322,12 @@ function Submit({
             onPress={() => selectSource("pick")}
           />
         </>
+      )}
+      {sending && (
+        <Sheet center title="Đang gửi báo cáo" close={() => {}}>
+          <ActivityIndicator />
+          <Line>Vui lòng chờ xác nhận.</Line>
+        </Sheet>
       )}
       {source === "library" && (
         <Sheet title="Chọn từ thư viện" close={() => selectSource(undefined)}>
