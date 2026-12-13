@@ -821,24 +821,200 @@
   },
   "/admin/listings": {
     "get": {
-      "parameters": [],
+      "parameters": [
+        {
+          "name": "from",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "to",
+          "schema": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "q",
+          "schema": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "sellerId",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "status",
+          "schema": {
+            "$ref": "#/components/schemas/ListingStatus"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "cursor",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "required": false,
+          "in": "query"
+        },
+        {
+          "name": "limit",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "required": false,
+          "in": "query"
+        }
+      ],
       "responses": {
         "200": {
           "description": "Thành công",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "$ref": "#/components/schemas/ListingStatus"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "seller": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "publicName": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "publicName"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            },
+                            "priceVnd": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "categoryId": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "status",
+                            "version",
+                            "title",
+                            "seller",
+                            "createdAt",
+                            "priceVnd",
+                            "categoryId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "items"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "meta": {
+                    "type": "object",
+                    "properties": {
+                      "nextCursor": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "nextCursor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data",
+                  "meta"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "items": [
+                    {
+                      "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                      "title": "Xe đạp",
+                      "status": "ACTIVE",
+                      "version": 1,
+                      "seller": {
+                        "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                        "publicName": "An"
+                      },
+                      "createdAt": "2026-12-13T10:00:00.000Z",
+                      "priceVnd": 350000,
+                      "categoryId": "e692b30a-481f-48a4-9194-adf005a2a087"
+                    }
+                  ]
+                },
+                "meta": {
+                  "nextCursor": null
+                }
               }
             }
           }
@@ -848,11 +1024,15 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_listings",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K04. Lọc theo trạng thái, tiêu đề, người bán và ngày tạo.",
       "x-task-ids": [
         "T067.02"
+      ],
+      "x-review-task": "T063.04",
+      "x-acceptance": [
+        "K04. Lọc theo trạng thái, tiêu đề, người bán và ngày tạo."
       ]
     }
   },
@@ -861,13 +1041,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -876,17 +1055,115 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ListingStatus"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "seller": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "publicName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "publicName"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "priceVnd": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "categoryId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "photoIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "previousStatus": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "version",
+                      "title",
+                      "seller",
+                      "createdAt",
+                      "priceVnd",
+                      "categoryId",
+                      "description",
+                      "photoIds",
+                      "previousStatus"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "title": "Xe đạp",
+                  "status": "ACTIVE",
+                  "version": 1,
+                  "seller": {
+                    "id": "e692b30a-481f-48a4-9194-adf005a2a087",
+                    "publicName": "An"
+                  },
+                  "createdAt": "2026-12-13T10:00:00.000Z",
+                  "priceVnd": 350000,
+                  "categoryId": "e692b30a-481f-48a4-9194-adf005a2a087",
+                  "description": "Xe còn mới",
+                  "photoIds": [
+                    "e692b30a-481f-48a4-9194-adf005a2a087"
+                  ],
+                  "previousStatus": null
+                }
               }
             }
           }
@@ -896,11 +1173,15 @@
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "get_admin_listings_id",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "K05. Chi tiết tin kèm ảnh theo thứ tự, kể cả tin đã gỡ.",
       "x-task-ids": [
         "T067.04"
+      ],
+      "x-review-task": "T063.04",
+      "x-acceptance": [
+        "K05. Chi tiết tin kèm ảnh theo thứ tự, kể cả tin đã gỡ."
       ]
     }
   },
@@ -909,13 +1190,12 @@
       "parameters": [
         {
           "name": "id",
-          "in": "path",
-          "required": true,
-          "description": "Mã đối tượng",
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "required": true,
+          "in": "path"
         }
       ],
       "responses": {
@@ -924,33 +1204,108 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Success"
-              }
-            }
-          }
-        },
-        "default": {
-          "description": "Lỗi nghiệp vụ",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Error"
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "status": {
+                        "$ref": "#/components/schemas/ListingStatus"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "status",
+                      "version"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "requestId": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                "data": {
+                  "id": "7c0596d9-5591-47b7-9d44-4d5bca355807",
+                  "status": "REMOVED",
+                  "version": 2
+                }
               }
             }
           }
         }
       },
-      "summary": "Gỡ hoặc khôi phục",
+      "summary": "Cảnh báo, gỡ hoặc khôi phục tin",
       "tags": [
         "Admin"
       ],
-      "x-contract-stage": "catalog",
+      "x-contract-stage": "draft",
       "operationId": "post_admin_listings_id_moderation",
-      "description": "Chỉ Admin có quyền tương ứng theo bảng 2.7.",
+      "description": "FR-018. Bắt buộc lý do và phiên bản hiện tại. REMOVED chỉ trả về trạng thái trước khi gỡ. Cảnh báo không đổi trạng thái.",
       "x-task-ids": [
         "T067.05",
         "T067.08"
-      ]
+      ],
+      "x-review-task": "T063.04",
+      "x-acceptance": [
+        "FR-018. Bắt buộc lý do và phiên bản hiện tại. REMOVED chỉ trả về trạng thái trước khi gỡ. Cảnh báo không đổi trạng thái."
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "WARN",
+                    "REMOVE",
+                    "RESTORE"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 500,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "action",
+                "version",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "example": {
+              "action": "REMOVE",
+              "version": 1,
+              "reason": "Đăng nội dung sai quy định"
+            }
+          }
+        }
+      }
     }
   },
   "/admin/reports": {
