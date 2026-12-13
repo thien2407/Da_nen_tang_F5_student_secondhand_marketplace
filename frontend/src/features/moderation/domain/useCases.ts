@@ -32,3 +32,11 @@ export function draft(
     evidenceId,
   };
 }
+export type Stats = {
+  users: number;
+  listings: number;
+  reports: number;
+  pending: number;
+  restricted: number;
+};
+export type Filters = Record<string, string | undefined>;

@@ -120,3 +120,69 @@ function Result({ api, id }: { api: Api; id: string }) {
     </Box>
   );
 }
+function Overview({ api, go }: Props) {
+  const [days, setDays] = useState("0");
+  const [filters, setFilters] = useState<Filters>({});
+  const q = useQuery({
+    queryKey: ["moderation", "stats", filters],
+    queryFn: () => api.stats(filters),
+    gcTime: 0,
+  });
+  const d = q.data;
+  return (
+    <>
+      <Period
+        value={days}
+        choose={(v) => {
+          setDays(v);
+          setFilters(timeRange(Number(v)));
+        }}
+      />
+      {q.error ? (
+        <Failure error={q.error} retry={q.refetch} />
+      ) : !d ? (
+        <Line>Đang tải…</Line>
+      ) : (
+        <>
+          <Action
+            label={"Tài khoản · " + d.users}
+            onPress={() => go({ page: "K02", filters })}
+          />
+          <Action
+            label={"Đang hạn chế · " + d.restricted}
+            onPress={() =>
+              go({ page: "K02", filters: { ...filters, restricted: "true" } })
+            }
+          />
+          <Action
+            label={"Tin đăng · " + d.listings}
+            onPress={() => go({ page: "K04", filters })}
+          />
+          <Action
+            label={"Báo cáo · " + d.reports}
+            onPress={() => go({ page: "K06", filters })}
+          />
+          <Action
+            label={"Chờ xử lý · " + d.pending}
+            onPress={() =>
+              go({ page: "K06", filters: { ...filters, status: "PENDING" } })
+            }
+          />
+          <Action label="Danh mục" onPress={() => go({ page: "K08" })} />
+          <Action
+            label="Nhật ký quản trị"
+            onPress={() => go({ page: "K11" })}
+          />
+          <Action
+            label="Tải lại"
+            onPress={() =>
+              days === "0"
+                ? void q.refetch()
+                : setFilters(timeRange(Number(days)))
+            }
+          />
+        </>
+      )}
+    </>
+  );
+}
