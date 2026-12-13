@@ -1150,6 +1150,16 @@ function Editor({
       )}
       {manage && (
         <>
+          {mine.isLoading && (
+            <ActivityIndicator
+              accessibilityLabel="Đang tải tin"
+              color={c.primary}
+            />
+          )}
+          {mine.isError &&
+            text(
+              "Không tải được danh sách. Kiểm tra kết nối hoặc quyền truy cập.",
+            )}
           {mine.isError && (
             <Action
               label="Tải lại tin của tôi"
@@ -1251,7 +1261,21 @@ function Editor({
               ))}
             </View>
           )}
-          {visibleRows?.length === 0 && text("Chưa có tin trong nhóm này.")}
+          {visibleRows?.length === 0 && (
+            <Box>
+              {text(
+                query.trim()
+                  ? "Không tìm thấy tin phù hợp."
+                  : mine.data?.length
+                    ? "Chưa có tin trong nhóm này."
+                    : "Bạn chưa có tin đăng",
+              )}
+              <Action
+                label={query.trim() ? "Xóa tìm kiếm" : "Đăng tin mới"}
+                onPress={() => (query.trim() ? search("") : mode(false))}
+              />
+            </Box>
+          )}
           {visibleRows?.map((row) => (
             <View
               key={row.id}
