@@ -17,3 +17,18 @@ export const reasons = z.enum([
   "R06",
   "R07",
 ]);
+export async function submit(
+  { tx, actorId: reporterId }: Context,
+  input: unknown,
+) {
+  const body = reportInput.parse(input);
+  const { listingId, evidenceId } = body;
+  await lockListing(tx, listingId);
+  const listing = found(
+    await tx.listing.findFirst({
+      where: { id: listingId, status: "ACTIVE", seller: { status: "ACTIVE" } },
+      select: { sellerId: true },
+    }),
+  );
+  return tx.report.create({ data: { ...body, reporterId }, select: receipt });
+}
