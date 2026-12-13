@@ -1,3 +1,87 @@
+import { useState, useMemo, useEffect, useRef } from "react";
+import { Image } from "react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useStore } from "zustand";
+import { useAppState } from "../../../app/providers/AppProviders";
+import { Action, Field, Panel } from "../../../shared/ui/Controls";
+import { preparePhoto } from "../../../core/api/photo";
+import { moderationApi, refresh, type Api } from "../data/api";
+import {
+  permitted,
+  pages,
+  validRoute,
+  reasons,
+  draft,
+  until,
+  timeRange,
+  type Category,
+  type Report,
+  type UserDetail,
+  type Detail,
+  type Case,
+  type Destination,
+  type Filters,
+  type Reason,
+} from "../domain/useCases";
+import {
+  Box,
+  Choices,
+  Line,
+  List,
+  Search,
+  Failure,
+  date,
+  labels,
+  friendly,
+} from "./Controls";
+type Go = (params: Destination) => void;
+type Props = { api: Api; go: Go };
+type Upload = (uri: string) => Promise<string>;
+type ScreenProps = {
+  params: Destination;
+  go: Go;
+  login: () => void;
+  upload: Upload;
+};
+function useIdentity() {
+  const { session, api } = useAppState();
+  const owner = useStore(session, (s) => s.accountId);
+  const service = useMemo(() => moderationApi(api), [api]);
+  const me = useQuery({
+    queryKey: ["moderation", "identity", owner],
+    queryFn: service.me,
+    enabled: !!owner,
+    gcTime: 0,
+    refetchInterval: 60000,
+    retry: false,
+  });
+  return { owner, me, service };
+}
+export function ModerationEntry({ go }: { go: Go }) {
+  const { me, owner } = useIdentity();
+  const end = me.data?.restriction?.endsAt;
+  const refetch = me.refetch;
+  useEffect(() => {
+    if (!end) return;
+    const delay = Date.parse(end) - Date.now();
+    if (delay > 0 && delay < 2147483000) {
+      const timer = setTimeout(() => void refetch(), delay + 100);
+      return () => clearTimeout(timer);
+    }
+  }, [end, refetch]);
+  if (!owner || me.isError || me.data?.id !== owner) return null;
+  const r = me.data.restriction;
+  if (me.data.role === "ADMIN")
+    return <Action label="Quản trị" onPress={() => go({ page: "K01" })} />;
+  if (r)
+    return (
+      <Box>
+        <Line>Hạn chế đăng bán và gửi tin đến {date(r.endsAt)}</Line>
+        <Line>{r.reason}</Line>
+      </Box>
+    );
+  return null;
+}
 function Submit({
   api,
   go,

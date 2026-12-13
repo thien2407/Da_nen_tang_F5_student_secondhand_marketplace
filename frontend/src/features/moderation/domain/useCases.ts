@@ -115,3 +115,24 @@ export type Log = {
   before?: Record<string, unknown>;
   after?: Record<string, unknown>;
 };
+export const pages = {
+  C05: "Báo cáo vi phạm",
+  H03: "Kết quả báo cáo",
+  K01: "Tổng quan",
+  K02: "Tài khoản",
+  K03: "Chi tiết tài khoản",
+  K04: "Tin đăng",
+  K05: "Kiểm duyệt tin",
+  K06: "Báo cáo",
+  K07: "Chi tiết báo cáo",
+  K08: "Danh mục",
+  K11: "Nhật ký quản trị",
+};
+export type Page = keyof typeof pages;
+export type Destination = { page: Page; id?: string; filters?: Filters };
+export function permitted(page: Page, role: string) {
+  return (
+    Object.hasOwn(pages, page) &&
+    (role === "ADMIN" || page === "C05" || page === "H03")
+  );
+}
