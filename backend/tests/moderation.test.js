@@ -337,5 +337,14 @@ jest.setTimeout(60000);
       expect(await db.notification.count({ where: { targetId: id } })).toBe(0);
       await moderate(product, "REMOVE", " ").expect(400);
     });
+    test("T070.09 seller and unrelated users cannot access reporter identity", async () => {
+      const { id } = (await post(buyer, { listingId: (await listing()).id }))
+        .body.data;
+      for (const u of [seller, second])
+        await api(u, "/me/reports/" + id).expect(404);
+      await api(seller, "/admin/reports/" + id).expect(403);
+      const { body } = await api(buyer, "/me/reports/" + id).expect(200);
+      expect(body.data).not.toHaveProperty("reporterId");
+    });
   },
 );
