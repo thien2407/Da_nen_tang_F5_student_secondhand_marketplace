@@ -19,3 +19,16 @@ TV1, nhánh codex/f10-web từ main 635a804. Chưa phát hành. Các kết quả
 
 - backend/scripts/test-moderation.cjs đạt 23/23. T070.10–11 kiểm tra quyền và khôi phục. T070.14–18 kiểm tra vòng đời tin, audit chỉ đọc, thông báo giao dịch và hai quản trị viên.
 - Vòng đầu Web kiểm tra tạo báo cáo, quyết định và khôi phục quyền sớm (HTTP 200). Còn nghiệm thu xuyên suốt cùng một báo cáo trên Staging.
+
+## H10.12 · Đối chiếu bổ sung
+
+| Story | Bằng chứng và phần cần xác nhận |
+|---|---|
+| FE01–03 | Khách duyệt chợ và bị yêu cầu đăng nhập khi lưu. Đăng ký local 200, có nút mở Gmail. Test Axios kiểm tra chuyển tiếp login, refresh, logout tại hostname Staging. Chờ xác nhận F5 sau khi triển khai proxy. |
+| FE04–07 | Gửi lại yêu cầu khôi phục hai lần 200 với mail giả. Vòng đầu đổi tên, mật khẩu và hủy xóa thành công. Chờ email thật. |
+| FE09 | Playwright giữ từ khóa khi bỏ lọc và hiển thị lại 17 tin khi chọn xem tất cả. |
+| FE11 | Đã mở đúng hồ sơ demo trên Staging ở vòng đầu. |
+| FE17 | Chọn thủ công trên Web. ML Kit chờ thiết bị Android. |
+| FE28–30 | Thêm 2 tin vào so sánh bằng Playwright, test giới hạn 3 tin. Vòng đầu bảng AI dùng phản hồi mô phỏng, luồng ảnh giữ nháp khi từ chối. Gemini thật chưa nghiệm thu. Kiểm tra local bằng node --env-file=.env scripts/check-ai.cjs trong backend sau build cho biết AI_ENABLED chưa bật. Render chưa xác minh. |
+
+Kết quả local gồm 86 test Node frontend, 62 Jest frontend, 131 Jest backend đạt và 21 ca bỏ qua trong lượt mặc định. Báo riêng 23 ca quản trị PostgreSQL vì có trùng phạm vi. Không dùng kết quả local để đóng nghiệm thu Staging.
