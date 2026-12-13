@@ -34,6 +34,7 @@ export function Account({
   route,
   navigation,
 }: NativeStackScreenProps<RootStackParams, "Account">) {
+  const [remove, askRemove] = useState(false);
   const [logout, askLogout] = useState(false);
   const appearance = useAppearance();
   const registration = useValidatedForm(registerSchema),
@@ -346,12 +347,30 @@ export function Account({
                 throw Error(errors.publicName?.message);
               },
             )();
-            return "Đã lưu.";
+            go("login");
+            return "Đã cập nhật hồ sơ.";
           })}
-          {submit("Gỡ ảnh đại diện", async () => {
-            await api.delete("/me/avatar");
-            return "Đã gỡ ảnh.";
-          })}
+          {values.avatar && (
+            <Action
+              label="Gỡ ảnh đại diện"
+              disabled={busy}
+              onPress={() => askRemove(true)}
+            />
+          )}
+          {remove && (
+            <Confirm
+              message="Gỡ ảnh đại diện hiện tại?"
+              cancel={() => askRemove(false)}
+              confirm={() => {
+                askRemove(false);
+                void run(async () => {
+                  await api.delete("/me/avatar");
+                  update((prev) => ({ ...prev, avatar: "" }));
+                  return "Đã gỡ ảnh.";
+                });
+              }}
+            />
+          )}
           <Avatar
             busy={busy}
             run={run}
