@@ -1,5 +1,5 @@
 import { Recent, Identity, School } from "./Profile";
-import { Frame, Action, Input } from "./AccountUI";
+import { Preview, Frame, Action, Input } from "./AccountUI";
 const titles: Record<string, string> = {
   resetDone: "Đổi mật khẩu thành công",
   waiting: "Kiểm tra hộp thư",
@@ -497,6 +497,7 @@ export function Account({
             onPress={() => go("privacy")}
           />
           <Text style={{ color: c.ink }}>Giao diện</Text>
+          <Preview dark={c.dark} />
           {(["system", "light", "dark"] as const).map((key) => (
             <Action
               key={key}

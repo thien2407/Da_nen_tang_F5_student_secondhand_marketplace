@@ -170,3 +170,28 @@ export function Input({
     </View>
   );
 }
+
+export function Preview({ dark }: { dark: boolean }) {
+  return (
+    <View
+      style={{
+        gap: 8,
+        backgroundColor: dark ? "#142e35" : "white",
+        padding: 16,
+        borderRadius: 18,
+      }}
+    >
+      <Text style={[type.label, { color: dark ? "#68dfc2" : "#007560" }]}>
+        Chợ Sinh Viên
+      </Text>
+      <View
+        style={{
+          height: 32,
+          borderRadius: 8,
+          backgroundColor: dark ? "#23433f" : "#dff5ef",
+        }}
+      />
+      <Text style={{ color: dark ? "white" : "#142e35" }}>Sản phẩm mới</Text>
+    </View>
+  );
+}
