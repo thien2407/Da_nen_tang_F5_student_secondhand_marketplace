@@ -150,6 +150,7 @@ export function ConnectedFavorites(props: Props) {
       )}
       <FavoritesScreen
         source={source}
+        busyId={toggle.isPending ? toggle.variables?.listingId : undefined}
         items={favorites}
         viewed={recent}
         status={

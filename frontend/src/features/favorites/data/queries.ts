@@ -1,3 +1,4 @@
+import { writeFavorite } from "./writeLock";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ListingSnapshot } from "../domain/useCases";
 import type { sqliteFavorites } from "./sqlite";
@@ -41,8 +42,18 @@ export function useFavoriteQueries(
       listingId: string;
       present: boolean;
       snapshot?: ListingSnapshot;
-    }) => store.enqueue(accountId, operationId(), listingId, present, snapshot),
-    onSuccess: scheduled,
+    }) =>
+      writeFavorite(accountId, listingId, async () => {
+        await store.enqueue(
+          accountId,
+          operationId(),
+          listingId,
+          present,
+          snapshot,
+        );
+        scheduleSync();
+        await queryClient.invalidateQueries({ queryKey: key });
+      }),
   });
   const retry = useMutation({
     networkMode: "always",

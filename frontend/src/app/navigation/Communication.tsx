@@ -1,3 +1,4 @@
+import { writeFavorite } from "../../features/favorites/data/writeLock";
 import { savedRows } from "../../features/favorites/data/api";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -88,26 +89,30 @@ function useSaved() {
   });
   const toggle = useMutation({
     networkMode: favorites ? "always" : "online",
-    mutationFn: async (item: Card) => {
-      const row = list.data?.find((r) => r.listingId === item.id);
-      const present = !row?.present;
-      const operationId = randomUUID();
-      if (favorites) {
-        await favorites.store.enqueue(
-          account,
-          operationId,
-          item.id,
-          present,
-          item,
-        );
-        favorites.coordinator.schedule();
-      } else {
-        const version = row && "version" in row ? row.version : 0;
-        const url = "/listings/" + item.id + "/favorite";
-        await api.put(url, { operationId, present, version });
-      }
-    },
-    onSettled: () => cache.invalidateQueries({ queryKey: key }),
+    mutationFn: (item: Card) =>
+      writeFavorite(account, item.id, async () => {
+        const row = cache
+          .getQueryData<typeof list.data>(key)
+          ?.find((r) => r.listingId === item.id);
+        const present = !row?.present;
+        const operationId = randomUUID();
+        if (favorites) {
+          await favorites.store.enqueue(
+            account,
+            operationId,
+            item.id,
+            present,
+            item,
+          );
+          favorites.coordinator.schedule();
+        } else {
+          const version = row && "version" in row ? row.version : 0;
+          const url = "/listings/" + item.id + "/favorite";
+          await api.put(url, { operationId, present, version });
+        }
+        await cache.invalidateQueries({ queryKey: key });
+      }),
+    onError: () => cache.invalidateQueries({ queryKey: key }),
   });
   return { account, list, toggle };
 }
@@ -213,7 +218,9 @@ export function Favorites() {
           />
           <Button
             title="Bỏ lưu"
-            disabled={toggle.isPending}
+            disabled={
+              toggle.isPending && toggle.variables?.id === item.listingId
+            }
             onPress={() =>
               toggle.mutate(
                 item.snapshot ?? { id: item.listingId, title: "", priceVnd: 0 },

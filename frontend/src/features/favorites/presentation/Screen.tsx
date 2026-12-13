@@ -21,6 +21,7 @@ type Props = {
   source: "mock" | "local";
   onOpen: (id: string) => void;
   onToggle: (id: string, present: boolean) => void;
+  busyId?: string;
   onRetry: (id: string) => void;
   refresh: () => void;
 };
@@ -32,6 +33,7 @@ export function FavoritesScreen({
   source,
   onOpen,
   onToggle,
+  busyId,
   onRetry,
   refresh,
 }: Props) {
@@ -131,6 +133,7 @@ export function FavoritesScreen({
             )}
             <Pressable
               accessibilityRole="button"
+              disabled={busyId === item.listingId}
               onPress={() => onToggle(item.listingId, !item.present)}
             >
               <Text style={{ color: colors.primary }}>

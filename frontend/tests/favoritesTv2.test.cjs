@@ -296,3 +296,26 @@ test("retry incomplete cover even with an existing description", async (t) => {
   );
   assert.equal((await s.items("a"))[0].snapshot.cachedUri, "file://cover");
 });
+
+test("concurrent favorite taps share one write per owner and listing and release on error", async () => {
+  const {
+    writeFavorite,
+  } = require("../src/features/favorites/data/writeLock.ts");
+  let calls = 0;
+  const save = async () => {
+    calls++;
+  };
+  await Promise.all([
+    ...Array.from({ length: 10 }, () => writeFavorite("a", "p", save)),
+    writeFavorite("b", "p", save),
+    writeFavorite("a", "q", save),
+  ]);
+  assert.equal(calls, 3);
+  await assert.rejects(
+    writeFavorite("a", "p", async () => {
+      throw Error();
+    }),
+  );
+  await writeFavorite("a", "p", save);
+  assert.equal(calls, 4);
+});
