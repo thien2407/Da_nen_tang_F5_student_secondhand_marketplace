@@ -80,7 +80,13 @@ export function Account({
     update({ email: values.email });
   };
   const submit = (label: string, fn: () => Promise<string | void>) => (
-    <Action primary label={label} disabled={busy} onPress={() => run(fn)} />
+    <Action
+      danger={label === "Xác nhận xóa"}
+      primary
+      label={label}
+      disabled={busy}
+      onPress={() => run(fn)}
+    />
   );
   const credentials = { email: values.email, password: values.password };
   const loginFields = (
@@ -540,13 +546,18 @@ export function Account({
         </>
       )}
       {signed && (mode === "login" || mode === "help") && (
-        <Action label="Yêu cầu xóa tài khoản" onPress={() => go("delete")} />
+        <Action
+          danger
+          label="Yêu cầu xóa tài khoản"
+          onPress={() => go("delete")}
+        />
       )}
       {signed && mode === "delete" && (
         <>
           <Text style={{ color: c.ink }}>
-            Bạn sẽ đăng xuất và mất ngay toàn bộ bản nháp trên máy. Sau 30 ngày,
-            tài khoản không thể khôi phục.
+            Bạn có thể khôi phục tài khoản trong 30 ngày. Bạn sẽ đăng xuất và
+            mất ngay toàn bộ bản nháp trên máy. Sau 30 ngày, tài khoản không thể
+            khôi phục.
           </Text>
           <Action
             label="Hủy yêu cầu xóa"
