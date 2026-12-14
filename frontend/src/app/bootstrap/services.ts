@@ -1,5 +1,6 @@
 import { coverFor } from "../../features/catalog/domain/Browse";
-import { AppState } from "react-native";
+import { webDrafts } from "../../features/drafts/data/webDrafts";
+import { AppState, Platform } from "react-native";
 import {
   favoritesSchema,
   sqliteFavorites,
@@ -108,7 +109,9 @@ export function createServices() {
             checkDraft,
             draftFiles!.remove,
           )
-      : null;
+      : Platform.OS === "web" && draftFiles
+        ? async () => webDrafts(checkDraft)
+        : null;
   let opening: ReturnType<typeof initialize> | undefined;
   return {
     ...state,

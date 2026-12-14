@@ -157,7 +157,7 @@ export function sqliteDrafts(
 }
 
 export function storageMessage(error: unknown) {
-  return /SQLITE_FULL|no space|disk is full|ENOSPC/i.test(String(error))
+  return /QuotaExceededError|SQLITE_FULL|no space|disk is full|ENOSPC/i.test(String(error))
     ? "Bộ nhớ đầy. Giải phóng dung lượng và thử lại."
     : "Chưa lưu được nháp. Vui lòng thử lại.";
 }

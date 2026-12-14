@@ -252,3 +252,7 @@ test("reopen only owner photos and allow switching surviving covers", () => {
   assert.throws(() => reopen(randomUUID(), input.id));
   assert.throws(() => reopen(input.accountId, randomUUID()));
 });
+
+test("FE16.07 browser storage quota failures remain visible",()=>{
+ assert.match(storageMessage(new Error("QuotaExceededError")),/Bộ nhớ đầy/);
+});

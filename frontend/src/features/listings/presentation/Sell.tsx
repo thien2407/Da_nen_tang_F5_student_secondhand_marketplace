@@ -388,7 +388,8 @@ function Editor({
       const uri = await preparePhoto(camera);
       if (!uri || !draftFiles) return;
       draft.writer.check();
-      const id = draftFiles.copy(owner, draft.id, uri);
+      const id = await draftFiles.copy(owner, draft.id, uri);
+      draft.writer.check();
       return { id, uri: id };
     }
     const result =
@@ -408,7 +409,7 @@ function Editor({
     });
   }
   function photo(id: string) {
-    return id.startsWith("file:")
+    return id.startsWith("file:") || id.startsWith("data:image/jpeg;base64,")
       ? { uri: id }
       : uris[id]
         ? { uri: uris[id] }
