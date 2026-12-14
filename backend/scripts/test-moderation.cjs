@@ -14,7 +14,7 @@ async function run() {
     await db.$executeRawUnsafe(`CREATE ROLE vku_test_app LOGIN NOINHERIT PASSWORD '${password}'`);
     try {
       await db.$executeRaw`GRANT vku_runtime, vku_auth, vku_media, vku_catalog, vku_expiry,
-        vku_report, vku_moderation TO vku_test_app WITH INHERIT FALSE, SET TRUE`;
+        vku_report, vku_moderation, vku_communication TO vku_test_app WITH INHERIT FALSE, SET TRUE`;
       url.username = "vku_test_app";
       url.password = password;
       execFileSync(process.execPath, [
