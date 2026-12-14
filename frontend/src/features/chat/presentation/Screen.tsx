@@ -1,4 +1,8 @@
 import {
+  composerSpace,
+  useAndroidKeyboard,
+} from "../../../shared/ui/mobileLayout";
+import {
   useWindowDimensions,
   Platform,
   FlatList,
@@ -78,7 +82,11 @@ export function ChatScreen(props: Props) {
   const [menu, options] = useState(false);
   const [picker, pick] = useState(false);
   const [hiding, hide] = useState("");
-  const compact = useWindowDimensions().height < 500;
+  const { height, width, fontScale } = useWindowDimensions();
+  const keyboard = useAndroidKeyboard();
+  const { tight, tiny, limit } = composerSpace(keyboard, height);
+  const compact = tight || keyboard !== null;
+  const narrow = width / fontScale < 355;
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -341,8 +349,8 @@ export function ChatScreen(props: Props) {
           {props.canSend && (
             <View
               style={{
-                paddingVertical: 10,
-                gap: 8,
+                paddingVertical: compact ? 4 : 10,
+                gap: compact ? 4 : 8,
                 backgroundColor: colors.paper,
               }}
             >
@@ -377,7 +385,13 @@ export function ChatScreen(props: Props) {
                 </Ask>
               )}
               {props.draft.photo && (
-                <>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 12,
+                  }}
+                >
                   {zoom && (
                     <Ask title="Xem trước ảnh" close={() => preview(false)}>
                       <Image
@@ -403,8 +417,8 @@ export function ChatScreen(props: Props) {
                     <Image
                       source={{ uri: props.draft.photo.uri }}
                       style={{
-                        width: compact ? 44 : 96,
-                        height: compact ? 44 : 96,
+                        width: compact ? 48 : 96,
+                        height: compact ? 48 : 96,
                       }}
                       accessibilityLabel="Xem trước ảnh"
                     />
@@ -412,11 +426,12 @@ export function ChatScreen(props: Props) {
                   <Pressable
                     accessibilityRole="button"
                     disabled={props.draft.phase === "sending"}
+                    style={{ minHeight: 48, justifyContent: "center" }}
                     onPress={props.cancelPhoto}
                   >
                     <Text style={action}>Hủy ảnh</Text>
                   </Pressable>
-                </>
+                </View>
               )}
               <View
                 style={{ flexDirection: "row", gap: 6, alignItems: "center" }}
@@ -432,7 +447,7 @@ export function ChatScreen(props: Props) {
                   style={{
                     ...ink,
                     flex: 1,
-                    maxHeight: compact ? 46 : 100,
+                    maxHeight: compact ? Math.min(limit, 62) : 100,
                     minHeight: 44,
                     backgroundColor: colors.card,
                     borderRadius: 20,
@@ -449,9 +464,10 @@ export function ChatScreen(props: Props) {
                       borderRadius: 18,
                       minHeight: 44,
                     }}
+                    accessibilityLabel="Chọn ảnh"
                     onPress={() => pick(true)}
                   >
-                    <Text style={action}>Chọn ảnh</Text>
+                    <Text style={action}>{narrow ? "+" : "Chọn ảnh"}</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -481,13 +497,15 @@ export function ChatScreen(props: Props) {
                   accessibilityRole="alert"
                   style={{
                     ...ink,
-                    padding: 12,
+                    padding: tiny ? 2 : 12,
                     borderRadius: 14,
                     backgroundColor: colors.tint,
                     alignSelf: "flex-end",
                   }}
                 >
-                  Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại.
+                  {tiny
+                    ? "Tin chưa gửi"
+                    : "Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại."}
                 </Text>
               )}
               {props.draft.error && (

@@ -47,3 +47,9 @@ test("assistant reserves space for input on short keyboards", () => {
   expect(composerSpace(400, 800).limit).toBe(62);
   expect(composerSpace(null, 800).limit).toBe(94);
 });
+
+test("chat enters compact mode even when window height stays unchanged", () => {
+  const { composerSpace } = require("../src/shared/ui/mobileLayout");
+  for (const top of [240, 280, 340, 480])
+    expect(composerSpace(top, 915).tight).toBe(true);
+});
