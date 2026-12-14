@@ -2063,7 +2063,11 @@
                         },
                         "alreadyVerified": {
                           "type": "boolean",
-                          "description": "Chỉ trả true với tài khoản đang hoạt động đã xác minh và mật khẩu khớp. Không gửi mail và không tạo phiên."
+                          "description": "Tài khoản đang hoạt động đã xác minh, bất kể mật khẩu. Không gửi mail và không tạo phiên."
+                        },
+                        "pendingVerification": {
+                          "type": "boolean",
+                          "description": "Tài khoản đang hoạt động đang chờ xác minh."
                         }
                       },
                       "required": [
@@ -2108,6 +2112,13 @@
           },
           "429": {
             "description": "RATE_LIMITED",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {

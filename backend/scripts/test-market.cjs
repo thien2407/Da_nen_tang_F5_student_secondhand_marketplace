@@ -44,12 +44,16 @@ async function test() {
   await post("register", { ...credentials, publicName: "Demo" }).expect(500);
   assert.equal(await db.account.count({ where: { email } }), 0);
   failMail = false;
-  await post("register", { ...credentials, publicName: "Demo" }).expect(200);
+  const fresh = await post("register", { ...credentials, publicName: "Demo" }).expect(200);
+  assert.equal(fresh.body.data.pendingVerification, undefined);
+  assert.match(fresh.body.data.verificationRef, /^[a-f0-9]{64}$/);
   // H10.21.03 only a matching retry may rotate an unverified link.
   const first = sent.at(-1).token;
-  await post("register", { ...credentials, password: randomUUID(), publicName: "Other" }).expect(200);
+  const pending = await post("register", { ...credentials, password: randomUUID(), publicName: "Other" }).expect(200);
+  assert.equal(pending.body.data.pendingVerification, true);
   assert.equal(sent.length, 1);
-  await post("register", { ...credentials, publicName: "Other" }).expect(200);
+  const retry = await post("register", { ...credentials, publicName: "Other" }).expect(200);
+  assert.equal(retry.body.data.pendingVerification, true);
   assert.equal(sent.length, 2);
   assert.notEqual(sent.at(-1).token, first);
   assert.equal((await db.account.findUnique({ where: { email } })).publicName, "Demo");
@@ -89,8 +93,16 @@ async function test() {
   const repeat = await post("register", { ...credentials, publicName: "Other" }).expect(200);
   assert.deepEqual(repeat.body.data, { accepted: true, alreadyVerified: true });
   const wrong = await post("register", { ...credentials, password: randomUUID(), publicName: "Other" }).expect(200);
-  assert.equal(wrong.body.data.alreadyVerified, undefined);
-  assert.match(wrong.body.data.verificationRef, /^[a-f0-9]{64}$/);
+  assert.deepEqual(wrong.body.data, repeat.body.data);
+  const blocked = await post("register", { email: email.toUpperCase(), password, publicName: "Demo" }).expect(429);
+  assert.equal(blocked.body.code, "RATE_LIMITED");
+  assert.ok(Number(blocked.headers["retry-after"]) > 0);
+  assert.equal(await db.account.count({where:{email}}), 1);
+  const limited = request(createApp({info() {}}, {auth: authRouter(db, mail, secret)}));
+  for (let n=0; n<30; n++)
+    await limited.post("/api/v1/auth/register").send({}).expect(400);
+  await limited.post("/api/v1/auth/register").send({}).expect(429);
+  console.log("PASS H16.05.04 new, pending, verified both passwords, email and source limits");
   assert.equal(sent.length, beforeDuplicate);
   const { accessToken, refreshToken, accountId } = (
     await post("login", credentials).expect(200)

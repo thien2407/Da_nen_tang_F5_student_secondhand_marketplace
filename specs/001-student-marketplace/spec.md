@@ -502,3 +502,7 @@ Tab chờ chỉ điền email khi có biên nhận khớp. Tab thành công cho 
 
 ### H16.05.03 — Nhận diện yêu cầu khôi phục (TV1)
 Dùng SHA-256 của chuỗi recovery-ref: nối với mã ngẫu nhiên để định danh kênh cùng origin trong 15 phút. Chỉ tab có mã khớp nhận email từ tab chờ. Không lưu mã hay mật khẩu trong trình duyệt. Khác thiết bị hoặc tab cũ đã đóng vẫn đặt lại bằng mã.
+
+### H16.05.04 — Đăng ký trùng (TV1, thay điều kiện H16.05.01)
+Cho phép thông báo email đã đăng ký với tài khoản ACTIVE đã xác minh dù mật khẩu khác. Không đổi dữ liệu, không gửi thư, không cấp phiên. Giữ email, xóa mật khẩu và hiển thị đăng nhập, quên mật khẩu. Với tài khoản ACTIVE chưa xác minh, hướng dẫn kiểm tra thư hoặc gửi lại theo FR-023. Chỉ tự cấp lại liên kết khi mật khẩu đúng. Tài khoản khác giữ phản hồi chung. Email mới vẫn phải xác minh.
+Chấp nhận rủi ro tiết lộ sự tồn tại của tài khoản. Giới hạn POST /auth/register trước khi tra cứu, 6 yêu cầu/email chuẩn hóa/15 phút và 30 yêu cầu/địa chỉ mạng/phút trên mỗi tiến trình. Vượt ngưỡng trả 429 và Retry-After, không ảnh hưởng đăng nhập hoặc khôi phục.

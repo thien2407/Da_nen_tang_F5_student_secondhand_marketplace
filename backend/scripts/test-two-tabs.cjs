@@ -104,7 +104,7 @@ async function run() {
   await a.getByLabel("Nhập lại mật khẩu",{exact:true}).fill(pw);
   await a.getByLabel("Tên hiển thị",{exact:true}).fill("QA");
   await button(a,"Tạo tài khoản");
-  await a.getByText(/Email đã tồn tại và đã được xác minh/).waitFor({timeout:8000});
+  await a.getByText(/Email này đã được đăng ký/).waitFor({timeout:8000});
   assert.equal(await a.getByLabel("Email",{exact:true}).inputValue(),email);
   assert.equal(await a.getByLabel("Mật khẩu (ít nhất 8 ký tự)",{exact:true}).inputValue(),"");
   assert.equal(calls,1);

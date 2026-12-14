@@ -158,6 +158,25 @@ export async function actor(db: PrismaClient, secret: string, req: Request) {
   return s;
 }
 export function authService(db: PrismaClient, mail: Mail, secret: string) {
+  const attempts = new Map<string, number[]>();
+  function limitRegistration(key: string, max: number, windowMs: number, res: Response) {
+    const now = Date.now();
+    const recent = (attempts.get(key) ?? []).filter(time => time > now - windowMs);
+    if (recent.length >= max) {
+      res.setHeader("Retry-After", Math.ceil(((recent[0] ?? now) + windowMs - now) / 1000));
+      throw new Problem(429, "RATE_LIMITED", "Quá nhiều lần đăng ký. Vui lòng thử lại sau.");
+    }
+    recent.push(now);
+    attempts.set(key, recent);
+    if (recent.length === 1) {
+      const expire = () => {
+        const last = attempts.get(key)?.at(-1);
+        if (last === undefined || last + windowMs <= Date.now()) attempts.delete(key);
+        else setTimeout(expire, last + windowMs - Date.now()).unref();
+      };
+      setTimeout(expire, windowMs).unref();
+    }
+  }
   // Opaque per-issuance receipt for same-origin tabs. It cannot redeem a link.
   const receipt = (token?: string | null) => ({
     accepted: true,
@@ -319,17 +338,20 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
     );
   });
   return {
-    postAuthRegister: route(async (req) => {
+    postAuthRegister: route(async (req, res) => {
+      limitRegistration("ip:" + (req.ip ?? req.socket.remoteAddress), 30, 60000, res);
       const input = z
         .strictObject({ email, password, publicName: name })
         .parse(req.body);
+      limitRegistration("email:" + digest(input.email), 6, 900000, res);
       const passwordHash = await hash(input.password);
       const issued = await serviceQuery(db, "auth", async (tx) => {
         const existing = await tx.account.findUnique({ where: { email: input.email } });
         if (existing) {
-          if (existing.status !== "ACTIVE" || !(await matches(existing, input.password)))
-            return receipt();
+          if (existing.status !== "ACTIVE") return receipt();
           if (existing.verifiedAt) return { accepted: true, alreadyVerified: true };
+          if (!(await matches(existing, input.password)))
+            return { ...receipt(), pendingVerification: true };
         }
         const a = existing ?? await tx.account.create({
           data: {
@@ -340,7 +362,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         });
         const token = await issue(tx, a.id, "EMAIL_VERIFICATION");
         if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
-        return receipt(token);
+        return existing ? { ...receipt(token), pendingVerification: true } : receipt(token);
       });
       return issued;
     }),

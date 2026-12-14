@@ -322,7 +322,7 @@ test("H16.05.01 verified email returns to login without a password", async () =>
   await fill("Nhập lại mật khẩu", "test-password");
   await fill("Tên hiển thị", "Demo");
   await press("Tạo tài khoản");
-  await ui.findByText(/Email đã tồn tại và đã được xác minh/);
+  await ui.findByText(/Email này đã được đăng ký/);
   expect(ui.getByLabelText("Email").props.value).toBe("known@example.test");
   expect(ui.getByLabelText("Mật khẩu (ít nhất 8 ký tự)").props.value).toBe("");
   expect(ui.queryByLabelText("Mã xác minh")).toBeNull();
@@ -353,4 +353,18 @@ test("H16.05.03 only a matching live recovery channel returns the waiting email"
     stop();
     expect(channel.close).toHaveBeenCalled();
   } finally { global.BroadcastChannel = original; }
+});
+
+test.each(["pending","limited"])("H16.05.04 registration %s", async kind => {
+  const {ui, post, fill, press} = await guestForm("register");
+  if (kind === "pending") post.mockResolvedValueOnce({data:{data:{pendingVerification:true}}});
+  else post.mockRejectedValueOnce({status:429});
+  await fill("Email","test@example.test");
+  await fill("Mật khẩu (ít nhất 8 ký tự)","demo-pass");
+  await fill("Nhập lại mật khẩu","demo-pass");
+  await fill("Tên hiển thị","Demo");
+  await press("Tạo tài khoản");
+  await ui.findByText(kind === "pending" ? /Email đã đăng ký nhưng chưa xác minh/ : /Quá nhiều lần đăng ký/);
+  expect(Boolean(ui.queryByLabelText("Mã xác minh"))).toBe(kind === "pending");
+  await ui.unmount();
 });
