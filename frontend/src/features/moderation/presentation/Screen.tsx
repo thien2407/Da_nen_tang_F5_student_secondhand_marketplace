@@ -33,6 +33,7 @@ import {
   reasons,
   draft,
   until,
+  localMinute,
   timeRange,
   type Category,
   type Report,
@@ -733,6 +734,19 @@ function UserPage({ api, id, go }: Props & { id: string }) {
     gcTime: 0,
   });
   const u = q.data;
+  const expires = u?.restriction?.endsAt;
+  const refresh = q.refetch;
+  useEffect(() => {
+    if (!expires) return;
+    const timer = setTimeout(
+      () => void refresh(),
+      Math.max(
+        100,
+        Math.min(2147483000, Date.parse(expires) - Date.now() + 150),
+      ),
+    );
+    return () => clearTimeout(timer);
+  }, [expires, refresh]);
   if (q.error) return <Failure error={q.error} retry={q.refetch} />;
   if (!u) return <Line>Đang tải…</Line>;
   return (
@@ -772,6 +786,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
     [violationType, setType] = useState(""),
     [end, setEnd] = useState("");
   const { run, busy, notice } = useChange();
+  const [, tick] = useState(0);
   const r = u.restriction,
     endsAt = until(end),
     active = u.status === "ACTIVE";
@@ -779,6 +794,13 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
     mode: "status" | "rights";
     snapshot: string;
   } | null>(null);
+  useEffect(() => {
+    if (!endsAt) return;
+    const delay = Date.parse(endsAt) - Date.now();
+    if (delay > 2147483000) return;
+    const timer = setTimeout(() => tick((n) => n + 1), Math.max(1, delay + 1));
+    return () => clearTimeout(timer);
+  }, [endsAt]);
   const snapshot = u.status + ":" + (r?.id ?? "");
   const confirm =
     confirmation?.snapshot === snapshot ? confirmation.mode : null;
@@ -807,7 +829,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
         </Line>
         {!r && (
           <Line>
-            {violationType} · {severity} · đến
+            {violationType} · {severity} · đến{" "}
             {endsAt ? date(endsAt) : "Hạn đã qua"}
           </Line>
         )}
@@ -871,7 +893,19 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
           {!violationType.trim() && <Line>Hãy nhập loại vi phạm.</Line>}
           {!severity.trim() && <Line>Hãy nhập mức độ.</Line>}
           {!reason.trim() && <Line>Cần có lý do trước khi xác nhận.</Line>}
-          {!endsAt && <Line>Nhập đúng ngày giờ trong tương lai.</Line>}
+          <Line>
+            Chỉ nhập ngày sẽ kết thúc lúc 23:59 ngày đó. Có thể thêm giờ, ví dụ
+            14:30.
+          </Line>
+          <Pill
+            label="Chọn hạn ngắn (khoảng 2 phút)"
+            run={() => setEnd(localMinute(new Date(Date.now() + 120000)))}
+          />
+          <Line>
+            {endsAt
+              ? "Hết hạn lúc " + date(endsAt)
+              : "Chọn ngày hợp lệ và thời điểm trong tương lai."}
+          </Line>
           <Action
             label="Hạn chế đăng bán và gửi tin"
             disabled={

@@ -215,3 +215,30 @@ test("C05 camera rationale can be dismissed before requesting access", async () 
   expect(preparePhoto).not.toHaveBeenCalled();
   await view.unmount();
 });
+
+test("FE24.02 date only previews end of day and submits restriction, never disable", async () => {
+  const { view, api } = await open("K03", "ADMIN", owner);
+  await view.findByText("Quyền tài khoản");
+  for (const [label, value] of [
+    ["Lý do quyết định", "Spam"],
+    ["Loại vi phạm", "Trùng tin"],
+    ["Mức độ", "Nhẹ"],
+    ["Hết hạn theo giờ địa phương (YYYY-MM-DD HH:mm)", "2099-12-15"],
+  ]) {
+    await fireEvent.changeText(view.getByLabelText(label), value);
+  }
+  await view.findByText(/Hết hạn lúc .*23:59/);
+  await fireEvent.press(view.getByText("Hạn chế đăng bán và gửi tin"));
+  await fireEvent.press(await view.findByText("Xác nhận"));
+  await waitFor(() =>
+    expect(api.request).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "/admin/users/" + owner + "/restrictions",
+        data: expect.objectContaining({
+          endsAt: new Date(2099, 11, 15, 23, 59).toISOString(),
+        }),
+      }),
+    ),
+  );
+  await view.unmount();
+});

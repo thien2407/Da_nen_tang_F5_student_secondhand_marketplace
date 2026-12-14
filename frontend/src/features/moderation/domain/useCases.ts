@@ -63,20 +63,22 @@ export type User = Person & {
   createdAt: string;
 };
 export type UserDetail = User & { listings: number; reports: number };
+export function localMinute(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-") +
+    " " +
+    pad(d.getHours()) +
+    ":" +
+    pad(d.getMinutes())
+  );
+}
 export function until(input: string) {
-  const value = input.trim();
+  const raw = input.trim();
+  const value = raw.length === 10 ? raw + " 23:59" : raw;
   if (!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(value)) return;
   const d = new Date(value.replace(" ", "T") + ":00");
-  const fmt = (n: number) => String(n).padStart(2, "0");
-  if (
-    d.getTime() > Date.now() &&
-    [d.getFullYear(), fmt(d.getMonth() + 1), fmt(d.getDate())].join("-") +
-      " " +
-      fmt(d.getHours()) +
-      ":" +
-      fmt(d.getMinutes()) ===
-      value
-  )
+  if (d.getTime() > Date.now() && localMinute(d) === value)
     return d.toISOString();
 }
 export type Listing = {

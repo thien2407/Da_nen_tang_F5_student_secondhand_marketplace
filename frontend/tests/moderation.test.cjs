@@ -51,3 +51,18 @@ test("mock adapter · surface HTTP error without replaying writes", async () => 
     },
   ]);
 });
+
+test("FE24.02 local date only means 23:59, explicit time wins", async () => {
+  const { until, localMinute } =
+    await import("../src/features/moderation/domain/useCases.ts");
+  assert.equal(
+    until("2099-12-15"),
+    new Date(2099, 11, 15, 23, 59).toISOString(),
+  );
+  assert.equal(
+    localMinute(new Date(until("2099-12-15 09:05"))),
+    "2099-12-15 09:05",
+  );
+  for (const bad of ["2099-02-29", "2099-12-15 24:00", "2000-01-02"])
+    assert.equal(until(bad), undefined);
+});

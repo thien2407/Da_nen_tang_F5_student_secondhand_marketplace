@@ -529,3 +529,9 @@ Chấp nhận rủi ro tiết lộ sự tồn tại của tài khoản. Giới h
 - H16.06.08 FE20.02 Mở tin đã bán từ yêu thích, giữ dữ liệu được phép. Tin bị ẩn hoặc xóa vẫn bị chặn.
 - H16.06.09 Chạy hồi quy local đa kích thước. Ghi rõ dữ liệu mô phỏng và giới hạn.
 - H16.06.10 Theo dõi riêng tám ca cần thiết bị hoặc đổi phiên. Không suy diễn kết quả từ mô phỏng.
+
+## F16.07A · Quản trị và hết hạn tự động
+
+- FE24.02 Chỉ ngày hợp lệ sẽ dùng 23:59 giờ địa phương ngày đó, hiển thị trước khi xác nhận. Cho nhập chính xác giờ phút hoặc chọn hạn ngắn. Không thay bằng 7 ngày. Vô hiệu hóa là quyết định riêng.
+- FE24.03 Kiểm tra cùng phiên trước, trong và sau hạn thực. Hạn chế chặn đăng bán và gửi tin, vẫn được xem và lưu. Tự hết hạn không cần khôi phục sớm, không kích hoạt tài khoản bị vô hiệu hóa.
+- K04/K05 Kiểm duyệt sau đăng. Tin DELETED chỉ xem chi tiết quản trị, không tải ảnh hoặc cho thao tác kiểm duyệt.
