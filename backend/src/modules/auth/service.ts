@@ -338,13 +338,18 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
       return receipt(issued);
     }),
     postAuthVerifyEmail: route(async (req) => {
-      const { token } = z.object({ token: z.string().min(1) }).parse(req.body);
+      const { token, email: target } = z.object({
+        token: z.string().min(1), email: email.optional(),
+      }).parse(req.body);
       await serviceQuery(db, "auth", async (tx) => {
         const id = await consume(tx, token, "EMAIL_VERIFICATION");
-        await tx.account.update({
-          where: { id, status: "ACTIVE" },
+        // Roll back token consumption as well if this form belongs to another user.
+        const changed = await tx.account.updateMany({
+          where: { id, status: "ACTIVE", ...(target ? { email: target } : {}) },
           data: { verifiedAt: new Date() },
         });
+        if (!changed.count)
+          throw new Problem(400, "VERIFICATION_INVALID", "Liên kết không hợp lệ.");
       });
       return receipt(token);
     }),

@@ -74,6 +74,10 @@ async function test() {
   assert.match(ref, /^[a-f0-9]{64}$/);
   assert.equal((await post("verify-email", { token: ref }).expect(400)).body.code,"VERIFICATION_INVALID");
   verify = sent.at(-1).token;
+  // H16.04.01 Mismatched manual entry cannot consume another account's token.
+  const mismatch = await post("verify-email", { token: verify, email: "other-" + randomUUID() + "@example.test" }).expect(400);
+  assert.equal(mismatch.body.code, "VERIFICATION_INVALID");
+  assert.equal((await db.account.findUnique({where:{email}})).verifiedAt, null);
   // H10.21.04 a failed replacement must not burn a working link.
 
   failMail = true;

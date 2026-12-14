@@ -487,3 +487,8 @@ TV1 · US1 · FE02, FE04 · FR-023 · SC-015 · T017–T019, T023. Phạm vi b�
 - H16.02.03 — Khôi phục email và bước chờ đặt lại mật khẩu theo từng tab trong 15 phút từ lần yêu cầu. Xóa khi đổi email, rời luồng, hoàn tất hoặc hết hạn. Không lưu mật khẩu.
 - H16.02.04 — Sau F5 tại liên kết đặt lại mật khẩu, hướng dẫn mở lại thư khôi phục hoặc yêu cầu thư mới. Giữ mã trong bộ nhớ của trang đang mở, xóa khỏi URL. Không tạo phiên đăng nhập. Tách mục đích khỏi xác minh email.
 - H16.02.05 — POST /auth/reset-password trả HTTP 400 với RESET_INVALID, RESET_EXPIRED, RESET_REPLACED hoặc RESET_USED theo đúng mục đích. Dữ liệu thiếu hoặc mật khẩu sai định dạng giữ VALIDATION_ERROR. Lỗi mạng cho phép thử lại. Kiểm tra cả trường hợp mã sai mục đích và phiên cũ sau đổi mật khẩu.
+
+### F16.04 — Kiểm tra tích hợp FE02 và FE04 (TV1, SC-015)
+
+- H16.04.01 — Khi nhập mã thủ công ở màn đang chờ email A, gửi email đích kèm mã. Nếu mã thuộc B, giao dịch phải hoàn tác, không xác minh A hay B, giữ tab A và cho phép dùng mã ở đúng tài khoản. Liên kết mở từ thư vẫn hoạt động chỉ với mã.
+- H16.04.02 — Đồng bộ hoàn tất đặt lại mật khẩu bằng tham chiếu riêng của từng yêu cầu. Chỉ dọn tab khớp sau khi máy chủ báo thành công hoặc khi hết 15 phút, kể cả khi tab quay lại sau khi chạy nền. Không đồng bộ mật khẩu, email hay mã dùng một lần. Không đăng nhập tự động.

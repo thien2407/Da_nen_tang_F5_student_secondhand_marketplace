@@ -389,7 +389,12 @@ export function Account({
             if (!token)
               throw Error("Thiếu mã xác minh. Mở liên kết trong email.");
             try {
-              const result = await api.post("/auth/verify-email", { token });
+              const address = values.email?.trim().toLowerCase();
+              if (!linkToken && waiting && address !== waiting.address)
+                throw Error("Hãy nhập đúng email đang chờ xác minh hoặc yêu cầu liên kết mới.");
+              const result = await api.post("/auth/verify-email", {
+                token, ...(!linkToken && address ? { email: address } : {}),
+              });
               const ref = result.data?.data?.verificationRef;
               if (typeof ref === "string" && /^[a-f0-9]{64}$/.test(ref)) {
                 if (Platform.OS === "web") recordReceipt(ref);

@@ -275,3 +275,16 @@ test.each([
   else expect(ui.queryByLabelText("Mã khôi phục")).toBeNull();
   await ui.unmount();
 });
+
+test("H16.04.01 manual verification binds the email and keeps it after rejection", async () => {
+  const {ui, post, fill, press} = await guestForm("verify");
+  await fill("Email", " A@example.test ");
+  await fill("Mã xác minh", "wrong-account");
+  post.mockRejectedValueOnce({status:400, code:"VERIFICATION_INVALID"});
+  await press("Xác minh email");
+  await ui.findByText(/không hợp lệ/);
+  expect(post).toHaveBeenCalledWith("/auth/verify-email", {token:"wrong-account", email:"a@example.test"});
+  expect(ui.getByLabelText("Email").props.value.trim()).toBe("A@example.test");
+  expect(ui.getByLabelText("Mã xác minh").props.value).toBe("");
+  await ui.unmount();
+});
