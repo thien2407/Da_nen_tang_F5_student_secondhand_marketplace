@@ -53,3 +53,10 @@ test("chat enters compact mode even when window height stays unchanged", () => {
   for (const top of [240, 280, 340, 480])
     expect(composerSpace(top, 915).tight).toBe(true);
 });
+
+test("scroll only as far as a focused field needs", () => {
+  const { scrollDelta } = require("../src/shared/ui/FocusScroll");
+  expect(scrollDelta(320, 48, 80, 340)).toBe(40);
+  expect(scrollDelta(75, 48, 80, 340)).toBe(-17);
+  expect(scrollDelta(100, 48, 80, 340)).toBe(0);
+});

@@ -1,10 +1,10 @@
+import { FocusInput } from "../../../shared/ui/FocusScroll";
 import { releaseUpload, missingUpload, rejectedMedia } from "./mediaLifecycle";
 import { latestInventory, initialEdit, ownedError, toForm } from "./owned";
 import { LeaveGuard } from "./LeaveGuard";
 import { Related } from "./Related";
 import { orders, matching } from "./sort";
 import {
-  TextInput,
   ActivityIndicator,
   Pressable,
   Linking,
@@ -1376,7 +1376,7 @@ function Editor({
           )}
           {inventory && (
             <Line>
-              <TextInput
+              <FocusInput
                 accessibilityLabel="Tìm tin đăng"
                 placeholder="Tìm kiếm tin đăng của bạn"
                 placeholderTextColor={c.muted}

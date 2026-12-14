@@ -1,4 +1,5 @@
-import { Text, TextInput, View } from "react-native";
+import { FocusInput } from "../../../shared/ui/FocusScroll";
+import { Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 export function Entry({
   label,
@@ -19,7 +20,7 @@ export function Entry({
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ fontWeight: "600", color: c.ink }}>{label} *</Text>
-      <TextInput
+      <FocusInput
         accessibilityLabel={label}
         editable={editable}
         value={value}

@@ -1,8 +1,9 @@
+import { FocusScroll } from "../../../shared/ui/FocusScroll";
+import { useAndroidKeyboard } from "../../../shared/ui/mobileLayout";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -18,16 +19,17 @@ export function Canvas({
 }) {
   const c = usePalette(),
     { width, height } = useWindowDimensions();
+  const inline = useAndroidKeyboard() !== null || height < 500;
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
       style={{ flex: 1, backgroundColor: c.paper }}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "web" ? undefined : "padding"}
         style={{ flex: 1, backgroundColor: c.paper }}
       >
-        <ScrollView
+        <FocusScroll
           key={page}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
@@ -40,9 +42,9 @@ export function Canvas({
           }}
         >
           {children}
-          {height < 500 && footer}
-        </ScrollView>
-        {height >= 500 && footer && (
+          {inline && footer}
+        </FocusScroll>
+        {!inline && footer && (
           <View
             style={{
               width: "100%",
