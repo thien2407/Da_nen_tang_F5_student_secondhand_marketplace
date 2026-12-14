@@ -499,3 +499,6 @@ Với email đã xác minh, tài khoản đang hoạt động và mật khẩu k
 
 ### H16.05.02 — Hoàn tất khôi phục hai tab (TV1)
 Tab chờ chỉ điền email khi có biên nhận khớp. Tab thành công cho phép đóng thủ công hoặc đăng nhập tại chỗ.
+
+### H16.05.03 — Nhận diện yêu cầu khôi phục (TV1)
+Dùng SHA-256 của chuỗi recovery-ref: nối với mã ngẫu nhiên để định danh kênh cùng origin trong 15 phút. Chỉ tab có mã khớp nhận email từ tab chờ. Không lưu mã hay mật khẩu trong trình duyệt. Khác thiết bị hoặc tab cũ đã đóng vẫn đặt lại bằng mã.

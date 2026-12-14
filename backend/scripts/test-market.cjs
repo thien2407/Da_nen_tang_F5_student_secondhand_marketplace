@@ -121,6 +121,8 @@ async function test() {
   });
   assert.equal(activeReset.revokedAt, null);
   const reset = sent.at(-1).token;
+  assert.equal(recoveryResponse.body.data.recoveryRef,
+    createHash("sha256").update("recovery-ref:" + reset).digest("hex"));
   const limit = new Date();
   await db.accountVerification.update({
     where: { tokenHash: createHash("sha256").update(reset).digest("hex") },

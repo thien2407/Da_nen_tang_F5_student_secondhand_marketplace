@@ -166,8 +166,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
   });
   const recoveryReceipt = (token?: string | null) => ({
     accepted: true,
-    recoveryRef: createHmac("sha256", secret)
-      .update("recovery-ref:" + (token || random())).digest("hex"),
+    recoveryRef: digest("recovery-ref:" + (token || random())),
   });
   async function consume(tx: Tx, token: string, purpose: VerificationPurpose) {
     const tokenHash = digest(token),

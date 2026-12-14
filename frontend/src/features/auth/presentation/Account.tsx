@@ -21,7 +21,7 @@ import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
-import { pendingRecovery, rememberRecovery, cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
+import { shareRecovery, requestRecovery, pendingRecovery, rememberRecovery, cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
 
 function verificationChannel() {
   if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined") return;
@@ -142,6 +142,15 @@ export function Account({
         ? (route.params?.token ?? "")
         : "",
   });
+  useEffect(() => {
+    if (Platform.OS !== "web" || signed || mode !== "reset" || !values.token) return;
+    return requestRecovery(values.token, email =>
+      update(prev => prev.email || prev.token !== values.token ? prev : {...prev, email}));
+  }, [mode, signed, values.token]);
+  useEffect(() => {
+    if (Platform.OS === "web" && !signed && mode === "waiting" && recovery)
+      return shareRecovery(recovery);
+  }, [mode, signed, recovery]);
   const incoming = route.params?.mode === "verify" ? route.params.token : undefined;
   const [previous, setPrevious] = useState(incoming);
   if (incoming !== previous) {

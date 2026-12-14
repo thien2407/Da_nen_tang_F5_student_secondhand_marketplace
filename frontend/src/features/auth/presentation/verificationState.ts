@@ -103,3 +103,40 @@ export function rememberRecovery(address?: string, ref?: unknown) {
 export function recoveryEmail() {
   return pendingRecovery()?.address;
 }
+
+export function shareRecovery(item: Pending) {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channels = [...new Set([item, ...item.earlier].map(r => r.ref))].map(ref => {
+    const channel = new BroadcastChannel("vku:reset:" + ref);
+    channel.onmessage = event => {
+      if (event.data === "request" && item.earlier.concat(item).some(r =>
+        r.ref === ref && Date.now() - r.sent < resetTTL))
+        channel.postMessage({address: item.address});
+    };
+    return channel;
+  });
+  return () => channels.forEach(channel => channel.close());
+}
+
+export function requestRecovery(token: string, fill: (address: string) => void) {
+  if (typeof BroadcastChannel === "undefined" || !globalThis.crypto?.subtle ||
+      !/^[a-zA-Z0-9_-]{43}$/.test(token)) return;
+  let closed = false;
+  let channel: BroadcastChannel | undefined;
+  const close = () => { closed = true; channel?.close(); };
+  void crypto.subtle.digest("SHA-256", new TextEncoder().encode("recovery-ref:" + token))
+    .then(bytes => {
+      if (closed) return;
+      const ref = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
+      channel = new BroadcastChannel("vku:reset:" + ref);
+      channel.onmessage = event => {
+        if (!closed && typeof event.data?.address === "string") {
+          fill(event.data.address);
+          close();
+        }
+      };
+      channel.postMessage("request");
+    }).catch(close);
+  const timer = setTimeout(close, 5000);
+  return () => { clearTimeout(timer); close(); };
+}

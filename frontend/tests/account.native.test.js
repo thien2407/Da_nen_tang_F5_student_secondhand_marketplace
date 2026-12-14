@@ -329,3 +329,28 @@ test("H16.05.01 verified email returns to login without a password", async () =>
   expect(post).toHaveBeenCalledTimes(1);
   await ui.unmount();
 });
+
+test("H16.05.03 only a matching live recovery channel returns the waiting email", () => {
+  const { shareRecovery, newPending } = require("../src/features/auth/presentation/verificationState");
+  const original = global.BroadcastChannel;
+  const channels = new Map();
+  global.BroadcastChannel = class {
+    constructor(name) { channels.set(name, this); }
+    postMessage = jest.fn();
+    close = jest.fn();
+  };
+  try {
+    const ref = "a".repeat(64);
+    const item = newPending(ref, "waiting@example.test");
+    const stop = shareRecovery(item);
+    expect(channels.has("vku:reset:" + "b".repeat(64))).toBe(false);
+    const channel = channels.get("vku:reset:" + ref);
+    channel.onmessage({data:"request"});
+    expect(channel.postMessage).toHaveBeenCalledWith({address:item.address});
+    item.sent -= 900001;
+    channel.onmessage({data:"request"});
+    expect(channel.postMessage).toHaveBeenCalledTimes(1);
+    stop();
+    expect(channel.close).toHaveBeenCalled();
+  } finally { global.BroadcastChannel = original; }
+});
