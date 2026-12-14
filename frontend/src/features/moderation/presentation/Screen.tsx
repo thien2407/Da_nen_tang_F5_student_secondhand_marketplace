@@ -27,6 +27,7 @@ import { Action, Field, Panel } from "../../../shared/ui/Controls";
 import { preparePhoto } from "../../../core/api/photo";
 import { moderationApi, refresh, type Api } from "../data/api";
 import {
+  restrictionField,
   permitted,
   pages,
   validRoute,
@@ -806,7 +807,12 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
     confirmation?.snapshot === snapshot ? confirmation.mode : null;
   const ask = (mode: "status" | "rights" | null) =>
     setConfirmation(mode ? { mode, snapshot } : null);
-  const invalid = busy || !reason.trim() || Array.from(reason).length > 500;
+  const why = restrictionField(reason, 500),
+    kind = restrictionField(violationType, 100),
+    level = restrictionField(severity, 50);
+  const invalid = busy || why.invalid;
+  const invalidRestriction =
+    invalid || kind.invalid || level.invalid || !endsAt;
   const clear = () => {
     setReason("");
     setEnd("");
@@ -836,7 +842,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
         <Line>{reason}</Line>
         <Action
           label="Xác nhận"
-          disabled={invalid || (!r && !endsAt)}
+          disabled={r ? invalid : invalidRestriction}
           onPress={() =>
             void run(
               () =>
@@ -872,6 +878,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
         </>
       )}
       <Field label="Lý do quyết định" value={reason} onChange={setReason} />
+      <Line>{why.hint}</Line>
       {active && !r && (
         <>
           <Banner
@@ -884,7 +891,9 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
             value={violationType}
             onChange={setType}
           />
+          <Line>{kind.hint}</Line>
           <Field label="Mức độ" value={severity} onChange={setSeverity} />
+          <Line>{level.hint}</Line>
           <Field
             label="Hết hạn theo giờ địa phương (YYYY-MM-DD HH:mm)"
             value={end}
@@ -908,9 +917,7 @@ function Rights({ api, u }: { api: Api; u: UserDetail }) {
           </Line>
           <Action
             label="Hạn chế đăng bán và gửi tin"
-            disabled={
-              invalid || !severity.trim() || !violationType.trim() || !endsAt
-            }
+            disabled={invalidRestriction}
             onPress={() => ask("rights")}
           />
         </>

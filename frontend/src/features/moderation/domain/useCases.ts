@@ -147,3 +147,18 @@ export function validRoute({ page, id }: Destination) {
     /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
   );
 }
+
+export function restrictionField(value: string, max: number) {
+  const length = Array.from(value.trim()).length;
+  const error = value.includes("\0")
+    ? "Ký tự không hợp lệ"
+    : length > max
+      ? "Vượt giới hạn"
+      : length === 0
+        ? "Bắt buộc nhập"
+        : "";
+  return {
+    invalid: !!error,
+    hint: length + "/" + max + (error ? " · " + error : ""),
+  };
+}

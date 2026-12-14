@@ -66,3 +66,16 @@ test("FE24.02 local date only means 23:59, explicit time wins", async () => {
   for (const bad of ["2099-02-29", "2099-12-15 24:00", "2000-01-02"])
     assert.equal(until(bad), undefined);
 });
+
+test("K03 restriction boundaries count trimmed code points", async () => {
+  const { restrictionField } =
+    await import("../src/features/moderation/domain/useCases.ts");
+  for (const n of [50, 100, 500]) {
+    assert.equal(
+      restrictionField("  " + "📷".repeat(n) + " ", n).invalid,
+      false,
+    );
+    for (const bad of [" ", "a\0b", "📷".repeat(n + 1)])
+      assert.ok(restrictionField(bad, n).invalid);
+  }
+});
