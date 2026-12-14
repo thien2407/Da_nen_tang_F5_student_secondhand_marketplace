@@ -516,3 +516,16 @@ Chấp nhận rủi ro tiết lộ sự tồn tại của tài khoản. Giới h
 - AI-UX.05 Giữ 2–3 lựa chọn so sánh khi tải thêm, chống trùng và vượt 3. Đổi truy vấn hoặc bộ lọc thì bỏ chọn. So sánh vẫn xác minh lại tin.
 - AI-UX.06 Ô nhập luôn tiếp cận được khi cuộn, tránh bàn phím và không che nội dung. Bắt đầu lại xóa trạng thái.
 - AI-UX.07 Câu hỏi mẫu dựa trên tên, giá và tình trạng thực có. Chạm để điền, gửi thủ công. Nêu rõ phạm vi tối đa 5 tin khi hỏi tiếp.
+
+## F16.06 · Nghiệm thu FE12–FE23 (TV1 tích hợp theo phê duyệt)
+
+- H16.06.01 Giữ hợp đồng, RLS và phân quyền. TV2 review chat/yêu thích, TV3 review báo cáo.
+- H16.06.02 FE22.01 Phân biệt lỗi gửi và lỗi sau ghi, kiểm tra hai hội thoại, giữ giao dịch tin nhắn và thông báo.
+- H16.06.03 Gửi lại cùng nội dung và clientMessageId chỉ tạo một tin. Khác nội dung phải báo xung đột.
+- H16.06.04 FE12.03 Thay đổi ý định khi offline. Đồng bộ lựa chọn cuối theo tài khoản và tin, không phát lại thao tác cũ.
+- H16.06.05 FE15.04 Đóng biên nhận trước khi xem kết quả đúng ID. Không lộ ghi chú nội bộ.
+- H16.06.06 FE16.07 Web dùng IndexedDB lưu trường, ảnh theo thứ tự và tiến độ đăng. Không lưu token.
+- H16.06.07 Sau tải lại cho chủ mở hoặc bỏ nháp, không tự đăng. Xóa khi đăng thành công, chủ bỏ hoặc xóa tài khoản.
+- H16.06.08 FE20.02 Mở tin đã bán từ yêu thích, giữ dữ liệu được phép. Tin bị ẩn hoặc xóa vẫn bị chặn.
+- H16.06.09 Chạy hồi quy local đa kích thước. Ghi rõ dữ liệu mô phỏng và giới hạn.
+- H16.06.10 Theo dõi riêng tám ca cần thiết bị hoặc đổi phiên. Không suy diễn kết quả từ mô phỏng.
