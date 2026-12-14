@@ -561,3 +561,11 @@ Phạm vi được duyệt theo phương án A ngày 14/12/2026. Tiền tố F16
 | H16.06.11 | Hồi quy local và kiểm tra tương thích Web, ghi riêng các ca chờ máy thật. |
 
 Kiểm tra 320×568, 360×640, 360×800, 390×844, 412×915, 600×960, 800×1280 và cửa sổ 360×480 dp. Kết hợp điều hướng ba nút hoặc cử chỉ, bàn phím đóng hoặc mở. Kiểm tra chữ, số, nhiều dòng, ảnh, lỗi, chờ phản hồi và chuyển trường. Mô phỏng không thay thế nghiệm thu Android. Chưa push, build APK hoặc triển khai.
+
+## UDN-01 · Mở rộng CL-11 tại Đà Nẵng
+
+TV1 giữ trường hồ sơ và khu vực giao dịch độc lập. Danh mục gồm VKU, Bách khoa (DUT), Kinh tế (DUE), Sư phạm (UED), Ngoại ngữ (UFL) và Sư phạm Kỹ thuật (UTE) theo [danh sách sáu trường thành viên](https://dut.udn.vn/Tintuc/Tintuc/id/12163). Giữ nguyên ba địa điểm VKU và mã dữ liệu đã cấp. Mỗi trường còn lại thêm một khu vực cấp trường. Không suy đoán trường của người bán từ địa điểm hẹn.
+
+- UDN-01.01 Nạp bổ sung tại local, không đổi tin hay hồ sơ cũ, chạy lại không tạo bản ghi trùng.
+- UDN-01.02 Tìm tên có dấu, không dấu và mã viết tắt trong hồ sơ, chọn khu vực, lọc và đăng bán. Giữ lựa chọn bằng ID từ API. Tránh tự chọn điểm VKU khi có ba kết quả.
+- Không thêm trường ngoài nhóm này, không đổi API, không nạp Staging.

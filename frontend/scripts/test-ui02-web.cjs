@@ -127,10 +127,10 @@ async function run() {
     assert.equal(await p.getByLabel("Giá tối thiểu").inputValue(), "");
     await click("Chọn khu vực");
     await snap("1941");
-    await click("Khu mẫu");
+    await click(/^(Cổng trường VKU|Khu mẫu)$/);
     await click("Chọn trường học");
     await snap("1958");
-    await click("VKU Demo");
+    await click(/VKU Demo|Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn/);
     await radio("Còn tốt");
     await p.getByLabel("Giá tối thiểu").fill("1000");
     await click("Áp dụng");
@@ -174,7 +174,7 @@ async function run() {
     await snap("1933");
     await click("Để sau");
     await click("Chọn khu vực");
-    await click("Khu mẫu");
+    await click(/^(Cổng trường VKU|Khu mẫu)$/);
     await list().waitFor();
     await click("Về trang chủ");
     block = "first";

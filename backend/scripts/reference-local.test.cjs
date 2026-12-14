@@ -31,12 +31,12 @@ test(
       assert.equal(await db.school.count(), 0);
       assert.equal(await db.category.count(), 0);
       await db.area.delete({ where: { id: conflict.id } });
-      assert.deepEqual(await apply(db), [1, 7, 3]);
+      assert.deepEqual(await apply(db), [6, 7, 8]);
       assert.deepEqual(await apply(db), [0, 0, 0]);
       for (const [model, n] of [
-        [db.school, 1],
+        [db.school, 6],
         [db.category, 7],
-        [db.area, 3],
+        [db.area, 8],
         [db.account, 0],
         [db.listing, 0],
       ])
@@ -46,3 +46,30 @@ test(
     }
   },
 );
+
+test("six university members and independent exchange areas", () => {
+  const { schools, areas } = require("./reference-draft.json");
+  assert.deepEqual(schools.map((s) => s.shortName).sort(), [
+    "DUE",
+    "DUT",
+    "UED",
+    "UFL",
+    "UTE",
+    "VKU",
+  ]);
+  assert.equal(new Set(schools.map((s) => s.name)).size, 6);
+  assert.deepEqual(
+    areas.slice(0, 3).map((a) => a.name),
+    ["Cổng trường VKU", "Thư viện VKU", "Ký túc xá VKU"],
+  );
+  assert.deepEqual(
+    areas.map((a) => a.sortOrder),
+    [1, 2, 3, 4, 5, 6, 7, 8],
+  );
+  for (const s of schools.slice(1))
+    assert.equal(
+      areas.filter((a) => a.name.endsWith("(" + s.shortName + ")")).length,
+      1,
+    );
+  assert.ok([...schools, ...areas].every((x) => x.city === "Đà Nẵng"));
+});

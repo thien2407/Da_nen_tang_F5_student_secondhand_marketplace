@@ -4,6 +4,31 @@
       "name": "Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn",
       "shortName": "VKU",
       "city": "Đà Nẵng"
+    },
+    {
+      "name": "Trường Đại học Bách khoa",
+      "shortName": "DUT",
+      "city": "Đà Nẵng"
+    },
+    {
+      "name": "Trường Đại học Kinh tế",
+      "shortName": "DUE",
+      "city": "Đà Nẵng"
+    },
+    {
+      "name": "Trường Đại học Sư phạm",
+      "shortName": "UED",
+      "city": "Đà Nẵng"
+    },
+    {
+      "name": "Trường Đại học Ngoại ngữ",
+      "shortName": "UFL",
+      "city": "Đà Nẵng"
+    },
+    {
+      "name": "Trường Đại học Sư phạm Kỹ thuật",
+      "shortName": "UTE",
+      "city": "Đà Nẵng"
     }
   ],
   "categories": [
@@ -44,6 +69,31 @@
       "name": "Ký túc xá VKU",
       "city": "Đà Nẵng",
       "sortOrder": 3
+    },
+    {
+      "name": "ĐH Bách khoa (DUT)",
+      "city": "Đà Nẵng",
+      "sortOrder": 4
+    },
+    {
+      "name": "ĐH Kinh tế (DUE)",
+      "city": "Đà Nẵng",
+      "sortOrder": 5
+    },
+    {
+      "name": "ĐH Sư phạm (UED)",
+      "city": "Đà Nẵng",
+      "sortOrder": 6
+    },
+    {
+      "name": "ĐH Ngoại ngữ (UFL)",
+      "city": "Đà Nẵng",
+      "sortOrder": 7
+    },
+    {
+      "name": "ĐH Sư phạm Kỹ thuật (UTE)",
+      "city": "Đà Nẵng",
+      "sortOrder": 8
     }
   ]
 }

@@ -162,7 +162,7 @@ async function main() {
     await shot(26996);
     await click("Chỉnh sửa hồ sơ");
     await shot(27167);
-    await click("VKU Demo");
+    await click(/VKU Demo|Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn/);
     await shot(29321);
     await p.getByLabel("Tìm trường học", { exact: true }).fill("khongcotrung");
     await p.getByText(/Không tìm thấy trường/).waitFor();

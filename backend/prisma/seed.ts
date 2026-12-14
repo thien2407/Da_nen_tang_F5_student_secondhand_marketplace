@@ -2,6 +2,11 @@ import { PrismaClient } from "@prisma/client";
 import assert from "node:assert/strict";
 import { serverConfig } from "../src/config/environment";
 
+const directory: {
+  schools: { name: string; shortName: string; city: string }[];
+  areas: { name: string; city: string; sortOrder: number }[];
+} = require("../scripts/reference-draft.json");
+
 const cover = (n: number) =>
   '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"><rect width="320" height="240" fill="hsl(' +
   ((n * 19) % 360) +
@@ -20,18 +25,28 @@ async function seed() {
   );
   await db.$transaction(
     async (tx) => {
-      await tx.school.createMany({
-        data: [
-          { id: id(1), name: "VKU Demo", shortName: "VKU", city: "Đà Nẵng" },
-        ],
-        skipDuplicates: true,
+      const existing = await tx.school.findMany();
+      for (const school of directory.schools) {
+        if (
+          !existing.some(
+            (s) => s.shortName === school.shortName || s.name === school.name,
+          )
+        ) {
+          await tx.school.create({
+            data:
+              school.shortName === "VKU" ? { ...school, id: id(1) } : school,
+          });
+        }
+      }
+      const campus = await tx.school.findFirstOrThrow({
+        where: { shortName: "VKU" },
       });
       const accounts = ["Người bán", "Người mua", "Quản trị", "Đã khóa"];
       await tx.account.createMany({
         data: accounts.map((publicName, i) => ({
           id: id(i + 2),
           email: "demo" + i + "@example.test",
-          schoolId: id(1),
+          schoolId: campus.id,
           publicName,
           passwordHash: "!disabled-fixture",
           verifiedAt: new Date(),
@@ -59,8 +74,11 @@ async function seed() {
         skipDuplicates: true,
       });
       await tx.area.createMany({
-        data: [{ id: id(7), name: "Khu mẫu", city: "Đà Nẵng" }],
+        data: directory.areas,
         skipDuplicates: true,
+      });
+      const gate = await tx.area.findFirstOrThrow({
+        where: { city: "Đà Nẵng", name: "Cổng trường VKU" },
       });
       const states = [
         "ACTIVE",
@@ -77,7 +95,7 @@ async function seed() {
             id: id(n),
             sellerId: id(2),
             categoryId: id(6),
-            areaId: id(7),
+            areaId: gate.id,
             condition: "GOOD" as const,
             title: "Giáo trình " + n,
             description: "Dữ liệu thử",
