@@ -41,6 +41,7 @@ export interface DraftRepository {
     id: string,
     source: string,
     key: string,
+    expected?: number,
   ): Promise<{ key: string; uploads: Record<string, string> }>;
   rememberUpload(
     accountId: string,
@@ -52,7 +53,7 @@ export interface DraftRepository {
   list(accountId: string): Promise<readonly Draft[]>;
   find(accountId: string, draftId: string): Promise<Draft | null>;
   save(input: DraftInput, expected?: number): Promise<Draft>;
-  remove(accountId: string, draftId: string): Promise<void>;
+  remove(accountId: string, draftId: string, expected?: number): Promise<void>;
   clearForDeletion(accountId: string): Promise<void>;
 }
 
@@ -61,7 +62,8 @@ export function draftsFor(accountId: string, repository: DraftRepository) {
   return {
     list: () => repository.list(accountId),
     find: (id: string) => repository.find(accountId, id),
-    remove: (id: string) => repository.remove(accountId, id),
+    remove: (id: string, expected?: number) =>
+      repository.remove(accountId, id, expected),
     async save(input: Omit<DraftInput, "accountId">, expected?: number) {
       const scoped = { ...input, accountId };
       checkDraft(scoped);

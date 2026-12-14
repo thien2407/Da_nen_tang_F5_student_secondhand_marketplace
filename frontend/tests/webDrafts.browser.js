@@ -21,10 +21,10 @@ async function checkDrafts(repo) {
   check(
     (await repo.list(a)).length === 1 && (await repo.find(b, id)).title === "B",
   );
-  await repo.preparePublish(a, id, "body", "first");
+  await repo.preparePublish(a, id, "body", "first", 1);
   await repo.rememberUpload(a, id, "first", photo, "asset");
   await repo.save(input, 1);
-  const retry = await repo.preparePublish(a, id, "body", "second");
+  const retry = await repo.preparePublish(a, id, "body", "second", 2);
   check(retry.key === "first" && retry.uploads[photo] === "asset");
   await repo.save({ ...input, title: "Edited" }, 2);
   check(
@@ -35,11 +35,34 @@ async function checkDrafts(repo) {
   );
   check((await repo.find(a, id)).title === "Edited");
   check(
-    (await repo.preparePublish(a, id, "edited", "second")).key === "second",
+    (await repo.preparePublish(a, id, "edited", "second", 3)).key === "second",
   );
+  for (const stale of [
+    repo.remove(a, id, 2),
+    repo.preparePublish(a, id, "old", "key", 2),
+  ]) {
+    check(
+      await stale.then(
+        () => false,
+        (e) => e.name === "DraftConflict",
+      ),
+    );
+  }
   await repo.clearForDeletion(a);
+  check(
+    await repo.save(input, 3).then(
+      () => false,
+      (e) => e.name === "DraftGone",
+    ),
+  );
   check(!(await repo.find(a, id)) && (await repo.list(b)).length === 1);
-  await repo.remove(b, id);
+  await repo.remove(b, id, 1);
+  check(
+    await repo.save({ ...input, accountId: b }, 1).then(
+      () => false,
+      (e) => e.name === "DraftGone",
+    ),
+  );
   check(!(await repo.find(b, id)));
   return true;
 }

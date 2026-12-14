@@ -35,7 +35,7 @@ export function useLocalDraft(accountId: string) {
   }, [accountId, drafts]);
   const [id, select] = useState(() => randomUUID() as string);
   const revision = useRef(0);
-  const [conflict, setConflict] = useState(false);
+  const [conflict, setConflict] = useState<false | "gone" | "changed">(false);
   const channel = useRef<BroadcastChannel | null>(null);
   useEffect(() => {
     if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined")
@@ -99,8 +99,14 @@ export function useLocalDraft(accountId: string) {
       if (queue.current === tail) {
         failure.current = err;
         const stale = err?.name === "DraftConflict";
-        setConflict(stale);
-        message(stale ? err.message : storageMessage(err));
+        setConflict(
+          stale ? "changed" : err?.name === "DraftGone" ? "gone" : false,
+        );
+        message(
+          stale || err?.name === "DraftGone"
+            ? err.message
+            : storageMessage(err),
+        );
       }
     }));
   }
@@ -108,7 +114,16 @@ export function useLocalDraft(accountId: string) {
     if (!drafts) return;
     if (key === id) latest.current = null;
     await queue.current;
-    await (await drafts()).remove(accountId, key);
+    await (
+      await drafts()
+    ).remove(
+      accountId,
+      key,
+      key === id
+        ? revision.current
+        : items.find((item) => item.id === key)?.revision,
+    );
+    channel.current?.postMessage(key);
     if (key === id) reset();
     await reload();
   }

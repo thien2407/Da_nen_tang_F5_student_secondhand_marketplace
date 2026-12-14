@@ -483,6 +483,7 @@ function Editor({
         draft.id,
         source,
         randomUUID(),
+        draft.revision?.current,
       );
       savedKey = saved.key;
       const ids: string[] = [];
@@ -865,7 +866,8 @@ function Editor({
           {!editing && !!draft.status && text(draft.status)}
           {!editing && draft.conflict && (
             <>
-              {action("Tải lại nháp mới nhất", () => restore(draft.id, true))}
+              {draft.conflict === "changed" &&
+                action("Tải lại nháp mới nhất", () => restore(draft.id, true))}
               {action("Lưu thành nháp mới", draft.saveCopy)}
             </>
           )}

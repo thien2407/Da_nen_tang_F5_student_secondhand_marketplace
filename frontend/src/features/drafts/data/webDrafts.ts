@@ -61,6 +61,16 @@ function access<T>(
   });
 }
 
+function requireCurrent(row: Row | undefined, expected: number | undefined) {
+  if (!row)
+    throw Object.assign(Error("Nháp đã bị xóa hoặc đã đăng ở tab khác"), {
+      name: "DraftGone",
+    });
+  if (row.draft.revision !== expected)
+    throw Object.assign(Error("Nháp đã thay đổi ở tab khác"), {
+      name: "DraftConflict",
+    });
+}
 export function webDrafts(
   validate: (input: DraftInput) => void,
 ): DraftRepository {
@@ -83,10 +93,7 @@ export function webDrafts(
         throw Error("Ảnh nháp không hợp lệ");
       const { accountId, id } = input;
       return access(accountId, id, "readwrite", (store, [previous]) => {
-        if (previous && previous.draft.revision !== expected)
-          throw Object.assign(Error("Nháp đã thay đổi ở tab khác"), {
-            name: "DraftConflict",
-          });
+        if (previous || expected) requireCurrent(previous, expected);
         const now = new Date().toISOString();
         const draft = {
           ...input,
@@ -108,17 +115,18 @@ export function webDrafts(
         return draft;
       });
     },
-    remove: (account, id) =>
-      access(account, id, "readwrite", (store) => {
+    remove: (account, id, expected) =>
+      access(account, id, "readwrite", (store, [row]) => {
+        requireCurrent(row, expected);
         store.delete([account, id]);
       }),
     clearForDeletion: (account) =>
       access(account, null, "readwrite", (store, rows) => {
         for (const row of rows) store.delete([account, row.draft.id]);
       }),
-    preparePublish: (account, id, source, key) =>
+    preparePublish: (account, id, source, key, expected) =>
       access(account, id, "readwrite", (store, [row]) => {
-        if (!row) throw Error("Nháp không còn trên máy");
+        requireCurrent(row, expected);
         if (row.publish?.source !== source) {
           row.publish = { source, key, uploads: {} };
           store.put(row, [account, id]);
