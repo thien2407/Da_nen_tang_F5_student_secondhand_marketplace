@@ -1,4 +1,8 @@
 import {
+  composerSpace,
+  useAndroidKeyboard,
+} from "../../../shared/ui/mobileLayout";
+import {
   useWindowDimensions,
   ScrollView,
   Text,
@@ -21,7 +25,9 @@ const empty = { items: [], recommendations: [], answer: "" };
 type Props = NativeStackScreenProps<RootStackParams, "Assistant">;
 export function AiAssistantScreen({ navigation, route }: Props) {
   const { width, height } = useWindowDimensions();
-  const compact = width < 380 || height < 480;
+  const keyboard = useAndroidKeyboard();
+  const { tight, tiny, limit } = composerSpace(keyboard, height);
+  const compact = width < 380 || tight;
   const { filters } = useAppState();
   const ai = useAi(),
     chat = useConversation(),
@@ -59,6 +65,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
       <ScrollView
         ref={scroll}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         style={{ flex: 1, backgroundColor: c.paper }}
         contentContainerStyle={{
           padding: 16,
@@ -178,7 +185,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
                       }}
                       style={{
                         flex: 1,
-                        minHeight: 46,
+                        minHeight: 48,
                         padding: 7,
                         justifyContent: "center",
                         borderRadius: 11,
@@ -254,6 +261,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
             onPress={() => navigation.navigate("Home")}
           />
         </View>
+        {tight && ai.state}
       </ScrollView>
       <View
         style={{
@@ -271,19 +279,23 @@ export function AiAssistantScreen({ navigation, route }: Props) {
             gap: 5,
           }}
         >
-          {ai.state}
-          {ids && (
+          {!tight && ai.state}
+          {ids && !tiny && (
             <Text
               numberOfLines={1}
               style={{ color: c.primary, fontWeight: "600" }}
             >
-              {focus
-                ? "Đang hỏi về tin vừa xem"
-                : "Đang hỏi về " +
-                  ids.length +
-                  (pages.visible.length > 5
-                    ? " món cuối danh sách"
-                    : " món vừa gợi ý")}
+              {tight
+                ? focus
+                  ? "Tin đang xem"
+                  : `Hỏi về ${ids.length} món`
+                : focus
+                  ? "Đang hỏi về tin vừa xem"
+                  : "Đang hỏi về " +
+                    ids.length +
+                    (pages.visible.length > 5
+                      ? " món cuối danh sách"
+                      : " món vừa gợi ý")}
             </Text>
           )}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -292,6 +304,9 @@ export function AiAssistantScreen({ navigation, route }: Props) {
               multiline
               maxLength={500}
               accessibilityLabel="Câu hỏi cho trợ lý"
+              onFocus={() => {
+                if (!last) scroll.current?.scrollToEnd({ animated: false });
+              }}
               placeholder={
                 ids
                   ? "Bạn muốn biết thêm điều gì?"
@@ -307,8 +322,8 @@ export function AiAssistantScreen({ navigation, route }: Props) {
                 color: c.ink,
                 borderWidth: 1,
                 borderColor: c.line,
-                minHeight: 46,
-                maxHeight: height < 480 ? 62 : 94,
+                minHeight: 48,
+                maxHeight: limit,
                 flex: 1,
                 minWidth: 0,
                 textAlignVertical: "top",

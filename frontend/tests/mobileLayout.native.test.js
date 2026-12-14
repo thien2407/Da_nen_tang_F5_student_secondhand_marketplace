@@ -36,3 +36,14 @@ test("keyboard visibility follows show and hide and removes listeners", async ()
     metrics.mockRestore();
   }
 });
+
+test("assistant reserves space for input on short keyboards", () => {
+  const { composerSpace } = require("../src/shared/ui/mobileLayout");
+  expect(composerSpace(300, 800)).toEqual({
+    tight: true,
+    tiny: true,
+    limit: 50,
+  });
+  expect(composerSpace(400, 800).limit).toBe(62);
+  expect(composerSpace(null, 800).limit).toBe(94);
+});

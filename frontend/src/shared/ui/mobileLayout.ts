@@ -23,3 +23,12 @@ function keyboardTop() {
 export function useAndroidKeyboard() {
   return useSyncExternalStore(subscribe, keyboardTop, () => null);
 }
+
+export function composerSpace(top: number | null, height: number) {
+  const available = Math.min(top ?? height, height);
+  return {
+    tight: available < 500,
+    tiny: available < 350,
+    limit: available < 350 ? 50 : available < 500 ? 62 : 94,
+  };
+}
