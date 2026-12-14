@@ -110,3 +110,20 @@ test("same session remount retains retry ID and uploaded photo until logout", as
   clearChatDrafts("owner", "s");
   assert.equal(init().get("c").text, "");
 });
+
+require("node:test").test("FE22.01 retry preserves message identity after an uncertain commit", async () => {
+  const a = require("node:assert/strict");
+  const {chatDrafts} = await import("../src/features/chat/domain/useCases.ts");
+  const calls = [];
+  const drafts = chatDrafts("A",()=>String(calls.length),async (_,chat,body)=>{
+    calls.push([chat,body]);
+    if(calls.length===1) throw {status:503};
+  });
+  const signal = new AbortController().signal;
+  drafts.edit("X",{text:"Xin chào",photo:null});
+  a.equal((await drafts.submit("X",true,signal)).phase,"failed");
+  a.equal(drafts.get("Y").text,"");
+  await drafts.submit("X",true,signal);
+  a.deepEqual(calls[0],calls[1]);
+  a.equal(drafts.get("X").text,"");
+});

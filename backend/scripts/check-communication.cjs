@@ -151,7 +151,14 @@ async function main(runtime) {
     const events = [];
     client.on("message.created", (e) => events.push(e));
     const msg = { clientMessageId: uuid(), text: "Hello" };
-    const sent = await call(a, chat + "/messages", "post", msg);
+    const [sent, concurrent] = await Promise.all([
+      call(a, chat + "/messages", "post", msg),
+      call(a, chat + "/messages", "post", msg),
+    ]);
+    assert.deepEqual(sent, concurrent);
+    assert.equal(await db.message.count({where:{senderId:a.id,clientMessageId:msg.clientMessageId}}),1);
+    assert.equal(await db.notification.count({where:{eventId:sent.messageId,recipientId:b.id}}),1);
+    await call(a, chat + "/messages","post",{...msg,text:"changed"},409);
     assert.equal(delayed, true);
     assert.deepEqual(await call(a, chat + "/messages", "post", msg), sent);
     await call(b, chat + "/read", "patch", { messageId: sent.messageId });

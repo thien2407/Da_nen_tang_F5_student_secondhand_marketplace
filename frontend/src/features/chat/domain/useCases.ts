@@ -139,7 +139,9 @@ export function chatDrafts(
             reason?.status === 403 ||
             (reason?.status === 409 && reason.code === "CONFLICT"),
           error:
-            error instanceof Error ? error.message : "Gửi tin nhắn thất bại.",
+            reason?.status === 503 || reason?.status === 500
+              ? "Chưa xác nhận được tin đã gửi. Hãy thử lại để kiểm tra cùng tin này."
+              : error instanceof Error ? error.message : "Gửi tin nhắn thất bại.",
         };
         entries.set(id, failed);
         return failed;
