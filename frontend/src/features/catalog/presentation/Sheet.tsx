@@ -1,15 +1,8 @@
+import { ModalFrame } from "../../../shared/ui/ModalFrame";
 import type { ReactNode } from "react";
-import {
-  Modal,
-  View,
-  ScrollView,
-  Text,
-  Pressable,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
+import { FocusScroll } from "../../../shared/ui/FocusScroll";
+import { useAndroidKeyboard } from "../../../shared/ui/mobileLayout";
 import { IconButton } from "./BrowseUI";
 import { type } from "../../../shared/theme/typography";
 import { usePalette } from "../../../shared/theme/usePalette";
@@ -29,76 +22,78 @@ export function Sheet({
   extra?: ReactNode;
 }) {
   const c = usePalette(),
-    safe = useSafeAreaInsets();
+    typing = useAndroidKeyboard() !== null;
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={{
-          flex: 1,
-          justifyContent: center ? "center" : "flex-end",
-          alignItems: "center",
-          paddingTop: safe.top + 12,
-          paddingHorizontal: center ? 20 : 0,
-          backgroundColor: "rgba(5,18,23,.38)",
-        }}
-      >
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          accessible={false}
-          onPress={close}
-        />
+      <ModalFrame>
         <View
-          accessibilityViewIsModal
           style={{
-            width: "100%",
-            maxWidth: center ? 390 : 560,
-            maxHeight: "94%",
-            backgroundColor: c.card,
-            paddingHorizontal: 16,
-            paddingTop: center ? 16 : 12,
-            paddingBottom: center ? 16 : Math.max(20, safe.bottom),
-            borderRadius: center ? 18 : 0,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
+            flex: 1,
+            justifyContent: center ? "center" : "flex-end",
+            alignItems: "center",
+            paddingTop: 12,
+            paddingHorizontal: center ? 20 : 0,
+            backgroundColor: "rgba(5,18,23,.38)",
           }}
         >
-          {!center && (
-            <View
-              style={{
-                height: 4,
-                width: 32,
-                borderRadius: 4,
-                backgroundColor: c.muted,
-                marginBottom: 6,
-              }}
-            />
-          )}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            accessible={false}
+            onPress={close}
+          />
           <View
+            accessibilityViewIsModal
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              marginBottom: 8,
+              width: "100%",
+              maxWidth: center ? 390 : 560,
+              maxHeight: "94%",
+              backgroundColor: c.card,
+              paddingHorizontal: 16,
+              paddingTop: center ? 16 : 12,
+              paddingBottom: center ? 16 : 20,
+              borderRadius: center ? 18 : 0,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
             }}
           >
-            <Text
-              accessibilityRole="header"
-              style={[type.title, { color: c.ink, flex: 1 }]}
+            {!center && (
+              <View
+                style={{
+                  height: 4,
+                  width: 32,
+                  borderRadius: 4,
+                  backgroundColor: c.muted,
+                  marginBottom: 6,
+                }}
+              />
+            )}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginBottom: 8,
+              }}
             >
-              {title}
-            </Text>
-            {!center && <IconButton label="Đóng" symbol="×" press={close} />}
-            {extra}
+              <Text
+                accessibilityRole="header"
+                style={[type.title, { color: c.ink, flex: 1 }]}
+              >
+                {title}
+              </Text>
+              {!center && <IconButton label="Đóng" symbol="×" press={close} />}
+              {extra}
+            </View>
+            <FocusScroll
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: 12, paddingBottom: 12 }}
+            >
+              {children}
+              {typing && footer}
+            </FocusScroll>
+            {!typing && footer}
           </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ gap: 12, paddingBottom: 12 }}
-          >
-            {children}
-          </ScrollView>
-          {footer}
         </View>
-      </KeyboardAvoidingView>
+      </ModalFrame>
     </Modal>
   );
 }

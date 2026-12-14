@@ -1,3 +1,4 @@
+import {ModalFrame} from "../../shared/ui/ModalFrame";
 import { marketTime, offlineCaption } from "../../shared/marketFormat";
 import {
   TextInput,
@@ -747,10 +748,10 @@ export function Chat({
         openPhoto={show}
       />
       {image && (
-        <Modal onRequestClose={() => show(undefined)}>
+        <Modal onRequestClose={() => show(undefined)}><ModalFrame>
           <ChatImage key={sessionId + image} id={image} />
           <Button title="Đóng" onPress={() => show(undefined)} />
-        </Modal>
+        </ModalFrame></Modal>
       )}
     </View>
   );

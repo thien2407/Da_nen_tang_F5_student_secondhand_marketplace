@@ -1,4 +1,6 @@
-import { View, Text, Pressable, ScrollView, Modal } from "react-native";
+import { FocusScroll } from "../../../shared/ui/FocusScroll";
+import { ModalFrame } from "../../../shared/ui/ModalFrame";
+import { View, Text, Pressable, Modal } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 export function Button({
   label,
@@ -106,48 +108,60 @@ export function Sheet({
   const c = usePalette();
   return (
     <Modal transparent visible animationType="fade" onRequestClose={close}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "flex-end",
-          alignItems: "center",
-          backgroundColor: "#001a2280",
-        }}
-      >
-        <Pressable
-          accessibilityLabel="Đóng"
-          style={{ flex: 1, width: "100%" }}
-          onPress={close}
-        />
+      <ModalFrame>
         <View
           style={{
-            maxHeight: "90%",
-            maxWidth: 540,
-            width: "100%",
-            padding: 18,
-            paddingBottom: 34,
-            backgroundColor: c.card,
-            borderTopLeftRadius: 24,
-            borderTopRightRadius: 24,
+            flex: 1,
+            justifyContent: "flex-end",
+            alignItems: "center",
+            backgroundColor: "#001a2280",
           }}
         >
-          <Line>
-            <Text
-              style={{ flex: 1, fontWeight: "700", fontSize: 18, color: c.ink }}
-            >
-              {title}
-            </Text>
-            <Button kind="plain" label="×" hint="Đóng cửa sổ" onPress={close} />
-          </Line>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            automaticallyAdjustKeyboardInsets
-            contentContainerStyle={{ gap: 10, paddingBottom: 12 }}
+          <Pressable
+            accessibilityLabel="Đóng"
+            style={{ flex: 1, width: "100%" }}
+            onPress={close}
+          />
+          <View
+            style={{
+              maxHeight: "90%",
+              maxWidth: 540,
+              width: "100%",
+              padding: 18,
+              paddingBottom: 18,
+              backgroundColor: c.card,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+            }}
           >
-            {children}
-          </ScrollView>
+            <Line>
+              <Text
+                style={{
+                  flex: 1,
+                  fontWeight: "700",
+                  fontSize: 18,
+                  color: c.ink,
+                }}
+              >
+                {title}
+              </Text>
+              <Button
+                kind="plain"
+                label="×"
+                hint="Đóng cửa sổ"
+                onPress={close}
+              />
+            </Line>
+            <FocusScroll
+              keyboardShouldPersistTaps="handled"
+
+              contentContainerStyle={{ gap: 10, paddingBottom: 12 }}
+            >
+              {children}
+            </FocusScroll>
+          </View>
         </View>
-      </View>
+      </ModalFrame>
     </Modal>
   );
 }

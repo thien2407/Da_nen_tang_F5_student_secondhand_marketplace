@@ -1,4 +1,5 @@
-import { View, Text, Modal, Image } from "react-native";
+import { ModalFrame } from "../../../shared/ui/ModalFrame";
+import { View, ScrollView, Text, Modal, Image } from "react-native";
 import { useState } from "react";
 import { Button, useAi } from "./AiState";
 import { DescriptionPreview } from "./DescriptionPreview";
@@ -32,41 +33,45 @@ export function ImageConsent({
         animationType="fade"
         onRequestClose={() => ask(false)}
       >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "#0008",
-            justifyContent: "center",
-            padding: 24,
-          }}
-        >
+        <ModalFrame>
           <View
             style={{
-              gap: 12,
-              padding: 20,
-              backgroundColor: ai.c.card,
-              borderRadius: 18,
+              flex: 1,
+              backgroundColor: "#0008",
+              justifyContent: "center",
+              padding: 24,
             }}
           >
-            <Image
-              source={{ uri }}
-              style={{ height: 160 }}
-              resizeMode="contain"
-            />
-            <Text style={{ color: ai.c.ink }}>
-              Gửi riêng ảnh này tới Google Gemini để gợi ý nội dung? Không gửi
-              ảnh chứa thông tin cá nhân.
-            </Text>
-            <Button
-              label="Đồng ý gửi lần này"
-              onPress={() => {
-                ask(false);
-                void ai.run("describe", { uri, consent: true }, set);
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={{
+                gap: 12,
+                padding: 20,
+                backgroundColor: ai.c.card,
+                borderRadius: 18,
               }}
-            />
-            <Button label="Không gửi" onPress={() => ask(false)} />
+            >
+              <Image
+                source={{ uri }}
+                style={{ height: 160 }}
+                resizeMode="contain"
+              />
+              <Text style={{ color: ai.c.ink }}>
+                Gửi riêng ảnh này tới Google Gemini để gợi ý nội dung? Không gửi
+                ảnh chứa thông tin cá nhân.
+              </Text>
+              <Button
+                label="Đồng ý gửi lần này"
+                onPress={() => {
+                  ask(false);
+                  void ai.run("describe", { uri, consent: true }, set);
+                }}
+              />
+              <Button label="Không gửi" onPress={() => ask(false)} />
+            </ScrollView>
           </View>
-        </View>
+        </ModalFrame>
       </Modal>
       {ai.state}
       {draft && (

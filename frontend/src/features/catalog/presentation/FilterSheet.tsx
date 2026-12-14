@@ -1,6 +1,7 @@
+import { FocusInput } from "../../../shared/ui/FocusScroll";
 import { LookupSheet } from "./LookupSheet";
 import { useState } from "react";
-import { View, Text, TextInput } from "react-native";
+import { View, Text } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import { type } from "../../../shared/theme/typography";
 import { Action } from "./BrowseUI";
@@ -91,7 +92,7 @@ export function FilterSheet({
       {heading("Khoảng giá (₫)")}
       <View style={{ flexDirection: "row", gap: 10 }}>
         {(["minPrice", "maxPrice"] as const).map((k, i) => (
-          <TextInput
+          <FocusInput
             key={k}
             accessibilityLabel={i ? "Giá tối đa" : "Giá tối thiểu"}
             value={draft[k]}

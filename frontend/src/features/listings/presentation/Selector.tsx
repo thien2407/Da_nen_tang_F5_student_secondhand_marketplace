@@ -1,5 +1,6 @@
+import { FocusInput } from "../../../shared/ui/FocusScroll";
 import { useState } from "react";
-import { TextInput, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { Button, Sheet } from "./Parts";
 import { usePalette } from "../../../shared/theme/usePalette";
 export type Choice = { id: string; name: string; detail?: string };
@@ -46,7 +47,7 @@ export function Selector({
       {open && (
         <Sheet title={"Chọn " + title.toLowerCase()} close={() => set(false)}>
           {searchable && (
-            <TextInput
+            <FocusInput
               accessibilityLabel={"Tìm " + title}
               placeholder="Tìm kiếm…"
               placeholderTextColor={c.muted}

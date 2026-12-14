@@ -1,3 +1,4 @@
+import { ModalFrame } from "./ModalFrame";
 import { Modal, Pressable, Text, View, ScrollView } from "react-native";
 import { usePalette } from "../theme/usePalette";
 export function Banner({
@@ -83,37 +84,42 @@ export function Ask({
   const c = usePalette();
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "#071e2780",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: 16,
-        }}
-      >
+      <ModalFrame>
         <View
-          accessibilityViewIsModal
           style={{
-            width: "100%",
-            maxWidth: 440,
-            maxHeight: "92%",
-            backgroundColor: c.paper,
-            borderRadius: 22,
+            flex: 1,
+            backgroundColor: "#071e2780",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 16,
           }}
         >
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
-            <Text
-              accessibilityRole="header"
-              style={{ color: c.ink, fontWeight: "700", fontSize: 20 }}
+          <View
+            accessibilityViewIsModal
+            style={{
+              width: "100%",
+              maxWidth: 440,
+              maxHeight: "92%",
+              backgroundColor: c.paper,
+              borderRadius: 22,
+            }}
+          >
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ padding: 20, gap: 12 }}
             >
-              {title}
-            </Text>
-            {children}
-            <Pill label="Đóng" run={close} />
-          </ScrollView>
+              <Text
+                accessibilityRole="header"
+                style={{ color: c.ink, fontWeight: "700", fontSize: 20 }}
+              >
+                {title}
+              </Text>
+              {children}
+              <Pill label="Đóng" run={close} />
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      </ModalFrame>
     </Modal>
   );
 }

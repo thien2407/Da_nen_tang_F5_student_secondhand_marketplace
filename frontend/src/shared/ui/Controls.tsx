@@ -1,3 +1,4 @@
+import { ModalFrame } from "./ModalFrame";
 import { useRef, useState } from "react";
 import {
   Modal,
@@ -128,32 +129,36 @@ export function Confirm({
   const c = usePalette();
   return (
     <Modal visible transparent onRequestClose={cancel}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          padding: 24,
-          backgroundColor: "#0008",
-        }}
-      >
+      <ModalFrame>
         <View
           style={{
-            padding: 20,
-            gap: 16,
-            borderRadius: 16,
-            backgroundColor: c.card,
+            flex: 1,
+            justifyContent: "center",
+            padding: 24,
+            backgroundColor: "#0008",
           }}
         >
-          <Text
-            accessibilityRole="alert"
-            style={{ color: c.ink, fontSize: 18 }}
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            style={{ flexGrow: 0 }}
+            contentContainerStyle={{
+              padding: 20,
+              gap: 16,
+              borderRadius: 16,
+              backgroundColor: c.card,
+            }}
           >
-            {message}
-          </Text>
-          <Action label="Hủy" onPress={cancel} />
-          <Action label="Xác nhận" onPress={confirm} />
+            <Text
+              accessibilityRole="alert"
+              style={{ color: c.ink, fontSize: 18 }}
+            >
+              {message}
+            </Text>
+            <Action label="Hủy" onPress={cancel} />
+            <Action label="Xác nhận" onPress={confirm} />
+          </ScrollView>
         </View>
-      </View>
+      </ModalFrame>
     </Modal>
   );
 }

@@ -97,3 +97,17 @@ test("inbox and saved history share account keyboard protection, not listing can
     [true, true, true, false, false],
   );
 });
+
+test("consent and cancellation remain in a scrollable dialog", async () => {
+  const { render, fireEvent } = require("@testing-library/react-native/pure");
+  const { Confirm } = require("../src/shared/ui/Controls");
+  const cancel = jest.fn(),
+    confirm = jest.fn();
+  const ui = await render(
+    <Confirm message="Đổi ý?" cancel={cancel} confirm={confirm} />,
+  );
+  await fireEvent.press(ui.getByText("Hủy"));
+  expect(cancel).toHaveBeenCalledTimes(1);
+  expect(confirm).not.toHaveBeenCalled();
+  await ui.unmount();
+});

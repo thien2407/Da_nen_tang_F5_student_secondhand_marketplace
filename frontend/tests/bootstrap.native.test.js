@@ -8,6 +8,7 @@ jest.mock("../src/app/bootstrap/services", () => ({
   createServices: jest.fn(),
 }));
 jest.mock("react-native-safe-area-context", () => ({
+  SafeAreaView: require("react-native").View,
   SafeAreaProvider: ({ children }) => children,
 }));
 jest.mock("@react-navigation/native", () => ({
