@@ -238,3 +238,15 @@ test("AI-UX.05 compare first and later page, clear on filter",async()=>{
  expect(request).toHaveBeenCalledTimes(1);
  await ui.unmount();
 });
+
+test("AI-UX.06 sticky input clears on reset and disables empty submits",async()=>{
+ const {AiAssistantScreen}=require("../src/features/ai/presentation/AiAssistantScreen");
+ useAppState.mockReturnValue({api:{}});
+ const ui=await render(<AiAssistantScreen navigation={{}} route={{}}/>);
+ await fireEvent.changeText(ui.getByLabelText("Câu hỏi cho trợ lý"),"Demo");
+ expect(ui.getByText("4/500")).toBeTruthy();
+ await fireEvent.press(ui.getByText("Bắt đầu lại"));
+ expect(ui.getByLabelText("Câu hỏi cho trợ lý").props.value).toBe("");
+ expect(ui.getByRole("button",{name:"Gửi câu hỏi"}).props.accessibilityState.disabled).toBe(true);
+ await ui.unmount();
+});
