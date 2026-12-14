@@ -13,7 +13,7 @@ import {
 } from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { Avatar } from "./Avatar";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -229,9 +229,24 @@ export function Account({
       window.removeEventListener("pageshow", check);
     };
   }, [mode, recovery, signed, navigation, run]);
+  const fields = useRef<Record<string, {focus:()=>void}|null>>({});
+  const focusField = (key:string) => {
+    if (Platform.OS === "android") fields.current[key]?.focus();
+  };
+  const invalid = (key:string,message:string) => {
+    focusField(key);
+    return Error(message);
+  };
+  const nextField: Record<string,string> = mode === "register"
+    ? {email:"password",password:"confirm",confirm:"publicName"}
+    : mode === "login" ? {email:"password"}
+    : mode === "change" ? {currentPassword:"newPassword",newPassword:"confirm"}
+    : mode === "reset" || mode === "reset-link" ? {token:"newPassword",newPassword:"confirm"} : {};
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
+      inputRef={(node)=>{fields.current[key]=node}}
+      next={nextField[key] ? ()=>focusField(nextField[key]) : undefined}
       label={label}
       secure={secure}
       value={values[key] ?? ""}
@@ -356,7 +371,7 @@ export function Account({
           <Action label="Đọc điều khoản sử dụng" onPress={() => go("terms")} />
           {submit("Tạo tài khoản", async () => {
             if (values.password !== values.confirm)
-              throw Error("Mật khẩu nhập lại chưa khớp.");
+              throw invalid("confirm","Mật khẩu nhập lại chưa khớp.");
             registration.reset({
               email: values.email ?? "",
               password: values.password ?? "",
@@ -380,6 +395,7 @@ export function Account({
                 }
               },
               (errors) => {
+                focusField(Object.keys(errors)[0]);
                 throw Error(
                   Object.values(errors)
                     .map((e) => e?.message)
@@ -522,7 +538,7 @@ export function Account({
           {submit("Gửi liên kết", async () => {
             const email = values.email?.trim();
             if (!email || !/^\S+@\S+\.\S+$/.test(email))
-              throw Error("Nhập địa chỉ email hợp lệ.");
+              throw invalid("email","Nhập địa chỉ email hợp lệ.");
             const response = await api.post("/auth/forgot-password", { email });
             if (Platform.OS === "web")
               setRecovery(rememberRecovery(email, response.data?.data?.recoveryRef));
@@ -579,13 +595,13 @@ export function Account({
           </Text>
           {field("confirm", "Nhập lại mật khẩu mới", true)}
           {submit("Đặt lại mật khẩu", async () => {
-            if (!values.token) throw Error("Thiếu mã khôi phục.");
+            if (!values.token) throw invalid("token","Thiếu mã khôi phục.");
             if (
               !values.newPassword ||
               values.newPassword.length < 8 ||
               values.confirm !== values.newPassword
             )
-              throw Error("Kiểm tra độ dài và xác nhận mật khẩu.");
+              throw invalid((values.newPassword?.length ?? 0)<8?"newPassword":"confirm","Kiểm tra độ dài và xác nhận mật khẩu.");
             try {
               const result = await api.post("/auth/reset-password", {
                 token: values.token,
@@ -693,6 +709,7 @@ export function Account({
                   schoolId: values.schoolId || null,
                 }),
               (errors) => {
+                focusField("publicName");
                 throw Error(errors.publicName?.message);
               },
             )();
@@ -761,7 +778,7 @@ export function Account({
               values.newPassword.length < 8 ||
               values.newPassword !== values.confirm
             )
-              throw Error("Vui lòng kiểm tra mật khẩu và xác nhận.");
+              throw invalid(!values.currentPassword?"currentPassword":(values.newPassword?.length ?? 0)<8?"newPassword":"confirm","Vui lòng kiểm tra mật khẩu và xác nhận.");
             await api.put("/me/password", {
               currentPassword: values.currentPassword,
               newPassword: values.newPassword,

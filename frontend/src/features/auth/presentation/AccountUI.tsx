@@ -1,9 +1,10 @@
+import { FocusInput, FocusScroll } from "../../../shared/ui/FocusScroll";
 import { MarketIcon, type Glyph } from "../../../shared/components/MarketIcon";
 import {
   Text,
   View,
   Pressable,
-  ScrollView,
+  Platform,
   useWindowDimensions,
   TextInput,
 } from "react-native";
@@ -26,8 +27,7 @@ export function Frame({
     { width, fontScale } = useWindowDimensions(),
     split = width / fontScale >= 900;
   return (
-    <ScrollView
-      automaticallyAdjustKeyboardInsets
+    <FocusScroll
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: c.paper }}
       contentContainerStyle={{
@@ -95,7 +95,7 @@ export function Frame({
       >
         {children}
       </View>
-    </ScrollView>
+    </FocusScroll>
   );
 }
 export function Action({
@@ -178,12 +178,16 @@ export function Action({
   );
 }
 export function Input({
+  inputRef,
+  next,
   label,
   secure,
   value,
   onChange,
 }: {
   label: string;
+  inputRef?: (node: React.ComponentRef<typeof TextInput> | null) => void;
+  next?: () => void;
   secure: boolean;
   value: string;
   onChange: (v: string) => void;
@@ -203,7 +207,15 @@ export function Input({
           borderWidth: 1,
         }}
       >
-        <TextInput
+        <FocusInput
+          inputRef={inputRef}
+          {...(Platform.OS === "android" && next
+            ? {
+                returnKeyType: "next" as const,
+                submitBehavior: "submit" as const,
+                onSubmitEditing: next,
+              }
+            : {})}
           accessibilityLabel={label}
           placeholder={
             label === "Email"

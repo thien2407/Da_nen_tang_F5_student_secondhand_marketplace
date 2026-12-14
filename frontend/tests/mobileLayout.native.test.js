@@ -1,3 +1,6 @@
+jest.mock("@expo-google-fonts/be-vietnam-pro", () => ({
+  useFonts: () => [true, null],
+}));
 import { marketEdges } from "../src/shared/ui/mobileLayout";
 test("only standalone results own the bottom edge", () => {
   expect(marketEdges(true)).toContain("bottom");
@@ -59,4 +62,31 @@ test("scroll only as far as a focused field needs", () => {
   expect(scrollDelta(320, 48, 80, 340)).toBe(40);
   expect(scrollDelta(75, 48, 80, 340)).toBe(-17);
   expect(scrollDelta(100, 48, 80, 340)).toBe(0);
+});
+
+test("Android Next moves through the account form without submitting it", async () => {
+  const { Platform } = require("react-native");
+  const { render, fireEvent } = require("@testing-library/react-native/pure");
+  const { Input } = require("../src/features/auth/presentation/AccountUI");
+  const next = jest.fn(),
+    os = Platform.OS;
+  Platform.OS = "android";
+  try {
+    const ui = await render(
+      <Input
+        label="Email"
+        secure={false}
+        value=""
+        onChange={() => {}}
+        next={next}
+      />,
+    );
+    const email = ui.getByLabelText("Email");
+    expect(email.props.returnKeyType).toBe("next");
+    await fireEvent(email, "submitEditing");
+    expect(next).toHaveBeenCalledTimes(1);
+    await ui.unmount();
+  } finally {
+    Platform.OS = os;
+  }
 });
