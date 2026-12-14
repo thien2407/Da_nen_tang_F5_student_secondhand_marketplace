@@ -283,7 +283,7 @@ Kiểm thử độc lập với một quản trị viên, một sinh viên và h
 - **FR-021** Mỗi thay đổi quản trị thành công phải có bản ghi tại K11 gồm người
   thực hiện, thời điểm, hành động và đối tượng. Nhật ký chỉ cho phép đọc.
 - **FR-022** Khách được duyệt và xem tin công khai. Yêu cầu đăng nhập khi lưu yêu thích, đăng tin, gửi tin nhắn hoặc báo cáo.
-- **FR-023** Cho phép xác minh email, khôi phục và đổi mật khẩu. Liên kết hết hạn không được thay đổi tài khoản. Cho phép yêu cầu liên kết mới. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích.
+- **FR-023** Cho phép xác minh email, khôi phục và đổi mật khẩu. Liên kết hết hạn không được thay đổi tài khoản. Cho phép yêu cầu liên kết mới. AccountVerification dùng chung cho EMAIL_VERIFICATION (24 giờ) và PASSWORD_RESET (15 phút). Mỗi liên kết dùng một lần. Gửi lại chỉ thu hồi yêu cầu cũ cùng tài khoản và mục đích. Trên Web, sau khi gửi thư xác minh thành công, tab đăng ký phải giữ email và trạng thái chờ của đúng yêu cầu kể cả khi tải lại. Mở liên kết trong tab khác phải cho phép xác nhận mà không cần nhập lại email hoặc chép mã. Chỉ sau khi máy chủ xác nhận thành công, tab đăng ký tương ứng trong cùng trình duyệt mới tự chuyển sang trạng thái đã xác minh, ngay khi nhận kết quả hoặc khi người dùng quay lại tab. Không truyền mã xác minh giữa các tab hoặc lưu mã vào bộ nhớ dùng chung.
 - **FR-024** Người dùng mở được hồ sơ công khai của người bán, trợ giúp và danh sách thông báo của mình. Bộ lọc chưa đọc phải loại thông báo đã đọc.
 - **FR-025** Hai bên được gửi từng ảnh JPEG, PNG hoặc WebP trong hội thoại của mình, tối đa 5 MB trước nén. Cho xem trước và nén trước khi tải. Hủy chọn ảnh không gửi tệp hoặc làm mất nội dung đang soạn.
 - **FR-025a** Khi hai bên trực tuyến, tin nhắn mới phải xuất hiện mà không cần tải lại. Hiển thị số tin chưa đọc và lọc thông báo đã đọc hoặc chưa đọc. Thông báo kiểm duyệt gửi cho chủ tin, kết quả báo cáo gửi cho người báo cáo. Trên di động, gửi thêm Expo Push khi được cấp quyền. PushDevice là bảng riêng. Một tài khoản có thể nhận push trên nhiều thiết bị. Khi đăng xuất chỉ hủy liên kết phiên tương ứng. Khi đổi tài khoản trên cùng thiết bị, không chuyển thông báo của phiên trước sang phiên mới.
@@ -406,7 +406,7 @@ Tính 30 ngày từ khi máy chủ xác nhận yêu cầu. Trong thời gian PEN
   bản ghi. Sau khi tải lại, số liệu K01 khớp danh sách cùng phạm vi. Tại K08, tắt danh mục rồi kiểm tra tin cũ giữ liên kết, tin mới không thể chọn. Bật lại để chọn được. Chặn xóa danh mục đang dùng và thử xóa một danh mục chưa dùng. Kiểm tra K11 cho từng thay đổi thành công.
 
 - **SC-014** Kiểm tra khách xem tin và bốn thao tác cần đăng nhập ở FR-022. Cả bốn đều phải yêu cầu đăng nhập trước khi ghi dữ liệu.
-- **SC-015** Thử xác minh email, khôi phục và đổi mật khẩu. Liên kết hết hạn không làm thay đổi tài khoản. Sau khi đổi thành công, mật khẩu cũ không đăng nhập được. Thử trước và đúng hạn 24 giờ, 15 phút theo mục đích. Chặn dùng lại hoặc dùng sai mục đích. Gửi lại không làm mất hiệu lực yêu cầu thuộc mục đích khác.
+- **SC-015** Thử xác minh email, khôi phục và đổi mật khẩu. Liên kết hết hạn không làm thay đổi tài khoản. Sau khi đổi thành công, mật khẩu cũ không đăng nhập được. Thử trước và đúng hạn 24 giờ, 15 phút theo mục đích. Chặn dùng lại hoặc dùng sai mục đích. Gửi lại không làm mất hiệu lực yêu cầu thuộc mục đích khác. Kiểm thử FE02 trên Web bằng thư thật. Gửi thư ở tab A, tải lại A rồi mở liên kết ở tab B. Kiểm tra A vẫn giữ email và trạng thái chờ, B không đòi nhập email và việc mở thư chưa tiêu thụ mã. Xác nhận tại B rồi quay lại A, kiểm tra A đã cập nhật mà không cần nhập mã hay tải lại. Lặp lại với hai tài khoản song song và khi gửi lại thư. Liên kết cũ, sai hoặc hết hạn không được làm yêu cầu đang chờ báo thành công hay cập nhật nhầm tài khoản.
 - **SC-016** Mở đúng hồ sơ người bán và trợ giúp. Với một thông báo đã đọc và một chưa đọc, bộ lọc chỉ hiện mục chưa đọc. Gửi một ảnh rồi hủy chọn ảnh thứ hai, hội thoại chỉ có một ảnh mới. Thử đúng 5 MB, vượt 5 MB và sai định dạng trước nén.
 - **SC-016a** Mở hai tài khoản trên hai thiết bị. Gửi một tin và một ảnh khi bên nhận đang xem danh sách hội thoại. Số chưa đọc tăng hai mà không cần tải lại, sau khi mở hội thoại thì trở về mức cũ. Kiểm tra thông báo tin nhắn, kiểm duyệt và kết quả báo cáo xuất hiện đúng tài khoản, đúng bộ lọc. Đóng ứng dụng trên máy đã cấp quyền, nhận push và mở đúng mục. Khi từ chối, chỉ nhận trong ứng dụng. Đăng xuất rồi đổi tài khoản, không nhận push của phiên cũ. Thiết bị thứ hai vẫn nhận nếu phiên của nó còn hiệu lực và đã cấp quyền.
 
@@ -477,3 +477,13 @@ Khách và tài khoản chưa xác minh chỉ dùng luồng công khai theo quy�
 - **SC-AI-10** Không có khóa provider trong bundle, log hoặc phản hồi.
 - **SC-AI-11** P95 ≤15 giây với backend đã khởi động, ghi riêng lỗi và cold start.
 - **SC-AI-12** 100% luồng thủ công bắt buộc vẫn dùng được khi tắt AI.
+
+### F16.03 — Xác minh và khôi phục tài khoản trên Web
+
+TV1 · US1 · FE02, FE04 · FR-023 · SC-015 · T017–T019, T023. Phạm vi bổ sung cho các task hiện có, chờ nghiệm thu.
+
+- H16.02.01 — Tab đăng ký giữ các tham chiếu của cùng email trong 24 giờ. Khi backend trả phản hồi chung mà không gửi thêm thư, liên kết còn hiệu lực vẫn đồng bộ được. Hiển thị thời gian chờ khi đạt 3 yêu cầu trong 15 phút. Không dùng tham chiếu để đăng nhập hoặc tiết lộ email tồn tại.
+- H16.02.02 — Sau F5 tại tab mở liên kết xác minh, hướng dẫn mở lại thư mới nhất hoặc chọn nhập mã thủ công. Không tự gửi, không lưu mã và không ảnh hưởng tab đăng ký.
+- H16.02.03 — Khôi phục email và bước chờ đặt lại mật khẩu theo từng tab trong 15 phút từ lần yêu cầu. Xóa khi đổi email, rời luồng, hoàn tất hoặc hết hạn. Không lưu mật khẩu.
+- H16.02.04 — Sau F5 tại liên kết đặt lại mật khẩu, hướng dẫn mở lại thư khôi phục hoặc yêu cầu thư mới. Giữ mã trong bộ nhớ của trang đang mở, xóa khỏi URL. Không tạo phiên đăng nhập. Tách mục đích khỏi xác minh email.
+- H16.02.05 — POST /auth/reset-password trả HTTP 400 với RESET_INVALID, RESET_EXPIRED, RESET_REPLACED hoặc RESET_USED theo đúng mục đích. Dữ liệu thiếu hoặc mật khẩu sai định dạng giữ VALIDATION_ERROR. Lỗi mạng cho phép thử lại. Kiểm tra cả trường hợp mã sai mục đích và phiên cũ sau đổi mật khẩu.

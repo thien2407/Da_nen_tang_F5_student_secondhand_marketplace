@@ -57,6 +57,10 @@ async function run() {
   await button(a,"Tạo tài khoản");
   assert.equal((await registration).status(),200);
   await a.getByLabel("Mã xác minh",{exact:true}).waitFor();
+  await a.waitForURL(origin + "/account/verify");
+  await a.reload();
+  await a.getByLabel("Mã xác minh",{exact:true}).waitFor();
+  assert.equal(await a.getByLabel("Email",{exact:true}).inputValue(),email);
   const token = link.searchParams.get("token");
   assert.equal(token.length,43);
   const row = await db.accountVerification.findUnique({where:{tokenHash:hash(token)},include:{account:true}});

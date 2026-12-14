@@ -202,3 +202,15 @@ test.each([
   else expect(ui.getByLabelText("Mã xác minh").props.value).toBe("");
   await ui.unmount();
 });
+
+test("H16.02.01 preserves a live receipt when resend is throttled", () => {
+  const {newPending, matchesReceipt, cooldown} = require("../src/features/auth/presentation/verificationState");
+  const email = "qa@example.test";
+  const first = newPending("a".repeat(64), email);
+  const second = newPending("b".repeat(64), email, first);
+  const limited = newPending("c".repeat(64), email, second);
+  expect(matchesReceipt(limited, second.ref)).toBe(true);
+  expect(cooldown(limited, first.sent)).toBe(900);
+  expect(cooldown(limited, first.sent + 900000)).toBe(0);
+  expect(matchesReceipt(newPending("d".repeat(64), "other@example.test", limited), second.ref)).toBe(false);
+});

@@ -21,6 +21,8 @@ import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
+import { cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
+
 function verificationChannel() {
   if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined") return;
   try { return new BroadcastChannel("vku:email-verified"); }
@@ -96,15 +98,35 @@ export function Account({
         ? initial
         : "login",
   );
-  const [waiting, setWaiting] = useState<{ref: string; address: string}>();
+  const [waiting, setWaiting] = useState(() =>
+    Platform.OS === "web" && !signed && initial === "verify" && !route.params?.token
+      ? pendingEmail() : undefined,
+  );
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!waiting || mode !== "verify") return;
+    const tick = () => {
+      const left = cooldown(waiting, Date.now());
+      setSeconds(left);
+      return left;
+    };
+    if (!tick()) return;
+    const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000);
+    return () => clearInterval(timer);
+  }, [waiting, mode]);
   const waitForReceipt = (ref: unknown, email: string) => {
-    if (typeof ref === "string" && /^[a-f0-9]{64}$/.test(ref))
-      setWaiting({ref, address: email.trim().toLowerCase()});
+    const next = newPending(ref, email, waiting);
+    setWaiting(next);
+    if (Platform.OS === "web") {
+      rememberEmail(next);
+      navigation.setParams({mode: "verify", token: undefined});
+    }
   };
   const [linkToken, setLinkToken] = useState(
     !signed && initial === "verify" ? route.params?.token : undefined,
   );
   const [values, update] = useState<Record<string, string>>({
+    email: waiting?.address ?? "",
     token:
       !signed && initial === "reset"
         ? (route.params?.token ?? "")
@@ -128,17 +150,34 @@ export function Account({
   useEffect(() => {
     if (signed || linkToken || mode !== "verify" || !waiting ||
         values.email?.trim().toLowerCase() !== waiting.address) return;
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
     const channel = verificationChannel();
-    if (!channel) return;
-    channel.onmessage = event => {
-      if (event.data !== waiting.ref) return;
+    let handled = false;
+    const complete = () => {
+      if (handled) return;
+      handled = true;
+      rememberEmail(undefined);
+      navigation.setParams({mode: "login", token: undefined});
       setWaiting(undefined);
       update({email: waiting.address});
       change("login");
       void run(async () => "Đã xác minh email. Hãy đăng nhập.");
     };
-    return () => channel.close();
-  }, [signed, linkToken, mode, waiting, values.email, run]);
+    const check = () => { if (received(waiting)) complete(); };
+    if (channel) channel.onmessage = event => {
+      if (matchesReceipt(waiting, event.data)) complete();
+    };
+    window.addEventListener("storage", check);
+    window.addEventListener("focus", check);
+    window.addEventListener("pageshow", check);
+    check();
+    return () => {
+      channel?.close();
+      window.removeEventListener("storage", check);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [signed, linkToken, mode, waiting, values.email, run, navigation]);
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
@@ -153,7 +192,13 @@ export function Account({
     askRemove(false);
     warn(false);
     setLinkToken(undefined);
-    if (screen !== "verify") setWaiting(undefined);
+    if (screen !== "verify") {
+      setWaiting(undefined);
+      if (Platform.OS === "web" && (waiting || mode === "verify")) {
+        rememberEmail(undefined);
+        navigation.setParams({mode: screen, token: undefined});
+      }
+    }
     change(screen);
     update(signed ? {} : { email: values.email });
   };
@@ -315,6 +360,7 @@ export function Account({
               const result = await api.post("/auth/verify-email", { token });
               const ref = result.data?.data?.verificationRef;
               if (typeof ref === "string" && /^[a-f0-9]{64}$/.test(ref)) {
+                if (Platform.OS === "web") recordReceipt(ref);
                 const channel = verificationChannel();
                 try { channel?.postMessage(ref); }
                 catch { /* Other tabs may be unavailable. Verification still succeeded. */ }
@@ -340,7 +386,9 @@ export function Account({
             go("login");
             return "Đã xác minh email.";
           })}
-          {!linkToken && submit("Gửi lại liên kết", async () => {
+          {!linkToken && waiting && seconds > 0 && waiting.address === values.email?.trim().toLowerCase() ? (
+            <Text style={{ color: c.muted }}>Mở thư mới nhất hoặc gửi lại sau {seconds} giây.</Text>
+          ) : !linkToken && submit("Gửi lại liên kết", async () => {
             if (!values.email?.trim())
               throw Error("Nhập email để gửi lại liên kết.");
             const result = await api.post("/auth/resend-verification", {
