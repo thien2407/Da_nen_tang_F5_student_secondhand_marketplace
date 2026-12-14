@@ -111,3 +111,19 @@ test("consent and cancellation remain in a scrollable dialog", async () => {
   expect(confirm).not.toHaveBeenCalled();
   await ui.unmount();
 });
+
+test("moderation fields retain their values and disabled state in a scrollable panel", async () => {
+  const { render, fireEvent } = require("@testing-library/react-native/pure");
+  const { Panel, Field } = require("../src/shared/ui/Controls");
+  const change = jest.fn();
+  const ui = await render(
+    <Panel>
+      <Field label="Lý do" value="Cũ" onChange={change} />
+      <Field label="Mức độ" value="1" editable={false} onChange={change} />
+    </Panel>,
+  );
+  await fireEvent.changeText(ui.getByLabelText("Lý do"), "Bổ sung");
+  expect(change).toHaveBeenCalledWith("Bổ sung");
+  expect(ui.getByLabelText("Mức độ").props.editable).toBe(false);
+  await ui.unmount();
+});

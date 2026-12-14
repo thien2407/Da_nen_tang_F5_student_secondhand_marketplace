@@ -1,19 +1,13 @@
+import { FocusInput, FocusScroll } from "./FocusScroll";
 import { ModalFrame } from "./ModalFrame";
 import { useRef, useState } from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { usePalette } from "../theme/usePalette";
 
 export function Panel({ children }: { children: React.ReactNode }) {
   const c = usePalette();
   return (
-    <ScrollView
+    <FocusScroll
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: c.paper }}
       contentContainerStyle={{
@@ -25,7 +19,7 @@ export function Panel({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
-    </ScrollView>
+    </FocusScroll>
   );
 }
 export function Action({
@@ -45,6 +39,8 @@ export function Action({
       onPress={onPress}
       style={({ pressed }) => ({
         backgroundColor: c.primary,
+        minHeight: 48,
+        justifyContent: "center",
         padding: 14,
         borderRadius: 14,
         opacity: disabled || pressed ? 0.55 : 1,
@@ -75,7 +71,7 @@ export function Field({
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ color: c.muted }}>{label}</Text>
-      <TextInput
+      <FocusInput
         editable={editable}
         accessibilityLabel={label}
         autoCapitalize="none"
@@ -85,6 +81,7 @@ export function Field({
         style={{
           backgroundColor: c.card,
           color: c.ink,
+          minHeight: 48,
           padding: 14,
           borderRadius: 12,
         }}
