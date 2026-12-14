@@ -532,11 +532,22 @@ export function Account({
                 newPassword: values.newPassword,
               });
             } catch (e) {
-              if ([400, 410].includes((e as { status: number }).status)) {
+              const { code, status } = e as { code?: string; status?: number };
+              if (code === "NETWORK")
+                throw Error("Không thể kết nối máy chủ. Vui lòng thử lại.");
+              if (status === 400 || status === 410) {
+                if (code === "VALIDATION_ERROR")
+                  throw Error("Kiểm tra lại mã và mật khẩu mới.");
+                if (code === "RESET_USED") {
+                  go("login");
+                  return "Liên kết đã được sử dụng. Hãy đăng nhập.";
+                }
                 go("forgot");
-                throw Error(
-                  "Kiểm tra lại thông tin hoặc yêu cầu liên kết mới.",
-                );
+                if (code === "RESET_REPLACED")
+                  throw Error("Liên kết đã được thay thế. Mở thư đặt lại mật khẩu mới nhất.");
+                if (code === "RESET_EXPIRED" || status === 410)
+                  throw Error("Liên kết đã hết hạn. Hãy yêu cầu liên kết mới.");
+                throw Error("Liên kết không hợp lệ. Hãy kiểm tra lại email.");
               }
               throw e;
             }

@@ -255,3 +255,23 @@ test("H16.02.04 reset reload offers a new request without keeping secrets", asyn
   expect(post).not.toHaveBeenCalled();
   await ui.unmount();
 });
+
+test.each([
+  ["RESET_USED", /đã được sử dụng/],
+  ["RESET_REPLACED", /đã được thay thế/],
+  ["RESET_EXPIRED", /đã hết hạn/],
+  ["RESET_INVALID", /không hợp lệ/],
+  ["NETWORK", /Không thể kết nối/],
+  ["VALIDATION_ERROR", /Kiểm tra lại mã/],
+])("H16.02.05 reset %s", async (code, message) => {
+  const {ui, post, press, fill} = await guestForm("reset", "sample");
+  await fill("Mật khẩu mới", "demo-only");
+  await fill("Nhập lại mật khẩu mới", "demo-only");
+  post.mockRejectedValueOnce({status:code === "NETWORK" ? 0 : 400,code});
+  await press("Đặt lại mật khẩu");
+  await ui.findByText(message);
+  if (code === "NETWORK" || code === "VALIDATION_ERROR")
+    expect(ui.getByLabelText("Mã khôi phục").props.value).toBe("sample");
+  else expect(ui.queryByLabelText("Mã khôi phục")).toBeNull();
+  await ui.unmount();
+});
