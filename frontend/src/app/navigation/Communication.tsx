@@ -106,6 +106,15 @@ function useSaved() {
       const cards = new Map(
         (await savedRows(api, signal)).map((r) => [r.listingId, r]),
       );
+      const prior =
+        cache.getQueryData<Awaited<ReturnType<typeof savedRows>>>(key);
+      for (const card of cards.values()) {
+        if (card.availability === "SOLD" && !card.snapshot) {
+          const previous = prior?.find((r) => r.listingId === card.listingId);
+          if (previous?.snapshot && previous.present)
+            card.snapshot = previous.snapshot;
+        }
+      }
       return [...byId.values()]
         .map(
           (r) =>
@@ -521,6 +530,7 @@ export function Favorites() {
         accountId={account}
         online={online}
         source="local"
+        openSold={(id) => nav.navigate("Detail", { id })}
         operationId={randomUUID}
         {...favorites}
       />

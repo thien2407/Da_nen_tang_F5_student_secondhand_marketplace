@@ -363,13 +363,13 @@ export function sqliteFavorites(db: NativeDb) {
             id,
             state,
           );
-          if (state !== "ACTIVE") {
+          if (state !== "ACTIVE" && state !== "SOLD") {
             await tx.runAsync(
               "UPDATE tv2_favorite_cache SET snapshot=NULL WHERE account_id=? AND listing_id=?",
               account,
               id,
             );
-            if (state === "SOLD") continue;
+
             await tx.runAsync(
               "DELETE FROM tv2_viewed WHERE account_id=? AND listing_id=?",
               account,

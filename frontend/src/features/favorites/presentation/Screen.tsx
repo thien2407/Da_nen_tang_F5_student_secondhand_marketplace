@@ -380,7 +380,10 @@ export function FavoritesScreen({
             )}
             <Pressable
               accessibilityRole="button"
-              disabled={!!item.availability && item.availability !== "ACTIVE"}
+              disabled={
+                !!item.availability &&
+                !["ACTIVE", "SOLD"].includes(item.availability)
+              }
               onPress={() => onOpen(item.listingId)}
             >
               {remoteCover &&
@@ -402,7 +405,7 @@ export function FavoritesScreen({
                 {item.availability === "SOLD"
                   ? item.snapshot
                     ? item.snapshot.title + " · Đã bán"
-                    : "Đã bán"
+                    : "Đã bán · " + item.listingId.slice(0, 8)
                   : item.availability === "UNAVAILABLE"
                     ? "Tin không còn khả dụng"
                     : (item.snapshot?.title ?? "Tin không còn dữ liệu cục bộ")}

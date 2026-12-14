@@ -13,6 +13,7 @@ import type { sqliteFavorites } from "../data/sqlite";
 import { FavoritesScreen } from "./Screen";
 
 type Props = {
+  openSold?: (id: string) => void;
   accountId: string;
   coordinator?: ReturnType<typeof createFavoriteLifecycle>;
   online: boolean;
@@ -201,6 +202,16 @@ export function ConnectedFavorites(props: Props) {
               : "ready"
         }
         onOpen={(id) => {
+          if (
+            props.openSold &&
+            (favorites.some(
+              (r) => r.listingId === id && r.availability === "SOLD",
+            ) ||
+              recent.some((r) => r.id === id && r.availability === "SOLD"))
+          ) {
+            props.openSold(id);
+            return;
+          }
           const item = find(id);
           if (item) {
             select({ account: accountId, id });

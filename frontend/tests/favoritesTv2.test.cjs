@@ -499,3 +499,12 @@ test("F02-13 stable per installation, independent per account, monotone after ac
   assert.equal(second.deviceId, first.deviceId);
   assert.equal(second.sequence, 1);
 });
+
+test("FE20.02 keep prior sold card but purge unavailable listing",async t=>{
+ const s=setup(t), signal=new AbortController().signal;
+ await s.enqueue("a","1","p",true,listing);
+ await s.refreshAvailability("a",new Map([["p","SOLD"]]),signal);
+ assert.equal((await s.items("a"))[0].snapshot.title,listing.title);
+ await s.refreshAvailability("a",new Map([["p","UNAVAILABLE"]]),signal);
+ assert.equal((await s.items("a"))[0].snapshot,null);
+});
