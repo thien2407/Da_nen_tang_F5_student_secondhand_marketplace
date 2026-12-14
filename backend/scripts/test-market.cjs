@@ -103,7 +103,9 @@ async function test() {
   assert.match(web.headers["set-cookie"][0], /HttpOnly/);
   assert.equal(web.body.data.refreshToken, undefined);
   await post("login", { email, password: randomUUID() }).expect(401);
-  await post("forgot-password", { email }).expect(200);
+  const recoveryResponse = await post("forgot-password", { email }).expect(200);
+  assert.match(recoveryResponse.body.data.recoveryRef, /^[a-f0-9]{64}$/);
+  assert.notEqual(recoveryResponse.body.data.recoveryRef, ref);
   failMail = true;
   await post("forgot-password", { email }).expect(200);
   failMail = false;

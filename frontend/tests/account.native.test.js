@@ -232,12 +232,12 @@ test("H16.02.03 recovery waiting is scoped to the tab and expires in 15 minutes"
   global.sessionStorage = {setItem: (k,v) => entries.set(k,v), getItem: k => entries.get(k), removeItem: k => entries.delete(k)};
   const time = jest.spyOn(Date, "now").mockReturnValue(1000);
   try {
-    rememberRecovery(" qa@example.test ");
+    rememberRecovery(" qa@example.test ", "a".repeat(64));
     expect(recoveryEmail()).toBe("qa@example.test");
     time.mockReturnValue(901000);
     expect(recoveryEmail()).toBeUndefined();
     expect(entries.size).toBe(0);
-    rememberRecovery("second@example.test");
+    rememberRecovery("second@example.test", "b".repeat(64));
     rememberRecovery();
     expect(recoveryEmail()).toBeUndefined();
   } finally {
@@ -287,4 +287,27 @@ test("H16.04.01 manual verification binds the email and keeps it after rejection
   expect(ui.getByLabelText("Email").props.value.trim()).toBe("A@example.test");
   expect(ui.getByLabelText("Mã xác minh").props.value).toBe("");
   await ui.unmount();
+});
+
+test("H16.04.02 reset receipts clear only the matching recovery across resends", () => {
+  const {rememberRecovery, pendingRecovery, recordReceipt, received} = require("../src/features/auth/presentation/verificationState");
+  const prior = [global.sessionStorage, global.localStorage];
+  const makeStore = () => {
+    const items = new Map();
+    return {setItem:(k,v)=>items.set(k,v),getItem:k=>items.get(k),removeItem:k=>items.delete(k)};
+  };
+  global.sessionStorage = makeStore();
+  global.localStorage = makeStore();
+  try {
+    rememberRecovery("a@example.test", "a".repeat(64));
+    rememberRecovery("a@example.test", "b".repeat(64));
+    recordReceipt("c".repeat(64));
+    expect(received(pendingRecovery())).toBe(false);
+    recordReceipt("a".repeat(64));
+    expect(received(pendingRecovery())).toBe(true);
+    rememberRecovery("other@example.test", "d".repeat(64));
+    expect(received(pendingRecovery())).toBe(false);
+  } finally {
+    [global.sessionStorage, global.localStorage] = prior;
+  }
 });

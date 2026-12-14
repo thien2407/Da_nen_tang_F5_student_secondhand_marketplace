@@ -2950,6 +2950,11 @@
                       "properties": {
                         "accepted": {
                           "type": "boolean"
+                        },
+                        "recoveryRef": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "Tham chiếu đồng bộ kết quả khôi phục. Không cấp quyền và không tiết lộ trạng thái tài khoản."
                         }
                       },
                       "required": [
@@ -3091,6 +3096,11 @@
                       "properties": {
                         "accepted": {
                           "type": "boolean"
+                        },
+                        "recoveryRef": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$",
+                          "description": "Tham chiếu đồng bộ kết quả khôi phục. Không cấp quyền và không tiết lộ trạng thái tài khoản."
                         }
                       },
                       "required": [

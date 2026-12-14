@@ -164,6 +164,11 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
     verificationRef: createHmac("sha256", secret)
       .update("verification-ref:" + (token || random())).digest("hex"),
   });
+  const recoveryReceipt = (token?: string | null) => ({
+    accepted: true,
+    recoveryRef: createHmac("sha256", secret)
+      .update("recovery-ref:" + (token || random())).digest("hex"),
+  });
   async function consume(tx: Tx, token: string, purpose: VerificationPurpose) {
     const tokenHash = digest(token),
       now = new Date();
@@ -223,7 +228,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
           if (error !== deliveryFailed) throw error;
         }
       }
-      return purpose === "EMAIL_VERIFICATION" ? receipt(issued) : accepted;
+      return purpose === "EMAIL_VERIFICATION" ? receipt(issued) : recoveryReceipt(issued);
     });
   }
   function sessionResponse(
@@ -433,7 +438,7 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
           hashed,
         ),
       );
-      return accepted;
+      return recoveryReceipt(input.token);
     }),
     putMePassword: route(async (req) => {
       const { account } = await actor(db, secret, req);

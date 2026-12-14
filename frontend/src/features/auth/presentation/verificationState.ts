@@ -78,22 +78,28 @@ export function received(item: Pending) {
 
 const recoveryKey = "vku:recovery-waiting";
 
-export function rememberRecovery(address?: string) {
-  try {
-    if (address?.trim()) {
-      sessionStorage.setItem(recoveryKey, JSON.stringify({
-        address: address.trim(), until: Date.now() + 900000,
-      }));
-    } else sessionStorage.removeItem(recoveryKey);
-  } catch { /* Recovery still works without browser storage. */ }
-}
-
-export function recoveryEmail(): string | undefined {
+const resetTTL = 900000;
+export function pendingRecovery(): Pending | undefined {
   try {
     const item = JSON.parse(sessionStorage.getItem(recoveryKey) ?? "null");
-    const remaining = item?.until - Date.now();
-    if (remaining > 0 && remaining <= 900000 && typeof item.address === "string")
-      return item.address;
-  } catch { /* Ignore unavailable or invalid storage. */ }
-  rememberRecovery();
+    const valid = (r: Receipt) => typeof r?.ref === "string" &&
+      /^[a-f0-9]{64}$/.test(r.ref) && Number.isFinite(r.sent) &&
+      r.sent <= Date.now() && Date.now() - r.sent < resetTTL;
+    if (valid(item) && typeof item.address === "string" && Array.isArray(item.earlier))
+      return {...item, earlier: item.earlier.filter(valid)};
+    sessionStorage.removeItem(recoveryKey);
+  } catch { /* Session storage is optional. */ }
+}
+
+export function rememberRecovery(address?: string, ref?: unknown) {
+  const item = address ? newPending(ref, address, pendingRecovery()) : undefined;
+  try {
+    if (item) sessionStorage.setItem(recoveryKey, JSON.stringify(item));
+    else sessionStorage.removeItem(recoveryKey);
+  } catch { /* Keep the current page usable. */ }
+  return item;
+}
+
+export function recoveryEmail() {
+  return pendingRecovery()?.address;
 }

@@ -21,7 +21,7 @@ import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
-import { recoveryEmail, rememberRecovery, cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
+import { pendingRecovery, rememberRecovery, cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
 
 function verificationChannel() {
   if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined") return;
@@ -81,9 +81,9 @@ export function Account({
   const signed = !!account;
   const c = usePalette(),
     { busy, notice, run } = useAction();
-  const [recovery] = useState(() =>
+  const [recovery, setRecovery] = useState(() =>
     Platform.OS === "web" && !signed && route.params?.mode === "waiting"
-      ? recoveryEmail() : undefined,
+      ? pendingRecovery() : undefined,
   );
   const initial = route.params?.mode === "waiting" && !recovery
     ? "forgot" : route.params?.mode ?? "login";
@@ -136,7 +136,7 @@ export function Account({
     !signed && initial === "verify" ? route.params?.token : undefined,
   );
   const [values, update] = useState<Record<string, string>>({
-    email: waiting?.address ?? recovery ?? "",
+    email: waiting?.address ?? recovery?.address ?? "",
     token:
       !signed && initial === "reset"
         ? (route.params?.token ?? "")
@@ -192,6 +192,34 @@ export function Account({
       window.removeEventListener("pageshow", check);
     };
   }, [signed, linkToken, mode, waiting, values.email, run, navigation]);
+  useEffect(() => {
+    if (Platform.OS !== "web" || !recovery || mode !== "waiting" || signed) return;
+    const until = recovery.sent + 900000;
+    const check = () => {
+      const done = received(recovery);
+      if (!done && Date.now() < until) return;
+      const target = done ? "login" : "forgot";
+      rememberRecovery();
+      setRecovery(undefined);
+      update({});
+      change(target);
+      navigation.setParams({mode: target, token: undefined});
+      void run(async () => done
+        ? "Đã đặt lại mật khẩu. Hãy đăng nhập."
+        : "Đã hết thời gian chờ. Hãy yêu cầu liên kết mới.");
+    };
+    const timer = setTimeout(check, Math.max(0, until - Date.now()));
+    window.addEventListener("storage", check);
+    window.addEventListener("focus", check);
+    window.addEventListener("pageshow", check);
+    check();
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", check);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [mode, recovery, signed, navigation, run]);
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
@@ -208,7 +236,10 @@ export function Account({
     setLinkToken(undefined);
     if (Platform.OS === "web" && (mode === "waiting" || screen === "waiting" ||
         mode === "forgot" || mode === "reset" || mode === "reset-link")) {
-      rememberRecovery(screen === "waiting" ? values.email : undefined);
+      if (screen !== "waiting" && mode === "waiting") {
+        rememberRecovery();
+        setRecovery(undefined);
+      }
       navigation.setParams({mode: screen === "resetDone" ? "login" : screen, token: undefined});
     }
     if (Platform.OS === "web" && mode === "verify-link")
@@ -471,7 +502,9 @@ export function Account({
             const email = values.email?.trim();
             if (!email || !/^\S+@\S+\.\S+$/.test(email))
               throw Error("Nhập địa chỉ email hợp lệ.");
-            await api.post("/auth/forgot-password", { email });
+            const response = await api.post("/auth/forgot-password", { email });
+            if (Platform.OS === "web")
+              setRecovery(rememberRecovery(email, response.data?.data?.recoveryRef));
             go("waiting");
             return "Nếu tài khoản đã xác minh, hãy kiểm tra hộp thư và thư rác. Có thể thử lại sau 15 phút.";
           })}
@@ -485,10 +518,11 @@ export function Account({
             cả thư rác.
           </Text>
           {submit("Gửi lại email", async () => {
-            await api.post("/auth/forgot-password", {
+            const response = await api.post("/auth/forgot-password", {
               email: values.email?.trim(),
             });
-            if (Platform.OS === "web") rememberRecovery(values.email);
+            if (Platform.OS === "web")
+              setRecovery(rememberRecovery(values.email, response.data?.data?.recoveryRef));
             return "Hãy kiểm tra email.";
           })}
           <Action label="Đổi email" onPress={() => { go("forgot"); update({}); }} />
@@ -532,10 +566,16 @@ export function Account({
             )
               throw Error("Kiểm tra độ dài và xác nhận mật khẩu.");
             try {
-              await api.post("/auth/reset-password", {
+              const result = await api.post("/auth/reset-password", {
                 token: values.token,
                 newPassword: values.newPassword,
               });
+              const ref = result.data?.data?.recoveryRef;
+              if (Platform.OS === "web" && typeof ref === "string") {
+                recordReceipt(ref);
+                const pending = pendingRecovery();
+                if (pending && matchesReceipt(pending, ref)) rememberRecovery();
+              }
             } catch (e) {
               const { code, status } = e as { code?: string; status?: number };
               if (code === "NETWORK")
