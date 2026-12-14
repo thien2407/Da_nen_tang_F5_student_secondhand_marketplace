@@ -63,6 +63,7 @@ jest.setTimeout(60000);
     const app = createApp(
       { info: () => {} },
       {
+        ...require("../dist/communication").communication(appDb, secret),
         moderation: moderationRouter(appDb, secret, async (e) => {
           events.push(e);
         }),
@@ -401,6 +402,36 @@ jest.setTimeout(60000);
       await api(u, "/listings", "post", input).expect(201);
       for (const kind of ["text", "image"])
         await expect(chat(u, c.id, kind)).resolves.toBe(kind);
+    });
+    test("FE24.02–03 same session automatically regains posting and chat at the chosen deadline", async () => {
+      const u = await createUser();
+      const item = await listing();
+      const input = await data(u);
+      const open = await api(u,"/conversations","post",{listingId:item.id}).expect(200);
+      const messages="/conversations/"+open.body.data.conversationId+"/messages";
+      const send=()=>api(u,messages,"post",{clientMessageId:uuid(),text:"Còn hàng không?"});
+      await send().expect(200);
+      const end=new Date(Date.now()+5000);
+      const decision=await restrict(u,{endsAt:end.toISOString()}).expect(200);
+      const where={id:decision.body.data.id};
+      expect((await db.restriction.findUniqueOrThrow({where})).endsAt).toEqual(end);
+      expect((await api(u,"/me").expect(200)).body.data.restriction.endsAt).toBe(end.toISOString());
+      await api(u,"/listings","post",input).expect(403);
+      await send().expect(403);
+      await api(u,messages).expect(200);
+      await api(u,"/listings/"+item.id).expect(200);
+      await api(u,"/listings/"+item.id+"/favorite","put",{version:0,present:true,operationId:uuid()}).expect(200);
+      expect((await api(u,"/favorites").expect(200)).body.data.items[0].listingId).toBe(item.id);
+      expect(Date.now()).toBeLessThan(end.getTime());
+      await new Promise(resolve=>setTimeout(resolve,end.getTime()-Date.now()+100));
+      // No early restore, re-login or simulated clock. Authorization must work even before the next job.
+      expect((await api(u,"/me").expect(200)).body.data.restriction).toBeNull();
+      await send().expect(200);
+      await api(u,"/listings","post",input).expect(201);
+      await expireRestrictions(appDb);
+      await expireRestrictions(appDb);
+      expect((await db.restriction.findUniqueOrThrow({where})).restoredAt).toEqual(end);
+      expect(await db.notification.count({where:{recipientId:u.id,type:"USER_RESTORED"}})).toBe(1);
     });
     test("T070.11 early restoration targets the selected restriction only", async () => {
       const u = await createUser();

@@ -111,19 +111,65 @@ test("same session remount retains retry ID and uploaded photo until logout", as
   assert.equal(init().get("c").text, "");
 });
 
-require("node:test").test("FE22.01 retry preserves message identity after an uncertain commit", async () => {
-  const a = require("node:assert/strict");
-  const {chatDrafts} = await import("../src/features/chat/domain/useCases.ts");
-  const calls = [];
-  const drafts = chatDrafts("A",()=>String(calls.length),async (_,chat,body)=>{
-    calls.push([chat,body]);
-    if(calls.length===1) throw {status:503};
-  });
-  const signal = new AbortController().signal;
-  drafts.edit("X",{text:"Xin chào",photo:null});
-  a.equal((await drafts.submit("X",true,signal)).phase,"failed");
-  a.equal(drafts.get("Y").text,"");
-  await drafts.submit("X",true,signal);
-  a.deepEqual(calls[0],calls[1]);
-  a.equal(drafts.get("X").text,"");
-});
+require("node:test").test(
+  "FE22.01 retry preserves message identity after an uncertain commit",
+  async () => {
+    const a = require("node:assert/strict");
+    const { chatDrafts } =
+      await import("../src/features/chat/domain/useCases.ts");
+    const calls = [];
+    const drafts = chatDrafts(
+      "A",
+      () => String(calls.length),
+      async (_, chat, body) => {
+        calls.push([chat, body]);
+        if (calls.length === 1) throw { status: 503 };
+      },
+    );
+    const signal = new AbortController().signal;
+    drafts.edit("X", { text: "Xin chào", photo: null });
+    a.equal((await drafts.submit("X", true, signal)).phase, "failed");
+    a.equal(drafts.get("Y").text, "");
+    await drafts.submit("X", true, signal);
+    a.deepEqual(calls[0], calls[1]);
+    a.equal(drafts.get("X").text, "");
+  },
+);
+
+require("node:test").test(
+  "FE24.03 refresh permissions and chat only for this session on restriction and expiry",
+  async () => {
+    const { followCommunication } =
+      await import("../src/features/chat/data/realtime.ts");
+    let emit;
+    const calls = [];
+    const stop = followCommunication(
+      {
+        subscribe(cb) {
+          emit = cb;
+          return () => {};
+        },
+      },
+      "A",
+      new AbortController().signal,
+      Object.fromEntries(
+        ["notifications", "inbox", "thread", "rights"].map((key) => [
+          key,
+          async () => calls.push(key),
+        ]),
+      ),
+    );
+    for (const type of ["USER_RESTRICTED", "USER_RESTORED"]) {
+      for (const recipientId of ["B", "A", "A"])
+        emit({
+          name: "notification.created",
+          payload: { eventId: type, type, recipientId },
+        });
+    }
+    require("node:assert/strict").deepEqual(
+      calls,
+      Array(2).fill(["notifications", "inbox", "thread", "rights"]).flat(),
+    );
+    stop();
+  },
+);

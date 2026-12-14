@@ -9,7 +9,7 @@ export type CommunicationEvent =
     }
   | {
       name: "notification.created";
-      payload: { eventId: string; recipientId: string };
+      payload: { eventId: string; recipientId: string; type?: string };
     }
   | {
       name: "notification.read.changed";
@@ -26,6 +26,7 @@ type Refresh = {
   inbox: () => Promise<unknown>;
   thread: (id?: string) => Promise<unknown>;
   notifications: () => Promise<unknown>;
+  rights?: () => Promise<unknown>;
 };
 
 export function followCommunication(
@@ -63,6 +64,18 @@ export function followCommunication(
       if (seen.has(key)) return;
       seen.add(key);
       if (seen.size > 512) seen.delete(seen.values().next().value!);
+      if (
+        name === "notification.created" &&
+        (payload.type === "USER_RESTRICTED" || payload.type === "USER_RESTORED")
+      ) {
+        run([
+          refresh.notifications,
+          refresh.inbox,
+          () => refresh.thread(),
+          ...(refresh.rights ? [refresh.rights] : []),
+        ]);
+        return;
+      }
       if (
         name === "notification.created" ||
         name === "notification.read.changed"

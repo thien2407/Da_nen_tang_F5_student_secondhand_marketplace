@@ -26,6 +26,11 @@ export function bindCommunicationQueries(
         },
         { throwOnError: true },
       ),
+    rights: () =>
+      cache.invalidateQueries(
+        { queryKey: ["moderation", "identity", session.accountId] },
+        { throwOnError: true },
+      ),
     notifications: () =>
       cache.invalidateQueries({ queryKey: notice }, { throwOnError: true }),
   });
