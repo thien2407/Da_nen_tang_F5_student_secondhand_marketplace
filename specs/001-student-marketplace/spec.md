@@ -541,3 +541,23 @@ Chấp nhận rủi ro tiết lộ sự tồn tại của tài khoản. Giới h
 - H16.07.02 Nháp đã xóa hoặc đã dọn sau đăng tin không được tự tạo lại từ tab cũ. Chặn thao tác xóa và chuẩn bị đăng từ phiên bản cũ.
 - H16.07.03 Sau khi bỏ khoảng trắng hai đầu, lý do, loại vi phạm và mức độ lần lượt dài 1–500, 1–100 và 1–50 ký tự Unicode, cấm NUL. Hiện bộ đếm và chặn xác nhận sai.
 - H16.07.04 Khi đến hạn, kiểm tra lại trạng thái từ máy chủ, thử lại có giới hạn nếu lệch giờ và làm mới khi quay lại tab hoặc có mạng. Kiểm thử hai tab trên điện thoại, máy tính bảng và desktop.
+
+## F16.07-UI · Bàn phím và vùng an toàn trên Android
+
+Phạm vi được duyệt theo phương án A ngày 14/12/2026. Tiền tố F16.07-UI phân biệt các mã dưới đây với đợt H16.06 cũ và F16.07A. TV1 tích hợp, TV2 rà chat và yêu thích, TV3 rà quản trị. Không đổi phân công 649 subtask, API, dữ liệu, phân quyền hay nhận diện trong Figma.
+
+| Mã | Tiêu chí nghiệm thu |
+|---|---|
+| H16.06.01 | Kết quả tìm kiếm có vùng đáy an toàn. Mỗi cạnh chỉ có một nơi chịu trách nhiệm. |
+| H16.06.02 | Ẩn năm tab khi bàn phím Android mở, khôi phục khi đóng mà không mất trạng thái. |
+| H16.06.03 | Trợ lý giữ ô nhập, bộ đếm và nút gửi trong vùng nhìn thấy. Thu gọn khi thiếu chỗ và giữ ngữ cảnh. |
+| H16.06.04 | Chat giữ tin nhắn, ảnh, gửi lại và quyền gửi khi thu gọn. |
+| H16.06.05 | Đăng và sửa tin cuộn đến trường nhập, đưa thanh thao tác vào vùng cuộn khi thiếu chỗ. |
+| H16.06.06 | Tài khoản cuộn đến ô nhập, hỗ trợ Next và lỗi trên form. Giữ liên kết xác thực, mã và phiên. |
+| H16.06.07 | Tìm kiếm, đã xem, yêu thích, hộp thư và so sánh nhận ngay lần nhấn đầu. Giữ truy vấn và bộ lọc. |
+| H16.06.08 | Modal và bảng trượt cuộn được, nút đóng, hủy, xác nhận tránh vùng hệ thống. |
+| H16.06.09 | Cuộn đến ô quản trị và báo cáo, giữ nguyên giới hạn và quyền thao tác. |
+| H16.06.10 | Bố cục thích nghi với vùng còn lại và chữ 100%, 130%, 150%. Mục tiêu vùng chạm 48 dp. |
+| H16.06.11 | Hồi quy local và kiểm tra tương thích Web, ghi riêng các ca chờ máy thật. |
+
+Kiểm tra 320×568, 360×640, 360×800, 390×844, 412×915, 600×960, 800×1280 và cửa sổ 360×480 dp. Kết hợp điều hướng ba nút hoặc cử chỉ, bàn phím đóng hoặc mở. Kiểm tra chữ, số, nhiều dòng, ảnh, lỗi, chờ phản hồi và chuyển trường. Mô phỏng không thay thế nghiệm thu Android. Chưa push, build APK hoặc triển khai.

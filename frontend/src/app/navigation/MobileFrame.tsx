@@ -28,7 +28,9 @@ export function MobileFrame({
       style={{ flex: 1 }}
       onLayout={() => {
         // Keyboard coordinates are window-relative, including the stack header.
-        frame.current?.measureInWindow((_, top) => setOffset(Math.max(0, top)));
+        frame.current?.measureInWindow((_, top) =>
+          setOffset(Number.isFinite(top) ? Math.max(0, top) : 0),
+        );
       }}
     >
       <KeyboardAvoidingView

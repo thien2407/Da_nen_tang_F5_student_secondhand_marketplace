@@ -1,3 +1,4 @@
+import { marketEdges } from "../../shared/ui/mobileLayout";
 import { ShareListing } from "../../features/catalog/presentation/ShareListing";
 import { Sheet } from "../../features/catalog/presentation/Sheet";
 import { Gallery } from "../../features/catalog/presentation/Gallery";
@@ -427,7 +428,7 @@ export function Home({
   );
   return (
     <SafeAreaView
-      edges={["top", "left", "right"]}
+      edges={marketEdges(results)}
       style={{ flex: 1, backgroundColor: c.paper }}
     >
       {results && (
