@@ -170,9 +170,38 @@ export function SelectProducts({
                   ? "Đã chọn tối đa 3 món."
                   : "Đã chọn 2 món."}
           </Text>
+          {count > 0 && (
+            <Button label="Bỏ chọn tất cả" onPress={() => select([])} />
+          )}
           {count >= 2 && (
             <Button label={"So sánh " + count + " món"} onPress={compare} />
           )}
+        </View>
+      )}
+      {count > 0 && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {selected.map((id) => {
+            const item = items.find((row) => row.id === id);
+            return (
+              item && (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  accessibilityLabel={"Bỏ chọn " + item.title}
+                  onPress={() => select(selected.filter((x) => x !== id))}
+                  style={{
+                    backgroundColor: c.tint,
+                    padding: 12,
+                    borderRadius: 14,
+                    maxWidth: "100%",
+                    minHeight: 44,
+                  }}
+                >
+                  <Text style={{ color: c.primary }}>{item.title} ×</Text>
+                </Pressable>
+              )
+            );
+          })}
         </View>
       )}
       {pages.error && (

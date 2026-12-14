@@ -216,3 +216,25 @@ test("AI-UX.04 newer catalog filter wins even when a delayed request resolves",a
  expect(hook.result.current.error).toBe(false);
  expect(get.mock.calls[1][1].params.q).toBe("Laptop");
 });
+
+test("AI-UX.05 compare first and later page, clear on filter",async()=>{
+ const {AiAssistantScreen}=require("../src/features/ai/presentation/AiAssistantScreen");
+ const items=Array.from({length:8},(_,n)=>({id:"00000000-0000-4000-8000-"+String(n).padStart(12,"0"),title:"Item "+n,priceVnd:n,condition:"GOOD",status:"ACTIVE"}));
+ const request=jest.fn().mockResolvedValue({data:{requestId:"qa",data:{items:items.slice(0,5),total:8,filters:{},answer:"OK",recommendations:[]}}});
+ const get=jest.fn().mockResolvedValue({data:{data:{items},meta:{nextCursor:null}}});
+ useAppState.mockReturnValue({session:{getState:()=>({sessionId:"s"})},api:{request,get}});
+ const navigate=jest.fn();
+ const ui=await render(<AiAssistantScreen navigation={{navigate}} route={{}}/>);
+ const click=async name=>fireEvent.press(await ui.findByText(name));
+ await fireEvent.changeText(ui.getByLabelText("Câu hỏi cho trợ lý"),"Demo");
+ await click("Gửi câu hỏi");
+ await fireEvent.press(await ui.findByLabelText("So sánh Item 0"));
+ await click("Xem thêm 3 món");
+ await fireEvent.press(await ui.findByLabelText("So sánh Item 7"));
+ await click("So sánh 2 món");
+ expect(navigate).toHaveBeenCalledWith("Compare",{ids:[items[0].id,items[7].id]});
+ await click("Giá cao nhất");
+ expect(ui.queryByText("Bỏ chọn tất cả")).toBeNull();
+ expect(request).toHaveBeenCalledTimes(1);
+ await ui.unmount();
+});
