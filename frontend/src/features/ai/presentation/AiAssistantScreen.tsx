@@ -1,138 +1,312 @@
-import { ScrollView, Text, TextInput } from "react-native";
-import { useState } from "react";
+import { ScrollView, Text, TextInput, View, Pressable } from "react-native";
+import { useRef, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
 import { useAi, Button } from "./AiState";
 import { useConversation } from "./useConversation";
-import { RecommendationCard } from "./RecommendationCard";
 import { SelectProducts } from "./SelectProducts";
+
 type Props = NativeStackScreenProps<RootStackParams, "Assistant">;
 export function AiAssistantScreen({ navigation, route }: Props) {
   const ai = useAi(),
-    chat = useConversation();
+    chat = useConversation(),
+    c = ai.c;
   const [question, set] = useState("");
   const [selected, select] = useState<string[]>([]);
-  const [follow, scope] = useState(false);
+  const [follow, scope] = useState(true);
   const [focus, choose] = useState(route.params?.id);
   const last = chat.turns.at(-1);
-  const c = ai.c;
+  const group = chat.turns
+    .slice()
+    .reverse()
+    .find((turn) => turn.items.length)?.items;
+  const ids = focus
+    ? [focus]
+    : follow
+      ? group?.map((item) => item.id)
+      : undefined;
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const newAnswer = useRef(false);
+  const suggestions =
+    focus || ids?.length === 1
+      ? ["Món này giá bao nhiêu?", "Nhận hàng ở đâu?"]
+      : ids
+        ? ["Món nào rẻ nhất?", "Các món khác nhau thế nào?"]
+        : ["Laptop dưới 7 triệu", "Bàn học dưới 1 triệu", "Đồ miễn phí"];
+  const reset = () => {
+    ai.reset();
+    chat.clear();
+    scope(true);
+    choose(undefined);
+    select([]);
+    set("");
+    scroll.current?.scrollTo({ y: 0 });
+  };
   return (
     <ScrollView
+      ref={scroll}
       keyboardShouldPersistTaps="handled"
+      style={{ backgroundColor: c.paper }}
       contentContainerStyle={{
-        padding: 18,
-        gap: 12,
-        backgroundColor: c.card,
-        flexGrow: 1,
+        padding: 16,
+        gap: 16,
+        width: "100%",
+        maxWidth: 960,
+        alignSelf: "center",
       }}
     >
-      <Text style={{ fontSize: 22, fontWeight: "700", color: c.ink }}>
-        Bạn muốn tìm món gì?
-      </Text>
-      <Text style={{ color: c.muted }}>
-        Trợ lý dùng tin đang bán. Không nhập thông tin cá nhân. Kiểm tra lại với
-        người bán trước khi mua.
-      </Text>
-      {focus && (
-        <Button
-          label="Đang hỏi về tin vừa xem · Bỏ chọn"
-          onPress={() => choose(undefined)}
-        />
-      )}
-      {chat.turns.map((t, i) => (
-        <Text
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontSize: 23, fontWeight: "700", color: c.ink }}>
+          Bạn muốn tìm món gì?
+        </Text>
+        <Text style={{ color: c.muted, lineHeight: 21 }}>
+          Gợi ý từ các tin đang bán. Đừng nhập thông tin cá nhân. Hãy xác nhận
+          lại với người bán trước khi mua.
+        </Text>
+      </View>
+      {chat.turns.map((turn, i) => (
+        <View
           key={i}
-          style={{
-            color: c.ink,
-            backgroundColor: c.tint,
-            padding: 12,
-            borderRadius: 12,
+          style={{ gap: 10 }}
+          onLayout={(event) => {
+            if (newAnswer.current && turn === last) {
+              newAnswer.current = false;
+              scroll.current?.scrollTo({
+                y: Math.max(0, event.nativeEvent.layout.y - 12),
+              });
+            }
           }}
         >
-          {t.question + "\n" + t.answer}
-        </Text>
+          <View
+            style={{
+              alignSelf: "flex-end",
+              backgroundColor: c.primary,
+              padding: 13,
+              borderRadius: 16,
+              borderBottomRightRadius: 4,
+              maxWidth: "90%",
+            }}
+          >
+            <Text style={{ color: c.onPrimary, lineHeight: 22 }}>
+              {turn.question}
+            </Text>
+          </View>
+          <View
+            style={{
+              backgroundColor: c.card,
+              borderRadius: 16,
+              padding: 15,
+              gap: 6,
+              borderTopLeftRadius: 4,
+            }}
+          >
+            <Text style={{ color: c.primary, fontWeight: "700" }}>
+              Trợ lý mua sắm
+            </Text>
+            <Text selectable style={{ color: c.ink, lineHeight: 23 }}>
+              {turn.answer}
+            </Text>
+          </View>
+        </View>
       ))}
-      {last?.items.map((item) => (
-        <RecommendationCard
-          key={item.id}
-          item={item}
-          reason={last.recommendations.find((r) => r.listingId === item.id)}
-          open={() => navigation.navigate("Detail", { id: item.id })}
-        />
-      ))}
-      {!!last?.items.length && !focus && (
-        <Button
-          label={
-            follow ? "✓ Chỉ hỏi về các tin trên" : "Hỏi tiếp về các tin trên"
-          }
-          onPress={() => scope(!follow)}
-        />
-      )}
       {last && (
         <SelectProducts
-          items={last.items}
+          result={last}
           selected={selected}
           select={select}
+          open={(id) => navigation.navigate("Detail", { id })}
           compare={() => navigation.navigate("Compare", { ids: selected })}
         />
       )}
-      <TextInput
-        multiline
-        maxLength={500}
-        accessibilityLabel="Câu hỏi cho trợ lý"
-        placeholder="Ví dụ, tìm laptop dưới 7 triệu"
-        placeholderTextColor={c.muted}
-        value={question}
-        editable={!ai.busy}
-        onChangeText={set}
+      <View
         style={{
           padding: 14,
-          borderRadius: 12,
-          color: c.ink,
+          gap: 12,
+          borderRadius: 18,
+          backgroundColor: c.card,
           borderWidth: 1,
-          borderColor: c.muted,
+          borderColor: c.line,
         }}
-      />
-      {ai.state}
-      <Button
-        label="Gửi câu hỏi"
-        disabled={ai.busy || !question.trim()}
-        onPress={() =>
-          void ai.run(
-            "advice",
-            {
-              question,
-              context: chat.context,
-              selectedListingIds: focus
-                ? [focus]
-                : follow
-                  ? last?.items.map((i) => i.id)
-                  : undefined,
-            },
-            (result) => {
-              chat.add(question, result);
-              scope(false);
-              set("");
-              select([]);
-            },
-          )
-        }
-      />
-      <Button
-        label="Bắt đầu lại"
-        onPress={() => {
-          ai.reset();
-          chat.clear();
-          scope(false);
-          choose(undefined);
-          select([]);
-          set("");
+      >
+        <Text style={{ fontSize: 17, fontWeight: "700", color: c.ink }}>
+          {last ? "Hỏi tiếp" : "Câu hỏi của bạn"}
+        </Text>
+        {(focus || group) && (
+          <>
+            <View
+              style={{
+                flexDirection: "row",
+                backgroundColor: c.paper,
+                padding: 4,
+                borderRadius: 14,
+                gap: 4,
+              }}
+            >
+              {[true, false].map((limited) => {
+                const active = limited === !!ids;
+                return (
+                  <Pressable
+                    key={String(limited)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active, disabled: ai.busy }}
+                    disabled={ai.busy}
+                    onPress={() => {
+                      scope(limited);
+                      if (!limited) choose(undefined);
+                    }}
+                    style={{
+                      flex: 1,
+                      minHeight: 46,
+                      padding: 7,
+                      justifyContent: "center",
+                      borderRadius: 11,
+                      backgroundColor: active ? c.primary : c.paper,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        textAlign: "center",
+                        fontWeight: "600",
+                        color: active ? c.onPrimary : c.muted,
+                      }}
+                    >
+                      {limited
+                        ? focus
+                          ? "Tin vừa xem"
+                          : "Các món vừa gợi ý"
+                        : "Toàn bộ chợ"}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={{ color: c.muted, lineHeight: 20 }}>
+              {focus
+                ? "Chỉ hỏi về tin bạn vừa mở."
+                : ids
+                  ? "Chỉ hỏi về " +
+                    ids.length +
+                    " món: " +
+                    group?.map((item) => item.title).join(" · ")
+                  : "Tìm trong tất cả tin đang bán, kể cả những món chưa được gợi ý."}
+            </Text>
+          </>
+        )}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {suggestions.map((label) => (
+            <Pressable
+              key={label}
+              accessibilityRole="button"
+              disabled={ai.busy}
+              onPress={() => {
+                set(label);
+                input.current?.focus();
+              }}
+              style={{
+                borderRadius: 20,
+                paddingHorizontal: 13,
+                minHeight: 42,
+                justifyContent: "center",
+                backgroundColor: c.tint,
+                maxWidth: "100%",
+              }}
+            >
+              <Text style={{ color: c.primary, fontWeight: "600" }}>
+                {label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <TextInput
+          ref={input}
+          multiline
+          maxLength={500}
+          accessibilityLabel="Câu hỏi cho trợ lý"
+          placeholder={
+            ids
+              ? "Bạn muốn biết thêm điều gì?"
+              : "Nhập nhu cầu, ngân sách hoặc khu vực…"
+          }
+          placeholderTextColor={c.muted}
+          value={question}
+          editable={!ai.busy}
+          onChangeText={set}
+          style={{
+            padding: 14,
+            borderRadius: 12,
+            color: c.ink,
+            borderWidth: 1,
+            borderColor: c.line,
+            minHeight: 86,
+            textAlignVertical: "top",
+          }}
+        />
+        {ai.state}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
+          <Text style={{ color: c.muted }}>{question.length}/500</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={ai.busy || !question.trim()}
+            accessibilityState={{ disabled: ai.busy || !question.trim() }}
+            style={{
+              minHeight: 46,
+              paddingHorizontal: 18,
+              justifyContent: "center",
+              borderRadius: 12,
+              backgroundColor:
+                ai.busy || !question.trim() ? c.search : c.primary,
+            }}
+            onPress={() =>
+              void ai.run(
+                "advice",
+                {
+                  question: question.trim(),
+                  context: chat.context,
+                  selectedListingIds: ids,
+                },
+                (result) => {
+                  newAnswer.current = true;
+                  chat.add(question.trim(), result);
+                  set("");
+                  select([]);
+                },
+              )
+            }
+          >
+            <Text
+              style={{
+                fontWeight: "700",
+                color: ai.busy || !question.trim() ? c.muted : c.onPrimary,
+              }}
+            >
+              Gửi câu hỏi
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 6,
         }}
-      />
-      <Button
-        label="Tìm thủ công"
-        onPress={() => navigation.navigate("Home")}
-      />
+      >
+        <Button label="Bắt đầu lại" onPress={reset} />
+        <Button
+          label="Tìm thủ công"
+          onPress={() => navigation.navigate("Home")}
+        />
+      </View>
     </ScrollView>
   );
 }

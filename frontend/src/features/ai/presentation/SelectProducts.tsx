@@ -1,40 +1,133 @@
-import { View } from "react-native";
-import type { Item } from "../data/api";
+import { Text, View, Pressable } from "react-native";
+import { usePalette } from "../../../shared/theme/usePalette";
+import type { Result } from "../data/api";
+import { RecommendationCard } from "./RecommendationCard";
 import { Button } from "./AiState";
+
 export function SelectProducts({
-  items,
+  result,
   selected,
   select,
   compare,
+  open,
 }: {
-  items: Item[];
+  result: Result["advice"];
   selected: string[];
   select: (ids: string[]) => void;
   compare: () => void;
+  open: (id: string) => void;
 }) {
-  if (items.length < 2) return null;
+  const c = usePalette();
+  const { items, recommendations } = result;
+  const count = selected.length;
+  if (!items.length) return null;
   return (
-    <View>
-      {items.map((i) => {
-        const on = selected.includes(i.id);
-        return (
-          <Button
-            key={i.id}
-            label={(on ? "✓ " : "+ ") + i.title}
-            disabled={!on && selected.length >= 3}
-            onPress={() =>
-              select(
-                on ? selected.filter((id) => id !== i.id) : [...selected, i.id],
-              )
-            }
-          />
-        );
-      })}
-      <Button
-        label="So sánh 2–3 món"
-        disabled={selected.length < 2 || selected.length > 3}
-        onPress={compare}
-      />
+    <View style={{ gap: 10 }}>
+      <Text style={{ color: c.ink, fontWeight: "700", fontSize: 17 }}>
+        {items.length} món phù hợp
+      </Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+        {items.map((item) => {
+          const checked = selected.includes(item.id);
+          const disabled = !checked && count >= 3;
+          return (
+            <View
+              key={item.id}
+              style={{
+                flexBasis: 270,
+                flexGrow: 1,
+                flexShrink: 1,
+                minWidth: 0,
+              }}
+            >
+              <RecommendationCard
+                item={item}
+                reason={recommendations.find((r) => r.listingId === item.id)}
+                open={() => open(item.id)}
+                selected={checked}
+              >
+                {items.length > 1 && (
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={"So sánh " + item.title}
+                    accessibilityState={{ checked, disabled }}
+                    disabled={disabled}
+                    onPress={() =>
+                      select(
+                        checked
+                          ? selected.filter((id) => id !== item.id)
+                          : [...selected, item.id],
+                      )
+                    }
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 9,
+                      minHeight: 44,
+                      opacity: disabled ? 0.55 : 1,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: 5,
+                        borderWidth: 1,
+                        borderColor: checked ? c.primary : c.muted,
+                        backgroundColor: checked ? c.primary : c.card,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {checked && (
+                        <Text style={{ color: c.onPrimary, fontWeight: "700" }}>
+                          ✓
+                        </Text>
+                      )}
+                    </View>
+                    <Text
+                      style={{
+                        color: checked ? c.primary : c.ink,
+                        flexShrink: 1,
+                      }}
+                    >
+                      {checked ? "Đã chọn so sánh" : "Chọn để so sánh"}
+                    </Text>
+                  </Pressable>
+                )}
+              </RecommendationCard>
+            </View>
+          );
+        })}
+      </View>
+      {items.length > 1 && (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ color: c.muted, flexGrow: 1, flexShrink: 1 }}
+          >
+            {count === 0
+              ? items.length === 2
+                ? "Chọn cả hai món để so sánh."
+                : "Chọn 2–3 món để so sánh."
+              : count === 1
+                ? "Đã chọn 1 món. Chọn thêm 1 món để so sánh."
+                : count === 3
+                  ? "Đã chọn tối đa 3 món."
+                  : "Đã chọn 2 món."}
+          </Text>
+          {count >= 2 && (
+            <Button label={"So sánh " + count + " món"} onPress={compare} />
+          )}
+        </View>
+      )}
     </View>
   );
 }

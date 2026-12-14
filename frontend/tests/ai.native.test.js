@@ -128,3 +128,43 @@ test("recommendation preserves cover and falls back on error", async () => {
   });
   expect(screen.getByText("Chưa có ảnh hiển thị")).toBeTruthy();
 });
+
+test("T061.27 assistant keeps follow-ups separate from comparison and clears context", async () => {
+  const { AiAssistantScreen } = require("../src/features/ai/presentation/AiAssistantScreen");
+  const items = [1,2,3,4].map(n=>({
+    id: "00000000-0000-4000-8000-00000000000"+n,
+    title:"Laptop "+n, condition:"GOOD", priceVnd:n*1000000, status:"ACTIVE",
+  }));
+  const request = jest.fn().mockResolvedValue({data:{requestId:"qa",data:{
+    items,answer:"Gợi ý",recommendations:[],
+  }}});
+  useAppState.mockReturnValue({session:{getState:()=>({sessionId:"s"})},api:{request}});
+  const navigate = jest.fn();
+  const ui = await render(<AiAssistantScreen navigation={{navigate}} route={{}}/>);
+  const click = label=>fireEvent.press(ui.getByText(label));
+  const ask = async label=>{
+    await click(label);
+    await click("Gửi câu hỏi");
+    await ui.findByText("4 món phù hợp");
+  };
+  await click("Laptop dưới 7 triệu");
+  expect(request).not.toHaveBeenCalled();
+  await click("Gửi câu hỏi");
+  await ui.findByText("4 món phù hợp");
+  for(const item of items.slice(0,3)) await fireEvent.press(ui.getByLabelText("So sánh "+item.title));
+  expect(ui.getByLabelText("So sánh Laptop 4").props.accessibilityState.disabled).toBe(true);
+  await click("So sánh 3 món");
+  expect(navigate).toHaveBeenCalledWith("Compare",{ids:items.slice(0,3).map(i=>i.id)});
+  await ask("Món nào rẻ nhất?");
+  await ask("Các món khác nhau thế nào?");
+  for(const call of request.mock.calls.slice(1,3))
+    expect(call[0].data.selectedListingIds).toEqual(items.map(i=>i.id));
+  await click("Toàn bộ chợ");
+  await ask("Đồ miễn phí");
+  expect(request.mock.calls[3][0].data.selectedListingIds).toBeUndefined();
+  await click("Bắt đầu lại");
+  expect(ui.queryByText("4 món phù hợp")).toBeNull();
+  await ask("Bàn học dưới 1 triệu");
+  expect(request.mock.calls[4][0].data.context).toEqual([]);
+  await ui.unmount();
+});

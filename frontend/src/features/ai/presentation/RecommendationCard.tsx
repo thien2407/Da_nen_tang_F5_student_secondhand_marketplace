@@ -10,17 +10,22 @@ export function RecommendationCard({
   item,
   reason,
   open,
+  children,
+  selected,
 }: {
   item: Item;
   reason?: Result["advice"]["recommendations"][number];
   open: () => void;
+  children?: React.ReactNode;
+  selected?: boolean;
 }) {
   const c = usePalette();
   const [failed, fail] = useState<string>();
   return (
     <View
       style={{
-        borderColor: c.tint,
+        flexGrow: 1,
+        borderColor: selected ? c.primary : c.line,
         borderWidth: 2,
         padding: 14,
         gap: 8,
@@ -40,15 +45,14 @@ export function RecommendationCard({
         <Text style={{ color: c.muted }}>Chưa có ảnh hiển thị</Text>
       )}
       <Text style={{ fontWeight: "700", color: c.ink }}>{item.title}</Text>
-      <Text style={{ color: c.primary }}>
-        {money(item.priceVnd)}
-      </Text>
+      <Text style={{ color: c.primary }}>{money(item.priceVnd)}</Text>
       <Text style={{ color: c.muted }}>
         {[...(reason?.reasons ?? []), ...(reason?.limitations ?? [])].join(
           "\n",
         )}
       </Text>
       <Button label="Xem tin và liên hệ" onPress={open} />
+      {children}
     </View>
   );
 }
