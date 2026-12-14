@@ -159,6 +159,8 @@ export function ChatScreen(props: Props) {
       )}
       {props.mode === "inbox" ? (
         <FlatList
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={{ gap: 10, paddingVertical: 12 }}>
               <Banner
@@ -295,6 +297,8 @@ export function ChatScreen(props: Props) {
           </View>
           {!props.canSend && <Text style={ink}>Hội thoại chỉ đọc</Text>}
           <FlatList
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             testID="thread-messages"
             onViewableItemsChanged={props.onVisible}
             viewabilityConfig={readVisibility}

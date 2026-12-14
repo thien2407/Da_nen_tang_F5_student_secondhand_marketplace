@@ -1,7 +1,14 @@
 import { useIsFocused } from "@react-navigation/native";
 import { Sheet } from "./Sheet";
 import { useState, useEffect } from "react";
-import { Platform, Text, TextInput, ScrollView, Pressable, View } from "react-native";
+import {
+  Platform,
+  Text,
+  TextInput,
+  ScrollView,
+  Pressable,
+  View,
+} from "react-native";
 import { marketQuery } from "../domain/marketQuery";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -58,7 +65,11 @@ export function SearchScreen({
       .add(search)
       .then(() => recent.refetch())
       .catch(() => fail(true));
-    navigation.navigate("Results", Platform.OS === "web" ? marketQuery(filters.getState()) : undefined, { pop: true });
+    navigation.navigate(
+      "Results",
+      Platform.OS === "web" ? marketQuery(filters.getState()) : undefined,
+      { pop: true },
+    );
   }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
@@ -84,6 +95,7 @@ export function SearchScreen({
       )}
       <ScrollView
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={{
           padding: 16,
           gap: 16,
@@ -188,7 +200,13 @@ export function SearchScreen({
                   const item = cats.data?.find((x) => x.name === name);
                   if (item) {
                     filters.setState({ categoryId: item.id, search: "" });
-                    navigation.navigate("Results", Platform.OS === "web" ? marketQuery(filters.getState()) : undefined, { pop: true });
+                    navigation.navigate(
+                      "Results",
+                      Platform.OS === "web"
+                        ? marketQuery(filters.getState())
+                        : undefined,
+                      { pop: true },
+                    );
                   }
                 }}
                 style={({ pressed }) => ({

@@ -1,3 +1,4 @@
+import { tabForm } from "../../shared/ui/mobileLayout";
 import { MobileFrame } from "./MobileFrame";
 import { Intro } from "../bootstrap/Intro";
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
@@ -61,7 +62,7 @@ export function RootNavigator() {
           (route.name === "Chat" && !route.params?.id) ||
           (route.name === "Sell" && !route.params?.listingId) ? (
             <View style={{ flex: 1 }}>
-              {route.name === "Account" ? (
+              {tabForm(route.name) ? (
                 <MobileFrame tabs>{children}</MobileFrame>
               ) : (
                 <View style={{ flex: 1 }}>{children}</View>
@@ -93,6 +94,8 @@ export function RootNavigator() {
                 }}
               />
             </View>
+          ) : route.name === "Search" ? (
+            <MobileFrame tabs>{children}</MobileFrame>
           ) : [
               "Assistant",
               "Chat",

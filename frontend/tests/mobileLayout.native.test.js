@@ -90,3 +90,10 @@ test("Android Next moves through the account form without submitting it", async 
     Platform.OS = os;
   }
 });
+
+test("inbox and saved history share account keyboard protection, not listing canvas", () => {
+  const { tabForm } = require("../src/shared/ui/mobileLayout");
+  expect(["Account", "Favorites", "Chat", "Home", "Sell"].map(tabForm)).toEqual(
+    [true, true, true, false, false],
+  );
+});

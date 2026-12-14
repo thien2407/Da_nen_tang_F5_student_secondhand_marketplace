@@ -32,3 +32,7 @@ export function composerSpace(top: number | null, height: number) {
     limit: available < 350 ? 50 : available < 500 ? 62 : 94,
   };
 }
+
+export function tabForm(name: string) {
+  return ["Account", "Favorites", "Chat"].includes(name);
+}

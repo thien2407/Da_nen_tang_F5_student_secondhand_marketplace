@@ -28,7 +28,11 @@ export function AiCompareScreen({
   const [purpose, set] = useState(""),
     [result, show] = useState<Result["compare"]>();
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentContainerStyle={{ padding: 16, gap: 12 }}
+    >
       <TextInput
         value={purpose}
         onChangeText={set}
