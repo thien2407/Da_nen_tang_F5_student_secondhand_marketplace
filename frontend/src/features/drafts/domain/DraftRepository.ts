@@ -63,7 +63,9 @@ export function draftsFor(accountId: string, repository: DraftRepository) {
     list: () => repository.list(accountId),
     find: (id: string) => repository.find(accountId, id),
     remove: (id: string, expected?: number) =>
-      repository.remove(accountId, id, expected),
+      expected === undefined
+        ? repository.remove(accountId, id)
+        : repository.remove(accountId, id, expected),
     async save(input: Omit<DraftInput, "accountId">, expected?: number) {
       const scoped = { ...input, accountId };
       checkDraft(scoped);

@@ -82,18 +82,68 @@ function useIdentity() {
   });
   return { owner, me, service };
 }
-export function ModerationEntry({ go }: { go: Go }) {
-  const { me, owner } = useIdentity();
-  const end = me.data?.restriction?.endsAt;
-  const refetch = me.refetch;
+function useExpiryRefresh(
+  end: string | null | undefined,
+  refetch: () => Promise<unknown>,
+) {
   useEffect(() => {
     if (!end) return;
-    const delay = Date.parse(end) - Date.now();
-    if (delay > 0 && delay < 2147483000) {
-      const timer = setTimeout(() => void refetch(), delay + 100);
-      return () => clearTimeout(timer);
+    const deadline = Date.parse(end);
+    if (!Number.isFinite(deadline)) return;
+    let stopped = false,
+      trying = false,
+      index = 0;
+    const retries = [1000, 2000, 5000];
+    let timer: ReturnType<typeof setTimeout>;
+    function schedule() {
+      const remaining = deadline - Date.now() + 150;
+      timer = setTimeout(
+        () => {
+          if (Date.now() < deadline) schedule();
+          else void refresh();
+        },
+        Math.max(100, Math.min(2147483000, remaining)),
+      );
     }
+    async function refresh() {
+      if (stopped || trying) return;
+      trying = true;
+      clearTimeout(timer);
+      try {
+        await refetch();
+      } finally {
+        trying = false;
+        if (!stopped) {
+          if (Date.now() < deadline) schedule();
+          else if (index < retries.length)
+            timer = setTimeout(() => void refresh(), retries[index++]);
+        }
+      }
+    }
+    schedule();
+    const wake = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    const web = Platform.OS === "web" && typeof window !== "undefined";
+    if (web) {
+      window.addEventListener("focus", wake);
+      window.addEventListener("online", wake);
+      document.addEventListener("visibilitychange", wake);
+    }
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      if (web) {
+        window.removeEventListener("focus", wake);
+        window.removeEventListener("online", wake);
+        document.removeEventListener("visibilitychange", wake);
+      }
+    };
   }, [end, refetch]);
+}
+export function ModerationEntry({ go }: { go: Go }) {
+  const { me, owner } = useIdentity();
+  useExpiryRefresh(me.data?.restriction?.endsAt, me.refetch);
   if (!owner || me.isError || me.data?.id !== owner) return null;
   const r = me.data.restriction;
   if (me.data.role === "ADMIN")
@@ -735,19 +785,7 @@ function UserPage({ api, id, go }: Props & { id: string }) {
     gcTime: 0,
   });
   const u = q.data;
-  const expires = u?.restriction?.endsAt;
-  const refresh = q.refetch;
-  useEffect(() => {
-    if (!expires) return;
-    const timer = setTimeout(
-      () => void refresh(),
-      Math.max(
-        100,
-        Math.min(2147483000, Date.parse(expires) - Date.now() + 150),
-      ),
-    );
-    return () => clearTimeout(timer);
-  }, [expires, refresh]);
+  useExpiryRefresh(u?.restriction?.endsAt, q.refetch);
   if (q.error) return <Failure error={q.error} retry={q.refetch} />;
   if (!u) return <Line>Đang tải…</Line>;
   return (
