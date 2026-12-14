@@ -8,8 +8,16 @@ export function catalogParams(f: Filters) {
   return { ...rest, q: keyword, school: schoolId, area: areaId };
 }
 export function marketValues(f: Filters) {
-  return {search:f.keyword??"", categoryId:f.categoryId??null, area:f.areaId??"", school:f.schoolId??"",
-    condition:f.condition??"", minPrice:f.minPrice?.toString()??"",maxPrice:f.maxPrice?.toString()??"",sort:f.sort??"newest"};
+  return {
+    search: f.keyword ?? "",
+    categoryId: f.categoryId ?? null,
+    area: f.areaId ?? "",
+    school: f.schoolId ?? "",
+    condition: f.condition ?? "",
+    minPrice: f.minPrice?.toString() ?? "",
+    maxPrice: f.maxPrice?.toString() ?? "",
+    sort: f.sort ?? "newest",
+  };
 }
 export function uniqueCards(first: Item[], next: Item[]) {
   return Array.from(
@@ -35,11 +43,13 @@ function initial(result: Advice): Page {
 }
 export function useCatalogResults(result: Advice) {
   const { api } = useAppState();
+  const [override, change] = useState<Filters>();
   const [page, update] = useState(() => initial(result));
   const [loading, wait] = useState(false),
     [error, fail] = useState(false);
   const task = useRef<AbortController | null>(null);
   useEffect(() => {
+    change(undefined);
     update(initial(result));
     wait(false);
     fail(false);
@@ -49,18 +59,33 @@ export function useCatalogResults(result: Advice) {
     };
   }, [result]);
   const visible = page.cards.slice(0, page.shown);
-  async function more() {
-    if (task.current || !result.filters) return;
+  const criteria = override ?? result.filters;
+  function filter(next?: Filters) {
+    task.current?.abort();
+    task.current = null;
+    wait(false);
+    fail(false);
+    change(next);
+    if (!next) {
+      update(initial(result));
+      return;
+    }
+    const empty: Page = { cards: [], shown: 0 };
+    update(empty);
+    void load(empty, next);
+  }
+  async function load(source: Page, params: Filters) {
+    if (task.current) return;
     const job = new AbortController();
     task.current = job;
     wait(true);
     fail(false);
     try {
-      let { cards, cursor } = page;
-      const shown = visible.length + 5;
+      let { cards, cursor } = source;
+      const shown = Math.min(source.cards.length, source.shown) + 5;
       while (cards.length < shown && cursor !== null) {
         const res = await api.get("/listings", {
-          params: { ...catalogParams(result.filters), cursor },
+          params: { ...catalogParams(params), cursor },
           signal: job.signal,
         });
         if (job.signal.aborted) return;
@@ -74,7 +99,7 @@ export function useCatalogResults(result: Advice) {
         cards,
         cursor,
         shown,
-        total: cursor === null ? cards.length : page.total,
+        total: cursor === null ? cards.length : source.total,
       });
     } catch {
       if (!job.signal.aborted) fail(true);
@@ -87,7 +112,10 @@ export function useCatalogResults(result: Advice) {
   }
   return {
     visible,
-    more,
+    more: () => criteria && load(page, criteria),
+    filter,
+    criteria,
+    override,
     error,
     loading,
     total: page.total,

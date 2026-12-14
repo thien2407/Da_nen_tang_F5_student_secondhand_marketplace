@@ -4,6 +4,7 @@ import { usePalette } from "../../../shared/theme/usePalette";
 import type { Result } from "../data/api";
 import { useCatalogResults } from "./useCatalogResults";
 import { RecommendationCard } from "./RecommendationCard";
+import { QuickFilters } from "./QuickFilters";
 import { Button } from "./AiState";
 
 export function columnsFor(width: number, scale: number) {
@@ -13,13 +14,14 @@ export function columnsFor(width: number, scale: number) {
   );
 }
 export function SelectProducts({
-  result, showAll,
+  result,
+  showAll,
   selected,
   select,
   compare,
   open,
 }: {
-  showAll: (f: NonNullable<Result["advice"]["filters"]>)=>void;
+  showAll: (f: NonNullable<Result["advice"]["filters"]>) => void;
   result: Result["advice"];
   selected: string[];
   select: (ids: string[]) => void;
@@ -36,16 +38,33 @@ export function SelectProducts({
     items.length,
     columnsFor(width, useWindowDimensions().fontScale),
   );
-  if (!items.length) return null;
+  if (!result.items.length) return null;
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ color: c.ink, fontWeight: "700", fontSize: 17 }}>
-        {items.length}
-        {pages.total && pages.total > items.length
-          ? " / " + pages.total
-          : ""}{" "}
-        món phù hợp
-      </Text>
+      {result.filters && (
+        <QuickFilters
+          base={result.filters}
+          current={pages.override}
+          change={(next) => {
+            select([]);
+            pages.filter(next);
+          }}
+        />
+      )}
+      {!items.length && !pages.loading && !pages.error && (
+        <Text style={{ color: c.ink }}>
+          Không có món phù hợp. Hãy đổi bộ lọc.
+        </Text>
+      )}
+      {items.length > 0 && (
+        <Text style={{ color: c.ink, fontWeight: "700", fontSize: 17 }}>
+          {items.length}
+          {pages.total !== undefined && pages.total > items.length
+            ? " / " + pages.total
+            : ""}{" "}
+          món phù hợp
+        </Text>
+      )}
       <View
         onLayout={(event) => measure(event.nativeEvent.layout.width)}
         style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}
@@ -66,7 +85,11 @@ export function SelectProducts({
             >
               <RecommendationCard
                 item={item}
-                reason={recommendations.find((r) => r.listingId === item.id)}
+                reason={
+                  pages.override
+                    ? undefined
+                    : recommendations.find((r) => r.listingId === item.id)
+                }
                 open={() => open(item.id)}
                 selected={checked}
               >
@@ -157,7 +180,7 @@ export function SelectProducts({
           Chưa tải được kết quả. Hãy thử lại.
         </Text>
       )}
-      {pages.hasMore && (
+      {(pages.hasMore || pages.error) && (
         <Button
           label={
             pages.loading
@@ -178,7 +201,12 @@ export function SelectProducts({
           onPress={() => void pages.more()}
         />
       )}
-      {result.filters && <Button label="Xem tất cả trong Chợ" onPress={()=>showAll(result.filters!)}/>}
+      {result.filters && (
+        <Button
+          label="Xem tất cả trong Chợ"
+          onPress={() => showAll(pages.criteria!)}
+        />
+      )}
     </View>
   );
 }

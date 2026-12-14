@@ -11,7 +11,7 @@ import { SelectProducts } from "./SelectProducts";
 
 type Props = NativeStackScreenProps<RootStackParams, "Assistant">;
 export function AiAssistantScreen({ navigation, route }: Props) {
-  const {filters}=useAppState();
+  const { filters } = useAppState();
   const ai = useAi(),
     chat = useConversation(),
     c = ai.c;
@@ -117,10 +117,10 @@ export function AiAssistantScreen({ navigation, route }: Props) {
       {last && (
         <SelectProducts
           result={last}
-          showAll={criteria=>{
-            const values=marketValues(criteria);
-            filters.setState(values,true);
-            navigation.navigate("Results",marketQuery(values));
+          showAll={(criteria) => {
+            const values = marketValues(criteria);
+            filters.setState(values, true);
+            navigation.navigate("Results", marketQuery(values));
           }}
           selected={selected}
           select={select}

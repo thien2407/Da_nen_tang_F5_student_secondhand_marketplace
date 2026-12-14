@@ -201,3 +201,18 @@ test("AI-UX.03 opens marketplace filters without sending the conversation",()=>{
  expect(values.minPrice).toBe("0");
  expect(marketQuery(values)).not.toHaveProperty("question");
 });
+
+test("AI-UX.04 newer catalog filter wins even when a delayed request resolves",async()=>{
+ const {useCatalogResults}=require("../src/features/ai/presentation/useCatalogResults");
+ let release;
+ const get=jest.fn().mockImplementationOnce(()=>new Promise(resolve=>{release=resolve})).mockResolvedValue({data:{data:{items:[]},meta:{nextCursor:null}}});
+ useAppState.mockReturnValue({api:{get}});
+ const result={items:[],filters:{keyword:"Laptop"}};
+ const hook=await renderHook(()=>useCatalogResults(result));
+ await act(()=>hook.result.current.filter({keyword:"Laptop",sort:"price_asc"}));
+ await act(()=>hook.result.current.filter({keyword:"Laptop",sort:"price_desc"}));
+ await act(()=>release({data:{invalid:true}}));
+ expect(hook.result.current.criteria.sort).toBe("price_desc");
+ expect(hook.result.current.error).toBe(false);
+ expect(get.mock.calls[1][1].params.q).toBe("Laptop");
+});
