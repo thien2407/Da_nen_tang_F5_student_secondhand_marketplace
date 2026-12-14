@@ -185,8 +185,8 @@ function Editor({
       });
     show(false);
   };
-  async function restore(key: string) {
-    const d = await draft.open(key);
+  async function restore(key: string, force = false) {
+    const d = await draft.open(key, force);
     if (!d) return;
     retry(false);
     mark(false);
@@ -863,6 +863,12 @@ function Editor({
           )}
           {!!notice && <Feedback message={notice} />}
           {!editing && !!draft.status && text(draft.status)}
+          {!editing && draft.conflict && (
+            <>
+              {action("Tải lại nháp mới nhất", () => restore(draft.id, true))}
+              {action("Lưu thành nháp mới", draft.saveCopy)}
+            </>
+          )}
           <View style={{ gap: 14 }} pointerEvents={busy ? "none" : "auto"}>
             {!preview && (
               <>

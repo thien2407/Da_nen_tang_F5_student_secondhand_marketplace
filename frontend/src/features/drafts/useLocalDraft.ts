@@ -1,5 +1,5 @@
 import { storageMessage } from "./data/sqliteDrafts";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { useMemo, useEffect, useCallback, useState, useRef } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAppState } from "../../app/providers/AppProviders";
@@ -34,6 +34,23 @@ export function useLocalDraft(accountId: string) {
     };
   }, [accountId, drafts]);
   const [id, select] = useState(() => randomUUID() as string);
+  const revision = useRef(0);
+  const [conflict, setConflict] = useState(false);
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined")
+      return;
+    const bus = new BroadcastChannel("listing-drafts:" + accountId);
+    channel.current = bus;
+    bus.onmessage = () =>
+      void reload().catch(() => message("Không đọc được nháp trên máy"));
+    return () => {
+      channel.current = null;
+      bus.close();
+    };
+  }, [accountId, reload]);
+  type Content = Omit<DraftInput, "accountId" | "schemaVersion" | "id">;
+  const unsaved = useRef<Content | null>(null);
   const queue = useRef(Promise.resolve());
   const failure = useRef<unknown>(null);
   async function ensureSaved() {
@@ -42,6 +59,7 @@ export function useLocalDraft(accountId: string) {
   }
   const latest = useRef<(() => Promise<void>) | null>(null);
   useEffect(() => {
+    if (Platform.OS === "web") return;
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active" || !latest.current) return;
       const flush = latest.current;
@@ -51,16 +69,20 @@ export function useLocalDraft(accountId: string) {
     });
     return () => subscription.remove();
   }, []);
-  function persist(
-    data: Omit<DraftInput, "accountId" | "schemaVersion" | "id">,
-  ) {
+  function persist(data: Content, target = id) {
     if (!drafts) return;
+    unsaved.current = data;
     message("Đang lưu nháp…");
     const flush = async () => {
       await writer.run(async () => {
         const repo = await drafts();
         writer.check();
-        await repo.save({ ...data, id, accountId, schemaVersion: 1 });
+        const saved = await repo.save(
+          { ...data, id: target, accountId, schemaVersion: 1 },
+          revision.current,
+        );
+        revision.current = saved?.revision ?? 0;
+        channel.current?.postMessage(target);
       });
       failure.current = null;
       await reload();
@@ -76,7 +98,9 @@ export function useLocalDraft(accountId: string) {
     const tail = (queue.current = current.catch((err) => {
       if (queue.current === tail) {
         failure.current = err;
-        message(storageMessage(err));
+        const stale = err?.name === "DraftConflict";
+        setConflict(stale);
+        message(stale ? err.message : storageMessage(err));
       }
     }));
   }
@@ -88,8 +112,9 @@ export function useLocalDraft(accountId: string) {
     if (key === id) reset();
     await reload();
   }
-  async function open(key: string) {
-    await ensureSaved();
+  async function open(key: string, force = false) {
+    if (force) await queue.current;
+    else await ensureSaved();
     if (!drafts) return;
     const row = await (await drafts()).find(accountId, key);
     if (!row) throw Error("Nháp không còn trên máy");
@@ -97,17 +122,33 @@ export function useLocalDraft(accountId: string) {
     checkDraft(row);
     if (row.accountId !== accountId || row.id !== key)
       throw Error("Sai tài khoản");
+    revision.current = row.revision ?? 0;
+    failure.current = null;
+    setConflict(false);
     select(key);
     message("Đã mở nháp");
     return row;
   }
-  function reset() {
+  async function saveCopy() {
+    await queue.current;
+    if (!conflict || !unsaved.current) return;
+    const key = randomUUID();
+    reset(key);
+    persist(unsaved.current, key);
+    await ensureSaved();
+  }
+  function reset(key: string = randomUUID()) {
+    revision.current = 0;
+    setConflict(false);
     failure.current = null;
     latest.current = null;
-    select(randomUUID());
+    select(key);
     message("");
   }
   return {
+    revision,
+    conflict,
+    saveCopy,
     writer,
     ensureSaved,
     discard,

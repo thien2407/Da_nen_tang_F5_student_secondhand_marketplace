@@ -14,7 +14,7 @@ export type DraftInput = Readonly<{
 }>;
 
 export type Draft = DraftInput &
-  Readonly<{ createdAt: string; updatedAt: string }>;
+  Readonly<{ revision?: number; createdAt: string; updatedAt: string }>;
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
@@ -51,7 +51,7 @@ export interface DraftRepository {
   ): Promise<void>;
   list(accountId: string): Promise<readonly Draft[]>;
   find(accountId: string, draftId: string): Promise<Draft | null>;
-  save(input: DraftInput): Promise<Draft>;
+  save(input: DraftInput, expected?: number): Promise<Draft>;
   remove(accountId: string, draftId: string): Promise<void>;
   clearForDeletion(accountId: string): Promise<void>;
 }
@@ -62,10 +62,10 @@ export function draftsFor(accountId: string, repository: DraftRepository) {
     list: () => repository.list(accountId),
     find: (id: string) => repository.find(accountId, id),
     remove: (id: string) => repository.remove(accountId, id),
-    async save(input: Omit<DraftInput, "accountId">) {
+    async save(input: Omit<DraftInput, "accountId">, expected?: number) {
       const scoped = { ...input, accountId };
       checkDraft(scoped);
-      return repository.save(scoped);
+      return repository.save(scoped, expected);
     },
   };
 }

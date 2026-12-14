@@ -535,3 +535,9 @@ Chấp nhận rủi ro tiết lộ sự tồn tại của tài khoản. Giới h
 - FE24.02 Chỉ ngày hợp lệ sẽ dùng 23:59 giờ địa phương ngày đó, hiển thị trước khi xác nhận. Cho nhập chính xác giờ phút hoặc chọn hạn ngắn. Không thay bằng 7 ngày. Vô hiệu hóa là quyết định riêng.
 - FE24.03 Kiểm tra cùng phiên trước, trong và sau hạn thực. Hạn chế chặn đăng bán và gửi tin, vẫn được xem và lưu. Tự hết hạn không cần khôi phục sớm, không kích hoạt tài khoản bị vô hiệu hóa.
 - K04/K05 Kiểm duyệt sau đăng. Tin DELETED chỉ xem chi tiết quản trị, không tải ảnh hoặc cho thao tác kiểm duyệt.
+
+### F16.08 · Quy tắc tích hợp Web và quản trị
+- H16.07.01 (US7) Khi hai tab sửa cùng nháp, kiểm tra phiên bản trong giao dịch ghi. Giữ dữ liệu chưa lưu và cho chọn tải lại hoặc lưu thành nháp mới.
+- H16.07.02 Nháp đã xóa hoặc đã dọn sau đăng tin không được tự tạo lại từ tab cũ. Chặn thao tác xóa và chuẩn bị đăng từ phiên bản cũ.
+- H16.07.03 Sau khi bỏ khoảng trắng hai đầu, lý do, loại vi phạm và mức độ lần lượt dài 1–500, 1–100 và 1–50 ký tự Unicode, cấm NUL. Hiện bộ đếm và chặn xác nhận sai.
+- H16.07.04 Khi đến hạn, kiểm tra lại trạng thái từ máy chủ, thử lại có giới hạn nếu lệch giờ và làm mới khi quay lại tab hoặc có mạng. Kiểm thử hai tab trên điện thoại, máy tính bảng và desktop.

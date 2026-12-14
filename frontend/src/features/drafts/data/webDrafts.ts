@@ -40,6 +40,9 @@ function access<T>(
             )
           )
             throw Error("Sai tài khoản hoặc bản nháp");
+          for (const row of rows)
+            if (row.draft.revision === undefined)
+              row.draft = { ...row.draft, revision: 1 };
           result = work(store, rows);
         } catch (error) {
           tx.abort();
@@ -70,7 +73,7 @@ export function webDrafts(
       ),
     find: (account, id) =>
       access(account, id, "readonly", (_, rows) => rows[0]?.draft ?? null),
-    save: async (input) => {
+    save: async (input, expected = 0) => {
       validate(input);
       if (
         (input.photoPaths.length && input.coverIndex === null) ||
@@ -80,9 +83,14 @@ export function webDrafts(
         throw Error("Ảnh nháp không hợp lệ");
       const { accountId, id } = input;
       return access(accountId, id, "readwrite", (store, [previous]) => {
+        if (previous && previous.draft.revision !== expected)
+          throw Object.assign(Error("Nháp đã thay đổi ở tab khác"), {
+            name: "DraftConflict",
+          });
         const now = new Date().toISOString();
         const draft = {
           ...input,
+          revision: expected + 1,
           createdAt: previous?.draft.createdAt ?? now,
           updatedAt: now,
         };

@@ -23,10 +23,17 @@ async function checkDrafts(repo) {
   );
   await repo.preparePublish(a, id, "body", "first");
   await repo.rememberUpload(a, id, "first", photo, "asset");
-  await repo.save(input);
+  await repo.save(input, 1);
   const retry = await repo.preparePublish(a, id, "body", "second");
   check(retry.key === "first" && retry.uploads[photo] === "asset");
-  await repo.save({ ...input, title: "Edited" });
+  await repo.save({ ...input, title: "Edited" }, 2);
+  check(
+    await repo.save(input, 2).then(
+      () => false,
+      (e) => e.name === "DraftConflict",
+    ),
+  );
+  check((await repo.find(a, id)).title === "Edited");
   check(
     (await repo.preparePublish(a, id, "edited", "second")).key === "second",
   );
