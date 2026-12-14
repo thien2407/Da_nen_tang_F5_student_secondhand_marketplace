@@ -36,3 +36,7 @@ export function composerSpace(top: number | null, height: number) {
 export function tabForm(name: string) {
   return ["Account", "Favorites", "Chat"].includes(name);
 }
+
+export function narrowControls(width: number, scale: number) {
+  return width / Math.max(1, scale) < 380;
+}

@@ -127,3 +127,11 @@ test("moderation fields retain their values and disabled state in a scrollable p
   expect(ui.getByLabelText("Mức độ").props.editable).toBe(false);
   await ui.unmount();
 });
+
+test("scale and available width independently select short labels", () => {
+  const { narrowControls } = require("../src/shared/ui/mobileLayout");
+  expect(narrowControls(412, 1)).toBe(false);
+  expect(narrowControls(412, 1.5)).toBe(true);
+  expect(narrowControls(320, 1)).toBe(true);
+  expect(narrowControls(800, 1.5)).toBe(false);
+});

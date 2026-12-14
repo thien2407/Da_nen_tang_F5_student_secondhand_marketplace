@@ -1,5 +1,6 @@
 import {
   composerSpace,
+  narrowControls,
   useAndroidKeyboard,
 } from "../../../shared/ui/mobileLayout";
 import {
@@ -24,10 +25,10 @@ import { SelectProducts } from "./SelectProducts";
 const empty = { items: [], recommendations: [], answer: "" };
 type Props = NativeStackScreenProps<RootStackParams, "Assistant">;
 export function AiAssistantScreen({ navigation, route }: Props) {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const keyboard = useAndroidKeyboard();
   const { tight, tiny, limit } = composerSpace(keyboard, height);
-  const compact = width < 380 || tight;
+  const compact = narrowControls(width, fontScale) || tight;
   const { filters } = useAppState();
   const ai = useAi(),
     chat = useConversation(),
@@ -234,7 +235,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
                 style={{
                   borderRadius: 20,
                   paddingHorizontal: 13,
-                  minHeight: 42,
+                  minHeight: 48,
                   justifyContent: "center",
                   backgroundColor: c.tint,
                   maxWidth: "100%",
@@ -317,7 +318,8 @@ export function AiAssistantScreen({ navigation, route }: Props) {
               editable={!ai.busy}
               onChangeText={set}
               style={{
-                padding: 10,
+                paddingHorizontal: 10,
+                paddingVertical: tight ? 5 : 10,
                 borderRadius: 12,
                 color: c.ink,
                 borderWidth: 1,
@@ -333,9 +335,9 @@ export function AiAssistantScreen({ navigation, route }: Props) {
             <View
               style={{
                 flexDirection: "column-reverse",
+                minWidth: 48,
                 alignItems: "center",
                 justifyContent: "space-between",
-                flexWrap: "wrap",
                 gap: 2,
               }}
             >
@@ -346,7 +348,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
                 disabled={ai.busy || !question.trim()}
                 accessibilityState={{ disabled: ai.busy || !question.trim() }}
                 style={{
-                  minHeight: 46,
+                  minHeight: 48,
                   paddingHorizontal: 12,
                   justifyContent: "center",
                   borderRadius: 12,

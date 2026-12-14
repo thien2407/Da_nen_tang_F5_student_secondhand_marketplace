@@ -1,5 +1,6 @@
 import {
   composerSpace,
+  narrowControls,
   useAndroidKeyboard,
 } from "../../../shared/ui/mobileLayout";
 import {
@@ -86,7 +87,7 @@ export function ChatScreen(props: Props) {
   const keyboard = useAndroidKeyboard();
   const { tight, tiny, limit } = composerSpace(keyboard, height);
   const compact = tight || keyboard !== null;
-  const narrow = width / fontScale < 355;
+  const narrow = narrowControls(width, fontScale);
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -128,6 +129,32 @@ export function ChatScreen(props: Props) {
   }
   if (props.status !== "ready")
     return <Feedback status={props.status} retry={props.reload} />;
+  const draftNotice = props.canSend ? (
+    <>
+      {" "}
+      {props.draft.phase === "failed" && (
+        <Text
+          accessibilityRole="alert"
+          style={{
+            ...ink,
+            padding: tiny ? 2 : 12,
+            borderRadius: 14,
+            backgroundColor: colors.tint,
+            alignSelf: "flex-end",
+          }}
+        >
+          {tiny
+            ? "Tin chưa gửi"
+            : "Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại."}
+        </Text>
+      )}
+      {props.draft.error && (
+        <Text accessibilityLiveRegion="polite" style={ink}>
+          {props.draft.error}
+        </Text>
+      )}
+    </>
+  ) : null;
   return (
     <View
       style={{
@@ -253,6 +280,10 @@ export function ChatScreen(props: Props) {
               backgroundColor: colors.card,
               borderRadius: 16,
               paddingHorizontal: 10,
+              display:
+                tiny && keyboard !== null && props.canSend && !menu
+                  ? "none"
+                  : "flex",
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -300,6 +331,7 @@ export function ChatScreen(props: Props) {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             testID="thread-messages"
+            ListHeaderComponent={compact ? draftNotice : null}
             onViewableItemsChanged={props.onVisible}
             viewabilityConfig={readVisibility}
             inverted
@@ -452,10 +484,11 @@ export function ChatScreen(props: Props) {
                     ...ink,
                     flex: 1,
                     maxHeight: compact ? Math.min(limit, 62) : 100,
-                    minHeight: 44,
+                    minHeight: 48,
                     backgroundColor: colors.card,
                     borderRadius: 20,
-                    padding: 12,
+                    paddingHorizontal: 10,
+                    paddingVertical: compact ? 5 : 12,
                   }}
                 />
                 <View style={{ flexDirection: "row", gap: 6 }}>
@@ -463,10 +496,13 @@ export function ChatScreen(props: Props) {
                     accessibilityRole="button"
                     disabled={props.draft.phase === "sending"}
                     style={{
-                      padding: 10,
+                      padding: 8,
+                      minWidth: 48,
+                      alignItems: "center",
+                      justifyContent: "center",
                       backgroundColor: colors.tint,
                       borderRadius: 18,
-                      minHeight: 44,
+                      minHeight: 48,
                     }}
                     accessibilityLabel="Chọn ảnh"
                     onPress={() => pick(true)}
@@ -477,10 +513,13 @@ export function ChatScreen(props: Props) {
                     accessibilityRole="button"
                     disabled={props.draft.phase === "sending"}
                     style={{
-                      padding: 10,
+                      padding: 8,
+                      minWidth: 48,
+                      alignItems: "center",
+                      justifyContent: "center",
                       backgroundColor: colors.primary,
                       borderRadius: 18,
-                      minHeight: 44,
+                      minHeight: 48,
                     }}
                     onPress={props.send}
                   >
@@ -496,27 +535,7 @@ export function ChatScreen(props: Props) {
                   </Pressable>
                 </View>
               </View>
-              {props.draft.phase === "failed" && (
-                <Text
-                  accessibilityRole="alert"
-                  style={{
-                    ...ink,
-                    padding: tiny ? 2 : 12,
-                    borderRadius: 14,
-                    backgroundColor: colors.tint,
-                    alignSelf: "flex-end",
-                  }}
-                >
-                  {tiny
-                    ? "Tin chưa gửi"
-                    : "Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại."}
-                </Text>
-              )}
-              {props.draft.error && (
-                <Text accessibilityLiveRegion="polite" style={ink}>
-                  {props.draft.error}
-                </Text>
-              )}
+              {!compact && draftNotice}
             </View>
           )}
         </View>

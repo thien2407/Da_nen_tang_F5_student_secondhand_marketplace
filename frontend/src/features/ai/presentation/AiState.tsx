@@ -24,7 +24,7 @@ export function Button({
       onPress={onPress}
       style={{
         borderRadius: 12,
-        minHeight: 46,
+        minHeight: 48,
         padding: 12,
         justifyContent: "center",
         backgroundColor: c.tint,

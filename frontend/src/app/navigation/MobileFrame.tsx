@@ -1,3 +1,4 @@
+import { useAndroidKeyboard } from "../../shared/ui/mobileLayout";
 import { useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -11,6 +12,7 @@ export function MobileFrame({
   tabs?: boolean;
   editListing?: boolean;
 }) {
+  const typing = useAndroidKeyboard() !== null;
   const frame = useRef<React.ComponentRef<typeof View>>(null);
   const [offset, setOffset] = useState(0);
   if (Platform.OS === "web") return <>{children}</>;
@@ -41,7 +43,10 @@ export function MobileFrame({
         {tabs ? (
           children
         ) : (
-          <SafeAreaView edges={["left", "right", "bottom"]} style={{ flex: 1 }}>
+          <SafeAreaView
+            edges={typing ? ["left", "right"] : ["left", "right", "bottom"]}
+            style={{ flex: 1 }}
+          >
             {children}
           </SafeAreaView>
         )}
