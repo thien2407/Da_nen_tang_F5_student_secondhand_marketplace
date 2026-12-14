@@ -13,12 +13,13 @@ export function columnsFor(width: number, scale: number) {
   );
 }
 export function SelectProducts({
-  result,
+  result, showAll,
   selected,
   select,
   compare,
   open,
 }: {
+  showAll: (f: NonNullable<Result["advice"]["filters"]>)=>void;
   result: Result["advice"];
   selected: string[];
   select: (ids: string[]) => void;
@@ -177,6 +178,7 @@ export function SelectProducts({
           onPress={() => void pages.more()}
         />
       )}
+      {result.filters && <Button label="Xem tất cả trong Chợ" onPress={()=>showAll(result.filters!)}/>}
     </View>
   );
 }

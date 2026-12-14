@@ -7,6 +7,10 @@ export function catalogParams(f: Filters) {
   const { keyword, schoolId, areaId, ...rest } = f;
   return { ...rest, q: keyword, school: schoolId, area: areaId };
 }
+export function marketValues(f: Filters) {
+  return {search:f.keyword??"", categoryId:f.categoryId??null, area:f.areaId??"", school:f.schoolId??"",
+    condition:f.condition??"", minPrice:f.minPrice?.toString()??"",maxPrice:f.maxPrice?.toString()??"",sort:f.sort??"newest"};
+}
 export function uniqueCards(first: Item[], next: Item[]) {
   return Array.from(
     new Map([...first, ...next].map((i) => [i.id, i])).values(),

@@ -191,3 +191,13 @@ test("AI-UX.02 combines ranked results with a cursor page once, without another 
  expect(get).toHaveBeenCalledTimes(1);
  expect(get.mock.calls[0][0]).toBe("/listings");
 });
+
+test("AI-UX.03 opens marketplace filters without sending the conversation",()=>{
+ const {marketValues}=require("../src/features/ai/presentation/useCatalogResults");
+ const {marketQuery,readMarketQuery}=require("../src/features/catalog/domain/marketQuery");
+ const id="00000000-0000-4000-8000-000000000001";
+ const values=marketValues({keyword:"bàn",schoolId:id,areaId:id,categoryId:id,minPrice:0,maxPrice:800000,condition:"GOOD",sort:"price_desc",question:"private"});
+ expect(readMarketQuery(marketQuery(values))).toEqual(values);
+ expect(values.minPrice).toBe("0");
+ expect(marketQuery(values)).not.toHaveProperty("question");
+});
