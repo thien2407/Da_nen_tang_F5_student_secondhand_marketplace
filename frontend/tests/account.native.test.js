@@ -311,3 +311,19 @@ test("H16.04.02 reset receipts clear only the matching recovery across resends",
     [global.sessionStorage, global.localStorage] = prior;
   }
 });
+
+test("H16.05.01 verified email returns to login without a password", async () => {
+  const {ui, post, fill, press} = await guestForm("register");
+  post.mockResolvedValueOnce({data:{data:{accepted:true,alreadyVerified:true}}});
+  await fill("Email", "known@example.test");
+  await fill("Mật khẩu (ít nhất 8 ký tự)", "test-password");
+  await fill("Nhập lại mật khẩu", "test-password");
+  await fill("Tên hiển thị", "Demo");
+  await press("Tạo tài khoản");
+  await ui.findByText(/Email đã tồn tại và đã được xác minh/);
+  expect(ui.getByLabelText("Email").props.value).toBe("known@example.test");
+  expect(ui.getByLabelText("Mật khẩu (ít nhất 8 ký tự)").props.value).toBe("");
+  expect(ui.queryByLabelText("Mã xác minh")).toBeNull();
+  expect(post).toHaveBeenCalledTimes(1);
+  await ui.unmount();
+});

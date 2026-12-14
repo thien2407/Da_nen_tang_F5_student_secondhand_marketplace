@@ -492,3 +492,7 @@ TV1 · US1 · FE02, FE04 · FR-023 · SC-015 · T017–T019, T023. Phạm vi b�
 
 - H16.04.01 — Khi nhập mã thủ công ở màn đang chờ email A, gửi email đích kèm mã. Nếu mã thuộc B, giao dịch phải hoàn tác, không xác minh A hay B, giữ tab A và cho phép dùng mã ở đúng tài khoản. Liên kết mở từ thư vẫn hoạt động chỉ với mã.
 - H16.04.02 — Đồng bộ hoàn tất đặt lại mật khẩu bằng tham chiếu riêng của từng yêu cầu. Chỉ dọn tab khớp sau khi máy chủ báo thành công hoặc khi hết 15 phút, kể cả khi tab quay lại sau khi chạy nền. Không đồng bộ mật khẩu, email hay mã dùng một lần. Không đăng nhập tự động.
+
+### H16.05.01 — Đăng ký lại email đã xác minh (TV1, FE02, FR-001)
+
+Với email đã xác minh, tài khoản đang hoạt động và mật khẩu khớp, hiển thị thông báo email đã tồn tại, giữ email ở màn đăng nhập và xóa mật khẩu. Không gửi lại thư, không tự đăng nhập. Nếu không xác thực được chủ tài khoản, giữ phản hồi chung và hướng dẫn đăng nhập hoặc khôi phục mật khẩu. Tài khoản chưa xác minh tiếp tục theo FR-023.

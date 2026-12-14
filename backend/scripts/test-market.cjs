@@ -85,6 +85,13 @@ async function test() {
   failMail = false;
   assert.equal((await post("verify-email", { token: verify }).expect(200)).body.data.verificationRef, ref);
   assert.equal((await post("verify-email", { token: verify }).expect(400)).body.code,"VERIFICATION_USED");
+  const beforeDuplicate = sent.length;
+  const repeat = await post("register", { ...credentials, publicName: "Other" }).expect(200);
+  assert.deepEqual(repeat.body.data, { accepted: true, alreadyVerified: true });
+  const wrong = await post("register", { ...credentials, password: randomUUID(), publicName: "Other" }).expect(200);
+  assert.equal(wrong.body.data.alreadyVerified, undefined);
+  assert.match(wrong.body.data.verificationRef, /^[a-f0-9]{64}$/);
+  assert.equal(sent.length, beforeDuplicate);
   const { accessToken, refreshToken, accountId } = (
     await post("login", credentials).expect(200)
   ).body.data;

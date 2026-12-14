@@ -98,6 +98,17 @@ async function run() {
   await button(b,"Xác minh email");
   await b.getByText(/Liên kết đã được sử dụng/).waitFor();
   console.log("PASS replay rejected and explained");
+  await a.goto(origin+"/account/register");
+  await a.getByLabel("Email",{exact:true}).fill(email);
+  await a.getByLabel("Mật khẩu (ít nhất 8 ký tự)",{exact:true}).fill(pw);
+  await a.getByLabel("Nhập lại mật khẩu",{exact:true}).fill(pw);
+  await a.getByLabel("Tên hiển thị",{exact:true}).fill("QA");
+  await button(a,"Tạo tài khoản");
+  await a.getByText(/Email đã tồn tại và đã được xác minh/).waitFor({timeout:8000});
+  assert.equal(await a.getByLabel("Email",{exact:true}).inputValue(),email);
+  assert.equal(await a.getByLabel("Mật khẩu (ít nhất 8 ký tự)",{exact:true}).inputValue(),"");
+  assert.equal(calls,1);
+  console.log("PASS verified duplicate, email retained, password cleared, no extra mail");
 }
 run().catch(e=>{
   console.error(e.name,e.stack?.split("\n").filter(l=>l.includes("two-tabs.cjs:")).join(" ").slice(-140));

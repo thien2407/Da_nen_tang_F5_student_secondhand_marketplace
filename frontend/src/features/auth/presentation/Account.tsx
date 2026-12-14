@@ -353,11 +353,14 @@ export function Account({
               password: values.password ?? "",
               publicName: values.publicName ?? "",
             });
+            let alreadyVerified = false;
             await registration.handleSubmit(
               async (data) => {
                 try {
                   const result = await api.post("/auth/register", data);
-                  waitForReceipt(result.data?.data?.verificationRef, String(data.email));
+                  alreadyVerified = result.data?.data?.alreadyVerified === true;
+                  if (!alreadyVerified)
+                    waitForReceipt(result.data?.data?.verificationRef, String(data.email));
                 } catch (error) {
                   if ((error as { status?: number })?.status === 500)
                     throw Error("Chưa thể hoàn tất đăng ký. Vui lòng thử lại sau.");
@@ -372,8 +375,13 @@ export function Account({
                 );
               },
             )();
+            if (alreadyVerified) {
+              go("login");
+              if (Platform.OS === "web") navigation.setParams({mode: "login"});
+              return "Email đã tồn tại và đã được xác minh. Hãy đăng nhập để tiếp tục.";
+            }
             go("verify");
-            return "Kiểm tra hộp thư và thư rác. Nếu đã có tài khoản, hãy đăng nhập hoặc chọn Quên mật khẩu.";
+            return "Kiểm tra hộp thư và thư rác. Nếu email đã tồn tại và đã xác minh, bạn sẽ không nhận thêm thư. Hãy đăng nhập hoặc chọn Quên mật khẩu.";
           })}
         </>
       )}

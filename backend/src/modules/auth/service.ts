@@ -327,8 +327,11 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
       const passwordHash = await hash(input.password);
       const issued = await serviceQuery(db, "auth", async (tx) => {
         const existing = await tx.account.findUnique({ where: { email: input.email } });
-        if (existing && (existing.status !== "ACTIVE" || existing.verifiedAt ||
-            !(await matches(existing, input.password)))) return;
+        if (existing) {
+          if (existing.status !== "ACTIVE" || !(await matches(existing, input.password)))
+            return receipt();
+          if (existing.verifiedAt) return { accepted: true, alreadyVerified: true };
+        }
         const a = existing ?? await tx.account.create({
           data: {
             email: input.email,
@@ -338,9 +341,9 @@ export function authService(db: PrismaClient, mail: Mail, secret: string) {
         });
         const token = await issue(tx, a.id, "EMAIL_VERIFICATION");
         if (token) await mail(input.email, "EMAIL_VERIFICATION", token);
-        return token;
+        return receipt(token);
       });
-      return receipt(issued);
+      return issued;
     }),
     postAuthVerifyEmail: route(async (req) => {
       const { token, email: target } = z.object({

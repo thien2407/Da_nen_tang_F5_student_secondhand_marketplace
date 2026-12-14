@@ -2060,6 +2060,10 @@
                           "type": "string",
                           "pattern": "^[a-f0-9]{64}$",
                           "description": "Mã đối chiếu thông báo giữa các tab cho một lần cấp liên kết. Không dùng để xác thực."
+                        },
+                        "alreadyVerified": {
+                          "type": "boolean",
+                          "description": "Chỉ trả true với tài khoản đang hoạt động đã xác minh và mật khẩu khớp. Không gửi mail và không tạo phiên."
                         }
                       },
                       "required": [
