@@ -398,7 +398,9 @@ function Editor({
         : await upload(api, camera, "LISTING");
     if (!result) return;
     const { id, uri } = result;
-    if (!id.startsWith("file:")) temporary.current.add(id);
+    if (editing || !draftFiles) temporary.current.add(id);
+    if (form.photoIds.includes(id) && replace !== id)
+      throw Error("Ảnh này đã được chọn.");
     if (replace && replace !== id) release(replace);
     remember((old) => ({ ...old, [id]: uri }));
     change({

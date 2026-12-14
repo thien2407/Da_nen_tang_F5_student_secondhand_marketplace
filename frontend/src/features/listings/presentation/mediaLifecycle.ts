@@ -3,7 +3,7 @@ export async function releaseUpload(
   owned: Set<string>,
   remove: (id: string) => Promise<unknown>,
 ) {
-  if (!owned.delete(id)) return;
+  if (!owned.delete(id) || /^(data|blob|file):/i.test(id)) return;
   try {
     await remove(id);
   } catch {

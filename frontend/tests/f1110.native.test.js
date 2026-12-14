@@ -66,3 +66,10 @@ test("H11.08 · reconcile newer owner detail without changing order or cached li
   expect(latestInventory(undefined, fresh)).toEqual([fresh]);
   expect(latestInventory(rows)).toBe(rows);
 });
+
+test("FE16.07 · removing a browser photo never sends its bytes to the API", async () => {
+  const owned = new Set(["data:image/jpeg;base64,abc", "blob:local", "file:///local.jpg"]);
+  const calls = [];
+  for (const id of owned) await releaseUpload(id, owned, async key => calls.push(key));
+  expect(calls).toEqual([]);
+});
