@@ -87,7 +87,7 @@ export function ChatScreen(props: Props) {
   const keyboard = useAndroidKeyboard();
   const { tight, tiny, limit } = composerSpace(keyboard, height);
   const compact = tight || keyboard !== null;
-  const narrow = narrowControls(width, fontScale);
+  const narrow = Platform.OS === "android" && narrowControls(width, fontScale);
   const ink = { color: colors.ink };
   const action = { color: colors.primary };
   function identity(c?: ChatSummary["context"]) {
@@ -129,32 +129,32 @@ export function ChatScreen(props: Props) {
   }
   if (props.status !== "ready")
     return <Feedback status={props.status} retry={props.reload} />;
-  const draftNotice = props.canSend ? (
-    <>
-      {" "}
-      {props.draft.phase === "failed" && (
-        <Text
-          accessibilityRole="alert"
-          style={{
-            ...ink,
-            padding: tiny ? 2 : 12,
-            borderRadius: 14,
-            backgroundColor: colors.tint,
-            alignSelf: "flex-end",
-          }}
-        >
-          {tiny
-            ? "Tin chưa gửi"
-            : "Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại."}
-        </Text>
-      )}
-      {props.draft.error && (
-        <Text accessibilityLiveRegion="polite" style={ink}>
-          {props.draft.error}
-        </Text>
-      )}
-    </>
-  ) : null;
+  const draftNotice =
+    props.mode === "thread" && props.canSend ? (
+      <>
+        {props.draft.phase === "failed" && (
+          <Text
+            accessibilityRole="alert"
+            style={{
+              ...ink,
+              padding: tiny ? 2 : 12,
+              borderRadius: 14,
+              backgroundColor: colors.tint,
+              alignSelf: "flex-end",
+            }}
+          >
+            {tiny
+              ? "Tin chưa gửi"
+              : "Tin chưa gửi · Kiểm tra kết nối trước khi gửi lại."}
+          </Text>
+        )}
+        {props.draft.error && (
+          <Text accessibilityLiveRegion="polite" style={ink}>
+            {props.draft.error}
+          </Text>
+        )}
+      </>
+    ) : null;
   return (
     <View
       style={{
@@ -331,7 +331,7 @@ export function ChatScreen(props: Props) {
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             testID="thread-messages"
-            ListHeaderComponent={compact ? draftNotice : null}
+            ListHeaderComponent={compact && draftNotice ? draftNotice : undefined}
             onViewableItemsChanged={props.onVisible}
             viewabilityConfig={readVisibility}
             inverted

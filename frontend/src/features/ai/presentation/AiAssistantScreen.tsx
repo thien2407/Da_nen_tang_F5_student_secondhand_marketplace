@@ -4,6 +4,7 @@ import {
   useAndroidKeyboard,
 } from "../../../shared/ui/mobileLayout";
 import {
+  Platform,
   useWindowDimensions,
   ScrollView,
   Text,
@@ -28,7 +29,10 @@ export function AiAssistantScreen({ navigation, route }: Props) {
   const { width, height, fontScale } = useWindowDimensions();
   const keyboard = useAndroidKeyboard();
   const { tight, tiny, limit } = composerSpace(keyboard, height);
-  const compact = narrowControls(width, fontScale) || tight;
+  const compact =
+    Platform.OS === "android"
+      ? narrowControls(width, fontScale) || tight
+      : width < 380 || height < 480;
   const { filters } = useAppState();
   const ai = useAi(),
     chat = useConversation(),

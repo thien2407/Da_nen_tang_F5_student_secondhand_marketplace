@@ -13,7 +13,7 @@ import {
 } from "../../../shared/hooks/marketForms";
 import { ModerationEntry } from "../../moderation/presentation/Screen";
 import { Avatar } from "./Avatar";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, Platform, Linking } from "react-native";
 import { useStore } from "zustand";
 import { useAppState } from "../../../app/providers/AppProviders";
@@ -229,9 +229,9 @@ export function Account({
       window.removeEventListener("pageshow", check);
     };
   }, [mode, recovery, signed, navigation, run]);
-  const fields = useRef<Record<string, {focus:()=>void}|null>>({});
+  const [fields] = useState(() => new Map<string, { focus: () => void }>());
   const focusField = (key:string) => {
-    if (Platform.OS === "android") fields.current[key]?.focus();
+    if (Platform.OS === "android") fields.get(key)?.focus();
   };
   const invalid = (key:string,message:string) => {
     focusField(key);
@@ -245,7 +245,7 @@ export function Account({
   const field = (key: string, label: string, secure = false) => (
     <Input
       key={mode + key}
-      inputRef={(node)=>{fields.current[key]=node}}
+      inputRef={(node) => { if (node) fields.set(key, node); else fields.delete(key); }}
       next={nextField[key] ? ()=>focusField(nextField[key]) : undefined}
       label={label}
       secure={secure}

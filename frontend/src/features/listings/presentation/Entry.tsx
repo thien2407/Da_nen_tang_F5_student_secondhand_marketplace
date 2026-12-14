@@ -1,5 +1,5 @@
 import { FocusInput } from "../../../shared/ui/FocusScroll";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 export function Entry({
   label,
@@ -42,6 +42,7 @@ export function Entry({
           borderWidth: 1,
           borderColor: error ? c.alert : c.line,
           minHeight: long ? 116 : 48,
+          maxHeight: long && Platform.OS === "android" ? 160 : undefined,
           textAlignVertical: long ? "top" : "center",
         }}
       />
