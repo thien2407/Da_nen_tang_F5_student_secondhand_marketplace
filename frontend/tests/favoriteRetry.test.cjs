@@ -43,3 +43,14 @@ test("H10.18.02 retry one 500 on read without replaying writes", async () => {
     assert.equal(retryFavoriteRead(0, { status }), false);
   client.clear();
 });
+
+test("FE12.03 latest intent per listing wins on reconnect", async () => {
+  const { finalIntent } =
+    await import("../src/features/favorites/data/webRetry.ts");
+  const change = (id, present) => ({ item: { id }, present });
+  const queue = [change("X", true), change("Y", true), change("X", false)];
+  assert.equal(finalIntent(queue, "X").present, false);
+  assert.equal(finalIntent(queue, "Y").present, true);
+  assert.equal(finalIntent([...queue, change("X", true)], "X").present, true);
+  assert.equal(finalIntent([], "X"), undefined);
+});

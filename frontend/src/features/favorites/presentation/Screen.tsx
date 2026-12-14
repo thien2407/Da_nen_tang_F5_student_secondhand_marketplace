@@ -111,7 +111,7 @@ export function FavoritesScreen({
     (i) =>
       ask.includes(i.listingId) &&
       i.present &&
-      i.status !== "PENDING" &&
+      (i.status !== "PENDING" || (!!webHistory && !online)) &&
       busyId !== i.listingId,
   );
   const phrase = query.trim().normalize("NFC").toLocaleLowerCase("vi");
@@ -427,7 +427,7 @@ export function FavoritesScreen({
             <Pressable
               accessibilityRole="button"
               disabled={
-                (!!webHistory && item.status === "PENDING") ||
+                (!!webHistory && online && item.status === "PENDING") ||
                 busyId === item.listingId ||
                 (!item.present && item.availability === "SOLD")
               }

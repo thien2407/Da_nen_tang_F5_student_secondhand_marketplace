@@ -21,6 +21,7 @@ import { MarketIcon } from "../../shared/components/MarketIcon";
 import { historyHint, viewedHistory } from "./viewed";
 import { coverFor } from "../../features/catalog/domain/Browse";
 import {
+  finalIntent,
   retryFavorite,
   retryFavoriteRead,
   retryDelay,
@@ -137,14 +138,27 @@ function useSaved() {
   const latest = new Map(changes.map((x) => [x.input?.item.id, x]));
   const pending = [...latest.values()]
     .filter((x) => x.status === "pending")
-    .map((x) => ({ id: x.input?.item.id, paused: x.paused }));
+    .map((x) => ({
+      id: x.input?.item.id,
+      paused: x.paused,
+      present: x.input?.present,
+      item: x.input?.item,
+    }));
   const mutation = useMutation({
     mutationKey,
     networkMode: favorites ? "always" : "online",
     retry: (n, e) => !favorites && current() && retryFavorite(n, e),
     retryDelay,
-    mutationFn: ({ item, present, operationId, version }: Change) =>
-      writeFavorite(account, item.id, async () => {
+    mutationFn: ({ item, present, operationId, version }: Change) => {
+      if (!favorites) {
+        const queued = cache
+          .getMutationCache()
+          .findAll({ mutationKey, exact: true })
+          .map((entry) => entry.state.variables as Change | undefined);
+        if (finalIntent(queued, item.id)?.operationId !== operationId)
+          return Promise.resolve();
+      }
+      return writeFavorite(account, item.id, async () => {
         if (!current()) throw Error("Phiên đã thay đổi");
         if (favorites) {
           await favorites.store.enqueue(
@@ -163,7 +177,8 @@ function useSaved() {
           });
         }
         if (current()) await cache.invalidateQueries({ queryKey: key });
-      }),
+      });
+    },
     onError: async (e) => {
       if (current() && !transientFavoriteError(e))
         await cache.invalidateQueries({ queryKey: key });
@@ -178,7 +193,19 @@ function useSaved() {
   }
   function mutate(item: Card) {
     const prev = latest.get(item.id);
-    if (!current() || prev?.status === "pending") return;
+    if (
+      !current() ||
+      (prev?.status === "pending" && (!prev.paused || favorites))
+    )
+      return;
+    if (prev?.status === "pending" && prev.input) {
+      mutation.mutate({
+        ...prev.input,
+        present: !prev.input.present,
+        operationId: randomUUID(),
+      });
+      return;
+    }
     if (prev?.conflict) {
       const mutations = cache.getMutationCache();
       for (const entry of mutations.findAll({
@@ -259,7 +286,9 @@ export function Heart({
       .catch(() => {});
   }, [viewed, favorites, account, item, queryClient, savedAt]);
   if (appConfig.source === "mock") return null;
-  const saved = list.data?.find((row) => row.listingId === item.id)?.present;
+  const saved =
+    writing?.present ??
+    list.data?.find((row) => row.listingId === item.id)?.present;
   const queued = list.data?.some(
     (row) =>
       row.listingId === item.id && "status" in row && row.status === "PENDING",
@@ -284,7 +313,7 @@ export function Heart({
             }
           : undefined
       }
-      disabled={!!account && (list.isPending || !!writing)}
+      disabled={!!account && (list.isPending || (!!writing && !writing.paused))}
       onPress={(e) => {
         e.stopPropagation();
         if (!account) {
@@ -508,8 +537,25 @@ export function Favorites() {
       imageUrl={(id) =>
         appConfig.apiOrigin + "/api/v1/media/images/" + encodeURIComponent(id)
       }
-      items={(list.data ?? [])
-        .filter((r) => r.present)
+      items={[
+        ...(list.data ?? []),
+        ...pending.flatMap((x) =>
+          x.present && x.item && !list.data?.some((r) => r.listingId === x.id)
+            ? [
+                {
+                  listingId: x.item.id,
+                  present: true,
+                  snapshot: x.item,
+                  availability: "ACTIVE" as const,
+                },
+              ]
+            : [],
+        ),
+      ]
+        .filter(
+          (r) =>
+            pending.find((x) => x.id === r.listingId)?.present ?? r.present,
+        )
         .map((r) => ({
           ...r,
           snapshot:
@@ -533,7 +579,9 @@ export function Favorites() {
       onOpen={(id) => nav.navigate("Detail", { id })}
       onToggle={(id) => {
         const row = list.data?.find((r) => r.listingId === id);
-        if (row?.present && !pending.some((x) => x.id === id))
+        const change = pending.find((x) => x.id === id);
+        if (change?.paused && change.item) toggle.mutate(change.item);
+        else if (row?.present && !change)
           toggle.mutate(row.snapshot ?? { id, title: "", priceVnd: 0 });
       }}
       onRetry={() => void list.refetch()}
