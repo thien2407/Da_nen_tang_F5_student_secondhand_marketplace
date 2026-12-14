@@ -1,9 +1,13 @@
-import { Text, View, Pressable } from "react-native";
+import { useState } from "react";
+import { Text, View, Pressable, useWindowDimensions } from "react-native";
 import { usePalette } from "../../../shared/theme/usePalette";
 import type { Result } from "../data/api";
 import { RecommendationCard } from "./RecommendationCard";
 import { Button } from "./AiState";
 
+export function columnsFor(width: number, scale: number) {
+  return Math.max(1, Math.min(4, Math.floor((width + 12) / (210 * Math.max(1,scale) + 12))));
+}
 export function SelectProducts({
   result,
   selected,
@@ -20,13 +24,15 @@ export function SelectProducts({
   const c = usePalette();
   const { items, recommendations } = result;
   const count = selected.length;
+  const [width, measure] = useState(0);
+  const columns = Math.min(items.length, columnsFor(width,useWindowDimensions().fontScale));
   if (!items.length) return null;
   return (
     <View style={{ gap: 10 }}>
       <Text style={{ color: c.ink, fontWeight: "700", fontSize: 17 }}>
         {items.length} món phù hợp
       </Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+      <View onLayout={event=>measure(event.nativeEvent.layout.width)} style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
         {items.map((item) => {
           const checked = selected.includes(item.id);
           const disabled = !checked && count >= 3;
@@ -34,8 +40,7 @@ export function SelectProducts({
             <View
               key={item.id}
               style={{
-                flexBasis: 270,
-                flexGrow: 1,
+                width: width ? Math.floor((width-12*(columns-1))/columns) : "100%",
                 flexShrink: 1,
                 minWidth: 0,
               }}

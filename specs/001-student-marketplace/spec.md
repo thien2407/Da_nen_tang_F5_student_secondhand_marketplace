@@ -506,3 +506,13 @@ Dùng SHA-256 của chuỗi recovery-ref: nối với mã ngẫu nhiên để đ
 ### H16.05.04 — Đăng ký trùng (TV1, thay điều kiện H16.05.01)
 Cho phép thông báo email đã đăng ký với tài khoản ACTIVE đã xác minh dù mật khẩu khác. Không đổi dữ liệu, không gửi thư, không cấp phiên. Giữ email, xóa mật khẩu và hiển thị đăng nhập, quên mật khẩu. Với tài khoản ACTIVE chưa xác minh, hướng dẫn kiểm tra thư hoặc gửi lại theo FR-023. Chỉ tự cấp lại liên kết khi mật khẩu đúng. Tài khoản khác giữ phản hồi chung. Email mới vẫn phải xác minh.
 Chấp nhận rủi ro tiết lộ sự tồn tại của tài khoản. Giới hạn POST /auth/register trước khi tra cứu, 6 yêu cầu/email chuẩn hóa/15 phút và 30 yêu cầu/địa chỉ mạng/phút trên mỗi tiến trình. Vượt ngưỡng trả 429 và Retry-After, không ảnh hưởng đăng nhập hoặc khôi phục.
+
+### AI-UX.01–07 — Mở rộng kết quả tư vấn (TV1, T061.27, FR-009c–e)
+
+- AI-UX.01 Hiển thị 1–4 cột theo bề rộng và cỡ chữ. Không cắt giá, tên hay nút thao tác.
+- AI-UX.02 POST /ai/advice vẫn giới hạn 5 đề xuất. Khi có truy vấn xác định, trả thêm filters và total theo cùng điều kiện. Xem thêm tối đa 5 tin/lần qua GET /listings theo cursor. Loại trùng id, chỉ tin và người bán ACTIVE. Không gọi Gemini, không tính lượt AI, không gán lý do AI cho tin bổ sung. Không mở rộng phiên chỉ định mã tin.
+- AI-UX.03 Xem tất cả chuyển tới Results, giữ từ khóa, khoảng giá, trường, danh mục, khu vực, tình trạng và thứ tự. Không đưa câu hội thoại vào URL.
+- AI-UX.04 Lọc trên toàn bộ kết quả, sắp xếp giá tăng/giảm, mới nhất, trở lại thứ tự phù hợp nhất. Có trạng thái rỗng, tải, lỗi và thử lại. Bỏ qua phản hồi cũ.
+- AI-UX.05 Giữ 2–3 lựa chọn so sánh khi tải thêm, chống trùng và vượt 3. Đổi truy vấn hoặc bộ lọc thì bỏ chọn. So sánh vẫn xác minh lại tin.
+- AI-UX.06 Ô nhập luôn tiếp cận được khi cuộn, tránh bàn phím và không che nội dung. Bắt đầu lại xóa trạng thái.
+- AI-UX.07 Câu hỏi mẫu dựa trên tên, giá và tình trạng thực có. Chạm để điền, gửi thủ công. Nêu rõ phạm vi tối đa 5 tin khi hỏi tiếp.

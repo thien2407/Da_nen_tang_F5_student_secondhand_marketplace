@@ -52,7 +52,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
         padding: 16,
         gap: 16,
         width: "100%",
-        maxWidth: 960,
+        maxWidth: 1140,
         alignSelf: "center",
       }}
     >

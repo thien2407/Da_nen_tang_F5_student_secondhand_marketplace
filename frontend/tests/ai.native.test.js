@@ -168,3 +168,9 @@ test("T061.27 assistant keeps follow-ups separate from comparison and clears con
   expect(request.mock.calls[4][0].data.context).toEqual([]);
   await ui.unmount();
 });
+
+test("AI-UX.01 scales down columns at narrow widths or large type", () => {
+  const { columnsFor } = require("../src/features/ai/presentation/SelectProducts");
+  expect([288,460,736,1108].map(w=>columnsFor(w,1))).toEqual([1,2,3,4]);
+  expect(columnsFor(736,1.6)).toBe(2);
+});
