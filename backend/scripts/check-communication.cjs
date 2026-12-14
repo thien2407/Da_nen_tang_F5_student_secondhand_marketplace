@@ -74,6 +74,17 @@ async function main(runtime) {
       },
     },
   });
+  // Exercise a slow local transaction without delaying unrelated requests.
+  const transaction = runtime.$transaction.bind(runtime);
+  let delayed = false;
+  runtime.$transaction = (work, options) => {
+    if (delayed || options?.timeout !== 10000) return transaction(work, options);
+    delayed = true;
+    return transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_sleep(5.1)`;
+      return work(tx);
+    }, options);
+  };
   const live = realtime(runtime, secret, "http://localhost");
   const app = createApp(require("../dist/infrastructure/logger").logger, {
     ...communication(runtime, secret, live.publish),
@@ -141,6 +152,7 @@ async function main(runtime) {
     client.on("message.created", (e) => events.push(e));
     const msg = { clientMessageId: uuid(), text: "Hello" };
     const sent = await call(a, chat + "/messages", "post", msg);
+    assert.equal(delayed, true);
     assert.deepEqual(await call(a, chat + "/messages", "post", msg), sent);
     await call(b, chat + "/read", "patch", { messageId: sent.messageId });
     await call(a, chat + "/hide", "patch", {});

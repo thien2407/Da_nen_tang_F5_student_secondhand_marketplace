@@ -349,7 +349,15 @@ export function chatService(
           },
         );
       }),
-    );
+      // Leave time for authentication and the response inside the client 15s deadline.
+      { timeout: 10000, maxWait: 2000 },
+    ).catch((error: unknown) => {
+      const code = (error as {code?:string} | null)?.code;
+      if (code === "P2028" || code === "P2024" || code === "P2034") {
+        check(false, 503, "SERVICE_UNAVAILABLE", "Chưa thể gửi tin. Hãy thử lại.");
+      }
+      throw error;
+    });
     if (publish) await publishCommitted(publish, events);
     return result;
   });

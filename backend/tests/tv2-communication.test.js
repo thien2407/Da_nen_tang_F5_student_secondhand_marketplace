@@ -445,3 +445,16 @@ test("persist recipient notice without realtime", async () => {
       .expect(200);
   expect(await count()).toBe(before + 1);
 });
+
+test("FE22.01 transient transaction expiry does not publish a false receipt", async () => {
+  const fake = fixture();
+  const publish = jest.fn();
+  fake.$transaction = async (_work, options) => {
+    expect(options).toEqual({timeout:10000,maxWait:2000});
+    throw Object.assign(new Error("expiry"),{code:"P2028"});
+  };
+  await request(appFor(chatRouter(fake, "test", publish)))
+    .post("/conversations/"+chatId+"/messages").set("x-test-account",alice)
+    .send({clientMessageId:operationId,text:"hello"}).expect(503);
+  expect(publish).not.toHaveBeenCalled();
+});
