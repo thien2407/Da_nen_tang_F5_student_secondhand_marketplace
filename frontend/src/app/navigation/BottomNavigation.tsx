@@ -1,3 +1,4 @@
+import { useAndroidKeyboard } from "../../shared/ui/mobileLayout";
 import { View, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -38,6 +39,7 @@ export function BottomNavigation({
     inbox.data?.pages
       .flatMap((p) => p.data.items)
       .reduce((sum, i) => sum + i.unreadCount, 0) ?? 0;
+  if (useAndroidKeyboard() !== null) return null;
   return (
     <SafeAreaView
       edges={["bottom", "left", "right"]}
