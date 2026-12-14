@@ -330,7 +330,10 @@ function Submit({
         </Line>
         <Action
           label="Xem kết quả"
-          onPress={() => go({ page: "H03", id: receipt.id })}
+          onPress={() => {
+            dismiss(true);
+            go({ page: "H03", id: receipt.id });
+          }}
         />
         <Action
           label="Hoàn tất"

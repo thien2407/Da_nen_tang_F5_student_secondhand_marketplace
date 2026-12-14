@@ -171,6 +171,8 @@ test("C05 mock · upload only on submit, preserve selection on cancellation", as
   );
   await fireEvent.press(view.getByText("Xem kết quả"));
   expect(go).toHaveBeenCalledWith({ page: "H03", id: owner });
+  expect(view.queryByText("Xem kết quả")).toBeNull();
+  expect(view.queryByText("Đã gửi báo cáo")).toBeNull();
   await view.unmount();
 });
 test("K07 mock · open the reported listing, not the report ID", async () => {
