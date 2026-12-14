@@ -48,11 +48,15 @@ export function useCatalogResults(result: Advice) {
   const [loading, wait] = useState(false),
     [error, fail] = useState(false);
   const task = useRef<AbortController | null>(null);
-  useEffect(() => {
+  const [sourceResult, setSourceResult] = useState(result);
+  if (sourceResult !== result) {
+    setSourceResult(result);
     change(undefined);
     update(initial(result));
     wait(false);
     fail(false);
+  }
+  useEffect(() => {
     return () => {
       task.current?.abort();
       task.current = null;

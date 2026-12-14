@@ -15,6 +15,7 @@ export function columnsFor(width: number, scale: number) {
 }
 export function SelectProducts({
   result,
+  pages,
   showAll,
   selected,
   select,
@@ -22,6 +23,7 @@ export function SelectProducts({
   open,
 }: {
   showAll: (f: NonNullable<Result["advice"]["filters"]>) => void;
+  pages: ReturnType<typeof useCatalogResults>;
   result: Result["advice"];
   selected: string[];
   select: (ids: string[]) => void;
@@ -30,7 +32,7 @@ export function SelectProducts({
 }) {
   const c = usePalette();
   const { recommendations } = result;
-  const pages = useCatalogResults(result);
+
   const items = pages.visible;
   const count = selected.length;
   const [width, measure] = useState(0);

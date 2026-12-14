@@ -22,7 +22,7 @@ export function QuickFilters({
   useEffect(() => {
     if (menu !== "area" || areas) return;
     const task = new AbortController();
-    fail(false);
+
     void api
       .get("/areas", { signal: task.signal })
       .then((r) => {
@@ -80,7 +80,10 @@ export function QuickFilters({
         {chip(
           (areas?.find((a) => a.id === f.areaId)?.name ?? "Khu vực") + " ▾",
           menu === "area" || !!f.areaId,
-          () => open(menu === "area" ? undefined : "area"),
+          () => {
+            fail(false);
+            open(menu === "area" ? undefined : "area");
+          },
         )}
         {chip(
           (conditions.find((a) => a.id === f.condition)?.name ?? "Tình trạng") +

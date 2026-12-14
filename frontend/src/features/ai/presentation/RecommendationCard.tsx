@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { conditions } from "../../listings/presentation/conditions";
 import { money } from "../../../shared/marketFormat";
 import { Image } from "expo-image";
 import { appConfig } from "../../../core/config/environment";
@@ -47,9 +48,10 @@ export function RecommendationCard({
       <Text style={{ fontWeight: "700", color: c.ink }}>{item.title}</Text>
       <Text style={{ color: c.primary }}>{money(item.priceVnd)}</Text>
       <Text style={{ color: c.muted }}>
-        {[...(reason?.reasons ?? []), ...(reason?.limitations ?? [])].join(
-          "\n",
-        )}
+        {reason
+          ? [...reason.reasons, ...reason.limitations].join("\n")
+          : (conditions.find((c) => c.id === item.condition)?.name ??
+            item.condition)}
       </Text>
       <Button label="Xem tin và liên hệ" onPress={open} />
       {children}

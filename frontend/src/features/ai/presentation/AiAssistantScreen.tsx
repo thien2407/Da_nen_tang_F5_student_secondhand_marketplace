@@ -14,9 +14,11 @@ import { useAi, Button } from "./AiState";
 import { useConversation } from "./useConversation";
 import { useAppState } from "../../../app/providers/AppProviders";
 import { marketQuery } from "../../catalog/domain/marketQuery";
-import { marketValues } from "./useCatalogResults";
+import { suggestionsFor } from "./suggestions";
+import { useCatalogResults, marketValues } from "./useCatalogResults";
 import { SelectProducts } from "./SelectProducts";
 
+const empty = { items: [], recommendations: [], answer: "" };
 type Props = NativeStackScreenProps<RootStackParams, "Assistant">;
 export function AiAssistantScreen({ navigation, route }: Props) {
   const { filters } = useAppState();
@@ -28,10 +30,8 @@ export function AiAssistantScreen({ navigation, route }: Props) {
   const [follow, scope] = useState(true);
   const [focus, choose] = useState(route.params?.id);
   const last = chat.turns.at(-1);
-  const group = chat.turns
-    .slice()
-    .reverse()
-    .find((turn) => turn.items.length)?.items;
+  const pages = useCatalogResults(last ?? empty);
+  const group = pages.visible.length ? pages.visible.slice(-5) : undefined;
   const ids = focus
     ? [focus]
     : follow
@@ -41,11 +41,9 @@ export function AiAssistantScreen({ navigation, route }: Props) {
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const newAnswer = useRef(false);
   const suggestions =
-    focus || ids?.length === 1
+    focus && !group
       ? ["Món này giá bao nhiêu?", "Nhận hàng ở đâu?"]
-      : ids
-        ? ["Món nào rẻ nhất?", "Các món khác nhau thế nào?"]
-        : ["Laptop dưới 7 triệu", "Bàn học dưới 1 triệu", "Đồ miễn phí"];
+      : suggestionsFor(ids && group ? group : []);
   const reset = () => {
     ai.reset();
     chat.clear();
@@ -129,6 +127,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
         {last && (
           <SelectProducts
             result={last}
+            pages={pages}
             showAll={(criteria) => {
               const values = marketValues(criteria);
               filters.setState(values, true);
@@ -282,7 +281,11 @@ export function AiAssistantScreen({ navigation, route }: Props) {
             >
               {focus
                 ? "Đang hỏi về tin vừa xem"
-                : "Đang hỏi về " + ids.length + " món vừa gợi ý"}
+                : "Đang hỏi về " +
+                  ids.length +
+                  (pages.visible.length > 5
+                    ? " món cuối danh sách"
+                    : " món vừa gợi ý")}
             </Text>
           )}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
