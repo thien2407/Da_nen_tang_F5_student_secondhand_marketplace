@@ -905,6 +905,13 @@
             "minItems": 0,
             "maxItems": 5
           },
+          "filters": {
+            "$ref": "#/components/schemas/AiSearchIntent"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
           "recommendations": {
             "type": "array",
             "items": {

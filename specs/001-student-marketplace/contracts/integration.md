@@ -38,3 +38,5 @@ Trong [OpenAPI](openapi.json), các operation AI ở trạng thái planned. JWT 
 | GET usage | Ví dụ limit 20, remaining 19 sau một yêu cầu, resetAt biểu diễn UTC. Không tiêu lượt. |
 
 Mọi ví dụ chỉ minh họa. Không trả nội dung lỗi provider cho người dùng. Lỗi 429 có thể có retryAfter tính bằng giây. Trước triển khai kiểm tra cả schema, quyền và ví dụ tại T058.11–12.
+
+AI-UX.02 · Khi tư vấn toàn chợ có filters và total, dùng GET /listings (q, categoryId, school, area, condition, minPrice, maxPrice, sort, cursor) để mở rộng. Khi chỉ hỏi về tin được chọn, không trả thông tin mở rộng.

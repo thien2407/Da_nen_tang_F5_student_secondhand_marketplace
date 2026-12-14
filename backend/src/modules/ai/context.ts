@@ -100,7 +100,14 @@ export async function consult(
     );
   const response = advise(fresh);
   if (uncertain) response.answer = changedNotice;
-  return response;
+  if (selected.length || !fresh.length) return response;
+  const total = await store.count(result);
+  if (!uncertain && total > fresh.length)
+    response.answer = response.answer.replace(
+      /^Tìm thấy \d+ tin/,
+      "Gợi ý " + fresh.length + " trong " + total + " tin",
+    );
+  return { ...response, filters: result, total };
 }
 
 async function prioritized(

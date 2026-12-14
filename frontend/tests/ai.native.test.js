@@ -174,3 +174,20 @@ test("AI-UX.01 scales down columns at narrow widths or large type", () => {
   expect([288,460,736,1108].map(w=>columnsFor(w,1))).toEqual([1,2,3,4]);
   expect(columnsFor(736,1.6)).toBe(2);
 });
+
+test("AI-UX.02 combines ranked results with a cursor page once, without another AI request",async()=>{
+ const {useCatalogResults}=require("../src/features/ai/presentation/useCatalogResults");
+ const items=Array.from({length:12},(_,n)=>({id:"00000000-0000-4000-8000-"+String(n).padStart(12,"0"),title:"Demo",priceVnd:1,condition:"GOOD",status:"ACTIVE"}));
+ const get=jest.fn().mockResolvedValue({data:{data:{items},meta:{nextCursor:null}}});
+ useAppState.mockReturnValue({api:{get}});
+ const result={items:items.slice(0,5).reverse(),total:12,filters:{keyword:"Demo"}};
+ const hook=await renderHook(()=>useCatalogResults(result));
+ await act(async()=>{await Promise.all([hook.result.current.more(),hook.result.current.more()])});
+ expect(hook.result.current.visible).toHaveLength(10);
+ expect(hook.result.current.visible[0].id).toBe(items[4].id);
+ await act(async()=>{await hook.result.current.more()});
+ expect(new Set(hook.result.current.visible.map(i=>i.id)).size).toBe(12);
+ expect(hook.result.current.hasMore).toBe(false);
+ expect(get).toHaveBeenCalledTimes(1);
+ expect(get.mock.calls[0][0]).toBe("/listings");
+});

@@ -121,7 +121,7 @@ test("reject fabricated fields prices and foreign ids", async () => {
       consult(
         "compare",
         { listingIds: ids.slice(0, 2) },
-        { refs, find: async () => cards },
+        { refs, count: async () => cards.length, find: async () => cards },
         async () => data,
         signal,
       ),
@@ -155,7 +155,7 @@ test("strict ceiling and location independent of school", async () => {
       areas: [{ id: "X", name: "X" }],
       categories: [],
     }),
-    find: async (f, allowed) =>
+    count: async () => 12, find: async (f, allowed) =>
       productRows.filter(
         (c) =>
           (!allowed || allowed.includes(c.id)) &&
@@ -189,6 +189,8 @@ test("strict ceiling and location independent of school", async () => {
     ranking,
     signal,
   );
+  expect(ranked.total).toBe(12);
+  expect(ranked.filters).toBeDefined();
   expect(ranked.items.map((i) => i.id)).toEqual([ids[0], ids[2], ids[1]]);
   for (const mode of ["search", "advice"]) {
     const result = await consult(
@@ -213,7 +215,7 @@ for (let i = 0; i < 10; i++)
     const result = await consult(
       "compare",
       { listingIds: input, purpose: "Giá cao nhất" },
-      { refs, find },
+      { refs, find, count: async () => 12 },
       async () => ({ order, priority: "price" }),
       signal,
     );
@@ -240,7 +242,7 @@ test("hidden item removed before advice", async () => {
       await consult(
         "advice",
         { question: "Laptop" },
-        { refs, find },
+        { refs, find, count: async () => 12 },
         provider,
         signal,
       )
@@ -376,7 +378,7 @@ test.each([1, 2, 6])(
         schools: [],
         categories: [],
       }),
-      find: async (f, requested) =>
+      count: async () => 12, find: async (f, requested) =>
         all
           .filter(
             (x) =>
@@ -465,7 +467,7 @@ test.each(["search", "advice"])(
     }));
     const store = {
       refs,
-      find: async (f, allowed) =>
+      count: async () => 12, find: async (f, allowed) =>
         rows.filter(
           (x) =>
             (!allowed || allowed.includes(x.id)) &&
@@ -634,7 +636,7 @@ test.each(["compare", "advice"])("H10.20B.02 refresh %s without extra provider c
     const call = jest.fn(async () => ({ order: selected, priority: "price" }));
     const input = mode === "compare" ? { listingIds: selected, purpose }
       : { selectedListingIds: selected, question: purpose };
-    const data = await consult(mode, input, { refs, find }, call, signal);
+    const data = await consult(mode, input, { refs, find, count: async () => 12 }, call, signal);
     expect(call).toHaveBeenCalledTimes(1);
     if (purpose === "Chọn máy rẻ nhất") expect(data.items[0].id).toBe(selected[1]);
     else expect(data.answer ?? data.recommendation).toContain("Tin đã thay đổi");
@@ -644,6 +646,6 @@ test.each(["compare", "advice"])("H10.20B.02 refresh %s without extra provider c
 test("H10.20B.02 hidden comparison member invalidates ranking", async () => {
   const find = jest.fn().mockResolvedValueOnce(cards).mockResolvedValueOnce(cards.slice(1));
   const listingIds = ids.slice(0, 2);
-  await expect(consult("compare", { listingIds }, { refs, find },
+  await expect(consult("compare", { listingIds }, { refs, find, count: async () => 12 },
     async () => ({ order: listingIds, priority: "price" }), signal)).rejects.toMatchObject({status:404});
 });

@@ -7,28 +7,36 @@ const card = z.object({
   id,
   title: text,
   coverId: id.optional(),
+  area: id.optional(),
   priceVnd: z.number().nonnegative(),
   condition: text,
   status: z.literal("ACTIVE"),
 });
 const items = z.array(card).max(5);
+const searchFilters = z.object({
+  keyword: text.optional(),
+  minPrice: z.number().optional(),
+  maxPrice: z.number().optional(),
+  categoryId: id.optional(),
+  areaId: id.optional(),
+  schoolId: id.optional(),
+  condition: text.optional(),
+  sort: z.enum(["newest", "price_asc", "price_desc"]).optional(),
+});
+export const pageSchema = z.object({
+  data: z.object({ items: z.array(card) }),
+  meta: z.object({ nextCursor: text.nullish() }),
+});
 const results = {
   search: z.object({
     items,
     preferredAreaId: id.optional(),
     notice: text.optional(),
-    filters: z.object({
-      keyword: text.optional(),
-      minPrice: z.number().optional(),
-      maxPrice: z.number().optional(),
-      categoryId: id.optional(),
-      areaId: id.optional(),
-      schoolId: id.optional(),
-      condition: text.optional(),
-      sort: z.enum(["newest", "price_asc", "price_desc"]).optional(),
-    }),
+    filters: searchFilters,
   }),
   advice: z.object({
+    filters: searchFilters.optional(),
+    total: z.int().nonnegative().optional(),
     items,
     answer: text,
     recommendations: z.array(
