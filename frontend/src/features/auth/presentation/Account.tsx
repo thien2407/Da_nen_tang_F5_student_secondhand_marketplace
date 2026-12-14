@@ -33,6 +33,7 @@ const titles: Record<string, string> = {
   waiting: "Kiểm tra hộp thư",
   login: "Chào mừng trở lại!",
   register: "Tạo tài khoản",
+  "verify-link": "Mở lại thư xác minh",
   verify: "Xác minh email",
   forgot: "Quên mật khẩu",
   reset: "Đặt lại mật khẩu",
@@ -86,6 +87,7 @@ export function Account({
       : [
             "login",
             "register",
+            "verify-link",
             "verify",
             "forgot",
             "reset",
@@ -145,7 +147,9 @@ export function Account({
     const link = route.params;
     if (!link?.token) return;
 
-    navigation.setParams({ token: undefined });
+    if (Platform.OS === "web" && !signed && link.mode === "verify")
+      navigation.setParams({ mode: "verify-link", token: undefined });
+    else navigation.setParams({ token: undefined });
   }, [navigation, route.params, signed]);
   useEffect(() => {
     if (signed || linkToken || mode !== "verify" || !waiting ||
@@ -192,6 +196,8 @@ export function Account({
     askRemove(false);
     warn(false);
     setLinkToken(undefined);
+    if (Platform.OS === "web" && mode === "verify-link")
+      navigation.setParams({mode: screen, token: undefined});
     if (screen !== "verify") {
       setWaiting(undefined);
       if (Platform.OS === "web" && (waiting || mode === "verify")) {
@@ -323,6 +329,17 @@ export function Account({
             go("verify");
             return "Kiểm tra hộp thư và thư rác. Nếu đã có tài khoản, hãy đăng nhập hoặc chọn Quên mật khẩu.";
           })}
+        </>
+      )}
+      {!signed && mode === "verify-link" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Trang đã tải lại. Hãy mở lại liên kết trong thư xác minh mới nhất để tiếp tục.
+          </Text>
+          <Action label="Mở Gmail" onPress={() => run(async () => {
+            await Linking.openURL("https://mail.google.com/");
+          })} />
+          <Action label="Nhập mã xác minh thủ công" onPress={() => go("verify")} />
         </>
       )}
       {!signed && mode === "verify" && (

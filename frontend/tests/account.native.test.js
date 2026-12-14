@@ -214,3 +214,13 @@ test("H16.02.01 preserves a live receipt when resend is throttled", () => {
   expect(cooldown(limited, first.sent + 900000)).toBe(0);
   expect(matchesReceipt(newPending("d".repeat(64), "other@example.test", limited), second.ref)).toBe(false);
 });
+
+test("H16.02.02 reload guides the user without submitting or showing an empty code", async () => {
+  const { ui, post, press } = await guestForm("verify-link");
+  expect(ui.getByText(/thư xác minh mới nhất để tiếp tục/)).toBeTruthy();
+  expect(ui.queryByLabelText("Mã xác minh")).toBeNull();
+  await press("Nhập mã xác minh thủ công");
+  expect(ui.getByLabelText("Mã xác minh")).toBeTruthy();
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
