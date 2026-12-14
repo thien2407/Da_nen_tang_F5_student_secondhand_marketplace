@@ -201,7 +201,7 @@ export function Account({
       const target = done ? "login" : "forgot";
       rememberRecovery();
       setRecovery(undefined);
-      update({});
+      update(done ? {email: recovery.address} : {});
       change(target);
       navigation.setParams({mode: target, token: undefined});
       void run(async () => done
@@ -607,6 +607,12 @@ export function Account({
             go("resetDone");
             return "Đã đặt lại mật khẩu.";
           })}
+        </>
+      )}
+      {!signed && mode === "resetDone" && Platform.OS === "web" && (
+        <>
+          <Text style={{color: c.ink}}>Bạn có thể đăng nhập ở đây hoặc quay lại tab trước. Nếu trình duyệt không cho đóng tự động, hãy đóng tab bằng nút ×.</Text>
+          <Action label="Đóng tab này" onPress={() => window.close()} />
         </>
       )}
       {!signed && mode !== "login" && (

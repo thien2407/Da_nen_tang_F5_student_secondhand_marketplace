@@ -158,6 +158,8 @@ test("UI04 reset confirms password and sends only API fields", async () => {
     newPassword: "demo-only",
   });
   await ui.findByText("Đã đặt lại mật khẩu.");
+  await press("Quay lại đăng nhập");
+  expect(ui.getByLabelText("Email")).toBeTruthy();
   await ui.unmount();
 });
 test("UI04 unsupported guest mode does not open protected content", async () => {
