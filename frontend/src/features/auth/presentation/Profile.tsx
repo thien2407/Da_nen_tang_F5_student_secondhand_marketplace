@@ -1,3 +1,4 @@
+import { matchesCampus, schoolLabel } from "../../../shared/campus";
 import { savedRows, savedAvailability } from "../../favorites/data/api";
 import { viewedHistory } from "../../../app/navigation/viewed";
 import { useStore } from "zustand";
@@ -22,9 +23,7 @@ export function School({
   const c = usePalette(),
     [open, set] = useState(false),
     [term, search] = useState("");
-  const rows = options.filter((o) =>
-    o.name.toLowerCase().includes(term.trim().toLowerCase()),
-  );
+  const rows = options.filter((o) => matchesCampus(o.name, term));
   return (
     <>
       <Action
@@ -50,7 +49,7 @@ export function School({
           {rows.map((o) => (
             <Action
               key={o.id}
-              label={(value === o.id ? "✓ " : "") + o.name}
+              label={(value === o.id ? "✓ " : "") + schoolLabel(o.name)}
               onPress={() => {
                 select(o.id);
                 set(false);

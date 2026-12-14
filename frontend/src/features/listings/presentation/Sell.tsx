@@ -1209,6 +1209,7 @@ function Editor({
                   />
                   <Selector
                     title="Khu vực giao dịch"
+                    campus
                     error={problem("area")}
                     value={form.area}
                     loading={areas.isLoading}

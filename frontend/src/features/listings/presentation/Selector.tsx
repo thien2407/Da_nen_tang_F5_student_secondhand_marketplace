@@ -1,3 +1,4 @@
+import { campusOptions } from "../../../shared/campus";
 import { FocusInput } from "../../../shared/ui/FocusScroll";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -12,6 +13,7 @@ export function Selector({
   error,
   loading,
   searchable = true,
+  campus = false,
 }: {
   title: string;
   value: string;
@@ -20,14 +22,17 @@ export function Selector({
   error?: string;
   loading?: boolean;
   searchable?: boolean;
+  campus?: boolean;
 }) {
   const c = usePalette(),
     [open, set] = useState(false),
     [q, search] = useState(""),
     [selected, pick] = useState(value);
-  const rows = items.filter((x) =>
-    x.name.toLowerCase().includes(q.toLowerCase().trim()),
-  );
+  const rows = campus
+    ? campusOptions(items, q)
+    : items.filter((x) =>
+        x.name.toLowerCase().includes(q.trim().toLowerCase()),
+      );
   return (
     <View style={{ gap: 6 }}>
       <Text style={{ color: c.ink, fontWeight: "600" }}>{title} *</Text>
