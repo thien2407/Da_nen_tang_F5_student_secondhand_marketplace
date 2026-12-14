@@ -36,6 +36,7 @@ const titles: Record<string, string> = {
   "verify-link": "Mở lại thư xác minh",
   verify: "Xác minh email",
   forgot: "Quên mật khẩu",
+  "reset-link": "Mở lại thư khôi phục",
   reset: "Đặt lại mật khẩu",
   recent: "Đã xem gần đây",
   info: "Thông tin cá nhân",
@@ -96,6 +97,7 @@ export function Account({
             "verify",
             "waiting",
             "forgot",
+            "reset-link",
             "reset",
             "restore",
             "help",
@@ -155,6 +157,8 @@ export function Account({
 
     if (Platform.OS === "web" && !signed && link.mode === "verify")
       navigation.setParams({ mode: "verify-link", token: undefined });
+    else if (Platform.OS === "web" && !signed && link.mode === "reset")
+      navigation.setParams({ mode: "reset-link", token: undefined });
     else navigation.setParams({ token: undefined });
   }, [navigation, route.params, signed]);
   useEffect(() => {
@@ -203,7 +207,7 @@ export function Account({
     warn(false);
     setLinkToken(undefined);
     if (Platform.OS === "web" && (mode === "waiting" || screen === "waiting" ||
-        mode === "forgot" || mode === "reset")) {
+        mode === "forgot" || mode === "reset" || mode === "reset-link")) {
       rememberRecovery(screen === "waiting" ? values.email : undefined);
       navigation.setParams({mode: screen === "resetDone" ? "login" : screen, token: undefined});
     }
@@ -483,6 +487,18 @@ export function Account({
             return "Hãy kiểm tra email.";
           })}
           <Action label="Đổi email" onPress={() => { go("forgot"); update({}); }} />
+          <Action label="Nhập mã khôi phục" onPress={() => go("reset")} />
+        </>
+      )}
+      {!signed && mode === "reset-link" && (
+        <>
+          <Text style={{ color: c.ink }}>
+            Trang đã tải lại. Mở lại thư đặt lại mật khẩu mới nhất trong vòng 15 phút. Nếu đã hết hạn, hãy yêu cầu thư mới.
+          </Text>
+          <Action label="Mở Gmail" onPress={() => run(async () => {
+            await Linking.openURL("https://mail.google.com/");
+          })} />
+          <Action label="Yêu cầu thư mới" onPress={() => go("forgot")} />
           <Action label="Nhập mã khôi phục" onPress={() => go("reset")} />
         </>
       )}

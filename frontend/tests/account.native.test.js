@@ -245,3 +245,13 @@ test("H16.02.03 recovery waiting is scoped to the tab and expires in 15 minutes"
     global.sessionStorage = original;
   }
 });
+
+test("H16.02.04 reset reload offers a new request without keeping secrets", async () => {
+  const { ui, post, press } = await guestForm("reset-link");
+  expect(ui.getByText(/Mở lại thư đặt lại mật khẩu/)).toBeTruthy();
+  expect(ui.queryByLabelText("Mật khẩu mới")).toBeNull();
+  await press("Yêu cầu thư mới");
+  expect(ui.getByLabelText("Email")).toBeTruthy();
+  expect(post).not.toHaveBeenCalled();
+  await ui.unmount();
+});
