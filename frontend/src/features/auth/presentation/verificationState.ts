@@ -75,3 +75,25 @@ export function received(item: Pending) {
     });
   } catch { return false; }
 }
+
+const recoveryKey = "vku:recovery-waiting";
+
+export function rememberRecovery(address?: string) {
+  try {
+    if (address?.trim()) {
+      sessionStorage.setItem(recoveryKey, JSON.stringify({
+        address: address.trim(), until: Date.now() + 900000,
+      }));
+    } else sessionStorage.removeItem(recoveryKey);
+  } catch { /* Recovery still works without browser storage. */ }
+}
+
+export function recoveryEmail(): string | undefined {
+  try {
+    const item = JSON.parse(sessionStorage.getItem(recoveryKey) ?? "null");
+    const remaining = item?.until - Date.now();
+    if (remaining > 0 && remaining <= 900000 && typeof item.address === "string")
+      return item.address;
+  } catch { /* Ignore unavailable or invalid storage. */ }
+  rememberRecovery();
+}

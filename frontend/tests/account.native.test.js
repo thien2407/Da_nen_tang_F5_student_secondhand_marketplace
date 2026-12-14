@@ -224,3 +224,24 @@ test("H16.02.02 reload guides the user without submitting or showing an empty co
   expect(post).not.toHaveBeenCalled();
   await ui.unmount();
 });
+
+test("H16.02.03 recovery waiting is scoped to the tab and expires in 15 minutes", () => {
+  const { rememberRecovery, recoveryEmail } = require("../src/features/auth/presentation/verificationState");
+  const original = global.sessionStorage;
+  const entries = new Map();
+  global.sessionStorage = {setItem: (k,v) => entries.set(k,v), getItem: k => entries.get(k), removeItem: k => entries.delete(k)};
+  const time = jest.spyOn(Date, "now").mockReturnValue(1000);
+  try {
+    rememberRecovery(" qa@example.test ");
+    expect(recoveryEmail()).toBe("qa@example.test");
+    time.mockReturnValue(901000);
+    expect(recoveryEmail()).toBeUndefined();
+    expect(entries.size).toBe(0);
+    rememberRecovery("second@example.test");
+    rememberRecovery();
+    expect(recoveryEmail()).toBeUndefined();
+  } finally {
+    time.mockRestore();
+    global.sessionStorage = original;
+  }
+});

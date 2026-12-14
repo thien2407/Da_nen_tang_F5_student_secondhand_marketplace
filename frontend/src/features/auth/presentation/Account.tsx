@@ -21,7 +21,7 @@ import { Confirm, useAction } from "../../../shared/ui/Controls";
 import { useAppearance, usePalette } from "../../../shared/theme/usePalette";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParams } from "../../../app/navigation/routes";
-import { cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
+import { recoveryEmail, rememberRecovery, cooldown, matchesReceipt, newPending, pendingEmail, rememberEmail, recordReceipt, received } from "./verificationState";
 
 function verificationChannel() {
   if (Platform.OS !== "web" || typeof BroadcastChannel === "undefined") return;
@@ -80,7 +80,12 @@ export function Account({
   const signed = !!account;
   const c = usePalette(),
     { busy, notice, run } = useAction();
-  const initial = route.params?.mode ?? "login";
+  const [recovery] = useState(() =>
+    Platform.OS === "web" && !signed && route.params?.mode === "waiting"
+      ? recoveryEmail() : undefined,
+  );
+  const initial = route.params?.mode === "waiting" && !recovery
+    ? "forgot" : route.params?.mode ?? "login";
   const [mode, change] = useState(
     signed
       ? "login"
@@ -89,6 +94,7 @@ export function Account({
             "register",
             "verify-link",
             "verify",
+            "waiting",
             "forgot",
             "reset",
             "restore",
@@ -128,7 +134,7 @@ export function Account({
     !signed && initial === "verify" ? route.params?.token : undefined,
   );
   const [values, update] = useState<Record<string, string>>({
-    email: waiting?.address ?? "",
+    email: waiting?.address ?? recovery ?? "",
     token:
       !signed && initial === "reset"
         ? (route.params?.token ?? "")
@@ -196,6 +202,11 @@ export function Account({
     askRemove(false);
     warn(false);
     setLinkToken(undefined);
+    if (Platform.OS === "web" && (mode === "waiting" || screen === "waiting" ||
+        mode === "forgot" || mode === "reset")) {
+      rememberRecovery(screen === "waiting" ? values.email : undefined);
+      navigation.setParams({mode: screen === "resetDone" ? "login" : screen, token: undefined});
+    }
     if (Platform.OS === "web" && mode === "verify-link")
       navigation.setParams({mode: screen, token: undefined});
     if (screen !== "verify") {
@@ -459,6 +470,7 @@ export function Account({
       )}
       {!signed && mode === "waiting" && (
         <>
+          <Text style={{ color: c.ink }}>{values.email?.trim()}</Text>
           <Text style={{ color: c.ink }}>
             Nếu email đã đăng ký, liên kết sẽ được gửi đến hộp thư. Hãy kiểm tra
             cả thư rác.
@@ -467,9 +479,10 @@ export function Account({
             await api.post("/auth/forgot-password", {
               email: values.email?.trim(),
             });
+            if (Platform.OS === "web") rememberRecovery(values.email);
             return "Hãy kiểm tra email.";
           })}
-          <Action label="Đổi email" onPress={() => go("forgot")} />
+          <Action label="Đổi email" onPress={() => { go("forgot"); update({}); }} />
           <Action label="Nhập mã khôi phục" onPress={() => go("reset")} />
         </>
       )}
