@@ -242,3 +242,29 @@ test("FE24.02 date only previews end of day and submits restriction, never disab
   );
   await view.unmount();
 });
+
+test("K04/K05 deleted listing is read only and never downloads old photos", async () => {
+  const row = { ...listing, status: "DELETED", photoIds: [owner] };
+  const get = jest.fn(async (url) => ({
+    data: {
+      data:
+        url === "/me"
+          ? { id: owner, role: "ADMIN" }
+          : url === "/admin/listings"
+            ? { items: [row] }
+            : row,
+      meta: { nextCursor: null },
+    },
+  }));
+  const list = await open("K04", "ADMIN", undefined, { get });
+  await fireEvent.press(await list.view.findByText("Xem chi tiết"));
+  expect(list.go).toHaveBeenCalledWith({ page: "K05", id });
+  await list.view.unmount();
+  const { view, api } = await open("K05", "ADMIN", id, { get });
+  await view.findByText("Tin đã xóa");
+  expect(view.queryByText("Gỡ tin")).toBeNull();
+  expect(view.queryByText("Cảnh báo người bán")).toBeNull();
+  expect(get.mock.calls.every(([url]) => !url.includes("/media/"))).toBe(true);
+  expect(api.request).not.toHaveBeenCalled();
+  await view.unmount();
+});

@@ -962,6 +962,10 @@ function Listings({ api, go, initial }: Props & { initial: Filters }) {
   return (
     <>
       <Scope filters={f} reset={() => set({})} />
+      <Line>
+        Tin được hiển thị ngay sau khi đăng. Quản trị viên kiểm tra và xử lý vi
+        phạm sau khi đăng.
+      </Line>
       <ListingFilters f={f} set={set} />
       <List
         name="listings"
@@ -978,7 +982,7 @@ function Listings({ api, go, initial }: Props & { initial: Filters }) {
               {r.seller.publicName} · {labels[r.status]} · {date(r.createdAt)}
             </Line>
             <Action
-              label="Kiểm duyệt"
+              label={r.status === "DELETED" ? "Xem chi tiết" : "Kiểm duyệt"}
               onPress={() => go({ page: "K05", id: r.id })}
             />
           </>
@@ -1031,9 +1035,16 @@ function ListingPage({ api, go, id }: Props & { id: string }) {
         </Line>
         <Line>{r.description}</Line>
       </Box>
-      {r.photoIds.map((asset) => (
-        <PrivateImage api={api} key={asset} id={asset} />
-      ))}
+      {r.status === "DELETED" ? (
+        <Banner
+          title="Tin đã xóa"
+          hint="Chỉ xem thông tin lưu lại. Ảnh và thao tác kiểm duyệt không còn khả dụng."
+        />
+      ) : (
+        r.photoIds.map((asset) => (
+          <PrivateImage api={api} key={asset} id={asset} />
+        ))
+      )}
       <Action
         label="Xem người bán"
         onPress={() => go({ page: "K03", id: r.seller.id })}
@@ -1206,10 +1217,21 @@ function PrivateImage({ api, id }: { api: Api; id: string }) {
   const q = useQuery({
     queryKey: ["moderation", "privateImage", id],
     queryFn: () => api.image(id),
+    retry: false,
     gcTime: 0,
   });
   const [zoom, enlarge] = useState(false);
-  if (q.error) return <Failure error={q.error} retry={q.refetch} />;
+  if (q.error) {
+    const status = (q.error as { status?: number }).status;
+    if (status === 403 || status === 404 || status === 410)
+      return <Line>Ảnh không còn khả dụng hoặc bạn không có quyền xem.</Line>;
+    return (
+      <Box>
+        <Line>Không tải được ảnh.</Line>
+        <Action label="Thử tải lại ảnh" onPress={() => void q.refetch()} />
+      </Box>
+    );
+  }
   if (!q.data) return <Line>Đang tải ảnh…</Line>;
   return (
     <>
