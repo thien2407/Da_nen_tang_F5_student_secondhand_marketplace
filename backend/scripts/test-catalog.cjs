@@ -18,9 +18,13 @@ async function verify() {
     (await get("/listings").query({ q: "%" })).body.data.items,
     [],
   );
+  const areas = (await get("/areas").expect(200)).body.data.items;
+  const gate = areas.find((row) => row.name === "Cổng trường VKU");
+  const dut = areas.find((row) => row.name === "ĐH Bách khoa (DUT)");
+  assert.ok(gate && dut && gate.id !== dut.id);
   const filters = {
     school: id(1),
-    area: id(7),
+    area: gate.id,
     categoryId: id(6),
     condition: "GOOD",
     minPrice: 100000,
@@ -33,6 +37,10 @@ async function verify() {
     items.map((row) => row.priceVnd),
     [102000, 101000, 100000],
   );
+  const otherArea = await get("/listings")
+    .query({ ...filters, area: dut.id })
+    .expect(200);
+  assert.deepEqual(otherArea.body.data.items, []);
   await get("/listings")
     .query({ ...filters, minPrice: 110000 })
     .expect(400);
