@@ -1,6 +1,5 @@
 import {
   useWindowDimensions,
-  KeyboardAvoidingView,
   Platform,
   FlatList,
   Image,
@@ -238,10 +237,7 @@ export function ChatScreen(props: Props) {
           )}
         />
       ) : (
-        <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
+        <View style={{ flex: 1 }}>
           <View
             style={{
               backgroundColor: colors.card,
@@ -501,7 +497,7 @@ export function ChatScreen(props: Props) {
               )}
             </View>
           )}
-        </KeyboardAvoidingView>
+        </View>
       )}
     </View>
   );

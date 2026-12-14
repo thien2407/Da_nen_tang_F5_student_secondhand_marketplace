@@ -1,6 +1,5 @@
 import {
-  KeyboardAvoidingView,
-  Platform,
+  useWindowDimensions,
   ScrollView,
   Text,
   TextInput,
@@ -21,6 +20,8 @@ import { SelectProducts } from "./SelectProducts";
 const empty = { items: [], recommendations: [], answer: "" };
 type Props = NativeStackScreenProps<RootStackParams, "Assistant">;
 export function AiAssistantScreen({ navigation, route }: Props) {
+  const { width, height } = useWindowDimensions();
+  const compact = width < 380 || height < 480;
   const { filters } = useAppState();
   const ai = useAi(),
     chat = useConversation(),
@@ -54,10 +55,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
     scroll.current?.scrollTo({ y: 0 });
   };
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: c.paper }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <View style={{ flex: 1, backgroundColor: c.paper }}>
       <ScrollView
         ref={scroll}
         keyboardShouldPersistTaps="handled"
@@ -269,7 +267,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
             alignSelf: "center",
             maxWidth: 1140,
             width: "100%",
-            padding: 12,
+            padding: compact ? 8 : 12,
             gap: 5,
           }}
         >
@@ -310,7 +308,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
                 borderWidth: 1,
                 borderColor: c.line,
                 minHeight: 46,
-                maxHeight: 94,
+                maxHeight: height < 480 ? 62 : 94,
                 flex: 1,
                 minWidth: 0,
                 textAlignVertical: "top",
@@ -328,6 +326,7 @@ export function AiAssistantScreen({ navigation, route }: Props) {
             >
               <Text style={{ color: c.muted }}>{question.length}/500</Text>
               <Pressable
+                accessibilityLabel="Gửi câu hỏi"
                 accessibilityRole="button"
                 disabled={ai.busy || !question.trim()}
                 accessibilityState={{ disabled: ai.busy || !question.trim() }}
@@ -362,13 +361,13 @@ export function AiAssistantScreen({ navigation, route }: Props) {
                     color: ai.busy || !question.trim() ? c.muted : c.onPrimary,
                   }}
                 >
-                  Gửi câu hỏi
+                  {compact ? "Gửi" : "Gửi câu hỏi"}
                 </Text>
               </Pressable>
             </View>
           </View>
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }

@@ -1,3 +1,4 @@
+import { MobileFrame } from "./MobileFrame";
 import { Intro } from "../bootstrap/Intro";
 import { GuestPrompt } from "../../features/catalog/presentation/GuestPrompt";
 
@@ -60,7 +61,11 @@ export function RootNavigator() {
           (route.name === "Chat" && !route.params?.id) ||
           (route.name === "Sell" && !route.params?.listingId) ? (
             <View style={{ flex: 1 }}>
-              <View style={{ flex: 1 }}>{children}</View>
+              {route.name === "Account" ? (
+                <MobileFrame tabs>{children}</MobileFrame>
+              ) : (
+                <View style={{ flex: 1 }}>{children}</View>
+              )}
               {!identity && guestRoute === route.key && (
                 <GuestPrompt
                   close={() => prompt(undefined)}
@@ -88,6 +93,17 @@ export function RootNavigator() {
                 }}
               />
             </View>
+          ) : [
+              "Assistant",
+              "Chat",
+              "Compare",
+              "Notices",
+              "Moderation",
+              "Sell",
+            ].includes(route.name) ? (
+            <MobileFrame editListing={route.name === "Sell"}>
+              {children}
+            </MobileFrame>
           ) : (
             children
           )
